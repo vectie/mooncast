@@ -35,7 +35,7 @@ pub fn kind_capability_valid(kind : String, capability : String) -> Bool {
 ///|
 pub fn plan_digest(plan : AssetFactoryPlan) -> String {
   sha256_text(
-    { ..plan, plan: { ..plan.plan, digest: "" } }.to_json().stringify(),
+    { ..plan, plan: { ..plan.plan, digest: "", }, }.to_json().stringify(),
   )
 }
 
@@ -43,7 +43,7 @@ pub fn plan_digest(plan : AssetFactoryPlan) -> String {
 pub fn plan_errors(
   plan : AssetFactoryPlan,
   graph : @project.ProjectGraph,
-  project_revision : Int,
+  project_revision : Int32,
 ) -> Array[String] {
   let errors : Array[String] = []
   if plan.contract != "mooncast.asset-factory-plan.v1" ||
@@ -110,7 +110,7 @@ pub fn plan_errors(
 pub fn plan_valid(
   plan : AssetFactoryPlan,
   graph : @project.ProjectGraph,
-  project_revision : Int,
+  project_revision : Int32,
 ) -> Bool {
   plan_errors(plan, graph, project_revision).is_empty()
 }

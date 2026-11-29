@@ -11,3 +11,7 @@ import {
   "vectie/mooncast/editor/project_collect" @collect,
   "vectie/mooncast/editor/render_plan",
 } for "test"
+
+import {
+  "moonbitlang/core/json",
+}

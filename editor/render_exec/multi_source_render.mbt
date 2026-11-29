@@ -1,6 +1,6 @@
 ///|
 pub async fn reel_tool_versions() -> Json {
-  let versions : Map[String, Json] = {}
+  let versions : Map[String, Json] = Map([])
   for tool in ["ffmpeg", "ffprobe"] {
     let result = @process.run_capture({
       executable: tool,
@@ -14,9 +14,9 @@ pub async fn reel_tool_versions() -> Json {
       !result.output_truncated else {
       fail("could not identify local media tools")
     }
-    versions[tool] = @utf8.decode(result.stdout).to_json()
+    versions[tool] = Json(@utf8.decode(result.stdout))
   }
-  versions.to_json()
+  Json(versions)
 }
 
 ///|

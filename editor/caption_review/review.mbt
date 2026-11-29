@@ -1,17 +1,19 @@
 ///|
 /// A cue's exact before/after values, in original draft order.
+#derive(Eq, Debug, ToJson)
 pub(all) struct Change {
   cue_key : String
   before : @captions.Caption
   after : @captions.Caption
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// A new validated draft and only the cues that changed. The source is untouched.
+#derive(Eq, Debug, ToJson)
 pub(all) struct Review {
   draft : @captions.CaptionDraft
   changes : Array[Change]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Semantic binding: JSON formatting and object key order do not invalidate it.
@@ -20,12 +22,12 @@ pub fn binding(draft : @captions.CaptionDraft) -> String raise {
   draft.validate()
   "sha256:" +
   @crypto.bytes_to_hex_string(
-    @crypto.sha256(@utf8.encode(draft.to_json().stringify())),
+    @crypto.sha256(@utf8.encode(Json(draft).stringify())),
   )
 }
 
 ///|
-fn key(index : Int) -> String {
+fn key(index : Int32) -> String {
   "cue-" + (index + 1).to_string()
 }
 
@@ -59,7 +61,7 @@ pub fn export_sheet(draft : @captions.CaptionDraft) -> String raise {
 }
 
 ///|
-fn milliseconds(value : String) -> Int raise {
+fn milliseconds(value : String) -> Int32 raise {
   guard !value.is_empty() && value.iter().all(c => c >= '0' && c <= '9') else {
     fail(
       "times must be whole nonnegative milliseconds, without spaces or units",

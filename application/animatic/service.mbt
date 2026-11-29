@@ -1,31 +1,34 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AnimaticRenderRequest {
-  expected_plan_version : Int
+  expected_plan_version : Int32
   expected_plan_digest : String
   actor : String
   rendered_at : String
   human_confirmed : Bool
   process_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AnimaticApprovalRequest {
-  expected_render_version : Int
+  expected_render_version : Int32
   expected_render_digest : String
   actor : String
   actor_role : String
   note : String
   approved_at : String
   human_confirmed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug)
 pub suberror AnimaticApplicationError {
   AnimaticInvalid(String)
   AnimaticConflict(String)
   AnimaticRenderFailed(String)
   AnimaticNotFound(String)
-} derive(Debug)
+}
 
 ///|
 pub struct AnimaticService {
@@ -38,7 +41,7 @@ pub struct AnimaticService {
 pub fn AnimaticService::new(
   state_root : String,
   media_root : String,
-  ffmpeg? : String = ".tools/ffmpeg/darwin_arm64/ffmpeg",
+  ffmpeg~ : String = ".tools/ffmpeg/darwin_arm64/ffmpeg",
 ) -> AnimaticService {
   {
     state: @store.AtomicStore::new(state_root),
@@ -48,12 +51,12 @@ pub fn AnimaticService::new(
 }
 
 ///|
-fn plan_key(project_id : String, version : Int) -> String {
+fn plan_key(project_id : String, version : Int32) -> String {
   "animatic-plan-" + project_id + "-v" + version.to_string() + ".json"
 }
 
 ///|
-fn render_key(project_id : String, version : Int) -> String {
+fn render_key(project_id : String, version : Int32) -> String {
   "animatic-render-" + project_id + "-v" + version.to_string() + ".json"
 }
 
@@ -63,7 +66,7 @@ fn attempt_key(attempt_id : String) -> String {
 }
 
 ///|
-fn approval_key(project_id : String, version : Int) -> String {
+fn approval_key(project_id : String, version : Int32) -> String {
   "animatic-approval-" + project_id + "-v" + version.to_string() + ".json"
 }
 
@@ -105,7 +108,7 @@ pub async fn AnimaticService::record_plan(
           raise AnimaticConflict("older plan cannot supersede current plan")
         }
       }
-      ignore(self.state.put_json(key, plan.to_json()))
+      ignore(self.state.put_json(key, Json(plan)))
       plan
     }
   }
@@ -153,7 +156,7 @@ async fn AnimaticService::persist_attempt(
   self : AnimaticService,
   value : @animatic_domain.AnimaticRenderAttempt,
 ) -> Unit {
-  ignore(self.state.put_json(attempt_key(value.attempt_id), value.to_json()))
+  ignore(self.state.put_json(attempt_key(value.attempt_id), Json(value)))
 }
 
 ///|
@@ -166,7 +169,7 @@ async fn AnimaticService::render_media(
   let sheet_path = self.media.prepare_owned_path(sheet_key)
   let video_path = self.media.prepare_owned_path(video_key)
   let sheet_rows = (plan.panels.length() + 2) / 3
-  let sheet_height = Int::max(1080, sheet_rows * 150 + 120)
+  let sheet_height = Int32::max(1080, sheet_rows * 150 + 120)
   let sheet_filters : Array[String] = []
   for index, panel in plan.panels {
     let column = index % 3
@@ -322,8 +325,8 @@ pub async fn AnimaticService::render(
   let media_id = digest(plan.reference.digest)[7:31].to_owned()
   let sheet_key = "storyboard-sheet-" + media_id + ".png"
   let video_key = "timed-animatic-" + media_id + ".mp4"
-  self.render_media(plan, sheet_key, video_key) catch {
-    error => {
+  {
+    errdefer @async.protect_from_cancel(() => {
       self.persist_attempt({
         ..running,
         state: "failed",
@@ -331,8 +334,8 @@ pub async fn AnimaticService::render(
         failure: Some("native_render_failed"),
         process_effect_performed: true,
       })
-      raise error
-    }
+    })
+    self.render_media(plan, sheet_key, video_key)
   }
   guard self.media.get_blob(sheet_key) is Some(sheet) &&
     self.media.get_blob(video_key) is Some(video) else {
@@ -352,7 +355,7 @@ pub async fn AnimaticService::render(
   let version = plan.reference.version
   let core : @animatic_domain.RenderedAnimatic = {
     contract: "mooncast.rendered-animatic.v1",
-    reference: { id: project_id + "-rendered-animatic", version, digest: "" },
+    reference: { id: project_id + "-rendered-animatic", version, digest: "", },
     plan: plan.reference,
     project_id,
     project_revision_anchor: plan.project_revision,
@@ -383,7 +386,7 @@ pub async fn AnimaticService::render(
     publication_authority: false,
     immutable: true,
   }
-  let provenance = digest(core.to_json().stringify())
+  let provenance = digest(Json(core).stringify())
   let exact = {
     ..core,
     reference: {
@@ -392,7 +395,7 @@ pub async fn AnimaticService::render(
     },
     provenance_digest: provenance,
   }
-  ignore(self.state.put_json(render_key(project_id, version), exact.to_json()))
+  ignore(self.state.put_json(render_key(project_id, version), Json(exact)))
   self.persist_attempt({
     ..running,
     state: "completed",
@@ -488,7 +491,7 @@ pub async fn AnimaticService::approve(
       prior
     }
     None => {
-      ignore(self.state.put_json(key, exact.to_json()))
+      ignore(self.state.put_json(key, Json(exact)))
       exact
     }
   }
@@ -531,7 +534,7 @@ pub async fn AnimaticService::workspace(
 pub async fn AnimaticService::media(
   self : AnimaticService,
   project_id : String,
-  version : Int,
+  version : Int32,
   kind : String,
 ) -> @store.StoredBlob {
   let matches = self

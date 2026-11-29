@@ -15,8 +15,8 @@ fn tool(
   output : String,
   authority : @pack.AuthorityClass,
   evidence_outputs : Array[String],
-  idempotent? : Bool = true,
-  review_required? : Bool = false,
+  idempotent~ : Bool = true,
+  review_required~ : Bool = false,
 ) -> @pack.ToolDeclaration {
   @pack.tool_declaration(
     id,
@@ -38,6 +38,7 @@ pub fn manifest() -> @pack.MoonPackManifest {
     display_name: "Mooncast Systematic AIGC Production Studio",
     product_id: "mooncast",
     kind: DomainPack,
+    app_runtime_identity: None,
     required_runtime_extensions: ["moonclaw"],
     book_templates: [
       contract("production-book", "book/production-book.md"),

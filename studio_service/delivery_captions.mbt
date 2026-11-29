@@ -1,5 +1,5 @@
 ///|
-struct VerifiedDeliveryCaptions {
+priv struct VerifiedDeliveryCaptions {
   bytes : Bytes
   metadata : Json
 }
@@ -50,12 +50,11 @@ async fn StudioService::verified_delivery_captions(
   guard !blob.bytes.is_empty() &&
     blob.bytes == @utf8.encode(sidecar.content) &&
     sidecar.digest == digest &&
-    json_member(provenance, "project_id") == Some(project_id.to_json()) &&
-    json_member(provenance, "job_id") == Some(promotion.job_id.to_json()) &&
-    json_member(provenance, "output_digest") == Some(receipt.digest.to_json()) &&
-    json_member(provenance, "plan_digest") ==
-    Some(receipt.plan_digest.to_json()) &&
-    json_member(provenance, "subtitle_digest") == Some(digest.to_json()) else {
+    json_member(provenance, "project_id") == Some(Json(project_id)) &&
+    json_member(provenance, "job_id") == Some(Json(promotion.job_id)) &&
+    json_member(provenance, "output_digest") == Some(Json(receipt.digest)) &&
+    json_member(provenance, "plan_digest") == Some(Json(receipt.plan_digest)) &&
+    json_member(provenance, "subtitle_digest") == Some(Json(digest)) else {
     fail(
       "Selected captions changed or lost their export provenance. Restore the verified sidecar or create a new export.",
     )
@@ -77,7 +76,7 @@ async fn StudioService::verified_delivery_captions(
           }) else {
           fail("Caption asset belongs to another project or episode.")
         }
-        bindings.push(clip.to_json())
+        bindings.push(Json(clip))
       }
     }
   }
@@ -102,9 +101,9 @@ async fn StudioService::verified_delivery_captions(
       "cue_count": parsed.cues.length(),
       "cue_digest": parsed.cue_digest,
       "parser_version": parsed.parser_version,
-      "timebase": job.render_plan.timebase.to_json(),
-      "range": job.render_plan.range.to_json(),
-      "source_clips": bindings.to_json(),
+      "timebase": Json(job.render_plan.timebase),
+      "range": Json(job.render_plan.range),
+      "source_clips": Json(bindings),
       "download_url": "/api/v2/projects/" +
       project_id +
       "/delivery-captions/" +

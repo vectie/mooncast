@@ -1,12 +1,13 @@
 ///|
+#derive(Eq)
 struct StudioJourney {
   gate : String
-  position : Int
+  position : Int32
   title : String
   detail : String
   action : String
   tab : StudioTab
-} derive(Eq)
+}
 
 ///|
 fn studio_journey_for(

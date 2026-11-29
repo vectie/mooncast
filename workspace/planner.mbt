@@ -5,7 +5,7 @@ fn sha256_text(value : String) -> String {
 
 ///|
 fn canonical_parameter(parameter : NodeParameter) -> String {
-  parameter.key.to_json().stringify() + ":" + parameter.value.stringify()
+  Json(parameter.key).stringify() + ":" + parameter.value.stringify()
 }
 
 ///|
@@ -13,9 +13,9 @@ fn canonical_node(node : WorkflowNode) -> String {
   let parameters = node.parameters.map(canonical_parameter)
   parameters.sort()
   [
-    node.node_id.to_json().stringify(),
-    node.definition_id.to_json().stringify(),
-    node.title.to_json().stringify(),
+    Json(node.node_id).stringify(),
+    Json(node.definition_id).stringify(),
+    Json(node.title).stringify(),
     node.x.to_string(),
     node.y.to_string(),
     parameters.join(","),
@@ -32,7 +32,7 @@ fn canonical_edge(edge : WorkflowEdge) -> String {
     edge.target_node_id,
     edge.target_port_id,
   ]
-  .map(value => value.to_json().stringify())
+  .map(value => Json(value).stringify())
   .join("|")
 }
 

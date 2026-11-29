@@ -31,7 +31,7 @@ pub async fn open_project(@store.EditorRepository, String) -> @store.SnapshotRec
 
 pub async fn poll_job(@store.EditorRepository, String, String) -> @observation.JobObservation?
 
-pub async fn prepare_local_media_intake(@store.EditorRepository, String, Int, String, String, String, String, Int, String, Int, @domain.ProductionIdentity, @domain.RightsAttestation, @domain.MediaSourceAttestation, String, String) -> WorkspaceIntake
+pub async fn prepare_local_media_intake(@store.EditorRepository, String, Int32, String, String, String, String, Int32, String, Int32, @domain.ProductionIdentity, @domain.RightsAttestation, @domain.MediaSourceAttestation, String, String) -> WorkspaceIntake
 
 pub async fn recover_jobs(@store.EditorRepository, String, String) -> Array[@jobs.EditorJob]
 
@@ -54,14 +54,16 @@ pub async fn start_preview(@store.EditorRepository, @render_plan.RenderPlan, @jo
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProjectSummary {
   project_id : String
-  revision : Int
+  revision : Int32
   timeline_id : String
-  timeline_revision : Int
+  timeline_revision : Int32
   content_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SourceTakeProjection {
   contract : String
   take : @integration.GeneratedTake
@@ -73,39 +75,41 @@ pub(all) struct SourceTakeProjection {
   thumbnail_path : String?
   publication_authority : Bool
   provider_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceIntake {
   contract : String
   prepared : @media.PreparedIntake
   completed : @media.CompletedIntake?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceReviewComment {
   contract : String
   project_id : String
   comment_id : String
   kind : String
-  start_tick : Int
-  end_tick : Int
+  start_tick : Int32
+  end_tick : Int32
   text : String
-  revision_round : Int
-  expected_editor_revision : Int
+  revision_round : Int32
+  expected_editor_revision : Int32
   created_by : String
   created_at : String
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceSnapshot {
   contract : String
   snapshot : @domain.EditorProject
   command_log : Array[@domain.CommandLogRecord]
-  revision : Int
+  revision : Int32
   publication_authority : Bool
   provider_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 
 // Traits
-

@@ -1,9 +1,10 @@
 ///|
+#derive(FromJson)
 priv struct LocalCaptionRequest {
   start_ms : Int32
   duration_ms : Int32?
   translate : Bool
-} derive(FromJson)
+}
 
 ///|
 let local_caption_slots : @semaphore.Semaphore = @semaphore.Semaphore(1)
@@ -71,11 +72,11 @@ async fn StudioService::local_caption_response(
     let wav_key = key + ".wav"
     let wav = self.editor_render_files.prepare_owned_path(wav_key)
     let output = self.editor_render_files.prepare_owned_path(key)
-    defer {
+    defer @async.protect_from_cancel(() => {
       ignore(self.editor_render_files.remove(wav_key))
       ignore(self.editor_render_files.remove(key + ".srt"))
       ignore(self.editor_render_files.remove(key + ".txt"))
-    }
+    })
     let decoded = @process.run_capture({
       executable: bundled_ffmpeg,
       arguments: [

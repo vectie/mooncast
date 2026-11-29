@@ -29,10 +29,10 @@ fn analysis_key(digest : String) -> String {
 
 ///|
 fn analysis_digest(value : MediaAnalysis) -> String {
-  let unsigned = { ..value, analysis_digest: None }
+  let unsigned = { ..value, analysis_digest: None, }
   "sha256:" +
   @crypto.bytes_to_hex_string(
-    @crypto.sha256(@utf8.encode(unsigned.to_json().stringify())),
+    @crypto.sha256(@utf8.encode(Json(unsigned).stringify())),
   )
 }
 
@@ -51,12 +51,9 @@ pub async fn MediaRegistry::save_analysis(
   guard value.source_digest.has_prefix("sha256:") && value.state == "available" else {
     fail("available media analysis is required")
   }
-  let completed = { ..value, analysis_digest: Some(analysis_digest(value)) }
+  let completed = { ..value, analysis_digest: Some(analysis_digest(value)), }
   ignore(
-    self.analyses.put_json(
-      analysis_key(value.source_digest),
-      completed.to_json(),
-    ),
+    self.analyses.put_json(analysis_key(value.source_digest), Json(completed)),
   )
   completed
 }
@@ -79,8 +76,8 @@ pub async fn MediaRegistry::complete_analysis(
   probed : MediaAnalysis,
   thumbnail_bytes : Bytes?,
   thumbnail_mime : String?,
-  thumbnail_width : Int?,
-  thumbnail_height : Int?,
+  thumbnail_width : Int32?,
+  thumbnail_height : Int32?,
   raw_pcm_s16le : Bytes?,
   created_at : String,
 ) -> MediaAnalysis {
@@ -137,7 +134,7 @@ pub async fn MediaRegistry::complete_analysis(
       digest: Some(record.digest),
     }
   }
-  self.save_analysis({ ..probed, thumbnail, waveform })
+  self.save_analysis({ ..probed, thumbnail, waveform, })
 }
 
 ///|
@@ -203,7 +200,7 @@ pub async fn MediaRegistry::ingest(
     rights_refs,
     created_at,
   }
-  ignore(self.records.put_json(key + ".json", record.to_json()))
+  ignore(self.records.put_json(key + ".json", Json(record)))
   record
 }
 
@@ -301,7 +298,7 @@ pub async fn MediaRegistry::resolve(
           detail: "object digest differs from identity",
         })
       }
-      { record: Some(record), findings }
+      { record: Some(record), findings, }
     }
   }
 }
@@ -378,8 +375,8 @@ pub async fn MediaRegistry::recovery_plan(
 pub async fn MediaRegistry::describe_range(
   self : MediaRegistry,
   digest : String,
-  start : Int,
-  requested : Int,
+  start : Int32,
+  requested : Int32,
 ) -> MediaByteDescriptor? {
   guard self.get(digest) is Some(record) else { return None }
   guard start >= 0 && start < record.size else {
@@ -395,7 +392,7 @@ pub async fn MediaRegistry::describe_range(
     digest,
     object_key: "media-" + digest_key(digest),
     mime: record.mime,
-    range: { start, length, total: record.size },
+    range: { start, length, total: record.size, },
     etag: digest,
     immutable: true,
   })

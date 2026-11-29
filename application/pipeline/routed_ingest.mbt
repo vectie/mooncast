@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson)
 pub(all) struct RoutedIngestResult {
   contract : String
   execution : @execution.RoutedExecution
@@ -6,14 +7,15 @@ pub(all) struct RoutedIngestResult {
   provider_artifact_ingested : Bool
   external_effect_performed_by_pipeline : Bool
   publication_effect_performed : Bool
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug)
 pub suberror PipelineApplicationError {
   PipelineProjectNotFound(String)
   PipelineRoutingConflict(String)
   PipelineProviderJobMissing(String)
-} derive(Debug)
+}
 
 ///|
 pub struct ProductionPipelineService {
@@ -26,7 +28,7 @@ pub fn ProductionPipelineService::new(
   projects : @production_app.ProjectRepository,
   providers : @execution_app.ProviderExecutionService,
 ) -> ProductionPipelineService {
-  { projects, providers }
+  { projects, providers, }
 }
 
 ///|
@@ -46,7 +48,7 @@ pub async fn ProductionPipelineService::routed_action_and_ingest(
   execution_id : String,
   shot_id : String,
   action : String,
-  expected_execution_revision : Int,
+  expected_execution_revision : Int32,
   actor_id : String,
 ) -> RoutedIngestResult {
   let routed = self.providers.routed_action(

@@ -1,28 +1,33 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TrackRole {
   role : String
   track_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Money {
   amount : String
   currency : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TakeRights {
   status : String
   refs : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TakeQc {
   status : String
   findings : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GeneratedTake {
   contract : String
   take_id : String
@@ -37,78 +42,85 @@ pub(all) struct GeneratedTake {
   provider_ref : String
   model_ref : String
   model_version : String
-  seed : Int
+  seed : Int32
   prompt_digest : String
   content_sha256 : String
   mime_type : String
-  duration_ticks : Int
+  duration_ticks : Int32
   source_asset_ids : Array[String]
   cost : Money
   rights : TakeRights
   qc : TakeQc
   created_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TakeSelection {
   shot_id : String
   take_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Placement {
   placement_id : String
   take_id : String
   role : String
-  start_tick : Int
-  duration_ticks : Int
-  source_in_tick : Int
-  source_start_tick : Int
+  start_tick : Int32
+  duration_ticks : Int32
+  source_in_tick : Int32
+  source_start_tick : Int32
   intent_ref : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TimelineAnnotation {
   annotation_id : String
   kind : String
   range : @plan.TickRange
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReviewComment {
   comment_id : String
   range : @plan.TickRange
   text : String
-  revision_round : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  revision_round : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DeliveryIntent {
   delivery_id : String
   orientation : String
-  width : Int
-  height : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  width : Int32
+  height : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProductionIntent {
   contract : String
   project_id : String
-  expected_production_revision : Int
-  expected_editor_revision : Int
-  ticks_per_second : Int
+  expected_production_revision : Int32
+  expected_editor_revision : Int32
+  ticks_per_second : Int32
   budget_ceiling : Money
-  current_client_revision_rounds : Int
-  max_client_revision_rounds : Int
+  current_client_revision_rounds : Int32
+  max_client_revision_rounds : Int32
   take_selections : Array[TakeSelection]
   placements : Array[Placement]
   track_role_map : Array[TrackRole]
   annotations : Array[TimelineAnnotation]
   review_comments : Array[ReviewComment]
   delivery_intents : Array[DeliveryIntent]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProductionImport {
   contract : String
   snapshot : @domain.EditorProject
@@ -122,44 +134,48 @@ pub(all) struct ProductionImport {
   import_digest : String
   publication_authority : Bool
   provider_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProductionSourceBinding {
   contract : String
   project_id : String
   episode_id : String
-  production_revision : Int
+  production_revision : Int32
   production_digest : String
   g4_evidence_digest : String
   g4_receipt_digest : String
-  g4_snapshot_revision : Int
+  g4_snapshot_revision : Int32
   provenance_ref : String
   binding_digest : String
   publication_authority : Bool
   provider_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// A pack-owned, point-in-time view of the production graph needed by the editor.
 /// The editor does not depend on the production store or its implementation types.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProductionProjectBinding {
   contract : String
   project_id : String
-  revision : Int
+  revision : Int32
   maximum_cost_cny : String
   identities : Array[@domain.ProductionIdentity]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Bytes are supplied explicitly by the host and are verified before registry writes.
+#derive(Debug, Eq)
 pub(all) struct TakePayload {
   take_id : String
   bytes : Bytes
-} derive(Debug, Eq)
+}
 
 ///|
 /// Complete materialized import result; no provider or publication authority is granted.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProductionImportResult {
   contract : String
   base_snapshot : @domain.EditorProject
@@ -174,7 +190,7 @@ pub(all) struct ProductionImportResult {
   import_digest : String
   publication_authority : Bool
   provider_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn[T : ToJson] canonical_digest(value : T) -> String {
@@ -270,7 +286,7 @@ fn default_audio_bus() -> @domain.AudioBus {
     pan: 0.0,
     muted: false,
     solo: false,
-    automation: { gain_db: [], pan: [] },
+    automation: { gain_db: [], pan: [], },
     bus_digest: "builtin:bus-master-v1",
   }
 }
@@ -292,7 +308,7 @@ fn fresh_editor_project(
       order,
       clips: [],
       mix: if kind == "audio" {
-        Some({ volume_db: 0.0, pan: 0.0, muted: false })
+        Some({ volume_db: 0.0, pan: 0.0, muted: false, })
       } else {
         None
       },
@@ -310,13 +326,13 @@ fn fresh_editor_project(
       contract: "mooncast.editor-timeline.v1",
       timeline_id: "timeline:" + project.project_id,
       revision: 0,
-      timebase: { ticks_per_second: intent.ticks_per_second },
+      timebase: { ticks_per_second: intent.ticks_per_second, },
       output: {
         preset: "horizontal-1080p",
         orientation: "horizontal",
         width: 1920,
         height: 1080,
-        fps: { numerator: 24, denominator: 1 },
+        fps: { numerator: 24, denominator: 1, },
         background: "#000000",
       },
       tracks,
@@ -335,8 +351,8 @@ fn fresh_editor_project(
 ///|
 fn validate_review_comment(
   comment : ReviewComment,
-  timeline_duration_ticks : Int,
-  current_round : Int,
+  timeline_duration_ticks : Int32,
+  current_round : Int32,
 ) -> Unit raise {
   guard !comment.comment_id.is_blank() &&
     !comment.text.is_blank() &&
@@ -360,8 +376,8 @@ fn validate_review_comment(
 /// Public validator used by workspace and transport adapters.
 pub fn validate_review_comments(
   comments : Array[ReviewComment],
-  timeline_duration_ticks : Int,
-  current_round : Int,
+  timeline_duration_ticks : Int32,
+  current_round : Int32,
 ) -> Unit raise {
   let ids : Array[String] = []
   for comment in comments {
@@ -376,7 +392,7 @@ pub fn validate_review_comments(
 ///|
 fn validate_annotations(
   items : Array[TimelineAnnotation],
-  timeline_duration_ticks : Int,
+  timeline_duration_ticks : Int32,
 ) -> Unit raise {
   let ids : Array[String] = []
   for item in items {
@@ -580,9 +596,9 @@ pub async fn import_production_materialized(
       placement.intent_ref
     }
     if !intent_refs.any(item => item.intent_ref == intent_reference) {
-      intent_refs.push({ intent_ref: intent_reference })
+      intent_refs.push({ intent_ref: intent_reference, })
     }
-    timeline_end = Int::max(
+    timeline_end = Int32::max(
       timeline_end,
       placement.start_tick + placement.duration_ticks,
     )
@@ -644,7 +660,7 @@ pub async fn import_production_materialized(
     media_refs.push({
       contract: "mooncast.editor-media-ref.v1",
       media_ref_id: media_id,
-      locator: { kind: "pack-relative", uri: record.locator },
+      locator: { kind: "pack-relative", uri: record.locator, },
       metadata: {
         sha256: record.digest[7:].to_owned(),
         mime_type: record.mime,
@@ -740,7 +756,7 @@ pub async fn import_production_materialized(
         contract: "mooncast.editor-edit-command.v1",
         command_id: "mc3a:" + project.project_id + ":" + (index + 1).to_string(),
         expected_revision: session.snapshot.revision,
-        actor: { actor_id, provenance: "mooncast:mc3a" },
+        actor: { actor_id, provenance: "mooncast:mc3a", },
         operation: @domain.Add(
           track_id=role_track(intent.track_role_map, placement.role),
           clip~,
@@ -750,19 +766,19 @@ pub async fn import_production_materialized(
     }
   }
   let immutable = Json::object({
-    "contract": "mooncast.editor-production-import.v1".to_json(),
-    "project_id": project.project_id.to_json(),
-    "production_revision": project.revision.to_json(),
-    "ticks_per_second": intent.ticks_per_second.to_json(),
-    "take_ids": used_ids.to_json(),
-    "take_selections": intent.take_selections.to_json(),
-    "placements": placements.to_json(),
-    "track_role_map": intent.track_role_map.to_json(),
-    "annotations": intent.annotations.to_json(),
-    "review_comments": intent.review_comments.to_json(),
-    "delivery_intents": intent.delivery_intents.to_json(),
-    "publication_authority": false.to_json(),
-    "provider_authority": false.to_json(),
+    "contract": Json("mooncast.editor-production-import.v1"),
+    "project_id": Json(project.project_id),
+    "production_revision": Json(project.revision),
+    "ticks_per_second": Json(intent.ticks_per_second),
+    "take_ids": Json(used_ids),
+    "take_selections": Json(intent.take_selections),
+    "placements": Json(placements),
+    "track_role_map": Json(intent.track_role_map),
+    "annotations": Json(intent.annotations),
+    "review_comments": Json(intent.review_comments),
+    "delivery_intents": Json(intent.delivery_intents),
+    "publication_authority": Json(false),
+    "provider_authority": Json(false),
   })
   {
     contract: "mooncast.editor-production-import.v1",
@@ -800,9 +816,10 @@ pub fn import_production(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ExportSpec {
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   fps : @domain.FrameRate
   container : String
   video_codec : String
@@ -811,23 +828,25 @@ pub(all) struct ExportSpec {
   ai_label_mode : String
   retain_sources : Bool
   cost_ceiling : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProductionExportRequest {
   job_id : String
   request_id : String
-  expected_editor_revision : Int
+  expected_editor_revision : Int32
   quality : String
   range : @plan.TickRange
-  max_attempts : Int
+  max_attempts : Int32
   spec : ExportSpec
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ExportReceipt {
   digest : String
-  size : Int
+  size : Int32
   output_ref : String
   provider_ref : String
   provider_version : String
@@ -835,26 +854,28 @@ pub(all) struct ExportReceipt {
   spec_digest : String
   test_only : Bool
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MasterPromotionRequest {
   job_id : String
-  expected_project_revision : Int
+  expected_project_revision : Int32
   actor : String
   authority_ref : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MasterPromotionReceipt {
   contract : String
   master_id : String
   project_id : String
-  project_revision : Int
-  editor_revision : Int
+  project_revision : Int32
+  editor_revision : Int32
   job_id : String
   digest : String
-  size : Int
+  size : Int32
   video_ref : String
   subtitle_ref : String
   plan_digest : String
@@ -862,14 +883,14 @@ pub(all) struct MasterPromotionReceipt {
   authority_ref : String
   promoted_at : String
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Creates an exact promotion receipt only when the export and authority anchors match.
 pub fn promote_master(
   project_id : String,
-  current_project_revision : Int,
-  editor_revision : Int,
+  current_project_revision : Int32,
+  editor_revision : Int32,
   request : MasterPromotionRequest,
   export_receipt : ExportReceipt,
   master_id : String,

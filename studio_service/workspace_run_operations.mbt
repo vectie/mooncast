@@ -84,8 +84,8 @@ pub async fn StudioService::list_workspace_runs(
   self : StudioService,
   project_id : String,
   state : String,
-  offset : Int,
-  limit : Int,
+  offset : Int32,
+  limit : Int32,
 ) -> WorkspaceRunListProjection {
   guard valid_id(project_id) && offset >= 0 && limit >= 1 && limit <= 200 else {
     raise Invalid(
@@ -98,10 +98,7 @@ pub async fn StudioService::list_workspace_runs(
     let value : @workspace.RunRecord? = load_value(self.store, key)
     if value is Some(run) &&
       run.plan.frozen_graph.project_id == project_id &&
-      (
-        state.is_blank() ||
-        run.state.to_json().stringify() == "\"" + state + "\""
-      ) {
+      (state.is_blank() || Json(run.state).stringify() == "\"" + state + "\"") {
       matching.push(run)
     }
   }

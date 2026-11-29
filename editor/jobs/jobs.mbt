@@ -1,34 +1,38 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JobAttempt {
-  attempt : Int
+  attempt : Int32
   started_at : String
   finished_at : String
   state : String
   error_code : String
   error_message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PreviewRange {
-  start_tick : Int
-  duration_ticks : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  start_tick : Int32
+  duration_ticks : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReviewPreviewSpec {
   contract : String
   requested_range : PreviewRange
   render_duration_seconds : Double
-  width : Int
-  height : Int
-  fps : Int
+  width : Int32
+  height : Int32
+  fps : Int32
   video_codec : String
   audio_codec : String
   profile : String
   autoplay : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct EditorJob {
   contract : String
   job_id : String
@@ -39,15 +43,15 @@ pub(all) struct EditorJob {
   request_digest : String
   output_digest : String
   output_ref : String
-  progress_numerator : Int
-  progress_denominator : Int
-  retry_count : Int
-  maximum_retries : Int
+  progress_numerator : Int32
+  progress_denominator : Int32
+  retry_count : Int32
+  maximum_retries : Int32
   attempts : Array[JobAttempt]
   created_at : String
   updated_at : String
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn EditorJob::queued(
@@ -97,7 +101,7 @@ pub fn EditorJob::start(self : EditorJob, now : String) -> EditorJob raise {
     error_code: "",
     error_message: "",
   })
-  { ..self, state: "running", attempts, updated_at: now }
+  { ..self, state: "running", attempts, updated_at: now, }
 }
 
 ///|
@@ -110,7 +114,7 @@ pub fn EditorJob::succeed(
   guard self.state == "running" else { fail("only a running job can succeed") }
   let attempts = self.attempts.copy()
   let index = attempts.length() - 1
-  attempts[index] = { ..attempts[index], state: "succeeded", finished_at: now }
+  attempts[index] = { ..attempts[index], state: "succeeded", finished_at: now, }
   {
     ..self,
     state: "succeeded",
@@ -139,7 +143,7 @@ pub fn EditorJob::fail(
     error_code: code,
     error_message: message,
   }
-  { ..self, state: "failed", attempts, updated_at: now }
+  { ..self, state: "failed", attempts, updated_at: now, }
 }
 
 ///|
@@ -163,14 +167,14 @@ pub fn EditorJob::cancel(self : EditorJob, now : String) -> EditorJob raise {
   guard self.state == "queued" || self.state == "running" else {
     fail("terminal job cannot be cancelled")
   }
-  { ..self, state: "cancelled", updated_at: now }
+  { ..self, state: "cancelled", updated_at: now, }
 }
 
 ///|
 pub fn EditorJob::progress(
   self : EditorJob,
-  numerator : Int,
-  denominator : Int,
+  numerator : Int32,
+  denominator : Int32,
   now : String,
 ) -> EditorJob raise {
   guard self.state == "running" &&
@@ -213,7 +217,7 @@ pub fn recover_after_restart(job : EditorJob, now : String) -> EditorJob {
       updated_at: now,
     }
   } else {
-    { ..job, state: "failed", attempts, updated_at: now }
+    { ..job, state: "failed", attempts, updated_at: now, }
   }
 }
 

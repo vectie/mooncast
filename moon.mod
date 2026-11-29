@@ -3,9 +3,9 @@ name = "vectie/mooncast"
 version = "0.2.3"
 
 import {
-  "moonbitlang/async@0.19.4",
-  "moonbitlang/x@0.4.50",
-  "vectie/moonlib@0.1.19",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/x@0.5.9",
+  "vectie/moonlib@0.1.24",
 }
 
 readme = "README.mbt.md"

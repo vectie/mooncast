@@ -1,26 +1,33 @@
 ///|
+// These private diagnostic/equality implementations are also used by whitebox fixtures.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv struct DeliveryCoverSelection {
   cover_id : String
   source_variant : String
-  timestamp_ms : Int
+  timestamp_ms : Int32
   format : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug, ToJson, FromJson)
 priv struct DeliveryCoverDraft {
-  key : Int
+  key : Int32
   selected : Bool
   cover_id : String
   source_variant : String
   timestamp : String
   format : String
-} derive(Eq, Debug, ToJson, FromJson)
+}
 
 ///|
+// These private diagnostic/equality implementations are also used by whitebox fixtures.
+#warnings("-unused_value")
+#derive(Eq, Debug, ToJson, FromJson)
 priv struct DeliveryCoverDraftSet {
   master_sha256 : String
   covers : Array[DeliveryCoverDraft]
-} derive(Eq, Debug, ToJson, FromJson)
+}
 
 ///|
 fn delivery_cover_drafts(model : Model) -> DeliveryCoverDraftSet {

@@ -1,44 +1,50 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AnalyzerRunRequest {
-  expected_task_version : Int
+  expected_task_version : Int32
   expected_task_digest : String
   actor : String
   human_confirmed : Bool
   network_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct ProbeStream {
   codec_type : String
   codec_name : String?
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct ProbeFormat {
   duration : String?
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct ProbeDocument {
   streams : Array[ProbeStream]
   format : ProbeFormat
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct SemanticResult {
   contract : String
   score : Double
   threshold : Double
   status : String
   note : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug)
 pub suberror AnalyzerApplicationError {
   AnalyzerInvalid(String)
   AnalyzerConflict(String)
   AnalyzerSourceInvalid(String)
-} derive(Debug)
+}
 
 ///|
 pub struct AnalyzerService {
@@ -71,12 +77,16 @@ fn digest(value : String) -> String {
 }
 
 ///|
-fn task_key(project_id : String, version : Int) -> String {
+fn task_key(project_id : String, version : Int32) -> String {
   "qc-analyzer-task-" + project_id + "-v" + version.to_string() + ".json"
 }
 
 ///|
-fn receipt_key(project_id : String, analyzer : String, version : Int) -> String {
+fn receipt_key(
+  project_id : String,
+  analyzer : String,
+  version : Int32,
+) -> String {
   "qc-analyzer-receipt-" +
   project_id +
   "-" +
@@ -492,7 +502,7 @@ pub async fn AnalyzerService::run(
   )
   let finding_core : @qc_domain.AnalyzerFinding = {
     contract: "mooncast.qc-analyzer-finding.v1",
-    finding: { id: task.reference.id + "-finding", version: 1, digest: "" },
+    finding: { id: task.reference.id + "-finding", version: 1, digest: "", },
     task: task.reference,
     shot_id: task.shot_id,
     attempt_digest: task.attempt_digest,
@@ -510,12 +520,12 @@ pub async fn AnalyzerService::run(
     ..finding_core,
     finding: {
       ..finding_core.finding,
-      digest: digest(finding_core.to_json().stringify()),
+      digest: digest(Json(finding_core).stringify()),
     },
   }
   let receipt_core : @qc_domain.AnalyzerReceipt = {
     contract: "mooncast.qc-analyzer-receipt.v1",
-    receipt: { id: task.reference.id + "-receipt", version: 1, digest: "" },
+    receipt: { id: task.reference.id + "-receipt", version: 1, digest: "", },
     task: task.reference,
     provider_job_id,
     source_artifact_digest: task.source_artifact_digest,
@@ -533,10 +543,10 @@ pub async fn AnalyzerService::run(
     ..receipt_core,
     receipt: {
       ..receipt_core.receipt,
-      digest: digest(receipt_core.to_json().stringify()),
+      digest: digest(Json(receipt_core).stringify()),
     },
   }
-  ignore(self.store.put_json(key, receipt.to_json()))
+  ignore(self.store.put_json(key, Json(receipt)))
   receipt
 }
 

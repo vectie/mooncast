@@ -6,9 +6,7 @@ fn digest_text(value : String) -> String {
 ///|
 pub fn plan_digest(plan : AnimaticPlan) -> String {
   digest_text(
-    { ..plan, reference: { ..plan.reference, digest: "" } }
-    .to_json()
-    .stringify(),
+    Json({ ..plan, reference: { ..plan.reference, digest: "", }, }).stringify(),
   )
 }
 
@@ -98,7 +96,7 @@ pub fn plan_errors(
 
 ///|
 pub fn approval_digest(value : RenderedAnimaticApproval) -> String {
-  digest_text({ ..value, approval_digest: "" }.to_json().stringify())
+  digest_text(Json({ ..value, approval_digest: "", }).stringify())
 }
 
 ///|

@@ -1,76 +1,83 @@
 ///|
 /// Source timecodes are relative to the explicit first-frame timecode of the media.
 /// The template contributes production identity, intent and artifact lineage only.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReelBinding {
   reel : String
   media_ref_id : String
   template_clip_id : String
   source_start_timecode : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReelMap {
   contract : String
-  fps : Int
+  fps : Int32
   record_start_timecode : String
   draft_timeline_id : String
   bindings : Array[ReelBinding]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Half-open frame intervals; no floating point, inclusive out point or retiming.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Cut {
-  event_number : Int
+  event_number : Int32
   reel : String
-  source_in_frame : Int
-  source_out_frame : Int
-  record_in_frame : Int
-  record_out_frame : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  source_in_frame : Int32
+  source_out_frame : Int32
+  record_in_frame : Int32
+  record_out_frame : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct EditList {
   title : String
-  fps : Int
+  fps : Int32
   cuts : Array[Cut]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CutPreview {
-  event_number : Int
+  event_number : Int32
   reel : String
   media_ref_id : String
   clip_id : String
-  source_in_frame : Int
-  source_out_frame : Int
-  start_frame : Int
-  end_frame : Int
-  gap_before_frames : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  source_in_frame : Int32
+  source_out_frame : Int32
+  start_frame : Int32
+  end_frame : Int32
+  gap_before_frames : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DraftPreview {
   contract : String
   title : String
   source_project_id : String
-  source_revision : Int
+  source_revision : Int32
   source_timeline_id : String
-  fps : Int
+  fps : Int32
   record_start_timecode : String
-  ticks_per_second : Int
-  duration_frames : Int
-  gap_frames : Int
+  ticks_per_second : Int32
+  duration_frames : Int32
+  gap_frames : Int32
   cuts : Array[CutPreview]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct ImportedCut {
   project : @domain.EditorProject
   preview : DraftPreview
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
-fn checked_int(value : Int64) -> Int raise {
+fn checked_int(value : Int64) -> Int32 raise {
   guard value >= 0L && value <= 2147483647L else {
     fail("time exceeds the native timeline's nonnegative 32-bit tick range")
   }
@@ -78,7 +85,7 @@ fn checked_int(value : Int64) -> Int raise {
 }
 
 ///|
-fn valid_fps(fps : Int) -> Unit raise {
+fn valid_fps(fps : Int32) -> Unit raise {
   guard fps >= 1 && fps <= 60 else {
     fail(
       "fps must be an explicit integer between 1 and 60; fractional/drop-frame rates are unsupported",
@@ -91,7 +98,7 @@ fn valid_reel(reel : String) -> Bool {
   !reel.is_empty() &&
   reel.length() <= 8 &&
   reel != "BL" &&
-  reel.iter().all(c => c is ('A'..='Z' | '0'..='9' | '_'))
+  reel.iter().all(c => c is ('A'..<='Z' | '0'..<='9' | '_'))
 }
 
 ///|

@@ -1,7 +1,8 @@
 ///|
+#derive(FromJson)
 struct PostprocessTaskRequest {
   task : @postprocess.PostprocessTask
-} derive(FromJson)
+}
 
 ///|
 async fn StudioService::record_postprocess_task(
@@ -20,13 +21,13 @@ async fn StudioService::record_postprocess_task(
     ..input.task,
     project_id,
     project_revision: canonical.snapshot.revision,
-    reference: { ..input.task.reference, digest: "" },
+    reference: { ..input.task.reference, digest: "", },
     provider_execution_authority: false,
     publication_authority: false,
   }
   let exact = {
     ..base,
-    reference: { ..base.reference, digest: @postprocess.task_digest(base) },
+    reference: { ..base.reference, digest: @postprocess.task_digest(base), },
   }
   self.postprocess.record_task(exact, canonical.snapshot.graph)
 }
@@ -93,7 +94,7 @@ async fn StudioService::bind_postprocess_output(
         output.rights_refs,
         input.bound_at,
       )
-      { ..input, editor_media_digest: Some(media.digest) }
+      { ..input, editor_media_digest: Some(media.digest), }
     }
     _ => input
   }

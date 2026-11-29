@@ -1,39 +1,43 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ResolvedMedia {
   digest : String
   path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RenderInvocation {
   contract : String
   executable : String
   arguments : Array[String]
   plan_digest : String
   output_path : String
-  timeout_ms : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  timeout_ms : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RenderReceipt {
   contract : String
   plan_digest : String
   output_path : String
-  exit_code : Int
+  exit_code : Int32
   stderr_tail : String
   timed_out : Bool
   output_truncated : Bool
   succeeded : Bool
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RenderEncoding {
   container : String
   video_codec : String
   audio_codec : String
   pixel_format : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn delivery_encoding(
@@ -75,7 +79,7 @@ fn ff_filter_path(value : String) -> String {
 }
 
 ///|
-fn seconds(tick : Int, ticks_per_second : Int) -> String {
+fn seconds(tick : Int32, ticks_per_second : Int32) -> String {
   (tick.to_double() / ticks_per_second.to_double()).to_string()
 }
 
@@ -110,8 +114,8 @@ fn blend_mode(clip : @plan.FrozenClip) -> String {
 ///|
 fn curve_expression(
   points : Array[@domain.KeyframePoint],
-  clip_start : Int,
-  ticks : Int,
+  clip_start : Int32,
+  ticks : Int32,
   fallback : Double,
 ) -> String {
   if points.is_empty() {
@@ -158,7 +162,7 @@ fn curve_expression(
 ///|
 fn automation_expression(
   points : Array[@domain.AutomationPoint],
-  ticks : Int,
+  ticks : Int32,
   fallback : Double,
 ) -> String {
   let converted = points.map(point => @domain.KeyframePoint::{
@@ -173,7 +177,7 @@ fn automation_expression(
 fn bus_expression(
   bus_id : String?,
   buses : Array[@domain.AudioBus],
-  ticks : Int,
+  ticks : Int32,
 ) -> String {
   guard bus_id is Some(id) else { return "0" }
   let any_solo = buses.any(bus => bus.solo)
@@ -190,12 +194,12 @@ fn bus_expression(
 
 ///|
 fn visual_filter(
-  index : Int,
+  index : Int32,
   clip : @plan.FrozenClip,
   transitions : Array[@plan.FrozenTransition],
-  ticks : Int,
-  width : Int,
-  height : Int,
+  ticks : Int32,
+  width : Int32,
+  height : Int32,
 ) -> String raise {
   let start = seconds(clip.source_in_tick, ticks)
   let offset = seconds(clip.start_tick, ticks)
@@ -382,11 +386,11 @@ fn visual_filter(
 
 ///|
 fn audio_filter(
-  index : Int,
+  index : Int32,
   clip : @plan.FrozenClip,
   mix : @domain.TrackMix?,
   buses : Array[@domain.AudioBus],
-  ticks : Int,
+  ticks : Int32,
 ) -> String {
   let start = seconds(clip.source_in_tick, ticks)
   let duration = seconds(clip.duration_ticks, ticks)
@@ -478,13 +482,13 @@ pub fn compile_with_encoding(
           binding.parser_version == "mooncast-audacity-label-parser@1.0.0"
         ) {
         let visible = binding.cues.any(cue => {
-          let source_start = Int::max(cue.start_tick, clip.source_in_tick)
-          let source_end = Int::min(cue.end_tick, clip.source_out_tick)
-          let start = Int::max(
+          let source_start = Int32::max(cue.start_tick, clip.source_in_tick)
+          let source_end = Int32::min(cue.end_tick, clip.source_out_tick)
+          let start = Int32::max(
             render_plan.range.start_tick,
             clip.start_tick + source_start - clip.source_in_tick,
           )
-          let end = Int::min(
+          let end = Int32::min(
             render_plan.range.start_tick + render_plan.range.duration_ticks,
             clip.start_tick + source_end - clip.source_in_tick,
           )
@@ -513,7 +517,7 @@ pub fn compile_with_encoding(
   let visual_modes : Array[String] = []
   let audio_labels : Array[String] = []
   let subtitle_paths : Array[String] = []
-  let subtitle_inputs : Array[Int] = []
+  let subtitle_inputs : Array[Int32] = []
   for index, clip in clips {
     let subtitle = clip.local_media is Some(binding) &&
       binding.role == "subtitle"

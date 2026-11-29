@@ -1,7 +1,8 @@
 ///|
+#derive(Debug)
 suberror IntakeFixtureInterruption {
   IntakeFixtureInterruption(String)
-} derive(Debug)
+}
 
 ///|
 async fn intake_fixture_request(
@@ -157,7 +158,7 @@ async test "quote intake preserves partial edits and retains original seed depen
     restarted.store,
     project_experience_key(before.project_id),
   ).unwrap()
-  assert_eq(actual.to_json(), metadata.to_json())
+  assert_eq(Json(actual), Json(metadata))
   assert_eq(after.snapshot.creative_decisions.length(), 0)
 }
 
@@ -247,7 +248,7 @@ async test "quote intake HTTP resumes a plan-only interruption and repairs canon
     path: "/api/commercial-intake/quotes/" + quote.quote_id + "/conversion",
     query: None,
     headers: Map([]),
-    body: @utf8.encode(request.to_json().stringify()),
+    body: @utf8.encode(Json(request).stringify()),
   })
   assert_true(response.status >= 400)
   let partial = service.get_project(quote.project.project_id)
@@ -260,7 +261,7 @@ async test "quote intake HTTP resumes a plan-only interruption and repairs canon
     path: "/api/commercial-intake/quotes/" + quote.quote_id + "/conversion",
     query: None,
     headers: Map([]),
-    body: @utf8.encode(request.to_json().stringify()),
+    body: @utf8.encode(Json(request).stringify()),
   })
   assert_eq(resumed.status, 201)
   let project = restarted.get_project(quote.project.project_id)
@@ -374,7 +375,7 @@ async test "quote intake legacy completed or partial project is never inferred a
   ignore(
     service.store.put_json(
       project_key(existing.project_id),
-      omit_null_fields(partial.to_json()),
+      omit_null_fields(Json(partial)),
     ),
   )
   let result = StudioService::new(root).convert_commercial_quote(
@@ -400,7 +401,7 @@ async test "quote intake resumes original conversion when capacity no longer mat
   ignore(
     store.put_json(
       "commercial-snapshot.json",
-      { ..commerce, capacity_boards: [], }.to_json(),
+      Json({ ..commerce, capacity_boards: [], }),
     ),
   )
   try
@@ -456,11 +457,11 @@ async test "quote intake plan-only retry uses historical quote and capacity afte
   ignore(
     store.put_json(
       "commercial-snapshot.json",
-      {
+      Json({
         ..snapshot,
         quotes: [..snapshot.quotes, newer],
         capacity_boards: [..snapshot.capacity_boards, new_board],
-      }.to_json(),
+      }),
     ),
   )
   let restarted = StudioService::new(root)

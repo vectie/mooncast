@@ -75,7 +75,7 @@ test "rolling cut emits paired trims independent of selection order" {
     40,
   ).unwrap()
   assert_eq(plan.boundary_tick, 2040)
-  @json.inspect(plan.payload, content={
+  json_inspect(plan.payload, content={
     "trims": [
       {
         "clip_id": "a",
@@ -107,7 +107,7 @@ test "rolling cut emits paired trims independent of selection order" {
 ///|
 test "rolling cut rejects missing handles invalid selections gaps and destructive bounds" {
   let timeline = roll_fixture()
-  let durations : Map[String, Int] = { "media.a": 5000, "media.b": 5000 }
+  let durations : Map[String, Int32] = { "media.a": 5000, "media.b": 5000 }
   for
     ids in [
       [],
@@ -138,7 +138,7 @@ test "rolling cut rejects missing handles invalid selections gaps and destructiv
 test "rolling cut blocks transitions animated clips retiming and cross-track selection" {
   let timeline = roll_fixture()
   let track = timeline.tracks[0]
-  let durations : Map[String, Int] = { "media.a": 5000, "media.b": 5000 }
+  let durations : Map[String, Int32] = { "media.a": 5000, "media.b": 5000 }
   for
     left in [
       { ..track.clips[0], duration_ticks: 1999, },

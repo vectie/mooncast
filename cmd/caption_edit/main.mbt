@@ -13,7 +13,7 @@ fn mime(path : String) -> String {
 }
 
 ///|
-async fn read_local(path : String, limit : Int) -> Bytes {
+async fn read_local(path : String, limit : Int32) -> Bytes {
   guard !path.contains("://") && @fs.exists(path) && @fs.kind(path) is Regular else {
     fail("expected an existing local file: " + path)
   }
@@ -39,7 +39,7 @@ async fn save(draft : @captions.CaptionDraft, path : String) -> Unit {
   unused(path)
   @fs.write_file(
     path,
-    @utf8.encode(draft.to_json().stringify(indent=2) + "\n"),
+    @utf8.encode(Json(draft).stringify(indent=2) + "\n"),
     create_mode=CreateNew,
   )
   println("Created " + path + " (" + draft.cues.length().to_string() + " cues)")

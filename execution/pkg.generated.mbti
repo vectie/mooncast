@@ -34,20 +34,21 @@ pub fn routed_state(Array[ProviderExecutionJob]) -> String
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryBuild {
   contract : String
   build_id : String
   build_digest : String
   project_id : String
-  project_revision : Int
+  project_revision : Int32
   master_sha256 : String
-  delivery_version : Int
+  delivery_version : Int32
   delivery_digest : String
   profile : DeliveryBuildProfile
   state : String
-  revision : Int
-  attempt_count : Int
-  recovery_count : Int
+  revision : Int32
+  attempt_count : Int32
+  recovery_count : Int32
   artifacts : Array[DeliveryBuildArtifact]
   archive : DeliveryBuildArtifact?
   economics_receipt_digest : String?
@@ -56,8 +57,9 @@ pub(all) struct DeliveryBuild {
   updated_at : String
   publication_authority : Bool
   record_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryBuildAcceptance {
   contract : String
   build_digest : String
@@ -66,25 +68,27 @@ pub(all) struct DeliveryBuildAcceptance {
   actor : String
   actor_role : String
   note : String
-  project_revision : Int
+  project_revision : Int32
   decided_at : String
   receipt_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryBuildArtifact {
   artifact_id : String
   kind : String
   filename : String
   media_type : String
-  bytes : Int
+  bytes : Int32
   digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryBuildCommand {
   contract : String
   command_id : String
   action : String
-  expected_revision : Int
+  expected_revision : Int32
   recorded_at : String
   evidence_digest : String
   build : DeliveryBuild
@@ -92,8 +96,9 @@ pub(all) struct DeliveryBuildCommand {
   archive : DeliveryBuildArtifact?
   economics_receipt_digest : String?
   error_code : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryBuildEvent {
   contract : String
   event_id : String
@@ -104,18 +109,20 @@ pub(all) struct DeliveryBuildEvent {
   archive : DeliveryBuildArtifact?
   economics_receipt_digest : String?
   error_code : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryBuildProfile {
   contract : String
-  profile_version : Int
+  profile_version : Int32
   profile_digest : String
   outputs : Array[DeliveryOutputSpec]
   include_provenance_manifest : Bool
   include_rights_ledger : Bool
   include_acceptance_receipt : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryBuildResult {
   contract : String
   command_id : String
@@ -125,15 +132,16 @@ pub(all) struct DeliveryBuildResult {
   events : Array[DeliveryBuildEvent]
   external_effect_performed : Bool
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryOutputSpec {
   output_id : String
   kind : String
   container : String
   codec : String
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   subtitle_mode : String
   metadata_digest : String
   source_output_id : String?
@@ -142,8 +150,9 @@ pub(all) struct DeliveryOutputSpec {
   in_seconds : Double?
   out_seconds : Double?
   timestamp_seconds : Double?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProviderAttemptPhase {
   attempt_id : String
   phase : String
@@ -155,16 +164,18 @@ pub(all) struct ProviderAttemptPhase {
   phase_digest : String
   usage_cost_receipt_digest : String?
   attachment_receipt_digest : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProviderExecutionAuthority {
   actor_id : String
   authority_receipt_digest : String
   network_authority : Bool
   publication_authority : Bool
   external_effect_performed_by_reducer : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProviderExecutionCommand {
   contract : String
   command_id : String
@@ -172,14 +183,15 @@ pub(all) struct ProviderExecutionCommand {
   actor_id : String
   recorded_at : String
   evidence_digest : String
-  expected_revision : Int
+  expected_revision : Int32
   job : ProviderExecutionJob
   attempt : ProviderAttemptPhase?
   artifacts : Array[ProviderResultArtifact]
   cost_cny : Double?
   project_ingest_digest : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProviderExecutionEvent {
   contract : String
   event_id : String
@@ -190,20 +202,21 @@ pub(all) struct ProviderExecutionEvent {
   artifacts : Array[ProviderResultArtifact]
   cost_cny : Double?
   project_ingest_digest : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProviderExecutionJob {
   contract : String
   job_id : String
   state : String
-  revision : Int
+  revision : Int32
   plan : ProviderRequestPlan
   plan_digest : String
   config_digest : String
   binding_digest : String
   authority : ProviderExecutionAuthority
-  attempt_count : Int
-  max_attempts : Int
+  attempt_count : Int32
+  max_attempts : Int32
   attempt_history : Array[ProviderAttemptPhase]
   artifacts : Array[ProviderResultArtifact]
   spent_cny : Double
@@ -211,8 +224,9 @@ pub(all) struct ProviderExecutionJob {
   last_error_message : String?
   project_ingest_digest : String?
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProviderExecutionResult {
   contract : String
   command_id : String
@@ -222,8 +236,9 @@ pub(all) struct ProviderExecutionResult {
   events : Array[ProviderExecutionEvent]
   external_effect_performed : Bool
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProviderRequestPlan {
   contract : String
   request_id : String
@@ -233,24 +248,26 @@ pub(all) struct ProviderRequestPlan {
   endpoint : String
   request_method : String
   model : String
-  timeout_seconds : Int
-  max_attempts : Int
+  timeout_seconds : Int32
+  max_attempts : Int32
   cost_ceiling_cny : Double
   secret_refs : Array[String]
   input_digest : String
   plan_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProviderResultArtifact {
   artifact_id : String
   kind : String
   artifact_digest : String
   media_type : String
-  bytes : Int
+  bytes : Int32
   rights_refs : Array[String]
   provider_receipt_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PublicationAuthorityRequest {
   contract : String
   project_id : String
@@ -261,43 +278,45 @@ pub(all) struct PublicationAuthorityRequest {
   authorized_at : String
   external_effect_performed : Bool
   publication_performed : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoutedExecution {
   contract : String
   execution_id : String
   project_id : String
-  project_revision_anchor : Int
+  project_revision_anchor : Int32
   routing_plan : @project.VersionRef
   binding_digest : String
   aggregate_cost_ceiling_cny : Double
   currency : String
   actor_id : String
   state : String
-  revision : Int
+  revision : Int32
   shots : Array[ShotJobBinding]
   created_at : String
   updated_at : String
   publication_authority : Bool
   record_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoutedPlanResult {
   ok : Bool
   error_code : String?
   execution : RoutedExecution?
   external_effect_performed : Bool
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ShotJobBinding {
   shot_id : String
   route_id : String
   job_id : String
   cost_ceiling_cny : Double
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 
 // Traits
-

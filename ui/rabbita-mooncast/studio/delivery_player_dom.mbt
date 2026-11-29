@@ -44,7 +44,7 @@ extern "js" fn delivery_player_dom_watch(
 ///|
 extern "js" fn delivery_player_dom_seek(
   id : String,
-  target_ms : Int,
+  target_ms : Int32,
   notify : (String, Double, Double) -> Unit,
 ) -> Unit =
   #| (id, targetMs, notify) => {

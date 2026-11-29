@@ -49,7 +49,7 @@ async fn replace_captions(args : Array[String]) -> Unit {
   save_captions(folder, draft)
   write_new(
     folder + "/previous-captions.json",
-    previous.to_json().stringify(indent=2) + "\n",
+    Json(previous).stringify(indent=2) + "\n",
   )
   let output = folder + "/media" + plan.media.suffix
   let command = @render.compile_caption_replacement(

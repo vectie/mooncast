@@ -119,9 +119,14 @@ test "reject chapter rounding and excessive draft duration" {
     duration_ticks: 144,
     markers: [{ marker_id: "a", start_tick: 1, title: "Unrepresentable", }],
   }
-  assert_true((try? @chapter_media.validate_draft(frame)) is Err(_))
   assert_true(
-    (try? @chapter_media.validate_draft({ ..draft(), duration_ticks: 7200001, }))
+    (Ok(@chapter_media.validate_draft(frame)) catch { error => Err(error) })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@chapter_media.validate_draft({ ..draft(), duration_ticks: 7200001, })) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -135,19 +140,28 @@ test "media mismatch and unsupported source streams fail before embedding" {
     "duration": "7",
     "start_time": "0",
   }
-  assert_true((try? @chapter_media.prepare(draft(), input)) is Err(_))
+  assert_true(
+    (Ok(@chapter_media.prepare(draft(), input)) catch { error => Err(error) })
+    is Err(_),
+  )
   fields["format"] = {
     "format_name": "matroska,webm",
     "duration": "6",
     "start_time": "0.2",
   }
-  assert_true((try? @chapter_media.prepare(draft(), input)) is Err(_))
+  assert_true(
+    (Ok(@chapter_media.prepare(draft(), input)) catch { error => Err(error) })
+    is Err(_),
+  )
   fields["format"] = {
     "format_name": "hls",
     "duration": "6",
     "start_time": "0",
   }
-  assert_true((try? @chapter_media.prepare(draft(), input)) is Err(_))
+  assert_true(
+    (Ok(@chapter_media.prepare(draft(), input)) catch { error => Err(error) })
+    is Err(_),
+  )
   fields["format"] = {
     "format_name": "matroska,webm",
     "duration": "6",
@@ -155,7 +169,10 @@ test "media mismatch and unsupported source streams fail before embedding" {
   }
   guard fields["streams"] is Array(streams) else { fail("array") }
   streams.push({ "index": 4, "codec_type": "attachment", "codec_name": "ttf" })
-  assert_true((try? @chapter_media.prepare(draft(), input)) is Err(_))
+  assert_true(
+    (Ok(@chapter_media.prepare(draft(), input)) catch { error => Err(error) })
+    is Err(_),
+  )
 }
 
 ///|
@@ -179,12 +196,20 @@ test "known MP4 chapter data is replaced while arbitrary data is refused" {
     "codec_name": "bin_data",
     "codec_tag_string": "gps ",
   })
-  assert_true((try? @chapter_media.prepare(draft(), input)) is Err(_))
+  assert_true(
+    (Ok(@chapter_media.prepare(draft(), input)) catch { error => Err(error) })
+    is Err(_),
+  )
 }
 
 ///|
 test "extraction rejects empty chapters gaps missing titles and partial coverage" {
-  assert_true((try? @chapter_media.extract(draft(), probe([]))) is Err(_))
+  assert_true(
+    (Ok(@chapter_media.extract(draft(), probe([]))) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
   let cases : Array[Array[Json]] = [
     [{ "time_base": "1/1000", "start": 0, "end": 6000, "tags": {} }],
     [
@@ -212,7 +237,10 @@ test "extraction rejects empty chapters gaps missing titles and partial coverage
   ]
   for entries in cases {
     assert_true(
-      (try? @chapter_media.extract(draft(), probe(entries))) is Err(_),
+      (Ok(@chapter_media.extract(draft(), probe(entries))) catch {
+        error => Err(error)
+      })
+      is Err(_),
     )
   }
 }
@@ -226,7 +254,10 @@ test "post remux verification catches dropped streams and chapter title changes"
   }
   ignore(streams.pop())
   assert_true(
-    (try? @chapter_media.verify_output(source, draft(), output)) is Err(_),
+    (Ok(@chapter_media.verify_output(source, draft(), output)) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   let wrong = chapters()
   wrong[1] = {
@@ -236,6 +267,9 @@ test "post remux verification catches dropped streams and chapter title changes"
     "tags": { "title": "wrong" },
   }
   assert_true(
-    (try? @chapter_media.verify_output(source, draft(), probe(wrong))) is Err(_),
+    (Ok(@chapter_media.verify_output(source, draft(), probe(wrong))) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
 }

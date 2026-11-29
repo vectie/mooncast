@@ -12,7 +12,7 @@ fn mime(path : String) -> String {
 }
 
 ///|
-async fn local_file(path : String, limit : Int) -> Bytes {
+async fn local_file(path : String, limit : Int32) -> Bytes {
   guard !path.contains("://") && @fs.exists(path) && @fs.kind(path) is Regular else {
     fail("expected an existing local file: " + path)
   }
@@ -151,8 +151,8 @@ async fn main {
     "transcript_sha256": @crypto.bytes_to_hex_string(@crypto.sha256(transcript)),
     "parser_version": parsed.parser_version,
     "selection": args[4],
-    "reel": reel.to_json(),
-    "render_receipt": receipt.to_json(),
+    "reel": Json(reel),
+    "render_receipt": Json(receipt),
     "output_probe": output_probe,
     "publication_authority": false,
   }

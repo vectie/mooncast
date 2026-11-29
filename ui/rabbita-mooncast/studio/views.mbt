@@ -2914,7 +2914,7 @@ fn render_delivery_governance(
                           match fields.get("final_deliverable_ref") {
                             Some(Object(reference)) =>
                               reference.get("record_id") ==
-                              Some(candidate.record.record_id.to_json())
+                              Some(Json(candidate.record.record_id))
                             _ => false
                           }
                         _ => false

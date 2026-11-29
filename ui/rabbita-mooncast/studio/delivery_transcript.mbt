@@ -1,11 +1,12 @@
 ///|
+#derive(Debug, Eq)
 struct DeliveryCue {
-  index : Int
-  start_ms : Int
-  end_ms : Int
+  index : Int32
+  start_ms : Int32
+  end_ms : Int32
   timestamp : String
   text : String
-} derive(Debug, Eq)
+}
 
 ///|
 struct DeliveryTranscript {
@@ -32,7 +33,7 @@ fn empty_delivery_transcript() -> DeliveryTranscript {
 }
 
 ///|
-fn delivery_srt_number(text : StringView) -> Int? {
+fn delivery_srt_number(text : StringView) -> Int32? {
   guard !text.is_empty() && text.length() <= 8 else { return None }
   let mut value = 0
   for ch in text {
@@ -43,7 +44,7 @@ fn delivery_srt_number(text : StringView) -> Int? {
 }
 
 ///|
-fn delivery_srt_timestamp(text : String) -> Int? {
+fn delivery_srt_timestamp(text : String) -> Int32? {
   guard text.length() == 12 &&
     text[2] == ':' &&
     text[5] == ':' &&
@@ -147,7 +148,7 @@ fn delivery_matching_cues(
 }
 
 ///|
-fn delivery_player_id(generation : Int) -> String {
+fn delivery_player_id(generation : Int32) -> String {
   "completed-delivery-player-" + generation.to_string()
 }
 
@@ -168,7 +169,7 @@ fn invalidate_delivery_media(model : Model) -> Model {
 ///|
 fn receive_delivery_player_event(
   model : Model,
-  generation : Int,
+  generation : Int32,
   kind : String,
   seconds : Double,
   duration : Double,
@@ -230,9 +231,9 @@ fn receive_delivery_player_event(
 ///|
 fn delivery_cue_seek_target(
   model : Model,
-  generation : Int,
-  index : Int,
-) -> Int? {
+  generation : Int32,
+  index : Int32,
+) -> Int32? {
   guard generation == model.delivery_media_generation &&
     model.tab == Delivery &&
     selected_delivery_video(model) is Some(_) &&
@@ -249,8 +250,8 @@ fn delivery_cue_seek_target(
 fn delivery_cue_seek_command(
   emit : @rabbita.Emit[Msg],
   model : Model,
-  generation : Int,
-  index : Int,
+  generation : Int32,
+  index : Int32,
 ) -> @rabbita.Cmd {
   guard delivery_cue_seek_target(model, generation, index) is Some(target) else {
     return @rabbita.none
@@ -273,7 +274,7 @@ fn delivery_cue_seek_command(
 
 ///|
 priv suberror DeliveryPlayerSubscription {
-  WatchDeliveryPlayer(Int, @rabbita.Emit[Msg])
+  WatchDeliveryPlayer(Int32, @rabbita.Emit[Msg])
 }
 
 ///|

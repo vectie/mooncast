@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct FrozenExportSpec {
   contract : String
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   fps : @domain.FrameRate
   container : String
   video_codec : String
@@ -12,38 +13,41 @@ pub(all) struct FrozenExportSpec {
   retain_sources : Bool
   project_id : String
   timeline_id : String
-  project_revision : Int
-  timeline_revision : Int
+  project_revision : Int32
+  timeline_revision : Int32
   cost_ceiling : String
   estimated_cost : String
   estimate_method : String
   test_only : Bool
   publication_authority : Bool
   spec_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ExportRequestProjection {
   request_id : String
   project_id : String
   timeline_id : String
-  project_revision : Int
-  timeline_revision : Int
+  project_revision : Int32
+  timeline_revision : Int32
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ExportJobProjection {
   job_id : String
   request_id : String
   state : String
   project_id : String
   timeline_id : String
-  project_revision : Int
-  timeline_revision : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  project_revision : Int32
+  timeline_revision : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ExportResultProjection {
   job_id : String
   state : String
@@ -51,17 +55,18 @@ pub(all) struct ExportResultProjection {
   publication_authority : Bool
   project_id : String
   timeline_id : String
-  project_revision : Int
-  timeline_revision : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  project_revision : Int32
+  timeline_revision : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ExportEnvelope {
   contract : String
   request : ExportRequestProjection
   job : ExportJobProjection
   result : ExportResultProjection
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn digest_json(value : Json) -> String {
@@ -130,7 +135,7 @@ pub fn freeze_spec(
     publication_authority: false,
     spec_digest: "",
   }
-  { ..provisional, spec_digest: digest_json(provisional.to_json()) }
+  { ..provisional, spec_digest: digest_json(Json(provisional)), }
 }
 
 ///|
@@ -140,7 +145,7 @@ pub fn create_or_resume(
   request_id : String,
   render_plan : @plan.RenderPlan,
   spec : FrozenExportSpec,
-  maximum_attempts : Int,
+  maximum_attempts : Int32,
   now : String,
 ) -> @jobs.EditorJob raise {
   guard request_id != "" else { fail("export request identity is required") }
@@ -169,7 +174,7 @@ pub fn create_or_resume(
         spec.spec_digest,
         now,
       )
-      { ..job, maximum_retries: Int::max(0, maximum_attempts - 1) }
+      { ..job, maximum_retries: Int32::max(0, maximum_attempts - 1), }
     }
   }
 }
@@ -213,5 +218,10 @@ pub fn envelope(
     project_revision: render_plan.project_revision,
     timeline_revision: render_plan.timeline_revision,
   }
-  { contract: "mooncast.editor-export.v1", request, job: projected_job, result }
+  {
+    contract: "mooncast.editor-export.v1",
+    request,
+    job: projected_job,
+    result,
+  }
 }

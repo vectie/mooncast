@@ -1,13 +1,15 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ClientPortalAccess {
   contract : String
   portal_id : String
   token_digest : String
   created_at : String
   raw_token_persisted : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ClientPortalCreation {
   contract : String
   portal : @commerce_domain.ClientPortal
@@ -15,9 +17,10 @@ pub(all) struct ClientPortalCreation {
   client_path : String
   raw_token_returned_once : Bool
   external_effect_performed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ClientSafeProjection {
   contract : String
   portal_id : String
@@ -35,9 +38,10 @@ pub(all) struct ClientSafeProjection {
   accepted_download_available : Bool
   provider_data_included : Bool
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ClientPortalObservation {
   contract : String
   observation_id : String
@@ -51,7 +55,7 @@ pub(all) struct ClientPortalObservation {
   response_effect_observed : Bool
   payment_effect_performed : Bool
   publication_effect_performed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn token_digest(raw : String) -> String {
@@ -105,7 +109,7 @@ pub async fn CommercialApplicationService::record_client_observation(
   ignore(
     self.store.put_json(
       portal_observation_key(observation.observation_id),
-      observation.to_json(),
+      Json(observation),
     ),
   )
   observation
@@ -152,7 +156,7 @@ pub async fn CommercialApplicationService::create_client_portal(
     created_at: portal.created_at,
     raw_token_persisted: false,
   }
-  ignore(self.store.put_json(access_key(portal.portal_id), access.to_json()))
+  ignore(self.store.put_json(access_key(portal.portal_id), Json(access)))
   {
     contract: "mooncast.client-portal-create-result.v1",
     portal,
@@ -270,7 +274,7 @@ async fn CommercialApplicationService::replace_portal(
     portal.portal_id != updated.portal_id
   })
   portals.push(updated)
-  self.save({ ..snapshot, revision: snapshot.revision + 1, portals })
+  self.save({ ..snapshot, revision: snapshot.revision + 1, portals, })
 }
 
 ///|

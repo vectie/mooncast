@@ -2,29 +2,33 @@
 /// Client-safe projection for an immutable review portal. This deliberately
 /// excludes provider prompts, credentials, internal production files, and any
 /// publication authority.
+#derive(FromJson)
 struct ClientBrand {
   name : String
   accent : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ClientPortalSummary {
   portal_id : String
   expires_at : String
   scopes : Array[String]
   status : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ClientEpisodeSummary {
   episode_id : String
   title : String
-  scene_count : Int
-} derive(FromJson)
+  scene_count : Int32
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ClientProjectSummary {
   project_id : String
@@ -32,17 +36,19 @@ struct ClientProjectSummary {
   objective : String
   target_duration_seconds : Double
   episodes : Array[ClientEpisodeSummary]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct ExactBuildBinding {
   master_sha256 : String
   delivery_digest : String
   build_id : String
   build_digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ClientAnnotation {
   contract : String
@@ -55,9 +61,10 @@ struct ClientAnnotation {
   author : String
   created_at : String
   digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ClientDecisionReceipt {
   contract : String
@@ -66,36 +73,40 @@ struct ClientDecisionReceipt {
   master_sha256 : String
   build_digest : String
   governance_receipt_digest : String
-  project_revision : Int
+  project_revision : Int32
   decided_at : String
   digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct RevisionPolicy {
-  maximum : Int
-  used : Int
-  remaining : Int
-} derive(FromJson)
+  maximum : Int32
+  used : Int32
+  remaining : Int32
+}
 
 ///|
+#derive(FromJson)
 struct DeliveryArtifact {
   name : String
   kind : String
   sha256 : String
-  size_bytes : Int
-} derive(FromJson)
+  size_bytes : Int32
+}
 
 ///|
+#derive(FromJson)
 struct ClientDelivery {
   accepted : Bool
   download_url : String?
   archive_name : String?
   artifacts : Array[DeliveryArtifact]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ClientProjection {
   contract : String
@@ -110,18 +121,20 @@ struct ClientProjection {
   delivery : ClientDelivery
   provider_data_included : Bool
   publication_authority : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(ToJson)
 struct AnnotationRequest {
   expected_master_sha256 : String
   expected_build_digest : String
   timecode_seconds : Double
   author : String
   body : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct DecisionRequest {
   expected_master_sha256 : String
   expected_build_digest : String
@@ -129,4 +142,4 @@ struct DecisionRequest {
   actor : String
   decision : String
   note : String
-} derive(ToJson)
+}

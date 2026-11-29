@@ -24,7 +24,7 @@ fn slide_fixture() -> Timeline raise {
 }
 
 ///|
-fn slide_handles() -> Map[String, Int] {
+fn slide_handles() -> Map[String, Int32] {
   { "media.a": 10000, "media.b": 10000 }
 }
 
@@ -32,7 +32,7 @@ fn slide_handles() -> Map[String, Int] {
 test "slide plans signed offsets and three trims without changing source input" {
   let timeline = slide_fixture()
   let track = timeline.tracks[0]
-  let original = track.clips.map(clip => clip.to_json()).to_json()
+  let original = Json(track.clips.map(clip => clip.to_json()))
   for frames in [1, -1, 12, -12, -25, 49] {
     let plan = plan_slide_clip(
       timeline,
@@ -44,7 +44,7 @@ test "slide plans signed offsets and three trims without changing source input" 
     assert_eq(plan.delta_ticks, delta)
     assert_eq(plan.start_tick, 2000 + delta)
     assert_eq(plan.end_tick, 4000 + delta)
-    @json.inspect(plan.payload, content={
+    json_inspect(plan.payload, content={
       "trims": [
         {
           "clip_id": "template.a",
@@ -66,7 +66,7 @@ test "slide plans signed offsets and three trims without changing source input" 
         },
       ],
     })
-    assert_eq(track.clips.map(clip => clip.to_json()).to_json(), original)
+    assert_eq(Json(track.clips.map(clip => clip.to_json())), original)
   }
   let shuffled = {
     ..timeline,

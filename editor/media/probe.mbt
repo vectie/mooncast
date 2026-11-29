@@ -1,30 +1,33 @@
 ///|
+#derive(FromJson)
 struct ProbeStream {
   codec_type : String
   codec_name : String
-  width : Int?
-  height : Int?
+  width : Int32?
+  height : Int32?
   sample_rate : String?
-  channels : Int?
-} derive(FromJson)
+  channels : Int32?
+}
 
 ///|
+#derive(FromJson)
 struct ProbeFormat {
   duration : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct ProbeDocument {
   streams : Array[ProbeStream]
   format : ProbeFormat
-} derive(FromJson)
+}
 
 ///|
 pub async fn probe(
   ffprobe : String,
   source_path : String,
   digest : String,
-  source_size : Int,
+  source_size : Int32,
   mime : String,
   analysis_id : String,
   analysis_digest : String,
@@ -136,7 +139,7 @@ pub async fn probe(
       width: None,
       height: None,
     },
-    waveform: { state: "unavailable", peak_count: 0, peaks: [], digest: None },
+    waveform: { state: "unavailable", peak_count: 0, peaks: [], digest: None, },
     analysis_digest: Some(analysis_digest),
     source_url: None,
     thumbnail_url: None,

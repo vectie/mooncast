@@ -3,75 +3,81 @@
 /// publish content, or move money.
 
 ///|
+#derive(FromJson)
 struct RoutingPlanRecordInput {
-  expected_project_revision : Int
-  expected_plan_version : Int?
+  expected_project_revision : Int32
+  expected_plan_version : Int32?
   expected_plan_digest : String?
   routes : Array[@governance.ModelRoute]
   total_cost_ceiling_cny : Double
   human_confirmed : Bool
   actor : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct RoutingDecisionInput {
-  expected_project_revision : Int
-  expected_plan_version : Int
+  expected_project_revision : Int32
+  expected_plan_version : Int32
   expected_plan_digest : String
   human_confirmed : Bool
   actor : String
   actor_role : String
   decision : String
   note : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct GenerationAttemptInput {
-  expected_project_revision : Int
-  expected_routing_plan_version : Int
+  expected_project_revision : Int32
+  expected_routing_plan_version : Int32
   expected_routing_plan_digest : String
   attempt_id : String
   route_id : String
   prompt_digest : String
   source_asset_digests : Array[String]
-  seed : Int?
+  seed : Int32?
   cost_cny : Double
   output_digest : String
   status : String
   actor : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct QcFindingInput {
-  expected_project_revision : Int
+  expected_project_revision : Int32
   expected_attempt_digest : String
-  expected_finding_version : Int?
+  expected_finding_version : Int32?
   expected_finding_digest : String?
   status : String
   evidence_digest : String
   note : String
   reported_by : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct QcDecisionInput {
-  expected_project_revision : Int
+  expected_project_revision : Int32
   expected_attempt_digest : String
-  expected_finding_version : Int
+  expected_finding_version : Int32
   expected_finding_digest : String
   human_confirmed : Bool
   actor : String
   actor_role : String
   decision : String
   note : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct MasterRecordInput {
-  expected_project_revision : Int
-  expected_master_version : Int?
+  expected_project_revision : Int32
+  expected_master_version : Int32?
   expected_master_digest : String?
-  duration_seconds : Int
+  duration_seconds : Int32
   video_digest : String
   audio_digest : String
   subtitle_digest : String
@@ -79,38 +85,41 @@ struct MasterRecordInput {
   ai_label : String
   human_confirmed : Bool
   actor : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct MasterDecisionInput {
-  expected_project_revision : Int
-  expected_master_version : Int
+  expected_project_revision : Int32
+  expected_master_version : Int32
   expected_master_digest : String
   human_confirmed : Bool
   actor : String
   actor_role : String
   decision : String
   note : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct DeliveryPackageRecordInput {
-  expected_project_revision : Int
-  expected_master_version : Int
+  expected_project_revision : Int32
+  expected_master_version : Int32
   expected_master_digest : String
-  expected_delivery_version : Int?
+  expected_delivery_version : Int32?
   expected_delivery_digest : String?
   destination_ids : Array[String]
   manifest_digest : String
   rights_ledger_digest : String
   human_confirmed : Bool
   actor : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct DeliveryMilestoneInput {
-  expected_project_revision : Int
-  expected_delivery_version : Int
+  expected_project_revision : Int32
+  expected_delivery_version : Int32
   expected_delivery_digest : String
   milestone : String
   human_confirmed : Bool
@@ -118,12 +127,13 @@ struct DeliveryMilestoneInput {
   actor_role : String
   decision : String
   note : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct PublicationAuthorizationInput {
-  expected_project_revision : Int
-  expected_delivery_version : Int
+  expected_project_revision : Int32
+  expected_delivery_version : Int32
   expected_delivery_digest : String
   destination_id : String
   human_confirmed : Bool
@@ -133,38 +143,42 @@ struct PublicationAuthorizationInput {
   scope : String
   expires_at : String?
   note : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct PublicationObservationInput {
-  expected_project_revision : Int
-  expected_delivery_version : Int
+  expected_project_revision : Int32
+  expected_delivery_version : Int32
   expected_delivery_digest : String
   destination_id : String
   receipt_digest : String
   external_effect_authority_ref : String
   observed_at : String?
   actor : String
-} derive(FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct PerformanceMetricsInput {
-  reach : Int
+  reach : Int32
   completion_rate : Double
   conversion_rate : Double
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct PerformanceEconomicsInput {
   revenue_cny : Double
   provider_cost_cny : Double
   founder_hours : Double
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct PerformanceReviewInput {
-  expected_project_revision : Int
-  expected_delivery_version : Int
+  expected_project_revision : Int32
+  expected_delivery_version : Int32
   expected_delivery_digest : String
   status : String
   evidence_digest : String
@@ -175,7 +189,7 @@ struct PerformanceReviewInput {
   actor : String
   actor_role : String
   reviewed_at : String?
-} derive(FromJson)
+}
 
 ///|
 fn governance_decision(value : String) -> String {
@@ -221,7 +235,7 @@ fn qc_dimension_from_path(value : String) -> @governance.QcDimension? {
 ///|
 fn exact_ref(
   reference : @project.VersionRef,
-  version : Int,
+  version : Int32,
   digest : String,
 ) -> Bool {
   reference.version == version &&
@@ -283,12 +297,12 @@ async fn StudioService::record_routing_plan_feature(
       ":" +
       version.to_string() +
       ":" +
-      input.routes.to_json().stringify() +
+      Json(input.routes).stringify() +
       ":" +
       input.total_cost_ceiling_cny.to_string(),
     )
   let plan : @governance.ModelRoutingPlan = {
-    reference: { id, version, digest: evidence },
+    reference: { id, version, digest: evidence, },
     routes: input.routes,
     total_cost_ceiling_cny: input.total_cost_ceiling_cny,
   }
@@ -451,7 +465,7 @@ async fn StudioService::record_generation_attempt_feature(
       input.status,
     )
   let attempt : @governance.GenerationAttempt = {
-    attempt: { id: input.attempt_id, version, digest: evidence },
+    attempt: { id: input.attempt_id, version, digest: evidence, },
     shot_id,
     route_id: input.route_id,
     route_plan: plan.reference,
@@ -560,7 +574,7 @@ async fn StudioService::record_qc_finding_feature(
   let finding_digest = "sha256:" +
     sha256_text(id + ":" + version.to_string() + ":" + evidence)
   let finding : @governance.QcFinding = {
-    finding: { id, version, digest: finding_digest },
+    finding: { id, version, digest: finding_digest, },
     shot_id,
     attempt_digest: attempt.output_digest,
     dimension,
@@ -721,7 +735,7 @@ async fn StudioService::record_master_feature(
       version.to_string(),
     )
   let master : @governance.Master = {
-    reference: { id, version, digest: evidence },
+    reference: { id, version, digest: evidence, },
     duration_seconds: input.duration_seconds,
     video_digest: input.video_digest,
     audio_digest: input.audio_digest,
@@ -874,7 +888,7 @@ async fn StudioService::record_delivery_package_feature(
       version.to_string(),
     )
   let delivery : @governance.DeliveryPackage = {
-    reference: { id, version, digest: evidence },
+    reference: { id, version, digest: evidence, },
     master: master.reference,
     destination_ids: input.destination_ids,
     manifest_digest: input.manifest_digest,
@@ -1140,9 +1154,9 @@ async fn StudioService::record_performance_review_feature(
       ":" +
       input.status +
       ":" +
-      input.metrics.to_json().stringify() +
+      Json(input.metrics).stringify() +
       ":" +
-      input.economics.to_json().stringify() +
+      Json(input.economics).stringify() +
       ":" +
       input.repeat_purchase_status,
     )
@@ -1198,102 +1212,116 @@ pub async fn StudioService::governance_stage_projection(
   let payload = match stage {
     "G3" =>
       Json::object({
-        "routing_plan": snapshot.routing_plan.to_json(),
-        "producer_decisions": snapshot.routing_decisions
-        .filter(item => item.role == "producer")
-        .to_json(),
-        "finance_decisions": snapshot.routing_decisions
-        .filter(item => item.role == "finance")
-        .to_json(),
-        "ready": @governance.routing_exact_approved(
-          snapshot.routing_plan,
-          snapshot.routing_decisions,
-          snapshot.graph.maximum_budget_cny,
-        ).to_json(),
-        "external_effect_performed": false.to_json(),
+        "routing_plan": Json(snapshot.routing_plan),
+        "producer_decisions": Json(
+          snapshot.routing_decisions.filter(item => item.role == "producer"),
+        ),
+        "finance_decisions": Json(
+          snapshot.routing_decisions.filter(item => item.role == "finance"),
+        ),
+        "ready": Json(
+          @governance.routing_exact_approved(
+            snapshot.routing_plan,
+            snapshot.routing_decisions,
+            snapshot.graph.maximum_budget_cny,
+          ),
+        ),
+        "external_effect_performed": Json(false),
       })
     "G4" =>
       Json::object({
-        "generation_attempts": snapshot.generation_attempts.to_json(),
-        "findings": snapshot.qc_findings.to_json(),
-        "independent_decisions": snapshot.qc_decisions.to_json(),
-        "ready": @project.flattened_shots(snapshot.graph)
-        .all(shot => {
-          @governance.shot_passes_qc(
-            shot.shot_id,
-            snapshot.generation_attempts,
-            snapshot.qc_findings,
-            snapshot.qc_decisions,
-          )
-        })
-        .to_json(),
-        "provider_execution_authority": false.to_json(),
-        "publication_authority": false.to_json(),
+        "generation_attempts": Json(snapshot.generation_attempts),
+        "findings": Json(snapshot.qc_findings),
+        "independent_decisions": Json(snapshot.qc_decisions),
+        "ready": Json(
+          @project.flattened_shots(snapshot.graph).all(shot => {
+            @governance.shot_passes_qc(
+              shot.shot_id,
+              snapshot.generation_attempts,
+              snapshot.qc_findings,
+              snapshot.qc_decisions,
+            )
+          }),
+        ),
+        "provider_execution_authority": Json(false),
+        "publication_authority": Json(false),
       })
     "G5" =>
       Json::object({
-        "master": snapshot.master.to_json(),
-        "technical_creative_rights_client_decisions": snapshot.master_decisions.to_json(),
-        "delivery_package": snapshot.delivery_package.to_json(),
-        "delivery_acceptances": snapshot.delivery_acceptances.to_json(),
-        "delivery_builds": self.delivery_application.list(project_id).to_json(),
-        "master_ready": @governance.master_exact_approved(
-          snapshot.master,
+        "master": Json(snapshot.master),
+        "technical_creative_rights_client_decisions": Json(
           snapshot.master_decisions,
-        ).to_json(),
-        "ready": @governance.delivery_exact_accepted(
-          snapshot.delivery_package,
-          snapshot.master,
-          snapshot.delivery_acceptances,
-        ).to_json(),
-        "publication_authority": false.to_json(),
+        ),
+        "delivery_package": Json(snapshot.delivery_package),
+        "delivery_acceptances": Json(snapshot.delivery_acceptances),
+        "delivery_builds": Json(self.delivery_application.list(project_id)),
+        "master_ready": Json(
+          @governance.master_exact_approved(
+            snapshot.master,
+            snapshot.master_decisions,
+          ),
+        ),
+        "ready": Json(
+          @governance.delivery_exact_accepted(
+            snapshot.delivery_package,
+            snapshot.master,
+            snapshot.delivery_acceptances,
+          ),
+        ),
+        "publication_authority": Json(false),
       })
     "G6" =>
       Json::object({
-        "destination_authorizations": snapshot.publication_authorizations.to_json(),
-        "publication_observations": snapshot.publication_observations.to_json(),
-        "ready": @governance.publication_exact_authorized(
-          snapshot.delivery_package,
-          snapshot.publication_authorizations,
-        ).to_json(),
-        "external_effect_performed": false.to_json(),
-        "publication_requires_separate_host_authority": true.to_json(),
+        "destination_authorizations": Json(snapshot.publication_authorizations),
+        "publication_observations": Json(snapshot.publication_observations),
+        "ready": Json(
+          @governance.publication_exact_authorized(
+            snapshot.delivery_package,
+            snapshot.publication_authorizations,
+          ),
+        ),
+        "external_effect_performed": Json(false),
+        "publication_requires_separate_host_authority": Json(true),
       })
     "G7" =>
       Json::object({
-        "publication_observations": snapshot.publication_observations.to_json(),
-        "performance_reviews": snapshot.performance_reviews.to_json(),
-        "ready": @governance.performance_current(
-          snapshot.delivery_package,
-          snapshot.performance_reviews,
-        ).to_json(),
+        "publication_observations": Json(snapshot.publication_observations),
+        "performance_reviews": Json(snapshot.performance_reviews),
+        "ready": Json(
+          @governance.performance_current(
+            snapshot.delivery_package,
+            snapshot.performance_reviews,
+          ),
+        ),
         "economics": if snapshot.performance_reviews.is_empty() {
           Json::null()
         } else {
           let review = snapshot.performance_reviews[snapshot.performance_reviews.length() -
             1]
           Json::object({
-            "revenue_cny": review.revenue_cny.to_json(),
-            "provider_cost_cny": review.provider_cost_cny.to_json(),
-            "gross_margin_cny": (review.revenue_cny - review.provider_cost_cny).to_json(),
-            "founder_hours": review.founder_hours.to_json(),
-            "repeat_purchase_status": review.repeat_purchase_status.to_json(),
+            "revenue_cny": Json(review.revenue_cny),
+            "provider_cost_cny": Json(review.provider_cost_cny),
+            "gross_margin_cny": Json(
+              review.revenue_cny - review.provider_cost_cny,
+            ),
+            "founder_hours": Json(review.founder_hours),
+            "repeat_purchase_status": Json(review.repeat_purchase_status),
           })
         },
-        "external_effect_performed": false.to_json(),
+        "external_effect_performed": Json(false),
       })
     _ => raise NotFound(entity="governance_stage", id=stage)
   }
   Json::object({
-    "contract": "mooncast.governance-stage-projection.v1".to_json(),
-    "project_id": project_id.to_json(),
-    "project_revision": snapshot.revision.to_json(),
-    "stage": stage.to_json(),
+    "contract": Json("mooncast.governance-stage-projection.v1"),
+    "project_id": Json(project_id),
+    "project_revision": Json(snapshot.revision),
+    "stage": Json(stage),
     "payload": payload,
     "authority": Json::object({
-      "provider_execution": false.to_json(),
-      "publication": false.to_json(),
-      "payment": false.to_json(),
+      "provider_execution": Json(false),
+      "publication": Json(false),
+      "payment": Json(false),
     }),
   })
 }

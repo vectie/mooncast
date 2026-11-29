@@ -42,7 +42,7 @@ fn graph_with_parameter_value(
   let parameters = node.parameters.filter(parameter => {
     parameter.key != parameter_id
   })
-  parameters.push({ key: parameter_id, value })
+  parameters.push({ key: parameter_id, value, })
   parameters.sort_by((left, right) => left.key.compare(right.key))
   Some({
     ..graph,
@@ -58,7 +58,7 @@ fn graph_with_parameter_value(
 }
 
 ///|
-fn current_variant_count(node : WorkflowNode) -> Int {
+fn current_variant_count(node : WorkflowNode) -> Int32 {
   for parameter in node.parameters {
     if parameter.key == "variant_count" {
       match parameter.value {
@@ -99,7 +99,7 @@ pub fn suggest_creative_graph_edit(
           graph, catalog, preferred_node_id, "aspect_ratio",
         )
         is Some(node) &&
-        graph_with_parameter_value(graph, node, "aspect_ratio", value.to_json())
+        graph_with_parameter_value(graph, node, "aspect_ratio", Json(value))
         is Some(proposed) else {
         return None
       }
@@ -117,12 +117,12 @@ pub fn suggest_creative_graph_edit(
         is Some(node) else {
         return None
       }
-      let count = Int::min(8, current_variant_count(node) + 1)
+      let count = Int32::min(8, current_variant_count(node) + 1)
       guard graph_with_parameter_value(
           graph,
           node,
           "variant_count",
-          count.to_json(),
+          Json(count),
         )
         is Some(proposed) else {
         return None
@@ -141,12 +141,12 @@ pub fn suggest_creative_graph_edit(
         is Some(node) else {
         return None
       }
-      let count = Int::max(1, current_variant_count(node) - 1)
+      let count = Int32::max(1, current_variant_count(node) - 1)
       guard graph_with_parameter_value(
           graph,
           node,
           "variant_count",
-          count.to_json(),
+          Json(count),
         )
         is Some(proposed) else {
         return None

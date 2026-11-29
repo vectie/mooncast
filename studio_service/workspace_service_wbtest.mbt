@@ -33,7 +33,7 @@ async test "workspace HTTP surface exposes catalog capsules graphs and plans" {
     path: "/api/workspace/projects/workspace-test/graphs",
     query: None,
     headers: { "content-type": "application/json" },
-    body: @utf8.encode(capsule.graph.to_json().stringify()),
+    body: @utf8.encode(Json(capsule.graph).stringify()),
   })
   assert_eq(saved.status, 201)
   let reopened = service.get_workspace_graph("workspace-test", "combine-videos")
@@ -80,7 +80,7 @@ async test "workspace HTTP surface exposes catalog capsules graphs and plans" {
     path: "/api/workspace/plans",
     query: None,
     headers: { "content-type": "application/json" },
-    body: @utf8.encode(plan_request.to_json().stringify()),
+    body: @utf8.encode(Json(plan_request).stringify()),
   })
   assert_eq(plan_response.status, 201)
   assert_true(
@@ -152,7 +152,7 @@ async test "workspace runs persist transitions and artifacts are immutable" {
     "",
     "local",
     "ffmpeg-bundled",
-    { "receipt_id": "local-concat-1" }.to_json(),
+    Json({ "receipt_id": "local-concat-1" }),
     "cleared",
     "passed",
     ["media-probe-passed"],
@@ -180,7 +180,7 @@ async test "workspace recipes dispatch collaboration sharing and publishing are 
     policy_digest: "sha256:policy",
     maximum_retries: 2,
     public_inputs: [
-      { port_id: "brief", value: "A 30-second launch film".to_json() },
+      { port_id: "brief", value: Json("A 30-second launch film"), },
     ],
     requested_output_node_ids: ["review"],
   })
@@ -206,7 +206,7 @@ async test "workspace recipes dispatch collaboration sharing and publishing are 
       state: @workspace.SucceededDispatch,
       output_digest: "sha256:brief",
       output_ref: "workspace://artifact/brief",
-      provider_receipt: { "worker": "moonclaw" }.to_json(),
+      provider_receipt: Json({ "worker": "moonclaw" }),
       error_code: "",
       error_message: "",
       recorded_at: "finished",
@@ -301,7 +301,7 @@ async test "saved graph revisions drive runs cache claims and replay" {
   let installed = service.install_workspace_capsule(
     "runtime-project",
     "combine-videos",
-    { graph_id: "runtime-graph", title: "Runtime graph", actor: "operator" },
+    { graph_id: "runtime-graph", title: "Runtime graph", actor: "operator", },
   )
   assert_eq(installed.revision, 1)
   let revised = service.revise_workspace_graph(
@@ -345,7 +345,7 @@ async test "saved graph revisions drive runs cache claims and replay" {
       state: @workspace.SucceededDispatch,
       output_digest: "sha256:cached-intake",
       output_ref: "workspace://artifact/cached-intake",
-      provider_receipt: { "worker": "worker-1" }.to_json(),
+      provider_receipt: Json({ "worker": "worker-1" }),
       error_code: "",
       error_message: "",
       recorded_at: "finished",
@@ -484,7 +484,7 @@ async test "secure shares revoke and stored proposals apply once" {
   let installed = service.install_workspace_capsule(
     "governed-project",
     "brief-to-generated-delivery",
-    { graph_id: "governed-graph", title: "Governed graph", actor: "operator" },
+    { graph_id: "governed-graph", title: "Governed graph", actor: "operator", },
   )
   let created = service.create_secure_workspace_share({
     project_id: "governed-project",
@@ -517,7 +517,7 @@ async test "secure shares revoke and stored proposals apply once" {
   })
   assert_true(revoked.revoked)
 
-  let proposed = { ..installed, revision: 2, title: "Reviewed proposal" }
+  let proposed = { ..installed, revision: 2, title: "Reviewed proposal", }
   let proposal : @workspace.AgentGraphProposal = {
     contract: "mooncast.agent-graph-proposal.v1",
     proposal_id: "proposal-governed",
@@ -545,7 +545,7 @@ async test "secure shares revoke and stored proposals apply once" {
   let applied = service.apply_saved_workspace_proposal(
     "governed-project",
     proposal.proposal_id,
-    { actor: "operator" },
+    { actor: "operator", },
   )
   assert_eq(applied.title, "Reviewed proposal")
   assert_true(
@@ -572,10 +572,10 @@ async test "capsule nodes expand into revisioned executable graph structure" {
         x: 0,
         y: 0,
         parameters: [
-          { key: "artifact-id", value: "source-1".to_json() },
-          { key: "artifact-version", value: "1".to_json() },
-          { key: "artifact-digest", value: "sha256:source".to_json() },
-          { key: "artifact-uri", value: "/source/1".to_json() },
+          { key: "artifact-id", value: Json("source-1"), },
+          { key: "artifact-version", value: Json("1"), },
+          { key: "artifact-digest", value: Json("sha256:source"), },
+          { key: "artifact-uri", value: Json("/source/1"), },
         ],
         collapsed: false,
       },

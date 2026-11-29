@@ -31,7 +31,7 @@ pub fn apply_commercial_event(
         Some(value) => {
           let items = snapshot.leads.copy()
           items.push(value)
-          { ..snapshot, leads: items }
+          { ..snapshot, leads: items, }
         }
         None => snapshot
       }
@@ -40,7 +40,7 @@ pub fn apply_commercial_event(
         Some(value) => {
           let items = snapshot.lead_decisions.copy()
           items.push(value)
-          { ..snapshot, lead_decisions: items }
+          { ..snapshot, lead_decisions: items, }
         }
         None => snapshot
       }
@@ -49,7 +49,7 @@ pub fn apply_commercial_event(
         Some(value) => {
           let items = snapshot.quotes.copy()
           items.push(value)
-          { ..snapshot, quotes: items }
+          { ..snapshot, quotes: items, }
         }
         None => snapshot
       }
@@ -58,7 +58,7 @@ pub fn apply_commercial_event(
         Some(value) => {
           let items = snapshot.quote_decisions.copy()
           items.push(value)
-          { ..snapshot, quote_decisions: items }
+          { ..snapshot, quote_decisions: items, }
         }
         None => snapshot
       }
@@ -67,7 +67,7 @@ pub fn apply_commercial_event(
         Some(value) => {
           let items = snapshot.resources.copy()
           items.push(value)
-          { ..snapshot, resources: items }
+          { ..snapshot, resources: items, }
         }
         None => snapshot
       }
@@ -76,7 +76,7 @@ pub fn apply_commercial_event(
         Some(value) => {
           let items = snapshot.reservations.copy()
           items.push(value)
-          { ..snapshot, reservations: items }
+          { ..snapshot, reservations: items, }
         }
         None => snapshot
       }
@@ -85,7 +85,7 @@ pub fn apply_commercial_event(
         Some(value) => {
           let items = snapshot.capacity_boards.copy()
           items.push(value)
-          { ..snapshot, capacity_boards: items }
+          { ..snapshot, capacity_boards: items, }
         }
         None => snapshot
       }
@@ -94,7 +94,7 @@ pub fn apply_commercial_event(
         Some(value) => {
           let items = snapshot.conversions.copy()
           items.push(value)
-          { ..snapshot, conversions: items }
+          { ..snapshot, conversions: items, }
         }
         None => snapshot
       }
@@ -103,7 +103,7 @@ pub fn apply_commercial_event(
         Some(value) => {
           let items = snapshot.portals.copy()
           items.push(value)
-          { ..snapshot, portals: items }
+          { ..snapshot, portals: items, }
         }
         None => snapshot
       }
@@ -112,7 +112,7 @@ pub fn apply_commercial_event(
         Some(value) => {
           let items = snapshot.billing.copy()
           items.push(value)
-          { ..snapshot, billing: items }
+          { ..snapshot, billing: items, }
         }
         None => snapshot
       }
@@ -121,13 +121,13 @@ pub fn apply_commercial_event(
         Some(value) => {
           let items = snapshot.repeat_orders.copy()
           items.push(value)
-          { ..snapshot, repeat_orders: items }
+          { ..snapshot, repeat_orders: items, }
         }
         None => snapshot
       }
     _ => snapshot
   }
-  { ..next, revision: next.revision + 1 }
+  { ..next, revision: next.revision + 1, }
 }
 
 ///|

@@ -1,21 +1,24 @@
 ///|
+#derive(FromJson)
 struct LegacyColorSettings {
   brightness : Double?
   contrast : Double?
   saturation : Double?
   gamma : Double?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct LegacyVisualSettings {
   opacity : Double?
   scale : Double?
   x : Double?
   y : Double?
   rotation_degrees : Double?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct LegacyNestedClipSettings {
   fit : String?
   opacity : Double?
@@ -31,39 +34,44 @@ struct LegacyNestedClipSettings {
   pan : Double?
   color : LegacyColorSettings?
   effect : LegacyVisualSettings?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct LegacyNestedClipPayload {
   clip_id : String
   settings : LegacyNestedClipSettings
-} derive(FromJson)
+}
 
 ///|
+#derive(ToJson)
 struct CanonicalClipPayload {
   clip_id : String
   settings : @editor_domain.ClipSettings
-} derive(ToJson)
+}
 
 ///|
+#derive(FromJson)
 struct LegacyNestedOutput {
   preset : String
   orientation : String?
-  width : Int?
-  height : Int?
+  width : Int32?
+  height : Int32?
   fps : @editor_domain.FrameRate?
   background : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct LegacyNestedOutputPayload {
   output : LegacyNestedOutput
-} derive(FromJson)
+}
 
 ///|
+#derive(ToJson)
 struct CanonicalOutputPayload {
   output : @editor_domain.OutputSettings
-} derive(ToJson)
+}
 
 ///|
 fn find_editor_clip(
@@ -140,7 +148,7 @@ fn compatible_clip_payload(
     Some(value) => value.gamma
     None => None
   }
-  CanonicalClipPayload::{
+  Json(CanonicalClipPayload::{
     clip_id: input.clip_id,
     settings: {
       fit: input.settings.fit.unwrap_or(previous.fit),
@@ -184,7 +192,7 @@ fn compatible_clip_payload(
       volume_db: input.settings.volume_db.unwrap_or(previous.volume_db),
       pan: input.settings.pan.unwrap_or(previous.pan),
     },
-  }.to_json()
+  })
 }
 
 ///|
@@ -201,7 +209,7 @@ fn compatible_output_payload(
     "vertical-720p" => ("vertical", 720, 1280)
     _ => ("horizontal", 1920, 1080)
   }
-  CanonicalOutputPayload::{
+  Json(CanonicalOutputPayload::{
     output: {
       preset: input.output.preset,
       orientation: input.output.orientation.unwrap_or(orientation),
@@ -210,7 +218,7 @@ fn compatible_output_payload(
       fps: input.output.fps.unwrap_or(previous.fps),
       background: input.output.background.unwrap_or(previous.background),
     },
-  }.to_json()
+  })
 }
 
 ///|

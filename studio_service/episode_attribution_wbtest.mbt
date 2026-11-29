@@ -1,7 +1,7 @@
 ///|
 fn attribution_fixture_input(
   command : String,
-  revision : Int,
+  revision : Int32,
   value : Double,
 ) -> EpisodeAttributionInput {
   {
@@ -50,7 +50,6 @@ async fn attribution_fixture(
     episodes: [
       { ..first.episodes[0], scenes: [first.episodes[0].scenes[0]], },
       {
-        ..first.episodes[0],
         episode_id: "episode-two",
         title: "Second",
         order: 2,
@@ -103,7 +102,7 @@ async test "episode attribution unknown zero two episodes corrections retries re
   )
   let view = service.episode_attribution_view(graph.project_id, episode)
   let labor = ledger_list(view, "reconciliation")[1]
-  assert_eq(json_member(labor, "episode_recorded_value"), Some(12.0.to_json()))
+  assert_eq(json_member(labor, "episode_recorded_value"), Some(Json(12.0)))
   assert_eq(json_member(labor, "project_total"), Some(Json::null()))
   assert_eq(json_member(labor, "unallocated_remainder"), Some(Json::null()))
   assert_eq(
@@ -119,7 +118,7 @@ async test "episode attribution unknown zero two episodes corrections retries re
       ledger_list(zero, "reconciliation")[1],
       "episode_recorded_value",
     ),
-    Some(0.0.to_json()),
+    Some(Json(0.0)),
   )
   let correction_input = {
     ..attribution_fixture_input("correct-one", 2, 9.0),
@@ -253,7 +252,7 @@ async test "episode attribution comparable totals conservation overrun stale bas
       service.episode_attribution_view(graph.project_id, episode),
       "reconciliation",
     )[1]
-  assert_eq(json_member(labor, "unallocated_remainder"), Some(0.0.to_json()))
+  assert_eq(json_member(labor, "unallocated_remainder"), Some(Json(0.0)))
   assert_eq(ledger_text(labor, "status"), "comparable")
   attribution_expect_conflict(
     service,
@@ -373,7 +372,7 @@ async test "episode attribution production form controller validation isolated r
       path: base + "/attributions",
       query: None,
       headers: {},
-      body: @utf8.encode(input.to_json().stringify()),
+      body: @utf8.encode(Json(input).stringify()),
     }).status,
     422,
   )
@@ -383,7 +382,7 @@ async test "episode attribution production form controller validation isolated r
       path: "/api/v2/projects/cost-project/episodes/foreign/ledger/attributions",
       query: None,
       headers: {},
-      body: @utf8.encode(input.to_json().stringify()),
+      body: @utf8.encode(Json(input).stringify()),
     }).status,
     404,
   )
@@ -395,7 +394,7 @@ async test "episode attribution production form controller validation isolated r
       "/ledger/attributions",
       query: None,
       headers: {},
-      body: @utf8.encode(input.to_json().stringify()),
+      body: @utf8.encode(Json(input).stringify()),
     }).status,
     404,
   )

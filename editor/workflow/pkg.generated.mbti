@@ -13,7 +13,7 @@ import {
 // Values
 pub async fn analyze_source(@media.MediaRegistry, String, String, String, String) -> @media.MediaAnalysis
 
-pub async fn complete_source_analysis(@media.MediaRegistry, @media.MediaAnalysis, Bytes?, String?, Int?, Int?, Bytes?, String) -> @media.MediaAnalysis
+pub async fn complete_source_analysis(@media.MediaRegistry, @media.MediaAnalysis, Bytes?, String?, Int32?, Int32?, Bytes?, String) -> @media.MediaAnalysis
 
 pub async fn register_proxy(@media.MediaRegistry, @render_exec.ProxyInvocation, Bytes, String, Double?, String) -> @media.MediaObjectRecord
 
@@ -23,18 +23,18 @@ pub async fn run_proxy(@store.EditorRepository, @jobs.EditorJob, @render_exec.Pr
 
 pub async fn run_render(@store.EditorRepository, @jobs.EditorJob, @render_exec.RenderInvocation, String, String, String, String) -> RenderRun
 
-pub async fn run_verified_render(@store.EditorRepository, @jobs.EditorJob, @render_exec.RenderInvocation, String, @render_exec.OutputExpectation, String, String, String, Int, String) -> (RenderRun, @render_exec.OutputInspection?)
+pub async fn run_verified_render(@store.EditorRepository, @jobs.EditorJob, @render_exec.RenderInvocation, String, @render_exec.OutputExpectation, String, String, String, Int32, String) -> (RenderRun, @render_exec.OutputInspection?)
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RenderRun {
   contract : String
   job : @jobs.EditorJob
   receipt : @render_exec.RenderReceipt
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 
 // Traits
-

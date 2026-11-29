@@ -2,7 +2,7 @@
 async fn media_fixture_get(
   service : StudioService,
   path : String,
-  headers? : Map[String, String] = {},
+  headers~ : Map[String, String] = {},
 ) -> @host_http.Response {
   service.dispatch_http({
     request_method: Get,
@@ -207,10 +207,10 @@ async test "individual delivery videos range downloads sidecars historical reads
     let preview = @json.parse(
       @utf8.decode(media_fixture_get(service, captions.preview_url).body),
     )
-    assert_eq(json_member(preview, "sha256"), Some(captions.sha256.to_json()))
+    assert_eq(json_member(preview, "sha256"), Some(Json(captions.sha256)))
     assert_eq(
       json_member(preview, "content"),
-      Some(@utf8.decode(caption_bytes).to_json()),
+      Some(Json(@utf8.decode(caption_bytes))),
     )
     if video.output_id == "early" {
       assert_true(@utf8.decode(caption_bytes).contains("Early caption"))
@@ -344,8 +344,8 @@ async test "individual delivery videos range downloads sidecars historical reads
   ignore(
     inputs.put_json("route-verification.json", {
       "fixture": "SYNTHETIC ONLY",
-      "build": projection.to_json(),
-      "newer_build": delivery_build_projection(fresh_built.build).to_json(),
+      "build": Json(projection),
+      "newer_build": Json(delivery_build_projection(fresh_built.build)),
       "distinct_actual_media": true,
       "range_resume_206_416_etag_verified": true,
       "exact_sidecars_verified": true,

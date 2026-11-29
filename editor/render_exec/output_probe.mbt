@@ -1,50 +1,55 @@
 ///|
+#derive(FromJson)
 struct OutputProbeStream {
   codec_type : String
   codec_name : String
-  width : Int?
-  height : Int?
+  width : Int32?
+  height : Int32?
   r_frame_rate : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct OutputProbeFormat {
   duration : String
   size : String
   format_name : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct OutputProbeDocument {
   streams : Array[OutputProbeStream]
   format : OutputProbeFormat
-} derive(FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct OutputExpectation {
   project_id : String
   plan_digest : String
   duration_seconds : Double
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   fps : @domain.FrameRate
   container : String
   video_codec : String
   audio_codec : String
   audio_required : Bool
   subtitle_required : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct OutputInspection {
   contract : String
   project_id : String
   plan_digest : String
   output_digest : String
-  output_size : Int
+  output_size : Int32
   duration_seconds : Double
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   frame_rate : String
   format_name : String
   video_codec : String
@@ -53,7 +58,7 @@ pub(all) struct OutputInspection {
   passed : Bool
   checks : Array[String]
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn expected_probe_codec(value : String) -> String {
@@ -72,7 +77,7 @@ pub async fn inspect_render_output(
   ffprobe : String,
   source_path : String,
   output_digest : String,
-  output_size : Int,
+  output_size : Int32,
   expected : OutputExpectation,
 ) -> OutputInspection {
   guard output_digest.has_prefix("sha256:") && output_size > 0 else {

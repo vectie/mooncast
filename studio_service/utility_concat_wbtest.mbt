@@ -2,8 +2,8 @@
 async fn utility_concat_fixture(
   path : String,
   color : String,
-  frame_rate? : Int = 30,
-  audio_sample_rate? : Int = 0,
+  frame_rate~ : Int32 = 30,
+  audio_sample_rate~ : Int32 = 0,
 ) -> Bytes {
   let arguments : Array[String] = [
     "-hide_banner",
@@ -349,7 +349,7 @@ async test "utility concat HTTP workflow returns range-capable MP4" {
     path: "/api/editor/utility-concats",
     query: None,
     headers: { "content-type": "application/json" },
-    body: @utf8.encode(request.to_json().stringify()),
+    body: @utf8.encode(Json(request).stringify()),
   })
   assert_eq(created.status, 201)
   let created_job : UtilityConcatJob = @json.from_json(

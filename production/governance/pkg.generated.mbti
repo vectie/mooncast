@@ -24,7 +24,7 @@ pub fn master_exact_approved(Master?, Array[MasterDecision]) -> Bool
 
 pub fn master_internal_approved(Master?, Array[MasterDecision]) -> Bool
 
-pub fn master_record_valid(Master, Int) -> Bool
+pub fn master_record_valid(Master, Int32) -> Bool
 
 pub fn no_external_authority() -> AuthorityBoundary
 
@@ -57,6 +57,7 @@ pub fn shot_passes_qc(String, Array[GenerationAttempt], Array[QcFinding], Array[
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct AuthorityBoundary {
   external_effect_performed : Bool
   filesystem_authorized : Bool
@@ -64,8 +65,9 @@ pub(all) struct AuthorityBoundary {
   secret_access_authorized : Bool
   payment_authorized : Bool
   publication_performed : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ClientQualification {
   reference : @project.VersionRef
   customer_id : String
@@ -75,24 +77,27 @@ pub(all) struct ClientQualification {
   payment_path : String
   repeat_purchase_hypothesis : String
   accepted : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryAcceptance {
   delivery_package : @project.VersionRef
   milestone : String
   decision : String
   actor : String
   decided_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryPackage {
   reference : @project.VersionRef
   master : @project.VersionRef
   destination_ids : Array[String]
   manifest_digest : String
   rights_ledger_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum Gate {
   G0
   G1
@@ -102,19 +107,21 @@ pub(all) enum Gate {
   G5
   G6
   G7
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn Gate::parse(String) -> Self?
 pub fn Gate::to_string(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GateReceipt {
   gate : Gate
   actor : String
   role : String
   evidence_digest : String
-  snapshot_revision : Int
+  snapshot_revision : Int32
   decided_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GenerationAttempt {
   attempt : @project.VersionRef
   shot_id : String
@@ -122,23 +129,25 @@ pub(all) struct GenerationAttempt {
   route_plan : @project.VersionRef
   prompt_digest : String
   source_asset_digests : Array[String]
-  seed : Int?
-  duration_ms : Int
+  seed : Int32?
+  duration_ms : Int32
   cost_cny : Double
   output_digest : String
   status : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Master {
   reference : @project.VersionRef
-  duration_seconds : Int
+  duration_seconds : Int32
   video_digest : String
   audio_digest : String
   subtitle_digest : String
   provenance_digest : String
   ai_label : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MasterDecision {
   master : @project.VersionRef
   kind : String
@@ -146,8 +155,9 @@ pub(all) struct MasterDecision {
   actor : String
   role : String
   decided_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ModelRoute {
   route_id : String
   shot_ids : Array[String]
@@ -158,20 +168,22 @@ pub(all) struct ModelRoute {
   permitted_data_class : String
   cost_ceiling_cny : Double
   fallback_route_ids : Array[String]
-  retry_limit : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  retry_limit : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ModelRoutingPlan {
   reference : @project.VersionRef
   routes : Array[ModelRoute]
   total_cost_ceiling_cny : Double
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PerformanceReview {
   delivery_package : @project.VersionRef
   status : String
   evidence_digest : String
-  reach : Int
+  reach : Int32
   completion_rate : Double
   conversion_rate : Double
   revenue_cny : Double
@@ -180,8 +192,9 @@ pub(all) struct PerformanceReview {
   repeat_purchase_status : String
   actor : String
   reviewed_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PublicationAuthorization {
   delivery_package : @project.VersionRef
   destination_id : String
@@ -189,32 +202,36 @@ pub(all) struct PublicationAuthorization {
   actor : String
   decided_at : String
   external_effect_performed : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PublicationObservation {
   delivery_package : @project.VersionRef
   destination_id : String
   receipt_digest : String
   observed_at : String
   external_effect_performed_by_host : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct QcDecision {
   finding : @project.VersionRef
   decision : String
   actor : String
   role : String
   decided_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum QcDimension {
   Technical
   Continuity
   Safety
   Claims
   Rights
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct QcFinding {
   finding : @project.VersionRef
   shot_id : String
@@ -223,17 +240,17 @@ pub(all) struct QcFinding {
   status : String
   evidence_digest : String
   note : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoutingDecision {
   plan : @project.VersionRef
   decision : String
   actor : String
   role : String
   decided_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 
 // Traits
-

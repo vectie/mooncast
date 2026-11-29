@@ -25,4 +25,3 @@ pub fn SecretRef::resolve(Self) -> String?
 // Type aliases
 
 // Traits
-

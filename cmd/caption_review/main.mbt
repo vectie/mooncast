@@ -51,16 +51,13 @@ async fn main {
     "output_binding": @review.binding(result.draft),
     "cue_count": draft.cues.length(),
     "changed_cues": result.changes.length(),
-    "changes": result.changes.to_json(),
+    "changes": Json(result.changes),
   }
   let report_text = report.stringify(indent=2) + "\n"
   if args[1] == "apply" {
     guard !args[4].is_empty() else { fail("choose a nonempty output prefix") }
     save([
-      (
-        args[4] + ".draft.json",
-        result.draft.to_json().stringify(indent=2) + "\n",
-      ),
+      (args[4] + ".draft.json", Json(result.draft).stringify(indent=2) + "\n"),
       (args[4] + ".srt", result.draft.srt()),
       (args[4] + ".vtt", result.draft.vtt()),
       (args[4] + ".changes.json", report_text),

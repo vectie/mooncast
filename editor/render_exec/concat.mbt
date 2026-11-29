@@ -1,4 +1,5 @@
 ///|
+#derive(Debug)
 pub(all) struct ConcatInvocation {
   contract : String
   segment_paths : Array[String]
@@ -6,7 +7,7 @@ pub(all) struct ConcatInvocation {
   output_path : String
   manifest_text : String
   command : @process.CommandSpec
-} derive(Debug)
+}
 
 ///|
 fn concat_escape(value : String) -> String {
@@ -19,7 +20,7 @@ pub fn compile_concat(
   segment_paths : Array[String],
   concat_manifest_path : String,
   output_path : String,
-  timeout_ms : Int,
+  timeout_ms : Int32,
 ) -> ConcatInvocation raise {
   guard !segment_paths.is_empty() else {
     fail("preview concat requires segments")

@@ -101,11 +101,11 @@ async test "real MoonFlow key replays exactly and health exposes only exercised 
   let first = service.moonflow_invoke(envelope)
   let replay = service.moonflow_invoke(envelope)
   assert_eq(first, replay)
-  assert_eq(moonflow_json_member(first, "status"), Some("succeeded".to_json()))
+  assert_eq(moonflow_json_member(first, "status"), Some(Json("succeeded")))
   let health = service.moonflow_adapter_health()
   assert_eq(
     moonflow_json_member(health, "operation_refs"),
-    Some(["mooncast/control-tower.observe@0.2.0"].to_json()),
+    Some(Json(["mooncast/control-tower.observe@0.2.0"])),
   )
 }
 
@@ -146,7 +146,7 @@ async test "provider, QC and non-idempotent reconcile fail closed" {
     },
   }
   let denied = service.moonflow_invoke(denied_envelope)
-  assert_eq(moonflow_json_member(denied, "status"), Some("failed".to_json()))
+  assert_eq(moonflow_json_member(denied, "status"), Some(Json("failed")))
   assert_eq(service.moonflow_adapter_exercises().length(), 0)
 
   let unknown_request = {
@@ -179,18 +179,15 @@ async test "provider, QC and non-idempotent reconcile fail closed" {
   ignore(
     state.put_json(
       moonflow_attempt_key(unknown_request.idempotency_key),
-      prepared.to_json(),
+      Json(prepared),
     ),
   )
   let reconcile = service.moonflow_reconcile(unknown_envelope)
   assert_eq(
     moonflow_json_member(reconcile, "decision"),
-    Some("investigate-unknown".to_json()),
+    Some(Json("investigate-unknown")),
   )
-  assert_eq(
-    moonflow_json_member(reconcile, "retry_allowed"),
-    Some(false.to_json()),
-  )
+  assert_eq(moonflow_json_member(reconcile, "retry_allowed"), Some(Json(false)))
 
   let review = moonflow_find_operation("mooncast/asset-factory.review@0.2.0").unwrap()
   let finding : Json = {
@@ -224,9 +221,6 @@ async test "provider, QC and non-idempotent reconcile fail closed" {
       "human_confirmed": true,
     },
   })
-  assert_eq(
-    moonflow_json_member(incomplete, "status"),
-    Some("failed".to_json()),
-  )
+  assert_eq(moonflow_json_member(incomplete, "status"), Some(Json("failed")))
   assert_eq(service.moonflow_adapter_exercises().length(), 0)
 }

@@ -1,13 +1,15 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SidecarCue {
-  start_tick : Int
-  end_tick : Int
+  start_tick : Int32
+  end_tick : Int32
   text : String
   source_clip_id : String
   evidence_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SubtitleSidecar {
   contract : String
   project_id : String
@@ -15,13 +17,13 @@ pub(all) struct SubtitleSidecar {
   plan_digest : String
   format : String
   content : String
-  cue_count : Int
+  cue_count : Int32
   digest : String
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
-fn pad_left(value : Int, width : Int) -> String {
+fn pad_left(value : Int32, width : Int32) -> String {
   let mut output = value.to_string()
   while output.length() < width {
     output = "0" + output
@@ -55,14 +57,14 @@ pub fn subtitle_sidecar(plan : @plan.RenderPlan) -> SubtitleSidecar {
     for clip in track.clips {
       if clip.local_media is Some(binding) && binding.role == "subtitle" {
         for cue in binding.cues {
-          let source_start = Int::max(cue.start_tick, clip.source_in_tick)
-          let source_end = Int::min(cue.end_tick, clip.source_out_tick)
+          let source_start = Int32::max(cue.start_tick, clip.source_in_tick)
+          let source_end = Int32::min(cue.end_tick, clip.source_out_tick)
           let timeline_start = clip.start_tick +
             source_start -
             clip.source_in_tick
           let timeline_end = clip.start_tick + source_end - clip.source_in_tick
-          let start = Int::max(plan.range.start_tick, timeline_start)
-          let end_tick = Int::min(range_end, timeline_end)
+          let start = Int32::max(plan.range.start_tick, timeline_start)
+          let end_tick = Int32::min(range_end, timeline_end)
           if end_tick > start {
             cues.push({
               start_tick: start - plan.range.start_tick,

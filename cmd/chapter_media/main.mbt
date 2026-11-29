@@ -53,10 +53,7 @@ async fn main {
   let metadata = result.ffmetadata()
   let folder = new_folder(args[4])
   @fs.mkdir(folder, recursive=false)
-  write_new(
-    folder + "/chapters.json",
-    result.to_json().stringify(indent=2) + "\n",
-  )
+  write_new(folder + "/chapters.json", Json(result).stringify(indent=2) + "\n")
   write_new(folder + "/chapters.ffmetadata", metadata)
   let output : Json = if args[1] == "embed" {
     let path = folder + "/media" + suffix

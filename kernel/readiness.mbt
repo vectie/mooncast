@@ -219,7 +219,7 @@ pub fn gate_readiness(
         reasons,
       )
   }
-  { gate: gate.to_string(), ready: reasons.length() == 0, reasons }
+  { gate: gate.to_string(), ready: reasons.length() == 0, reasons, }
 }
 
 ///|

@@ -11,20 +11,22 @@ import {
 // Values
 
 // Errors
+#derive(@debug.Debug)
 pub suberror AnalyzerApplicationError {
   AnalyzerInvalid(String)
   AnalyzerConflict(String)
   AnalyzerSourceInvalid(String)
-} derive(@debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct AnalyzerRunRequest {
-  expected_task_version : Int
+  expected_task_version : Int32
   expected_task_digest : String
   actor : String
   human_confirmed : Bool
   network_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 pub struct AnalyzerService {
   store : @store.AtomicStore
@@ -39,15 +41,18 @@ pub async fn AnalyzerService::record_task(Self, @vectie/mooncast/production/auto
 pub async fn AnalyzerService::run(Self, @vectie/mooncast/production/automated_qc.AnalyzerTask, Bytes?, AnalyzerRunRequest) -> @vectie/mooncast/production/automated_qc.AnalyzerReceipt
 pub async fn AnalyzerService::workspace(Self, String) -> @vectie/mooncast/production/automated_qc.AnalyzerWorkspace
 
-type ProbeDocument derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type ProbeDocument
 
-type ProbeFormat derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type ProbeFormat
 
-type ProbeStream derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type ProbeStream
 
-type SemanticResult derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type SemanticResult
 
 // Type aliases
 
 // Traits
-

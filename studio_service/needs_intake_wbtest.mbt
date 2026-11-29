@@ -24,7 +24,7 @@ fn needs_packet_fixture() -> @intake.MoonWikiNeedsPacket {
     packet_version: 1,
     exported_at: "2026-07-19T12:00:00+08:00",
     evidence_refs: [brief, bible, script],
-    intent_refs: { brief, bible, script },
+    intent_refs: { brief, bible, script, },
     client_need: {
       customer: "Design partner",
       payable_problem: "Replace a slow agency production loop",
@@ -80,7 +80,7 @@ async test "MoonWiki intake requires exact approval and seeds real intent bindin
     body: @utf8.encode(
       Json::object({
         "packet": packet.to_json(),
-        "imported_at": "2026-07-19T12:01:00+08:00".to_json(),
+        "imported_at": Json("2026-07-19T12:01:00+08:00"),
       }).stringify(),
     ),
   })
@@ -96,10 +96,10 @@ async test "MoonWiki intake requires exact approval and seeds real intent bindin
     headers: { "content-type": "application/json" },
     body: @utf8.encode(
       Json::object({
-        "packet_version": (1).to_json(),
-        "expected_provenance_digest": validation.provenance_digest.to_json(),
-        "project_id": "needs-project-1".to_json(),
-        "recorded_at": "2026-07-19T12:02:00+08:00".to_json(),
+        "packet_version": Json(1),
+        "expected_provenance_digest": Json(validation.provenance_digest),
+        "project_id": Json("needs-project-1"),
+        "recorded_at": Json("2026-07-19T12:02:00+08:00"),
       }).stringify(),
     ),
   })
@@ -112,14 +112,14 @@ async test "MoonWiki intake requires exact approval and seeds real intent bindin
     headers: { "content-type": "application/json" },
     body: @utf8.encode(
       Json::object({
-        "packet_version": (1).to_json(),
-        "expected_provenance_digest": validation.provenance_digest.to_json(),
-        "decision": "approve".to_json(),
-        "actor": "named-producer".to_json(),
-        "actor_role": "creative-director".to_json(),
-        "note": "Reviewed exact exported evidence".to_json(),
-        "decided_at": "2026-07-19T12:03:00+08:00".to_json(),
-        "human_confirmed": true.to_json(),
+        "packet_version": Json(1),
+        "expected_provenance_digest": Json(validation.provenance_digest),
+        "decision": Json("approve"),
+        "actor": Json("named-producer"),
+        "actor_role": Json("creative-director"),
+        "note": Json("Reviewed exact exported evidence"),
+        "decided_at": Json("2026-07-19T12:03:00+08:00"),
+        "human_confirmed": Json(true),
       }).stringify(),
     ),
   })
@@ -132,10 +132,10 @@ async test "MoonWiki intake requires exact approval and seeds real intent bindin
     headers: { "content-type": "application/json" },
     body: @utf8.encode(
       Json::object({
-        "packet_version": (1).to_json(),
-        "expected_provenance_digest": validation.provenance_digest.to_json(),
-        "project_id": "needs-project-1".to_json(),
-        "recorded_at": "2026-07-19T12:04:00+08:00".to_json(),
+        "packet_version": Json(1),
+        "expected_provenance_digest": Json(validation.provenance_digest),
+        "project_id": Json("needs-project-1"),
+        "recorded_at": Json("2026-07-19T12:04:00+08:00"),
       }).stringify(),
     ),
   })

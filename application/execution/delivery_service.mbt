@@ -1,13 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DeliveryBuildRequest {
   contract : String
   project_id : String
-  expected_project_revision : Int
+  expected_project_revision : Int32
   master_path : String
   master_sha256 : String
   master_promotion_digest : String
   master_duration_seconds : Double
-  delivery_version : Int
+  delivery_version : Int32
   delivery_digest : String
   profile : @execution_domain.DeliveryBuildProfile
   subtitle_path : String?
@@ -20,9 +21,10 @@ pub(all) struct DeliveryBuildRequest {
   client_accepted : Bool
   evidence_digest : String
   created_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DeliveryFactoryRecord {
   contract : String
   build : @execution_domain.DeliveryBuild
@@ -31,9 +33,10 @@ pub(all) struct DeliveryFactoryRecord {
   updated_at : String
   process_effect_performed : Bool
   publication_effect_performed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DeliveryArtifactManifest {
   contract : String
   build_id : String
@@ -44,15 +47,16 @@ pub(all) struct DeliveryArtifactManifest {
   profile_digest : String
   artifacts : Array[@execution_domain.DeliveryBuildArtifact]
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CustomerDeliveryManifest {
   contract : String
   build_id : String
   build_digest : String
   project_id : String
-  project_revision : Int
+  project_revision : Int32
   master_sha256 : String
   master_promotion_digest : String
   delivery_digest : String
@@ -60,24 +64,25 @@ pub(all) struct CustomerDeliveryManifest {
   ai_label : String
   artifacts : Array[@execution_domain.DeliveryBuildArtifact]
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DeliveryAcceptanceRecord {
   contract : String
   acceptance : @execution_domain.DeliveryBuildAcceptance
   publication_authority : Bool
   external_effect_performed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug)
 pub suberror DeliveryApplicationError {
   DeliveryRequestInvalid(String)
   DeliveryBuildNotFound(String)
   DeliveryBuildConflict(String)
-  DeliveryProcessFailed(String)
   DeliveryArtifactMissing(String)
-} derive(Debug)
+}
 
 ///|
 pub struct DeliveryFactoryService {
@@ -93,7 +98,7 @@ pub fn DeliveryFactoryService::new(
   state_root : String,
   output_root : String,
   ffmpeg_executable : String,
-  zip_executable? : String = "zip",
+  zip_executable~ : String = "zip",
 ) -> DeliveryFactoryService {
   {
     state: @store.AtomicStore::new(state_root, max_read_bytes=16777216),
@@ -116,7 +121,7 @@ fn safe_output_id(value : String) -> Bool {
   }
   for char in value {
     match char {
-      'a'..='z' | 'A'..='Z' | '0'..='9' | '-' | '_' | '.' => ()
+      'a'..<='z' | 'A'..<='Z' | '0'..<='9' | '-' | '_' | '.' => ()
       _ => return false
     }
   }
@@ -170,7 +175,7 @@ fn output_kind_valid(output : @execution_domain.DeliveryOutputSpec) -> Bool {
       (output.container == "jpg" || output.container == "png") &&
       output.output_id.length() > 0 &&
       output.output_id.length() <= 80 &&
-      output.output_id[0] is ('a'..='z' | 'A'..='Z' | '0'..='9') &&
+      output.output_id[0] is ('a'..<='z' | 'A'..<='Z' | '0'..<='9') &&
       output.source_output_id != None &&
       output.in_seconds == None &&
       output.out_seconds == None &&
@@ -264,10 +269,7 @@ fn seal_delivery_build(
   build : @execution_domain.DeliveryBuild,
 ) -> @execution_domain.DeliveryBuild {
   let unsealed = { ..build, record_digest: "", }
-  {
-    ..build,
-    record_digest: sha256(@utf8.encode(unsealed.to_json().stringify())),
-  }
+  { ..build, record_digest: sha256(@utf8.encode(Json(unsealed).stringify())), }
 }
 
 ///|
@@ -305,10 +307,10 @@ pub async fn DeliveryFactoryService::create(
     guard request.provenance_manifest is Some(Object(provenance)) &&
       provenance.get("caption_selection") is Some(Object(selection)) &&
       selection.get("contract") ==
-      Some("mooncast.delivery-caption-selection.v1".to_json()) &&
-      selection.get("sha256") == Some(sha256(source).to_json()) &&
-      selection.get("project_id") == Some(request.project_id.to_json()) &&
-      selection.get("master_sha256") == Some(request.master_sha256.to_json()) else {
+      Some(Json("mooncast.delivery-caption-selection.v1")) &&
+      selection.get("sha256") == Some(Json(sha256(source))) &&
+      selection.get("project_id") == Some(Json(request.project_id)) &&
+      selection.get("master_sha256") == Some(Json(request.master_sha256)) else {
       raise DeliveryRequestInvalid(
         "Trimmed captions require the exact verified master SRT and its project/master provenance. Restore it or export and promote corrected captions in Cut Editor.",
       )
@@ -381,7 +383,7 @@ pub async fn DeliveryFactoryService::create(
     process_effect_performed: false,
     publication_effect_performed: false,
   }
-  ignore(self.state.put_json(delivery_key(build_id), record.to_json()))
+  ignore(self.state.put_json(delivery_key(build_id), Json(record)))
   record
 }
 
@@ -405,9 +407,9 @@ pub async fn DeliveryFactoryService::load(
 pub async fn DeliveryFactoryService::invalidate_if_stale(
   self : DeliveryFactoryService,
   build_id : String,
-  current_project_revision : Int,
+  current_project_revision : Int32,
   current_master_sha256 : String,
-  current_delivery_version : Int,
+  current_delivery_version : Int32,
   current_delivery_digest : String,
 ) -> DeliveryFactoryRecord {
   let record = match self.load(build_id) {
@@ -465,16 +467,14 @@ async fn DeliveryFactoryService::save(
   self : DeliveryFactoryService,
   record : DeliveryFactoryRecord,
 ) -> Unit {
-  ignore(
-    self.state.put_json(delivery_key(record.build.build_id), record.to_json()),
-  )
+  ignore(self.state.put_json(delivery_key(record.build.build_id), Json(record)))
 }
 
 ///|
 fn delivery_command(
   record : DeliveryFactoryRecord,
   action : String,
-  artifacts? : Array[@execution_domain.DeliveryBuildArtifact] = [],
+  artifacts~ : Array[@execution_domain.DeliveryBuildArtifact] = [],
   archive? : @execution_domain.DeliveryBuildArtifact,
   economics_receipt_digest? : String,
   error_code? : String,
@@ -693,7 +693,7 @@ async fn DeliveryFactoryService::put_support_json(
 pub async fn DeliveryFactoryService::build(
   self : DeliveryFactoryService,
   build_id : String,
-  expected_revision : Int,
+  expected_revision : Int32,
   expected_record_digest : String,
   economics_receipt_digest : String,
 ) -> DeliveryFactoryRecord {
@@ -770,8 +770,8 @@ pub async fn DeliveryFactoryService::build(
   }
   let metadata = building.request.project_metadata.unwrap_or(
     Json::object({
-      "project_id": building.request.project_id.to_json(),
-      "master_sha256": building.request.master_sha256.to_json(),
+      "project_id": Json(building.request.project_id),
+      "master_sha256": Json(building.request.master_sha256),
     }),
   )
   let (metadata_artifact, metadata_path) = self.put_support_json(
@@ -781,10 +781,10 @@ pub async fn DeliveryFactoryService::build(
   output_paths.push(metadata_path)
   let provenance = building.request.provenance_manifest.unwrap_or(
     Json::object({
-      "master_sha256": building.request.master_sha256.to_json(),
-      "master_promotion_digest": building.request.master_promotion_digest.to_json(),
-      "delivery_digest": building.request.delivery_digest.to_json(),
-      "profile_digest": building.request.profile.profile_digest.to_json(),
+      "master_sha256": Json(building.request.master_sha256),
+      "master_promotion_digest": Json(building.request.master_promotion_digest),
+      "delivery_digest": Json(building.request.delivery_digest),
+      "profile_digest": Json(building.request.profile.profile_digest),
     }),
   )
   let (provenance_artifact, provenance_path) = self.put_support_json(
@@ -794,8 +794,8 @@ pub async fn DeliveryFactoryService::build(
   output_paths.push(provenance_path)
   let rights = building.request.rights_ledger.unwrap_or(
     Json::object({
-      "delivery_digest": building.request.delivery_digest.to_json(),
-      "rights_status": "bound-to-approved-delivery-package".to_json(),
+      "delivery_digest": Json(building.request.delivery_digest),
+      "rights_status": Json("bound-to-approved-delivery-package"),
     }),
   )
   let (rights_artifact, rights_path) = self.put_support_json(
@@ -808,12 +808,12 @@ pub async fn DeliveryFactoryService::build(
     "ai-label",
     "ai-label",
     Json::object({
-      "label": building.request.ai_label
-      .unwrap_or("AI-assisted production")
-      .to_json(),
-      "applies_to": building.request.profile.outputs
-      .map(output => output.output_id)
-      .to_json(),
+      "label": Json(
+        building.request.ai_label.unwrap_or("AI-assisted production"),
+      ),
+      "applies_to": Json(
+        building.request.profile.outputs.map(output => output.output_id),
+      ),
     }),
   )
   artifacts.push(label_artifact)
@@ -835,12 +835,12 @@ pub async fn DeliveryFactoryService::build(
           let source = @fs.read_file(source_path).binary() catch { _ => b"" }
           if source.is_empty() ||
             selection.get("contract") !=
-            Some("mooncast.delivery-caption-selection.v1".to_json()) ||
-            selection.get("sha256") != Some(sha256(source).to_json()) ||
+            Some(Json("mooncast.delivery-caption-selection.v1")) ||
+            selection.get("sha256") != Some(Json(sha256(source))) ||
             selection.get("project_id") !=
-            Some(building.request.project_id.to_json()) ||
+            Some(Json(building.request.project_id)) ||
             selection.get("master_sha256") !=
-            Some(building.request.master_sha256.to_json()) {
+            Some(Json(building.request.master_sha256)) {
             false
           } else {
             // Derive every mapping before writing any sidecar. A cut can never
@@ -942,21 +942,23 @@ pub async fn DeliveryFactoryService::build(
       "subtitles",
       "subtitle-manifest",
       Json::object({
-        "source_path_bound": (building.request.subtitle_path is Some(_)).to_json(),
-        "source_sidecar_filename": (build_id + "-subtitles.srt").to_json(),
-        "outputs": caption_output_mappings.to_json(),
+        "source_path_bound": Json(building.request.subtitle_path is Some(_)),
+        "source_sidecar_filename": Json(build_id + "-subtitles.srt"),
+        "outputs": Json(caption_output_mappings),
         "caption_selection": match building.request.provenance_manifest {
           Some(Object(values)) =>
             values.get("caption_selection").unwrap_or(Json::null())
           _ => Json::null()
         },
-        "modes": building.request.profile.outputs
-        .map(output => output.subtitle_mode)
-        .to_json(),
-        "master_sha256": building.request.master_sha256.to_json(),
-        "burned_into_master": building.request.profile.outputs
-        .any(output => output.subtitle_mode == "burned")
-        .to_json(),
+        "modes": Json(
+          building.request.profile.outputs.map(output => output.subtitle_mode),
+        ),
+        "master_sha256": Json(building.request.master_sha256),
+        "burned_into_master": Json(
+          building.request.profile.outputs.any(output => {
+            output.subtitle_mode == "burned"
+          }),
+        ),
       }),
     )
     artifacts.push(subtitle_artifact)
@@ -968,10 +970,10 @@ pub async fn DeliveryFactoryService::build(
     "acceptance-receipt-template",
     building.request.acceptance_receipt.unwrap_or(
       Json::object({
-        "build_digest": building.build.build_digest.to_json(),
-        "build_record_digest": building.build.record_digest.to_json(),
-        "state": "awaiting-named-client-acceptance".to_json(),
-        "publication_authority": false.to_json(),
+        "build_digest": Json(building.build.build_digest),
+        "build_record_digest": Json(building.build.record_digest),
+        "state": Json("awaiting-named-client-acceptance"),
+        "publication_authority": Json(false),
       }),
     ),
   )
@@ -1013,7 +1015,7 @@ pub async fn DeliveryFactoryService::build(
     artifacts,
     publication_authority: false,
   }
-  ignore(self.outputs.put_json(manifest_key, manifest.to_json()))
+  ignore(self.outputs.put_json(manifest_key, Json(manifest)))
   let manifest_blob = match self.outputs.get_blob(manifest_key) {
     Some(value) => value
     None => raise DeliveryArtifactMissing(manifest_key)
@@ -1092,7 +1094,7 @@ pub async fn DeliveryFactoryService::build(
 pub async fn DeliveryFactoryService::cancel(
   self : DeliveryFactoryService,
   build_id : String,
-  expected_revision : Int,
+  expected_revision : Int32,
   expected_record_digest : String,
 ) -> DeliveryFactoryRecord {
   let record = match self.load(build_id) {
@@ -1124,7 +1126,7 @@ pub async fn DeliveryFactoryService::cancel(
 pub async fn DeliveryFactoryService::retry(
   self : DeliveryFactoryService,
   build_id : String,
-  expected_revision : Int,
+  expected_revision : Int32,
   expected_record_digest : String,
   economics_receipt_digest : String,
 ) -> DeliveryFactoryRecord {
@@ -1192,14 +1194,14 @@ pub async fn DeliveryFactoryService::record_acceptance(
   ignore(
     self.state.put_json(
       "delivery-acceptance-" + build_id + ".json",
-      durable.to_json(),
+      Json(durable),
     ),
   )
   // Acceptance is a separate fact about the exact immutable archive. Adding
   // a receipt to that ZIP would change bytes after its digest was approved.
   if acceptance.decision == "accept" {
     let acceptance_name = build_id + "-accepted-receipt.json"
-    ignore(self.outputs.put_json(acceptance_name, durable.to_json()))
+    ignore(self.outputs.put_json(acceptance_name, Json(durable)))
   }
   durable
 }
@@ -1310,7 +1312,7 @@ pub async fn DeliveryFactoryService::publication_authority_request(
       ignore(
         self.state.put_json(
           "publication-authority-" + build_id + "-" + destination_id + ".json",
-          value.to_json(),
+          Json(value),
         ),
       )
       Some(value)
@@ -1322,7 +1324,7 @@ pub async fn DeliveryFactoryService::publication_authority_request(
 ///|
 pub async fn DeliveryFactoryService::recover_interrupted(
   self : DeliveryFactoryService,
-) -> Int {
+) -> Int32 {
   let mut recovered = 0
   for key in self.state.list_keys(prefix="delivery-build-", suffix=".json") {
     match self.state.get_json(key) {

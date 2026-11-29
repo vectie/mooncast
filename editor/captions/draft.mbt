@@ -1,19 +1,21 @@
 ///|
 /// A plain-text caption in the media's millisecond clock.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Caption {
-  start_ms : Int
-  end_ms : Int
+  start_ms : Int32
+  end_ms : Int32
   text : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// An editable local document, not a production approval or rights receipt.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CaptionDraft {
   contract : String
   source_file : String
-  duration_ms : Int
+  duration_ms : Int32
   cues : Array[Caption]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Validate without sorting, clipping, discarding or normalizing the user's edits.
@@ -66,7 +68,7 @@ pub fn import_draft(
   bytes : Bytes,
   mime : String,
   source_file : String,
-  duration_ms : Int,
+  duration_ms : Int32,
 ) -> CaptionDraft raise {
   guard duration_ms > 0 && duration_ms <= 7200000 else {
     fail("duration_ms must be between 1 and 7200000 (two hours)")
@@ -108,8 +110,8 @@ pub fn read_draft(text : String) -> CaptionDraft raise {
 ///|
 fn replace_range(
   draft : CaptionDraft,
-  first : Int,
-  last : Int,
+  first : Int32,
+  last : Int32,
   replacement : Array[Caption],
 ) -> CaptionDraft raise {
   draft.validate()
@@ -129,9 +131,9 @@ fn replace_range(
 /// Correct both text and timing of one numbered cue; input remains unchanged.
 pub fn CaptionDraft::set_cue(
   self : CaptionDraft,
-  number : Int,
-  start_ms : Int,
-  end_ms : Int,
+  number : Int32,
+  start_ms : Int32,
+  end_ms : Int32,
   text : String,
 ) -> CaptionDraft raise {
   replace_range(self, number, number, [{ start_ms, end_ms, text, }])
@@ -141,8 +143,8 @@ pub fn CaptionDraft::set_cue(
 /// Divide one cue at an explicit boundary with separately corrected texts.
 pub fn CaptionDraft::split_cue(
   self : CaptionDraft,
-  number : Int,
-  at_ms : Int,
+  number : Int32,
+  at_ms : Int32,
   first_text : String,
   second_text : String,
 ) -> CaptionDraft raise {
@@ -185,8 +187,8 @@ pub fn CaptionDraft::split_cue(
 /// Merge a consecutive range, including intervening gaps, using explicit text.
 pub fn CaptionDraft::merge_cues(
   self : CaptionDraft,
-  first : Int,
-  last : Int,
+  first : Int32,
+  last : Int32,
   text : String,
 ) -> CaptionDraft raise {
   self.validate()
@@ -195,7 +197,7 @@ pub fn CaptionDraft::merge_cues(
   }
   let mut end_ms = 0
   for index in (first - 1)..<last {
-    end_ms = Int::max(end_ms, self.cues[index].end_ms)
+    end_ms = Int32::max(end_ms, self.cues[index].end_ms)
   }
   replace_range(self, first, last, [
     { start_ms: self.cues[first - 1].start_ms, end_ms, text, },

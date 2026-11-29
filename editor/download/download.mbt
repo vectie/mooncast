@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DownloadDescriptor {
   contract : String
   content_key : String
@@ -6,16 +7,16 @@ pub(all) struct DownloadDescriptor {
   mime_type : String
   file_name : String
   disposition : String
-  size_bytes : Int
+  size_bytes : Int32
   range_supported : Bool
   immutable : Bool
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn export_download(
   job : @jobs.EditorJob,
-  size_bytes : Int,
+  size_bytes : Int32,
 ) -> DownloadDescriptor raise {
   guard job.kind == "export" && job.state == "succeeded" else {
     fail("only a successful export is downloadable")
@@ -37,7 +38,7 @@ pub fn export_download(
 ///|
 pub fn preview_download(
   job : @jobs.EditorJob,
-  size_bytes : Int,
+  size_bytes : Int32,
 ) -> DownloadDescriptor raise {
   guard job.kind == "preview" && job.state == "succeeded" else {
     fail("only a successful preview is observable")

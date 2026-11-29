@@ -1,5 +1,5 @@
 ///|
-async fn read(path : String, limit : Int) -> Bytes {
+async fn read(path : String, limit : Int32) -> Bytes {
   if path.contains("://") || !@fs.exists(path) || @fs.kind(path) != Regular {
     fail("Expected an existing regular local file: " + path)
   }
@@ -63,19 +63,23 @@ async fn run() -> Unit {
         @otio.read_media_map(@utf8.decode(map_bytes)),
       )
       let report = Json::object({
-          "contract": "mooncast.otio-import-report.v2".to_json(),
-          "source_project_path": project_path.to_json(),
-          "source_project_digest": digest(project_bytes).to_json(),
-          "source_otio_path": timeline_path.to_json(),
-          "source_otio_digest": digest(timeline_bytes).to_json(),
-          "source_map_path": map_path.to_json(),
-          "source_map_digest": digest(map_bytes).to_json(),
-          "original_otio_text": input.to_json(),
+          "contract": Json("mooncast.otio-import-report.v2"),
+          "source_project_path": Json(project_path),
+          "source_project_digest": Json(digest(project_bytes)),
+          "source_otio_path": Json(timeline_path),
+          "source_otio_digest": Json(digest(timeline_bytes)),
+          "source_map_path": Json(map_path),
+          "source_map_digest": Json(digest(map_bytes)),
+          "original_otio_text": Json(input),
           "catalog": imported.catalog.to_json(),
-          "preview": imported.preview.to_json(),
-          "audio_preview": imported.audio_preview.to_json(),
-          "edl_scope": "Picture-only projection; soundtrack is retained only in the native project and audio_preview. Existing EDL export refuses multitrack projects.".to_json(),
-          "notice": "Separate local picture and optional soundtrack draft. Names and metadata remain in this report; global origin is recorded while native time starts at zero. No media was fetched or verified, and no rights, approval, acceptance or publication is inferred.".to_json(),
+          "preview": Json(imported.preview),
+          "audio_preview": Json(imported.audio_preview),
+          "edl_scope": Json(
+            "Picture-only projection; soundtrack is retained only in the native project and audio_preview. Existing EDL export refuses multitrack projects.",
+          ),
+          "notice": Json(
+            "Separate local picture and optional soundtrack draft. Names and metadata remain in this report; global origin is recorded while native time starts at zero. No media was fetched or verified, and no rights, approval, acceptance or publication is inferred.",
+          ),
         }).stringify(indent=2) +
         "\n"
       if mode == "preview" {
@@ -94,7 +98,7 @@ async fn run() -> Unit {
       let contents = [
         imported.project.to_json().stringify(indent=2) + "\n",
         report,
-        imported.edl_mapping.to_json().stringify(indent=2) + "\n",
+        Json(imported.edl_mapping).stringify(indent=2) + "\n",
         imported.normalized_edl,
       ]
       for i, path in paths {
@@ -107,7 +111,7 @@ async fn run() -> Unit {
 }
 
 ///|
-extern "C" fn exit(code : Int) = "exit"
+extern "C" fn exit(code : Int32) = "exit"
 
 ///|
 async fn main {

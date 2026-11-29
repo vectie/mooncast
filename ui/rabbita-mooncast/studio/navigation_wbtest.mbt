@@ -22,8 +22,8 @@ test "workspace navigation keeps full human-readable labels" {
 
 ///|
 test "studio shell exposes accessible navigation and progressive authority" {
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(render_app(_ => @rabbita.none, initial_model())),
+  let html = render_test_dom(
+    component_of_html(render_app(_ => @rabbita.none, initial_model())),
   )
   assert_true(html.contains("href=\"#studio-main\""))
   assert_true(html.contains("aria-label=\"Mooncast workspace navigation\""))

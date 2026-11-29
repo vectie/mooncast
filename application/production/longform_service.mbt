@@ -1,39 +1,43 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ShotMediaBinding {
   shot_id : String
   source_key : String
   source_sha256 : String
-  duration_ms : Int
+  duration_ms : Int32
   subtitle : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MasterTimelineEntry {
-  order : Int
+  order : Int32
   shot_id : String
   source_key : String
   source_sha256 : String
-  duration_ms : Int
+  duration_ms : Int32
   subtitle : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MasterMedia {
   duration_seconds : Double
   format_name : String
   video_codec : String
-  width : Int?
-  height : Int?
+  width : Int32?
+  height : Int32?
   has_audio : Bool
   has_subtitles : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MasterProvenance {
   contract : String
   master_id : String
   project_id : String
-  project_revision : Int
+  project_revision : Int32
   master_key : String
   subtitle_key : String
   provenance_key : String
@@ -46,30 +50,33 @@ pub(all) struct MasterProvenance {
   created_at : String
   process_effect_performed : Bool
   publication_effect_performed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MasterAssemblyRequest {
   contract : String
-  expected_project_revision : Int
+  expected_project_revision : Int32
   evidence_digest : String
   shot_media : Array[ShotMediaBinding]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PreparedDeliveryRecord {
   contract : String
   project_id : String
-  project_revision : Int
+  project_revision : Int32
   delivery_package : @governance.DeliveryPackage
   delivery_key : String
   package_digest : String
   prepared_at : String
   external_effect_performed : Bool
   publication_effect_performed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug)
 pub suberror LongformApplicationError {
   LongformGateRequired(String)
   LongformRequestInvalid(String)
@@ -78,7 +85,7 @@ pub suberror LongformApplicationError {
   LongformCompositionFailed(String)
   LongformProbeFailed(String)
   LongformDeliveryNotReady(String)
-} derive(Debug)
+}
 
 ///|
 pub struct LongformProductionService {
@@ -122,7 +129,7 @@ fn longform_digest(value : String) -> String {
 }
 
 ///|
-fn pad_left(value : Int, width : Int) -> String {
+fn pad_left(value : Int32, width : Int32) -> String {
   let text = value.to_string()
   let mut output = text
   while output.length() < width {
@@ -132,7 +139,7 @@ fn pad_left(value : Int, width : Int) -> String {
 }
 
 ///|
-fn srt_time(milliseconds : Int) -> String {
+fn srt_time(milliseconds : Int32) -> String {
   let hours = milliseconds / 3600000
   let after_hours = milliseconds % 3600000
   let minutes = after_hours / 60000
@@ -297,7 +304,7 @@ pub async fn LongformProductionService::assemble_master(
     )
   }
   let timeline = build_timeline(snapshot, request.shot_media)
-  let timeline_digest = longform_digest(timeline.to_json().stringify())
+  let timeline_digest = longform_digest(Json(timeline).stringify())
   let master_id = longform_digest(
     snapshot.graph.project_id + ":" + timeline_digest + ":AI GENERATED",
   )[7:27].to_owned()
@@ -420,7 +427,7 @@ pub async fn LongformProductionService::assemble_master(
     process_effect_performed: true,
     publication_effect_performed: false,
   }
-  ignore(self.masters.put_json(provenance_key, provenance.to_json()))
+  ignore(self.masters.put_json(provenance_key, Json(provenance)))
   ignore(subtitle_blob)
   provenance
 }
@@ -438,13 +445,13 @@ pub fn master_domain_record(
     reference: {
       id: snapshot.graph.project_id + "-master",
       version,
-      digest: longform_digest(provenance.to_json().stringify()),
+      digest: longform_digest(Json(provenance).stringify()),
     },
     duration_seconds: provenance.media.duration_seconds.to_int(),
     video_digest: "sha256:" + provenance.sha256,
     audio_digest: "sha256:" + provenance.sha256,
     subtitle_digest: longform_digest(provenance.subtitle_key),
-    provenance_digest: longform_digest(provenance.to_json().stringify()),
+    provenance_digest: longform_digest(Json(provenance).stringify()),
     ai_label: provenance.explicit_ai_label,
   }
 }
@@ -521,7 +528,7 @@ pub async fn LongformProductionService::prepare_delivery(
     ) {
     raise LongformDeliveryNotReady("exact delivery acceptance is required")
   }
-  let package_digest = longform_digest(delivery.to_json().stringify())
+  let package_digest = longform_digest(Json(delivery).stringify())
   let delivery_key = "delivery-" +
     snapshot.graph.project_id +
     "-" +
@@ -539,10 +546,10 @@ pub async fn LongformProductionService::prepare_delivery(
     publication_effect_performed: false,
   }
   match self.deliveries.get_json(delivery_key) {
-    Some(value) if value.stringify() != record.to_json().stringify() =>
+    Some(value) if value.stringify() != Json(record).stringify() =>
       raise LongformDeliveryNotReady("immutable delivery key conflict")
     Some(_) => ()
-    None => ignore(self.deliveries.put_json(delivery_key, record.to_json()))
+    None => ignore(self.deliveries.put_json(delivery_key, Json(record)))
   }
   record
 }

@@ -1,11 +1,12 @@
 ///|
+#derive(Debug)
 pub(all) struct AnalysisInvocation {
   contract : String
   kind : String
   source_digest : String
   output_path : String
   command : @process.CommandSpec
-} derive(Debug)
+}
 
 ///|
 pub fn compile_thumbnail(

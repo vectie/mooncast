@@ -1,21 +1,23 @@
 ///|
 /// One source excerpt; ticks are milliseconds. Array order is playback order.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReelExcerpt {
-  first_cue : Int
-  last_cue : Int
-  source_start_ms : Int
-  source_end_ms : Int
-  output_start_ms : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  first_cue : Int32
+  last_cue : Int32
+  source_start_ms : Int32
+  source_end_ms : Int32
+  output_start_ms : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TranscriptReel {
   contract : String
   excerpts : Array[ReelExcerpt]
   cues : Array[@domain.SubtitleCue]
-  duration_ms : Int
+  duration_ms : Int32
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Select numbered cue ranges in user order, including deliberate repetitions.
@@ -102,7 +104,7 @@ pub fn TranscriptReel::srt(self : TranscriptReel) -> String {
 }
 
 ///|
-fn reel_seconds(ms : Int) -> String {
+fn reel_seconds(ms : Int32) -> String {
   (ms / 1000).to_string() + "." + pad_left(ms % 1000, 3)
 }
 

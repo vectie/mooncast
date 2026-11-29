@@ -18,11 +18,13 @@ pub fn sse_event(JobObservation) -> String
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JobFailureProjection {
   code : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JobObservation {
   contract : String
   cursor : String
@@ -31,10 +33,10 @@ pub(all) struct JobObservation {
   session_id : String
   kind : String
   state : String
-  attempts : Int
-  max_attempts : Int
-  progress_numerator : Int
-  progress_denominator : Int
+  attempts : Int32
+  max_attempts : Int32
+  progress_numerator : Int32
+  progress_denominator : Int32
   plan_digest : String
   request_digest : String
   output : JobOutputProjection?
@@ -45,15 +47,15 @@ pub(all) struct JobObservation {
   terminal : Bool
   publication_authority : Bool
   provider_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JobOutputProjection {
   digest : String
   output_ref : String
   download_path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 
 // Traits
-

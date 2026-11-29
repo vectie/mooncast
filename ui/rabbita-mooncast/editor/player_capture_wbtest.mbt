@@ -9,7 +9,7 @@ extern "js" fn capture_fixture_install() -> Unit =
   #| }
 
 ///|
-extern "js" fn capture_fixture_feed(samples : Int) -> Unit =
+extern "js" fn capture_fixture_feed(samples : Int32) -> Unit =
   #|n => {const f=globalThis.__mooncastCaptureFixture;f.video.currentTime+=n/16000;f.processor.onaudioprocess({inputBuffer:{getChannelData:()=>new Float32Array(n).fill(.2)}});}
 
 ///|
@@ -31,7 +31,9 @@ test "playback capture uses bounded WAV windows retains only latest queued audio
   assert_eq(player_audio_poll(1, false), "")
   let raw = player_audio_poll(1, true)
   let chunk = @json.parse(raw)
-  guard chunk is { "audio": String(audio), "key": String(key), .. } else { fail("Missing WAV") }
+  guard chunk is { "audio": String(audio), "key": String(key), .. } else {
+    fail("Missing WAV")
+  }
   assert_true(audio.has_prefix("UklGR"))
   assert_true(audio.length() < 180000)
   assert_eq(key, "1:8:8")

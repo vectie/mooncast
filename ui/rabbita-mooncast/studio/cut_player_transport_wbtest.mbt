@@ -69,7 +69,7 @@ test "actual native project and playback wire open the released player and feed 
   cut_player_dom_fixture_event("timeupdate", 3.0)
   assert_true(
     @json.parse(cut_player_dom_fixture_status())
-    is { "time": Number(2.501), "paused": True, .. },
+    is { "time": Number(2.501, ..), "paused": True, .. },
   )
   assert_eq(model.command_sequence, initial.command_sequence)
   assert_false(model.busy)

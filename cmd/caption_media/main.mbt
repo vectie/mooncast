@@ -1,8 +1,8 @@
 ///|
 async fn decode_track(
   source : String,
-  index : Int,
-  duration_ms : Int,
+  index : Int32,
+  duration_ms : Int32,
 ) -> @captions.CaptionDraft {
   let decoded = @process.run_capture({
     executable: "ffmpeg",
@@ -29,10 +29,7 @@ async fn save_captions(folder : String, draft : @captions.CaptionDraft) -> Unit 
   // Generate both formats before writing, preserving the original editable text.
   let srt = draft.srt()
   let vtt = draft.vtt()
-  write_new(
-    folder + "/captions.json",
-    draft.to_json().stringify(indent=2) + "\n",
-  )
+  write_new(folder + "/captions.json", Json(draft).stringify(indent=2) + "\n")
   write_new(folder + "/captions.srt", srt)
   write_new(folder + "/captions.vtt", vtt)
 }

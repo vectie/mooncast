@@ -8,15 +8,16 @@ import {
 }
 
 // Values
-pub fn migrate_document(Json) -> (Json, MigrationReceipt) raise
+pub fn migrate_document(@json.Json) -> (@json.Json, MigrationReceipt) raise
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BackupRef {
   digest : String
   path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 pub struct EditorRepository {
   snapshots : @vectie/mooncast/native_host/store.AtomicStore
@@ -41,64 +42,68 @@ pub async fn EditorRepository::list_snapshots(Self) -> Array[SnapshotRecord]
 pub async fn EditorRepository::load_events(Self, String) -> Array[EventRecord]
 pub async fn EditorRepository::load_snapshot(Self, String) -> SnapshotRecord?
 pub fn EditorRepository::new(String) -> Self
-pub async fn[T : ToJson] EditorRepository::put_authority(Self, String, String, T) -> Unit
-pub async fn[T : ToJson] EditorRepository::put_intake(Self, String, String, T) -> Unit
-pub async fn[T : ToJson] EditorRepository::put_job(Self, String, T) -> Unit
-pub async fn[T : ToJson] EditorRepository::put_review(Self, String, String, T) -> Unit
-pub async fn[T : ToJson] EditorRepository::put_workspace(Self, String, String, T) -> Unit
+pub async fn[T : @json.ToJson] EditorRepository::put_authority(Self, String, String, T) -> Unit
+pub async fn[T : @json.ToJson] EditorRepository::put_intake(Self, String, String, T) -> Unit
+pub async fn[T : @json.ToJson] EditorRepository::put_job(Self, String, T) -> Unit
+pub async fn[T : @json.ToJson] EditorRepository::put_review(Self, String, String, T) -> Unit
+pub async fn[T : @json.ToJson] EditorRepository::put_workspace(Self, String, String, T) -> Unit
 pub async fn EditorRepository::recover(Self) -> Array[RecoveryReceipt]
 pub async fn EditorRepository::replay(Self, @domain.EditorProject) -> @domain.EditorSession
 pub async fn EditorRepository::resolve_backup(Self, BackupRef) -> SnapshotRecord
 pub async fn EditorRepository::save_session(Self, @domain.EditorSession, String) -> SnapshotRecord
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EventRecord {
   contract : String
-  schema_version : Int
+  schema_version : Int32
   project_id : String
-  sequence : Int
+  sequence : Int32
   command : @domain.EditCommand
   command_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MigrationReceipt {
   contract : String
-  schema_version : Int
-  from_version : Int
-  to_version : Int
+  schema_version : Int32
+  from_version : Int32
+  to_version : Int32
   steps : Array[String]
   input_digest : String
   output_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RecoveryReceipt {
   contract : String
-  schema_version : Int
+  schema_version : Int32
   project_id : String
   code : String
   source_key : String
   quarantine_key : String
-  recovered_revision : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  recovered_revision : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SnapshotRecord {
   contract : String
-  schema_version : Int
+  schema_version : Int32
   project_id : String
-  stored_revision : Int
+  stored_revision : Int32
   base_snapshot : @domain.EditorProject
   current_snapshot : @domain.EditorProject
   command_log : Array[@domain.CommandLogRecord]
   content_digest : String
   backup_ref : BackupRef?
   metadata : StoreMetadata
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct StoreMetadata {
   migration_receipts : Array[String]
   recovery : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 
 // Traits
-

@@ -1,17 +1,20 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JobFailureProjection {
   code : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JobOutputProjection {
   digest : String
   output_ref : String
   download_path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct JobObservation {
   contract : String
   cursor : String
@@ -20,10 +23,10 @@ pub(all) struct JobObservation {
   session_id : String
   kind : String
   state : String
-  attempts : Int
-  max_attempts : Int
-  progress_numerator : Int
-  progress_denominator : Int
+  attempts : Int32
+  max_attempts : Int32
+  progress_numerator : Int32
+  progress_denominator : Int32
   plan_digest : String
   request_digest : String
   output : JobOutputProjection?
@@ -34,12 +37,12 @@ pub(all) struct JobObservation {
   terminal : Bool
   publication_authority : Bool
   provider_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn observe_job(job : @jobs.EditorJob) -> JobObservation {
   let failure = if job.state == "failed" && job.attempts.last() is Some(attempt) {
-    Some({ code: attempt.error_code, message: attempt.error_message })
+    Some({ code: attempt.error_code, message: attempt.error_message, })
   } else {
     None
   }
@@ -99,6 +102,6 @@ pub fn sse_event(value : JobObservation) -> String {
   "id: " +
   value.cursor +
   "\nevent: editor-job\ndata: " +
-  value.to_json().stringify() +
+  Json(value).stringify() +
   "\n\n"
 }

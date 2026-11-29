@@ -1,5 +1,5 @@
 ///|
-async fn read_local(path : String, limit : Int) -> Bytes {
+async fn read_local(path : String, limit : Int32) -> Bytes {
   guard !path.is_empty() &&
     !path.contains("://") &&
     @fs.exists(path) &&
@@ -22,7 +22,7 @@ fn digest(bytes : Bytes) -> String {
 
 ///|
 fn parent_path(path : String) -> String {
-  let parts = path.split("/").map(p => p.to_string()).to_array()
+  let parts = path.split("/").map(p => p.to_owned()).to_array()
   if parts.length() <= 1 {
     return "."
   }
@@ -61,7 +61,7 @@ async fn main {
     "chapter_file": @fs.realpath(args[3]),
     "chapter_sha256": digest(chapter_bytes),
     "binding": "operator-selected same-output drafts; matching durations do not verify media identity",
-    "result": result.to_json(),
+    "result": Json(result),
   }
   let outputs = [
     (".transcript.html", result.html()),
@@ -81,7 +81,7 @@ async fn main {
       fail("invalid local output prefix")
     }
     let output_parent = @fs.realpath(parent_path(prefix))
-    let name = prefix.split("/").last().unwrap().to_string()
+    let name = prefix.split("/").last().unwrap().to_owned()
     guard !name.is_empty() && name != "." && name != ".." else {
       fail("invalid output filename")
     }

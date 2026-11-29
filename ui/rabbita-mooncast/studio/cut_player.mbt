@@ -1,21 +1,22 @@
 ///|
+#derive(FromJson)
 struct PromotedMasterPlayback {
   contract : String
   project_id : String
   master_id : String
   master_sha256 : String
-  duration_seconds : Int
+  duration_seconds : Int32
   job_id : String
   media_url : String
-} derive(FromJson)
+}
 
 ///|
 struct CutPlayer {
   project_id : String
-  project_generation : Int
+  project_generation : Int32
   master_sha256 : String
-  row_key : Int
-  generation : Int
+  row_key : Int32
+  generation : Int32
   projection : PromotedMasterPlayback?
   loading : Bool
   ready : Bool
@@ -25,7 +26,7 @@ struct CutPlayer {
 }
 
 ///|
-fn cut_player_id(generation : Int) -> String {
+fn cut_player_id(generation : Int32) -> String {
   "promoted-master-cut-player-" + generation.to_string()
 }
 
@@ -60,7 +61,7 @@ fn invalidate_cut_player(model : Model) -> Model {
 fn select_cut_player(
   emit : @rabbita.Emit[Msg],
   model : Model,
-  key : Int,
+  key : Int32,
 ) -> (@rabbita.Cmd, Model) {
   guard !model.busy &&
     model.tab == Delivery &&
@@ -102,7 +103,7 @@ fn select_cut_player(
 ///|
 fn receive_cut_player(
   model : Model,
-  generation : Int,
+  generation : Int32,
   result : Result[PromotedMasterPlayback, Error],
 ) -> Model {
   guard current_cut_player(model) is Some(player) &&
@@ -163,7 +164,7 @@ extern "js" fn cut_player_finite(value : Double) -> Bool = "value => Number.isFi
 ///|
 fn receive_cut_player_event(
   model : Model,
-  generation : Int,
+  generation : Int32,
   kind : String,
   seconds : Double,
   duration : Double,
@@ -235,7 +236,7 @@ fn receive_cut_player_event(
 fn cut_player_range(
   model : Model,
   player : CutPlayer,
-) -> Result[(Int, Int), String] {
+) -> Result[(Int32, Int32), String] {
   guard player.ready && player.projection is Some(projection) else {
     return Err(
       "Wait for playable master metadata before marking or previewing.",
@@ -260,7 +261,7 @@ fn cut_player_range(
 fn cut_player_command(
   emit : @rabbita.Emit[Msg],
   model : Model,
-  generation : Int,
+  generation : Int32,
   action : String,
 ) -> @rabbita.Cmd {
   guard current_cut_player(model) is Some(player) &&
@@ -297,7 +298,7 @@ fn cut_player_command(
 
 ///|
 priv suberror CutPlayerSubscription {
-  WatchCutPlayer(Int, @rabbita.Emit[Msg])
+  WatchCutPlayer(Int32, @rabbita.Emit[Msg])
 }
 
 ///|

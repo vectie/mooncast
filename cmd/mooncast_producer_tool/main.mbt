@@ -27,7 +27,7 @@ fn portable_id(value : String) -> Bool {
   }
   for char in value {
     match char {
-      'a'..='z' | 'A'..='Z' | '0'..='9' | '-' | '_' | '.' => ()
+      'a'..<='z' | 'A'..<='Z' | '0'..<='9' | '-' | '_' | '.' => ()
       _ => return false
     }
   }
@@ -37,7 +37,7 @@ fn portable_id(value : String) -> Bool {
 ///|
 fn required_id(
   args : Array[String],
-  index : Int,
+  index : Int32,
   label : String,
 ) -> String raise {
   guard args.length() > index && portable_id(args[index]) else {
@@ -72,7 +72,7 @@ async fn bounded_body(value : String) -> Json {
 }
 
 ///|
-async fn required_body(args : Array[String], index : Int) -> Json {
+async fn required_body(args : Array[String], index : Int32) -> Json {
   guard args.length() == index + 1 else {
     fail("JSON body required; " + usage())
   }
@@ -80,7 +80,7 @@ async fn required_body(args : Array[String], index : Int) -> Json {
 }
 
 ///|
-async fn optional_body(args : Array[String], index : Int) -> Json {
+async fn optional_body(args : Array[String], index : Int32) -> Json {
   if args.length() == index {
     @json.parse("{}")
   } else {
@@ -95,23 +95,23 @@ async fn project_call(tool : String, args : Array[String]) -> ProducerCall {
   match tool {
     "project.get" => {
       guard args.length() == 3 else { fail(usage()) }
-      { request_method: Get, path: root, body: None }
+      { request_method: Get, path: root, body: None, }
     }
     "project.events" => {
       guard args.length() == 3 else { fail(usage()) }
-      { request_method: Get, path: root + "/events", body: None }
+      { request_method: Get, path: root + "/events", body: None, }
     }
     "project.governance" => {
       guard args.length() == 3 else { fail(usage()) }
-      { request_method: Get, path: root + "/governance", body: None }
+      { request_method: Get, path: root + "/governance", body: None, }
     }
     "project.advance" => {
       let body = required_body(args, 3)
-      { request_method: Post, path: root + "/advance", body: Some(body) }
+      { request_method: Post, path: root + "/advance", body: Some(body), }
     }
     "routed-execution.list" => {
       guard args.length() == 3 else { fail(usage()) }
-      { request_method: Get, path: root + "/routed-executions", body: None }
+      { request_method: Get, path: root + "/routed-executions", body: None, }
     }
     "routed-execution.create" => {
       let body = required_body(args, 3)
@@ -155,7 +155,7 @@ async fn project_call(tool : String, args : Array[String]) -> ProducerCall {
     }
     "delivery-build.list" => {
       guard args.length() == 3 else { fail(usage()) }
-      { request_method: Get, path: root + "/delivery-builds", body: None }
+      { request_method: Get, path: root + "/delivery-builds", body: None, }
     }
     "delivery-build.create" => {
       let body = required_body(args, 3)
@@ -249,19 +249,19 @@ fn workspace_project_call(
   match tool {
     "workspace.capsules" => {
       guard args.length() == 3 else { fail(usage()) }
-      { request_method: Get, path: root + "/capsules", body: None }
+      { request_method: Get, path: root + "/capsules", body: None, }
     }
     "workspace.artifacts" => {
       guard args.length() == 3 else { fail(usage()) }
-      { request_method: Get, path: root + "/artifacts", body: None }
+      { request_method: Get, path: root + "/artifacts", body: None, }
     }
     "workspace.features" => {
       guard args.length() == 3 else { fail(usage()) }
-      { request_method: Get, path: root + "/features", body: None }
+      { request_method: Get, path: root + "/features", body: None, }
     }
     "workspace.proposals" => {
       guard args.length() == 3 else { fail(usage()) }
-      { request_method: Get, path: root + "/proposals", body: None }
+      { request_method: Get, path: root + "/proposals", body: None, }
     }
     _ => fail("unknown workspace project tool id: " + tool)
   }
@@ -277,15 +277,15 @@ async fn workspace_run_call(
   match tool {
     "workspace.run.get" => {
       guard args.length() == 3 else { fail(usage()) }
-      { request_method: Get, path: root, body: None }
+      { request_method: Get, path: root, body: None, }
     }
     "workspace.run.events" => {
       guard args.length() == 3 else { fail(usage()) }
-      { request_method: Get, path: root + "/events", body: None }
+      { request_method: Get, path: root + "/events", body: None, }
     }
     "workspace.run.command" => {
       let body = required_body(args, 3)
-      { request_method: Post, path: root + "/commands", body: Some(body) }
+      { request_method: Post, path: root + "/commands", body: Some(body), }
     }
     "workspace.run.dispatch" => {
       let node_id = required_id(args, 3, "node id")
@@ -333,7 +333,7 @@ async fn workspace_body_call(
   }
   ignore(authority)
   let body = required_body(args, 2)
-  { request_method: Post, path, body: Some(body) }
+  { request_method: Post, path, body: Some(body), }
 }
 
 ///|
@@ -369,11 +369,11 @@ async fn workspace_graph_call(
   match tool {
     "workspace.graph.get" => {
       guard args.length() == 4 else { fail(usage()) }
-      { request_method: Get, path: root, body: None }
+      { request_method: Get, path: root, body: None, }
     }
     "workspace.graph.fork" => {
       let body = required_body(args, 4)
-      { request_method: Post, path: root + "/fork", body: Some(body) }
+      { request_method: Post, path: root + "/fork", body: Some(body), }
     }
     _ => fail("unknown workspace graph tool id: " + tool)
   }
@@ -397,15 +397,15 @@ async fn resolve_call(args : Array[String]) -> ProducerCall {
   match tool {
     "health" => {
       guard args.length() == 2 else { fail(usage()) }
-      { request_method: Get, path: "/health", body: None }
+      { request_method: Get, path: "/health", body: None, }
     }
     "project.list" => {
       guard args.length() == 2 else { fail(usage()) }
-      { request_method: Get, path: "/api/v2/projects", body: None }
+      { request_method: Get, path: "/api/v2/projects", body: None, }
     }
     "workspace.catalog" => {
       guard args.length() == 2 else { fail(usage()) }
-      { request_method: Get, path: "/api/workspace/catalog", body: None }
+      { request_method: Get, path: "/api/workspace/catalog", body: None, }
     }
     "workspace.capsules"
     | "workspace.artifacts"
@@ -497,7 +497,7 @@ async fn main {
     Ok(_) => ()
     Err(error) => {
       @stdio.stderr.write("mooncast-producer-tool: \{Repr(error)}\n")
-      @sys.exit(1)
+      @env.exit(1)
     }
   }
 }

@@ -1,20 +1,23 @@
 ///|
 test "publication requires rights safety provenance and human approval" {
-  let incomplete : DeliveryGate = {
+  let incomplete : @mooncast.DeliveryGate = {
     rights_cleared: true,
     safety_passed: true,
     human_approved: false,
     provenance_complete: true,
   }
-  assert_false(publication_ready(Packaged, incomplete))
+  assert_false(@mooncast.publication_ready(Packaged, incomplete))
   assert_true(
-    publication_ready(Packaged, { ..incomplete, human_approved: true }),
+    @mooncast.publication_ready(Packaged, {
+      ..incomplete,
+      human_approved: true,
+    }),
   )
 }
 
 ///|
 test "Mooncast manifest validates and all external effects require review" {
-  let value = manifest()
+  let value = @mooncast.manifest()
   assert_true(@pack.validate_manifest(value).ok)
   assert_false(@pack.has_authority(value, PhysicalEffect))
   assert_true(
@@ -26,9 +29,9 @@ test "Mooncast manifest validates and all external effects require review" {
 
 ///|
 test "workspace catalogue is derived from every manifest tool" {
-  let value = manifest()
-  let catalog = workspace_node_catalog()
-  let additional_builtins = builtin_workspace_catalog().filter(definition => {
+  let value = @mooncast.manifest()
+  let catalog = @mooncast.workspace_node_catalog()
+  let additional_builtins = @mooncast.builtin_workspace_catalog().filter(definition => {
     !value.tools.any(tool => tool.id == definition.tool_id)
   })
   assert_eq(
@@ -51,6 +54,6 @@ async test "checked-in Mooncast repository is an installable pack" {
   assert_true(inspection.issues.is_empty())
   assert_eq(
     @pack.encode_manifest(inspection.manifest),
-    @pack.encode_manifest(manifest()),
+    @pack.encode_manifest(@mooncast.manifest()),
   )
 }

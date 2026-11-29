@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ImmutableRecordEnvelope {
   contract : String
   record_type : String
@@ -8,29 +9,32 @@ pub(all) struct ImmutableRecordEnvelope {
   previous_anchor_digest : String?
   envelope_digest : String
   payload : Json
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ImmutablePutResult {
   envelope : ImmutableRecordEnvelope
   created : Bool
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ImmutableChainVerification {
   record_type : String
   valid : Bool
-  record_count : Int
+  record_count : Int32
   anchor_digest : String?
   error_code : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug)
 pub suberror ImmutableRecordError {
   InvalidRecordIdentity(String)
   ImmutableRecordConflict(String)
   ImmutableRecordCorrupt(String)
-} derive(Debug)
+}
 
 ///|
 pub struct ImmutableRecordStore {
@@ -39,7 +43,7 @@ pub struct ImmutableRecordStore {
 
 ///|
 pub fn ImmutableRecordStore::new(root : String) -> ImmutableRecordStore {
-  { store: @store.AtomicStore::new(root, max_read_bytes=33554432) }
+  { store: @store.AtomicStore::new(root, max_read_bytes=33554432), }
 }
 
 ///|
@@ -49,7 +53,7 @@ fn safe_record_identity(value : String) -> Bool {
   }
   for char in value {
     match char {
-      'a'..='z' | 'A'..='Z' | '0'..='9' | '-' | '_' | '.' => ()
+      'a'..<='z' | 'A'..<='Z' | '0'..<='9' | '-' | '_' | '.' => ()
       _ => return false
     }
   }
@@ -139,7 +143,7 @@ pub async fn ImmutableRecordStore::put(
         existing.payload_digest != payload_digest {
         raise ImmutableRecordConflict(idempotency)
       }
-      return { envelope: existing, created: false }
+      return { envelope: existing, created: false, }
     }
     None => ()
   }
@@ -174,19 +178,13 @@ pub async fn ImmutableRecordStore::put(
     payload,
   }
   ignore(
-    self.store.put_json(
-      immutable_key(record_type, record_id),
-      envelope.to_json(),
-    ),
+    self.store.put_json(immutable_key(record_type, record_id), Json(envelope)),
   )
-  ignore(self.store.put_json(idempotency_key(idempotency), envelope.to_json()))
+  ignore(self.store.put_json(idempotency_key(idempotency), Json(envelope)))
   ignore(
-    self.store.put_json(
-      anchor_key(record_type),
-      envelope.envelope_digest.to_json(),
-    ),
+    self.store.put_json(anchor_key(record_type), Json(envelope.envelope_digest)),
   )
-  { envelope, created: true }
+  { envelope, created: true, }
 }
 
 ///|

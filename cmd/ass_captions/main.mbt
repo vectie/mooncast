@@ -19,7 +19,7 @@ async fn new_folder(path : String) -> String {
     !path.iter().any(c => c < ' ') else {
     fail("choose a new local output folder")
   }
-  let parts = path.split("/").map(p => p.to_string()).to_array()
+  let parts = path.split("/").map(p => p.to_owned()).to_array()
   let name = parts.pop().unwrap()
   guard !name.is_empty() && name != "." && name != ".." else {
     fail("invalid output folder")
@@ -92,7 +92,7 @@ async fn main {
   @fs.write_file(folder + "/" + original, bytes, create_mode=CreateNew)
   for
     (name, text) in [
-      ("captions.json", result.draft.to_json().stringify(indent=2) + "\n"),
+      ("captions.json", Json(result.draft).stringify(indent=2) + "\n"),
       ("captions.srt", srt),
       ("captions.vtt", vtt),
       ("import.json", report_text),

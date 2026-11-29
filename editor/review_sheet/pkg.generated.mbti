@@ -2,45 +2,49 @@
 package "vectie/mooncast/editor/review_sheet"
 
 import {
+  "moonbitlang/core/json",
   "vectie/mooncast/editor/captions",
   "vectie/mooncast/editor/chapters",
 }
 
 // Values
-pub fn by_chapters(Int, @chapters.Draft, String, captions? : @captions.CaptionDraft) -> Sheet raise
+pub fn by_chapters(Int32, @chapters.Draft, String, captions? : @captions.CaptionDraft) -> Sheet raise
 
-pub fn time(Int) -> String
+pub fn time(Int32) -> String
 
-pub fn uniform(Int, Int, String, captions? : @captions.CaptionDraft) -> Sheet raise
+pub fn uniform(Int32, Int32, String, captions? : @captions.CaptionDraft) -> Sheet raise
 
 // Errors
 
 // Types and methods
+#derive(Eq, @json.ToJson)
 pub(all) struct Card {
-  number : Int
+  number : Int32
   title : String
-  start_ms : Int
-  end_ms : Int
-  requested_ms : Int
+  start_ms : Int32
+  end_ms : Int32
+  requested_ms : Int32
   image : String
   excerpts : Array[Excerpt]
-} derive(Eq, ToJson)
+}
 
+#derive(Eq, @json.ToJson)
 pub(all) struct Excerpt {
-  cue_number : Int
-  start_ms : Int
-  end_ms : Int
+  cue_number : Int32
+  start_ms : Int32
+  end_ms : Int32
   text : String
-} derive(Eq, ToJson)
+}
 
+#derive(Eq, @json.ToJson)
 pub(all) struct Sheet {
   contract : String
   title : String
   mode : String
-  duration_ms : Int
+  duration_ms : Int32
   has_captions : Bool
   cards : Array[Card]
-} derive(Eq, ToJson)
+}
 pub fn Sheet::html(Self, String, String) -> String
 
 // Type aliases

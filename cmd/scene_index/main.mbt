@@ -69,7 +69,7 @@ async fn main {
   if args[1] == "export" {
     // Validate every derivative before writing any file. The report is last so
     // its presence indicates all three chapter outputs were created.
-    let chapter_json = index.chapters.to_json().stringify(indent=2) + "\n"
+    let chapter_json = Json(index.chapters).stringify(indent=2) + "\n"
     let vtt = index.chapters.webvtt()
     let metadata = index.chapters.ffmetadata()
     for path in paths {

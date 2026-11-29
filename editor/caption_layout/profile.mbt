@@ -1,12 +1,13 @@
 ///|
 /// Editorial preferences, not an accessibility certification or delivery gate.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Profile {
   contract : String
-  max_line_chars : Int
-  max_lines : Int
-  min_duration_ms : Int
-  max_chars_per_second : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  max_line_chars : Int32
+  max_lines : Int32
+  min_duration_ms : Int32
+  max_chars_per_second : Int32
+}
 
 ///|
 /// A starting point for manual review; adapt it to the language and audience.

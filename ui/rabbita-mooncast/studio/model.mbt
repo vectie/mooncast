@@ -1,6 +1,7 @@
 ///|
 /// The Studio UI is a projection and command surface. Canonical project state
 /// remains in the native Mooncast service and is replaced after every command.
+#derive(Eq)
 enum StudioTab {
   Overview
   ControlTower
@@ -12,24 +13,27 @@ enum StudioTab {
   ShotBoard
   Delivery
   Commercial
-} derive(Eq)
+}
 
 ///|
+#derive(FromJson)
 struct MoonWikiEvidenceProjection {
   source_id : String
   source_version : String
   source_digest : String
   provenance_ref : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct IntakeIntentProjection {
   brief : MoonWikiEvidenceProjection
   bible : MoonWikiEvidenceProjection
   script : MoonWikiEvidenceProjection
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct IntakeClientNeedProjection {
   customer : String
   payable_problem : String
@@ -37,19 +41,21 @@ struct IntakeClientNeedProjection {
   channels : Array[String]
   acceptance_method : String
   repeat_purchase_hypothesis : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct IntakeContractProjection {
   contract_ref : String
   budget_ceiling_cny : Double
-  revision_limit : Int
-  target_duration_seconds : Int
+  revision_limit : Int32
+  target_duration_seconds : Int32
   deliverables : Array[String]
   payment_milestones : Array[String]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct IntakeConstraintsProjection {
   rights_owner : String
   rights_confirmed : Bool
@@ -58,9 +64,10 @@ struct IntakeConstraintsProjection {
   permitted_provider_ids : Array[String]
   prohibited_provider_ids : Array[String]
   permitted_data_class : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct IntakeStrategyProjection {
   project_title : String
   objective : String
@@ -69,13 +76,14 @@ struct IntakeStrategyProjection {
   claims : Array[String]
   success_metrics : Array[String]
   negative_constraints : Array[String]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct NeedsPacketProjection {
   contract : String
   packet_id : String
-  packet_version : Int
+  packet_version : Int32
   exported_at : String
   evidence_refs : Array[MoonWikiEvidenceProjection]
   intent_refs : IntakeIntentProjection
@@ -86,28 +94,31 @@ struct NeedsPacketProjection {
   unresolved_questions : Array[String]
   publication_authority : Bool
   provider_execution_authority : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct IntakeValidationProjection {
   complete : Bool
   errors : Array[String]
   unresolved_questions : Array[String]
   provenance_digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct ImportedIntakeProjection {
   packet : NeedsPacketProjection
   validation : IntakeValidationProjection
   imported_at : String
   immutable : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct IntakeDecisionProjection {
   packet_id : String
-  packet_version : Int
+  packet_version : Int32
   provenance_digest : String
   decision : String
   actor : String
@@ -116,61 +127,67 @@ struct IntakeDecisionProjection {
   decided_at : String
   human_confirmed : Bool
   decision_digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct IntakeBindingProjection {
   binding_id : String
   project_id : String
-  project_revision : Int
+  project_revision : Int32
   intake_id : String
-  intake_version : Int
+  intake_version : Int32
   intake_provenance_digest : String
   approval_digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct NeedsIntakeWorkspaceProjection {
   intakes : Array[ImportedIntakeProjection]
   decisions : Array[IntakeDecisionProjection]
   bindings : Array[IntakeBindingProjection]
   publication_authority : Bool
   provider_execution_authority : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct AssetVersionRefProjection {
   id : String
-  version : Int
+  version : Int32
   digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct AssetFactorySpecProjection {
   asset_id : String
-  asset_version : Int
+  asset_version : Int32
   kind : String
   capability : String
   title : String
-  variant_limit : Int
-  retry_limit : Int
+  variant_limit : Int32
+  retry_limit : Int32
   cost_ceiling_cny : Double
   dependent_shot_ids : Array[String]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct AssetFactoryPlanProjection {
   plan : AssetVersionRefProjection
   project_id : String
-  project_revision : Int
+  project_revision : Int32
   specs : Array[AssetFactorySpecProjection]
   total_cost_ceiling_cny : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct AssetFactoryDecisionProjection {
   plan : AssetVersionRefProjection
@@ -178,22 +195,24 @@ struct AssetFactoryDecisionProjection {
   actor : String
   actor_role : String
   decided_at : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct AssetFactoryVariantProjection {
   variant_id : String
   asset_id : String
-  asset_version : Int
-  variant : Int
+  asset_version : Int32
+  variant : Int32
   modality : String
   state : String
   output_digest : String?
   cost_cny : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct AssetFactoryApprovedProjection {
   reference : Json
@@ -201,65 +220,72 @@ struct AssetFactoryApprovedProjection {
   modality : String
   approval_actor : String
   approval_digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct AnimaticRenderRefProjection {
   id : String
-  version : Int
+  version : Int32
   digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct AnimaticBudgetProjection {
   planned_cny : Double
   actual_cny : Double
   within_ceiling : Bool
   evidence_digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct AnimaticRenderProjection {
   reference : AnimaticRenderRefProjection
-  panel_count : Int
-  duration_seconds : Int
+  panel_count : Int32
+  duration_seconds : Int32
   storyboard_sheet_digest : String
   video_digest : String
   budget : AnimaticBudgetProjection
   provider : String
   model : String
   immutable : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct AnimaticAttemptProjection {
   attempt_id : String
-  attempt : Int
+  attempt : Int32
   state : String
   failure : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct AnimaticApprovalProjection {
   rendered : AnimaticRenderProjection
   actor : String
   actor_role : String
   approval_digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct AnimaticWorkspaceProjection {
   plans : Array[Json]
   attempts : Array[AnimaticAttemptProjection]
   renders : Array[AnimaticRenderProjection]
   approvals : Array[AnimaticApprovalProjection]
   publication_authority : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct PostprocessTaskProjection {
   reference : AnimaticRenderRefProjection
@@ -267,9 +293,10 @@ struct PostprocessTaskProjection {
   provider : String
   model : String
   cost_ceiling_cny : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct PostprocessOutputProjection {
   reference : Json
@@ -277,9 +304,10 @@ struct PostprocessOutputProjection {
   cost_cny : Double
   provenance_digest : String
   immutable : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct PostprocessWorkspaceProjection {
   tasks : Array[PostprocessTaskProjection]
   outputs : Array[PostprocessOutputProjection]
@@ -287,44 +315,49 @@ struct PostprocessWorkspaceProjection {
   total_cost_cny : Double
   publication_authority : Bool
   provider_execution_authority : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct AnalyzerTaskProjection {
   reference : AnimaticRenderRefProjection
   analyzer : String
   execution_mode : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct AnalyzerFindingProjection {
   analyzer : String
   governance_dimension : String
   status : String
   evidence_digest : String
   human_decision_required : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct AnalyzerWorkspaceProjection {
   tasks : Array[AnalyzerTaskProjection]
   receipts : Array[Json]
   findings : Array[AnalyzerFindingProjection]
   total_cost_cny : Double
-  human_decisions : Int
+  human_decisions : Int32
   provider_execution_authority : Bool
   publication_authority : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct AssetFactoryBindingProjection {
   binding_id : String
   shot_id : String
   assets : Array[Json]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct AssetFactoryWorkspaceProjection {
   plans : Array[AssetFactoryPlanProjection]
@@ -336,9 +369,10 @@ struct AssetFactoryWorkspaceProjection {
   total_spent_cny : Double
   publication_authority : Bool
   provider_execution_authority : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct GateProjection {
   name : String
@@ -346,9 +380,10 @@ struct GateProjection {
   ready : Bool
   reasons : Array[String]
   receipt : Json?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ArtifactDecisionProjection {
   decision : String
@@ -356,51 +391,56 @@ struct ArtifactDecisionProjection {
   actor_role : String
   note : String
   digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ArtifactProjection {
   artifact_id : String
   artifact_type : String
-  version : Int
+  version : Int32
   digest : String
   status : String
   content : Json
   latest_decision : ArtifactDecisionProjection?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct SceneProjection {
   id : String
   title : String
   summary : String
   shot_ids : Array[String]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct EpisodeProjection {
   id : String
   title : String
   scenes : Array[SceneProjection]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ShotQcProjection {
   status : String
   findings : Array[Json]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ShotProjection {
   id : String
   episode_id : String
   scene_id : String
-  order : Int
+  order : Int32
   duration_seconds : Double
   prompt : String
   subtitle : String
@@ -410,26 +450,29 @@ struct ShotProjection {
   asset_id : String?
   provider_attempt_id : String?
   qc : ShotQcProjection
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct BudgetProjection {
   currency : String
   maximum : Double
   reserved : Double
   spent : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct RoutingRetryProjection {
-  maximum_attempts : Int
-  backoff_seconds : Int
+  maximum_attempts : Int32
+  backoff_seconds : Int32
   retryable_failures : Array[String]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct RouteProjection {
   route_id : String
@@ -444,49 +487,55 @@ struct RouteProjection {
   retry_policy : RoutingRetryProjection
   unit_estimate_cny : Double
   cost_ceiling_cny : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct RoutingContentProjection {
   routes : Array[RouteProjection]
   estimated_total_cny : Double
   total_ceiling_cny : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct RoutingPlanProjection {
-  version : Int
+  version : Int32
   digest : String
   content : RoutingContentProjection
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct EconomicsProjection {
   provider_cost_cny : Double
   recognized_revenue_cny : Double
   gross_margin_cny : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct MasterMediaProjection {
-  duration_seconds : Int
-} derive(FromJson)
+  duration_seconds : Int32
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct MasterProjection {
   master_id : String
-  version : Int
+  version : Int32
   digest : String
   sha256 : String
   media : MasterMediaProjection
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct DeliveryPackageContentProjection {
   master_digest : String
@@ -495,26 +544,29 @@ struct DeliveryPackageContentProjection {
   provenance_included : Bool
   manifest_digest : String
   rights_ledger_digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct DeliveryPackageProjection {
-  version : Int
+  version : Int32
   digest : String
   content : DeliveryPackageContentProjection
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct HandoffRecordRefProjection {
   record_id : String
   record_version : String
   record_digest : String
   provenance_ref : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct FinalDeliverableHandoffProjection {
   record : HandoffRecordRefProjection
@@ -522,9 +574,10 @@ struct FinalDeliverableHandoffProjection {
   export_job_id : String
   editor_output_digest : String
   prepared_at : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct OutcomeHandoffProjection {
   contract : String
@@ -534,9 +587,10 @@ struct OutcomeHandoffProjection {
   publication_authority : Bool
   payment_authority : Bool
   external_effect_authorized : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ProjectProjection {
   contract : String
@@ -545,8 +599,8 @@ struct ProjectProjection {
   objective : String
   audience : String
   channels : Array[String]
-  target_duration_seconds : Int
-  revision : Int
+  target_duration_seconds : Int32
+  revision : Int32
   stage : String
   current_gate : String?
   gates : Map[String, GateProjection]
@@ -571,61 +625,67 @@ struct ProjectProjection {
   outcome_handoff : OutcomeHandoffProjection
   governance_invalidations : Array[String]
   economics : EconomicsProjection
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ProjectSummaryProjection {
   project_id : String
   title : String
-  revision : Int
+  revision : Int32
   stage : String
   current_gate : String?
   next_gate : String?
   updated_at : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ProjectListProjection {
   projects : Array[ProjectSummaryProjection]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct RoutedShotBinding {
   shot_id : String
   route_id : String
   job_id : String
   cost_ceiling_cny : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct RoutedExecutionSummary {
   execution_id : String
-  revision : Int
+  revision : Int32
   state : String
   record_digest : String
   shots : Array[RoutedShotBinding]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct RoutedListProjection {
   executions : Array[RoutedExecutionSummary]
   publication_authority : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct DeliveryBuildProjection {
   build_id : String
   build_digest : String
   state : String
-  revision : Int
-  attempt_count : Int
-  recovery_count : Int
+  revision : Int32
+  attempt_count : Int32
+  recovery_count : Int32
   master_sha256 : String
   delivery_digest : String
   download_url : String?
@@ -634,9 +694,10 @@ struct DeliveryBuildProjection {
   publication_authority : Bool
   cover_frames : Array[DeliveryCoverFrameProjection]?
   videos : Array[DeliveryVideoProjection]?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct DeliveryCoverFrameProjection {
   cover_id : String
   source_variant : String
@@ -645,23 +706,26 @@ struct DeliveryCoverFrameProjection {
   name : String
   sha256 : String
   preview_url : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct DeliveryListProjection {
   builds : Array[DeliveryBuildProjection]
   publication_authority : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ClientBrandProjection {
   name : String
   accent : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ClientPortalProjection {
   contract : String
@@ -676,22 +740,24 @@ struct ClientPortalProjection {
   scopes : Array[String]
   expires_at : String
   status : String
-  revision : Int
+  revision : Int32
   created_by : String
   created_by_role : String
   created_at : String
   updated_at : String
   record_digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct PortalListProjection {
   portals : Array[ClientPortalProjection]
   publication_authority : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ClientPortalCreatedProjection {
   portal : ClientPortalProjection
@@ -699,9 +765,10 @@ struct ClientPortalCreatedProjection {
   raw_token_returned_once : Bool
   external_effect_performed : Bool
   publication_authority : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct BillingProjection {
   contract : String
@@ -716,24 +783,26 @@ struct BillingProjection {
   due_at : String?
   paid_at : String?
   waived_at : String?
-  revision : Int
+  revision : Int32
   record_digest : String
   payment_effect_performed : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct BillingListProjection {
   entries : Array[BillingProjection]
   payment_effect_performed : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct LeadProjection {
   contract : String
   lead_id : String
-  version : Int
+  version : Int32
   digest : String
   customer : String
   customer_contact_ref : String
@@ -745,9 +814,10 @@ struct LeadProjection {
   repeat_hypothesis : String
   status : String
   qualification : Json?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct QuotedProjectProjection {
   project_id : String
@@ -755,11 +825,12 @@ struct QuotedProjectProjection {
   objective : String
   audience : String
   rights_owner : String
-  target_duration_seconds : Int
+  target_duration_seconds : Int32
   production_budget_cny : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct MarginProjection {
   quoted_revenue_cny : Double
@@ -774,21 +845,22 @@ struct MarginProjection {
   contribution_margin_rate : Double
   founder_hours : Double
   digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct QuoteProjection {
   contract : String
   quote_id : String
-  version : Int
+  version : Int32
   digest : String
   source_lead_id : String
-  source_lead_version : Int
+  source_lead_version : Int32
   source_lead_digest : String
   project : QuotedProjectProjection
   deliverables : Array[String]
-  revision_rounds : Int
+  revision_rounds : Int32
   provider_overage_policy : String
   milestones : Array[Json]
   restrictions : Json
@@ -797,14 +869,15 @@ struct QuoteProjection {
   status : String
   internal_approvals : Json
   client_acceptance : Json?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ResourceProjection {
   contract : String
   resource_id : String
-  version : Int
+  version : Int32
   digest : String
   name : String
   role : String
@@ -812,17 +885,18 @@ struct ResourceProjection {
   weekly_hours : Double
   available_from : String
   available_to : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ReservationProjection {
   contract : String
   reservation_id : String
-  revision : Int
+  revision : Int32
   digest : String
   quote_id : String
-  quote_version : Int
+  quote_version : Int32
   quote_digest : String
   resource_id : String
   role : String
@@ -832,14 +906,15 @@ struct ReservationProjection {
   hours : Double
   depends_on : Array[String]
   status : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ConversionProjection {
   contract : String
   quote_id : String
-  quote_version : Int
+  quote_version : Int32
   quote_digest : String
   capacity_digest : String
   project_id : String
@@ -850,13 +925,14 @@ struct ConversionProjection {
   payment_effect_performed : Bool
   publication_authority : Bool
   initialization_status : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct CommercialDashboardProjection {
   contract : String
-  revision : Int
+  revision : Int32
   record_digest : String
   leads : Array[LeadProjection]
   quotes : Array[QuoteProjection]
@@ -864,14 +940,15 @@ struct CommercialDashboardProjection {
   reservations : Array[ReservationProjection]
   conversions : Array[ConversionProjection]
   external_effects : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct CapacityBoardProjection {
   contract : String
   quote_id : String
-  quote_version : Int
+  quote_version : Int32
   quote_digest : String
   reservations : Array[ReservationProjection]
   utilization : Array[Json]
@@ -879,9 +956,10 @@ struct CapacityBoardProjection {
   ready : Bool
   calculated_at : String
   digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct TowerSpendPlanProjection {
   provider_cny : Double
   labor_cny : Double
@@ -892,9 +970,10 @@ struct TowerSpendPlanProjection {
   gross_margin_cny : Double
   contribution_margin_cny : Double
   founder_hours : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct TowerProviderCostProjection {
   generation_attempts_cny : Double
   asset_factory_cny : Double
@@ -905,9 +984,10 @@ struct TowerProviderCostProjection {
   confirmed_total_cny : Double?
   discrepancy_cny : Double?
   evidence_state : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct TowerSpendActualProjection {
   provider : TowerProviderCostProjection
   labor_cny : Double?
@@ -918,9 +998,10 @@ struct TowerSpendActualProjection {
   contribution_margin_cny : Double?
   founder_hours : Double?
   completed_labor_hours : Double?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct TowerSpendVarianceProjection {
   provider_cny : Double?
   labor_cny : Double?
@@ -930,52 +1011,56 @@ struct TowerSpendVarianceProjection {
   gross_margin_cny : Double?
   contribution_margin_cny : Double?
   founder_hours : Double?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct TowerRemainingProjection {
-  total_shots : Int
-  shots_without_output : Int
-  shots_awaiting_qc : Int
-  creative_approvals_remaining : Int
+  total_shots : Int32
+  shots_without_output : Int32
+  shots_awaiting_qc : Int32
+  creative_approvals_remaining : Int32
   routing_approval_remaining : Bool
   master_work_remaining : Bool
   client_acceptance_remaining : Bool
   delivery_work_remaining : Bool
   performance_review_remaining : Bool
-  work_units_total : Int
-  work_units_complete : Int
+  work_units_total : Int32
+  work_units_complete : Int32
   completion_rate : Double
   next_actions : Array[String]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct TowerScheduleProjection {
   as_of_date : String
   start_date : String?
   promised_delivery_date : String?
   forecast_completion_date : String?
-  drift_days : Int?
-  days_to_delivery : Int?
+  drift_days : Int32?
+  days_to_delivery : Int32?
   risk : String
   basis : Array[String]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct TowerRevisionProjection {
-  included_rounds : Int?
-  used_rounds : Int
-  remaining_rounds : Int?
-  overage_rounds : Int?
+  included_rounds : Int32?
+  used_rounds : Int32
+  remaining_rounds : Int32?
+  overage_rounds : Int32?
   state : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct TowerAssignmentProjection {
   command_id : String
   exception_id : String
   exception_digest : String
-  version : Int
+  version : Int32
   owner : String
   owner_role : String
   action_due_date : String
@@ -984,9 +1069,10 @@ struct TowerAssignmentProjection {
   assigned_by_role : String
   assigned_at : String
   digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct TowerExceptionProjection {
   exception_id : String
   project_id : String?
@@ -996,18 +1082,20 @@ struct TowerExceptionProjection {
   evidence_refs : Array[String]
   digest : String
   assignment : TowerAssignmentProjection?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct TowerReallocationProjection {
   resource_id : String
   resource_name : String
   role : String
   available_hours : Double
   matched_skills : Array[String]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct TowerCapacityConflictProjection {
   conflict_id : String
   exception_id : String
@@ -1023,19 +1111,20 @@ struct TowerCapacityConflictProjection {
   overbooked_hours : Double
   reallocation_candidates : Array[TowerReallocationProjection]
   digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct TowerProjectProjection {
   project_id : String
-  project_revision : Int
+  project_revision : Int32
   title : String
   stage : String
   current_gate : String?
   quote_id : String?
-  quote_version : Int?
+  quote_version : Int32?
   quote_digest : String?
-  actuals_version : Int?
+  actuals_version : Int32?
   actuals_digest : String?
   actuals_observed_at : String?
   actuals_evidence_refs : Array[String]
@@ -1051,12 +1140,13 @@ struct TowerProjectProjection {
   exception_ids : Array[String]
   missing_evidence : Array[String]
   digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct TowerTotalsProjection {
-  project_count : Int
-  projects_with_accepted_quotes : Int
+  project_count : Int32
+  projects_with_accepted_quotes : Int32
   planned_revenue_cny : Double
   planned_direct_cost_cny : Double
   planned_contribution_margin_cny : Double
@@ -1068,12 +1158,13 @@ struct TowerTotalsProjection {
   actual_contribution_margin_cny : Double?
   planned_founder_hours : Double
   actual_founder_hours : Double?
-  projects_at_sla_risk : Int
-  open_exception_count : Int
-  unowned_exception_count : Int
-} derive(FromJson)
+  projects_at_sla_risk : Int32
+  open_exception_count : Int32
+  unowned_exception_count : Int32
+}
 
 ///|
+#derive(FromJson)
 struct ProductionControlTowerProjection {
   contract : String
   pack_id : String
@@ -1088,7 +1179,7 @@ struct ProductionControlTowerProjection {
   payment_effect_performed : Bool
   external_effect_authorized : Bool
   digest : String
-} derive(FromJson)
+}
 
 ///|
 struct CreateForm {
@@ -1277,13 +1368,13 @@ struct ClientOpsForm {
 ///|
 struct Model {
   tab : StudioTab
-  tab_generation : Int
+  tab_generation : Int32
   loading : Bool
   busy : Bool
   projects : Array[ProjectSummaryProjection]
   selected_project_id : String
-  project_generation : Int
-  project_selection_generation : Int
+  project_generation : Int32
+  project_selection_generation : Int32
   project_pending : Array[String]
   project_load_errors : Array[(String, String)]
   command_notices : Array[String]
@@ -1291,7 +1382,7 @@ struct Model {
   routed : Array[RoutedExecutionSummary]
   delivery_builds : Array[DeliveryBuildProjection]
   delivery_media_selection : (String, String, String)?
-  delivery_media_generation : Int
+  delivery_media_generation : Int32
   delivery_caption_preview : String?
   delivery_caption_error : String?
   delivery_caption_loading : Bool
@@ -1299,7 +1390,7 @@ struct Model {
   delivery_transcript : DeliveryTranscript
   delivery_cut_drafts : Map[String, DeliveryCutDraftSet]
   cut_player : CutPlayer?
-  cut_player_generation : Int
+  cut_player_generation : Int32
   delivery_cut_storage_notices : Map[String, String]
   delivery_cut_storage_blocked : Array[String]
   delivery_cover_drafts : Map[String, DeliveryCoverDraftSet]
@@ -1342,7 +1433,7 @@ struct Model {
   client_ops_form : ClientOpsForm
   status : String
   error : String?
-  command_sequence : Int
+  command_sequence : Int32
 }
 
 ///|
@@ -1357,19 +1448,19 @@ enum Msg {
   LoadedDeliveries(ProjectRequest, Result[DeliveryListProjection, Error])
   SelectDeliveryMedia(String, String)
   RetryDeliveryMedia
-  SearchDeliveryTranscript(Int, String)
-  SeekDeliveryCue(Int, Int)
-  DeliveryPlayerEvent(Int, String, Double, Double)
+  SearchDeliveryTranscript(Int32, String)
+  SeekDeliveryCue(Int32, Int32)
+  DeliveryPlayerEvent(Int32, String, Double, Double)
   LoadedDeliveryMediaCaptions(
-    Int,
+    Int32,
     String,
-    Result[DeliveryCaptionPreviewProjection, Error]
+    Result[DeliveryCaptionPreviewProjection, Error],
   )
   LoadedPortals(ProjectRequest, Result[PortalListProjection, Error])
   LoadedBilling(ProjectRequest, Result[BillingListProjection, Error])
   CreatedClientPortal(
     ProjectRequest,
-    Result[ClientPortalCreatedProjection, Error]
+    Result[ClientPortalCreatedProjection, Error],
   )
   LoadedCommercial(Result[CommercialDashboardProjection, Error])
   LoadedCapacity(Result[CapacityBoardProjection, Error])
@@ -1383,7 +1474,7 @@ enum Msg {
   LoadedNeedsIntake(Result[NeedsIntakeWorkspaceProjection, Error])
   LoadedAssetFactory(
     ProjectRequest,
-    Result[AssetFactoryWorkspaceProjection, Error]
+    Result[AssetFactoryWorkspaceProjection, Error],
   )
   SetAssetPlanDraft(String)
   RecordAssetPlan
@@ -1394,7 +1485,7 @@ enum Msg {
   BindAssetFactoryShots
   LoadedAnimaticWorkspace(
     ProjectRequest,
-    Result[AnimaticWorkspaceProjection, Error]
+    Result[AnimaticWorkspaceProjection, Error],
   )
   SetAnimaticPlanDraft(String)
   RecordAnimaticPlan
@@ -1402,14 +1493,14 @@ enum Msg {
   ApproveRenderedAnimatic
   LoadedPostprocessWorkspace(
     ProjectRequest,
-    Result[PostprocessWorkspaceProjection, Error]
+    Result[PostprocessWorkspaceProjection, Error],
   )
   SetPostprocessTaskDraft(String)
   RecordPostprocessTask
   RunPostprocessTask
   LoadedAnalyzerWorkspace(
     ProjectRequest,
-    Result[AnalyzerWorkspaceProjection, Error]
+    Result[AnalyzerWorkspaceProjection, Error],
   )
   SetAnalyzerTaskDraft(String)
   RecordAnalyzerTask
@@ -1458,22 +1549,22 @@ enum Msg {
   RunAllPendingShots(String)
   ConfirmBatchQc
   AddDeliveryCut
-  EditDeliveryCut(Int, String, String)
-  ToggleDeliveryCut(Int)
-  RemoveDeliveryCut(Int)
+  EditDeliveryCut(Int32, String, String)
+  ToggleDeliveryCut(Int32)
+  RemoveDeliveryCut(Int32)
   RebindDeliveryCuts
   SaveDeliveryCutDrafts
-  SelectCutPlayer(Int)
+  SelectCutPlayer(Int32)
   CloseCutPlayer
   RetryCutPlayer
-  LoadedCutPlayer(Int, Result[PromotedMasterPlayback, Error])
-  CutPlayerEvent(Int, String, Double, Double)
-  MarkCutPlayer(Int, String)
-  PreviewCutPlayer(Int)
+  LoadedCutPlayer(Int32, Result[PromotedMasterPlayback, Error])
+  CutPlayerEvent(Int32, String, Double, Double)
+  MarkCutPlayer(Int32, String)
+  PreviewCutPlayer(Int32)
   AddDeliveryCover
-  EditDeliveryCover(Int, String, String)
-  ToggleDeliveryCover(Int)
-  RemoveDeliveryCover(Int)
+  EditDeliveryCover(Int32, String, String)
+  ToggleDeliveryCover(Int32)
+  RemoveDeliveryCover(Int32)
   RebindDeliveryCovers
   SaveDeliveryCoverDrafts
   CreateDeliveryBuild
@@ -1587,7 +1678,7 @@ fn starter_asset_factory_plan(project : ProjectProjection) -> String {
 fn starter_animatic_plan(
   project : ProjectProjection,
   factory : AssetFactoryWorkspaceProjection,
-  current_version : Int,
+  current_version : Int32,
 ) -> String {
   guard project.bible is Some(bible) &&
     project.script is Some(script) &&

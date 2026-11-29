@@ -1,7 +1,7 @@
 ///|
 fn selected_roll_plan(
   model : Model,
-  direction : Int,
+  direction : Int32,
 ) -> Result[@api.RollCutPlan, String] {
   guard !model.busy && !model.loading else {
     Err("Wait for the current edit to finish.")
@@ -18,11 +18,11 @@ fn selected_roll_plan(
     Ok(ticks) => ticks
     Err(message) => return Err(message)
   }
-  let durations : Map[String, Int] = {}
+  let durations : Map[String, Int32] = Map([])
   for take in takes(model) {
     // Conflicting metadata never expands a source's available handles.
     durations[take.media_ref_id] = match durations.get(take.media_ref_id) {
-      Some(previous) => Int::min(previous, take.duration_ticks)
+      Some(previous) => Int32::min(previous, take.duration_ticks)
       None => take.duration_ticks
     }
   }
@@ -38,7 +38,7 @@ fn selected_roll_plan(
 fn roll_selection(
   dispatch : @rabbita.Emit[Msg],
   model : Model,
-  direction : Int,
+  direction : Int32,
 ) -> (@rabbita.Cmd, Model) {
   match selected_roll_plan(model, direction) {
     Err(message) => (@rabbita.none, { ..model, error: message, })

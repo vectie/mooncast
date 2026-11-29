@@ -127,39 +127,6 @@ test "newly imported production retains its explicit open retry before catalog r
 }
 
 ///|
-struct CatalogTestScheduler {
-  hooks : @cmd.Hooks
-}
-
-///|
-impl @cmd.Scheduler for CatalogTestScheduler with fn run_effect(
-  self,
-  _kind,
-  effect,
-) {
-  effect(self)
-}
-
-///|
-impl @cmd.Scheduler for CatalogTestScheduler with fn queue_message(
-  _self,
-  _id,
-  send,
-) {
-  send()
-}
-
-///|
-impl @cmd.Scheduler for CatalogTestScheduler with fn drain_message(_self) {
-  ()
-}
-
-///|
-impl @cmd.Scheduler for CatalogTestScheduler with fn hooks(self) {
-  self.hooks
-}
-
-///|
 extern "js" fn install_catalog_http_fixture() -> Unit =
   #| () => {
   #|   globalThis.__castCatalogFixture = { oldFetch: globalThis.fetch, requests: [], callbacks: [] };
@@ -175,7 +142,7 @@ extern "js" fn install_catalog_http_fixture() -> Unit =
 
 ///|
 extern "js" fn catalog_fixture_reply(
-  index : Int,
+  index : Int32,
   body : String,
   fail : Bool,
 ) -> Unit =
@@ -195,14 +162,13 @@ extern "js" fn restore_catalog_http_fixture() -> Unit = "() => { globalThis.fetc
 test "actual catalog Retry remains read only through success empty malformed and stale responses" {
   install_catalog_http_fixture()
   defer restore_catalog_http_fixture()
-  let scheduler = CatalogTestScheduler::{
-    hooks: { url_request: None, url_changed: None, },
-  }
+  let (scheduler, close_host) = fixture_command_host()
+  defer close_host()
   let cell = Ref(initial_model())
   fn dispatch(message : Msg) -> @rabbita.Cmd {
     let (command, next) = update(dispatch, message, cell.val)
     cell.val = next
-    @cmd.Scheduler::add(scheduler, command)
+    fixture_run_command(scheduler, command)
     @rabbita.none
   }
   ignore(dispatch(Bootstrap))
@@ -239,15 +205,14 @@ test "actual catalog Retry remains read only through success empty malformed and
 test "recovered real project uses its existing explicit open path" {
   install_catalog_http_fixture()
   defer restore_catalog_http_fixture()
-  let scheduler = CatalogTestScheduler::{
-    hooks: { url_request: None, url_changed: None, },
-  }
+  let (scheduler, close_host) = fixture_command_host()
+  defer close_host()
   let recovered = catalog_step(
     catalog_step(initial_model(), ReloadProjects),
     ProjectsLoaded(1, Ok(catalog_fixture("real-project"))),
   )
   let (command, opening) = update(_ => @rabbita.none, OpenProject, recovered)
-  @cmd.Scheduler::add(scheduler, command)
+  fixture_run_command(scheduler, command)
   assert_eq(opening.open_generation, 1)
   guard @json.parse(catalog_fixture_requests()) is Array(items) else {
     fail("Missing open log")
@@ -264,14 +229,13 @@ test "recovered real project uses its existing explicit open path" {
 test "documented initial bootstrap still initializes the project-free creative workspace once" {
   install_catalog_http_fixture()
   defer restore_catalog_http_fixture()
-  let scheduler = CatalogTestScheduler::{
-    hooks: { url_request: None, url_changed: None, },
-  }
+  let (scheduler, close_host) = fixture_command_host()
+  defer close_host()
   let cell = Ref(initial_model())
   fn dispatch(message : Msg) -> @rabbita.Cmd {
     let (command, next) = update(dispatch, message, cell.val)
     cell.val = next
-    @cmd.Scheduler::add(scheduler, command)
+    fixture_run_command(scheduler, command)
     @rabbita.none
   }
   ignore(dispatch(Bootstrap))
@@ -302,9 +266,7 @@ test "catalog loading error dismissed error and empty states render distinct rec
       (dismissed, "Retry project catalog"),
       (empty, "Create creative workspace"),
     ] {
-    let html = @rabbita.render_to_string(
-      @rabbita.static_cell(view(_ => @rabbita.none, model)),
-    )
+    let html = view(_ => @rabbita.none, model).render_to_string()
     assert_true(html.contains(label), msg=label)
   }
   let retry = catalog_step(dismissed, ReloadProjects)

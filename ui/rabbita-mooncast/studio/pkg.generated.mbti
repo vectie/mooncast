@@ -11,63 +11,90 @@ import {
 // Errors
 
 // Types and methods
-type AnalyzerFindingProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type AnalyzerFindingProjection
 
-type AnalyzerTaskProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type AnalyzerTaskProjection
 
-type AnalyzerWorkspaceProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type AnalyzerWorkspaceProjection
 
-type AnimaticApprovalProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type AnimaticApprovalProjection
 
-type AnimaticAttemptProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type AnimaticAttemptProjection
 
-type AnimaticBudgetProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type AnimaticBudgetProjection
 
-type AnimaticRenderProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type AnimaticRenderProjection
 
-type AnimaticRenderRefProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type AnimaticRenderRefProjection
 
-type AnimaticWorkspaceProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type AnimaticWorkspaceProjection
 
-type ArtifactDecisionProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type ArtifactDecisionProjection
 
-type ArtifactProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type ArtifactProjection
 
-type AssetFactoryApprovedProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type AssetFactoryApprovedProjection
 
-type AssetFactoryBindingProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type AssetFactoryBindingProjection
 
-type AssetFactoryDecisionProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type AssetFactoryDecisionProjection
 
-type AssetFactoryPlanProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type AssetFactoryPlanProjection
 
-type AssetFactorySpecProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type AssetFactorySpecProjection
 
-type AssetFactoryVariantProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type AssetFactoryVariantProjection
 
-type AssetFactoryWorkspaceProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type AssetFactoryWorkspaceProjection
 
-type AssetVersionRefProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type AssetVersionRefProjection
 
-type BillingListProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type BillingListProjection
 
-type BillingProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type BillingProjection
 
-type BudgetProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type BudgetProjection
 
-type CapacityBoardProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type CapacityBoardProjection
 
 type CapacityForm
 
-type ClientBrandProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type ClientBrandProjection
 
 type ClientOpsForm
 
-type ClientPortalCreatedProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type ClientPortalCreatedProjection
 
-type ClientPortalProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type ClientPortalProjection
 
-type CommercialDashboardProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type CommercialDashboardProjection
 
 type CommercialForm
 
@@ -75,165 +102,235 @@ type ControlTowerActualsForm
 
 type ControlTowerOwnershipForm
 
-type ConversionProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type ConversionProjection
 
 type CreateForm
 
 type CutPlayer
 
-type DeliveryBuildProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeliveryBuildProjection
 
-type DeliveryCaptionPreviewProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeliveryCaptionPreviewProjection
 
-type DeliveryCoverFrameProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeliveryCoverFrameProjection
 
-type DeliveryCue derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type DeliveryCue
 
 type DeliveryGovernanceForm
 
-type DeliveryListProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeliveryListProjection
 
-type DeliveryPackageContentProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeliveryPackageContentProjection
 
-type DeliveryPackageProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeliveryPackageProjection
 
 type DeliveryTranscript
 
-type DeliveryVideoCaptionsProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeliveryVideoCaptionsProjection
 
-type DeliveryVideoProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeliveryVideoProjection
 
-type EconomicsProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type EconomicsProjection
 
-type EpisodeProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type EpisodeProjection
 
-type FinalDeliverableHandoffProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type FinalDeliverableHandoffProjection
 
-type GateProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type GateProjection
 
-type HandoffRecordRefProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type HandoffRecordRefProjection
 
-type ImportedIntakeProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type ImportedIntakeProjection
 
-type IntakeBindingProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type IntakeBindingProjection
 
-type IntakeClientNeedProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type IntakeClientNeedProjection
 
-type IntakeConstraintsProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type IntakeConstraintsProjection
 
-type IntakeContractProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type IntakeContractProjection
 
-type IntakeDecisionProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type IntakeDecisionProjection
 
-type IntakeIntentProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type IntakeIntentProjection
 
-type IntakeStrategyProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type IntakeStrategyProjection
 
-type IntakeValidationProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type IntakeValidationProjection
 
-type LeadProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type LeadProjection
 
-type MarginProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MarginProjection
 
-type MasterMediaProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MasterMediaProjection
 
-type MasterProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MasterProjection
 
 type Model
 
-type MoonWikiEvidenceProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonWikiEvidenceProjection
 
 type Msg
 
-type NeedsIntakeWorkspaceProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type NeedsIntakeWorkspaceProjection
 
-type NeedsPacketProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type NeedsPacketProjection
 
 type OperatorForm
 
-type OutcomeHandoffProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type OutcomeHandoffProjection
 
-type PortalListProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type PortalListProjection
 
-type PostprocessOutputProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type PostprocessOutputProjection
 
-type PostprocessTaskProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type PostprocessTaskProjection
 
-type PostprocessWorkspaceProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type PostprocessWorkspaceProjection
 
-type ProductionControlTowerProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type ProductionControlTowerProjection
 
-type ProjectListProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type ProjectListProjection
 
-type ProjectProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type ProjectProjection
 
-type ProjectSummaryProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type ProjectSummaryProjection
 
-type PromotedMasterPlayback derive(@json.FromJson)
+#derive(@json.FromJson)
+type PromotedMasterPlayback
 
 type QcForm
 
 type QuoteForm
 
-type QuoteProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type QuoteProjection
 
-type QuotedProjectProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type QuotedProjectProjection
 
-type ReservationProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type ReservationProjection
 
-type ResourceProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type ResourceProjection
 
-type RouteProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type RouteProjection
 
-type RoutedExecutionSummary derive(@json.FromJson)
+#derive(@json.FromJson)
+type RoutedExecutionSummary
 
-type RoutedListProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type RoutedListProjection
 
-type RoutedShotBinding derive(@json.FromJson)
+#derive(@json.FromJson)
+type RoutedShotBinding
 
-type RoutingContentProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type RoutingContentProjection
 
 type RoutingForm
 
-type RoutingPlanProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type RoutingPlanProjection
 
-type RoutingRetryProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type RoutingRetryProjection
 
-type SceneProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type SceneProjection
 
-type ShotProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type ShotProjection
 
-type ShotQcProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type ShotQcProjection
 
-type StudioJourney derive(Eq)
+#derive(Eq)
+type StudioJourney
 
-type StudioTab derive(Eq)
+#derive(Eq)
+type StudioTab
 
-type TowerAssignmentProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type TowerAssignmentProjection
 
-type TowerCapacityConflictProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type TowerCapacityConflictProjection
 
-type TowerExceptionProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type TowerExceptionProjection
 
-type TowerProjectProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type TowerProjectProjection
 
-type TowerProviderCostProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type TowerProviderCostProjection
 
-type TowerReallocationProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type TowerReallocationProjection
 
-type TowerRemainingProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type TowerRemainingProjection
 
-type TowerRevisionProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type TowerRevisionProjection
 
-type TowerScheduleProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type TowerScheduleProjection
 
-type TowerSpendActualProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type TowerSpendActualProjection
 
-type TowerSpendPlanProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type TowerSpendPlanProjection
 
-type TowerSpendVarianceProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type TowerSpendVarianceProjection
 
-type TowerTotalsProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type TowerTotalsProjection
 
 // Type aliases
 

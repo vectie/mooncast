@@ -16,7 +16,7 @@ fn draft() -> @chapters.Draft {
 }
 
 ///|
-fn audio(index : Int, language : String, channels : Int) -> Json {
+fn audio(index : Int32, language : String, channels : Int32) -> Json {
   {
     "index": index,
     "codec_type": "audio",
@@ -70,8 +70,18 @@ test "explicit audio index selects language channels and omitted stream list" {
   assert_eq(plan.omitted_stream_indices, [0, 1])
   assert_eq(plan.duration_ms, 5000)
   assert_eq(plan.target_bitrate, 160000)
-  assert_true((try? @audio_edition.prepare(draft(), source, 0)) is Err(_))
-  assert_true((try? @audio_edition.prepare(draft(), source, -1)) is Err(_))
+  assert_true(
+    (Ok(@audio_edition.prepare(draft(), source, 0)) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@audio_edition.prepare(draft(), source, -1)) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
 }
 
 ///|
@@ -86,35 +96,45 @@ test "reject timing mismatch shifted audio surround and invalid language" {
       { ..track, duration_ms: Some(499.0), },
     ] {
     assert_true(
-      (try? @audio_edition.prepare(
-        draft(),
-        { ..source, audio_tracks: [changed], },
-        0,
-      ))
+      (Ok(
+        @audio_edition.prepare(
+          draft(),
+          { ..source, audio_tracks: [changed], },
+          0,
+        ),
+      ) catch {
+        error => Err(error)
+      })
       is Err(_),
     )
   }
   assert_true(
-    (try? @audio_edition.prepare(draft(), { ..source, duration_ms: 5100.0, }, 0))
+    (Ok(@audio_edition.prepare(draft(), { ..source, duration_ms: 5100.0, }, 0)) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? @audio_edition.prepare(
-      {
-        ..draft(),
-        markers: [{ marker_id: "a", start_tick: 1, title: "Gap", }],
-      },
-      source,
-      0,
-    ))
+    (Ok(
+      @audio_edition.prepare(
+        {
+          ..draft(),
+          markers: [{ marker_id: "a", start_tick: 1, title: "Gap", }],
+        },
+        source,
+        0,
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? @audio_edition.prepare(
-      { ..draft(), ticks_per_second: 3000, },
-      source,
-      0,
-    ))
+    (Ok(
+      @audio_edition.prepare({ ..draft(), ticks_per_second: 3000, }, source, 0),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -144,11 +164,18 @@ test "audio-only WAV FLAC inputs allow absent implicit zero start" {
 
 ///|
 test "inspect refuses unsupported containers duplicate streams and missing audio" {
-  assert_true((try? @audio_edition.inspect_source(probe([]))) is Err(_))
   assert_true(
-    (try? @audio_edition.inspect_source(
-      probe([audio(0, "eng", 1), audio(0, "eng", 1)]),
-    ))
+    (Ok(@audio_edition.inspect_source(probe([]))) catch { error => Err(error) })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(
+      @audio_edition.inspect_source(
+        probe([audio(0, "eng", 1), audio(0, "eng", 1)]),
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   let input = probe([audio(0, "eng", 1)])
@@ -164,7 +191,10 @@ test "inspect refuses unsupported containers duplicate streams and missing audio
   ]
   for format in formats {
     fields["format"] = format
-    assert_true((try? @audio_edition.inspect_source(input)) is Err(_))
+    assert_true(
+      (Ok(@audio_edition.inspect_source(input)) catch { error => Err(error) })
+      is Err(_),
+    )
   }
 }
 
@@ -190,7 +220,9 @@ test "output verification accepts chapter navigation and rejects video or short 
       [audio(0, "fra", 2), audio(1, "fra", 2)],
     ] {
     assert_true(
-      (try? @audio_edition.verify_output(plan, draft(), probe(streams)))
+      (Ok(@audio_edition.verify_output(plan, draft(), probe(streams))) catch {
+        error => Err(error)
+      })
       is Err(_),
     )
   }
@@ -198,7 +230,10 @@ test "output verification accepts chapter navigation and rejects video or short 
   guard short is Object(fields) else { fail("object") }
   fields["duration"] = "1.0"
   assert_true(
-    (try? @audio_edition.verify_output(plan, draft(), probe([short]))) is Err(_),
+    (Ok(@audio_edition.verify_output(plan, draft(), probe([short]))) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
 }
 
@@ -220,6 +255,9 @@ test "output verification checks exact chapter titles boundaries and coverage" {
     "tags": { "title": "Wrong" },
   }
   assert_true(
-    (try? @audio_edition.verify_output(plan, draft(), input)) is Err(_),
+    (Ok(@audio_edition.verify_output(plan, draft(), input)) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
 }

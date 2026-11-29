@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum ArtifactKind {
   Brief
   RightsLedger
@@ -7,7 +8,7 @@ pub(all) enum ArtifactKind {
   ClaimsLedger
   Storyboard
   Animatic
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn ArtifactKind::to_string(self : ArtifactKind) -> String {
@@ -23,17 +24,19 @@ pub fn ArtifactKind::to_string(self : ArtifactKind) -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CreativeArtifact {
   reference : @project.VersionRef
   kind : ArtifactKind
   dependency_digests : Array[String]
-  duration_seconds : Int?
+  duration_seconds : Int32?
   expected_cost_cny : Double?
   rights_cleared : Bool
   content : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CreativeDecision {
   artifact : @project.VersionRef
   decision : String
@@ -41,12 +44,13 @@ pub(all) struct CreativeDecision {
   role : String
   decided_at : String
   note : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DependencyInvalidation {
   changed : @project.VersionRef
   invalidated_kinds : Array[ArtifactKind]
   from_gate : String
   reason : String
-} derive(Debug, Eq, ToJson, FromJson)
+}

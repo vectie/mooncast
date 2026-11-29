@@ -17,7 +17,7 @@ fn api_error_message(value : Json) -> String? {
         Some(error) => error_message(error)
         None =>
           match fields.get("result") {
-            Some(Object(result)) if result.get("ok") == Some(false.to_json()) =>
+            Some(Object(result)) if result.get("ok") == Some(Json(false)) =>
               match result.get("error") {
                 Some(error) => error_message(error)
                 None => Some("The native host rejected the command.")
@@ -449,10 +449,10 @@ fn update_current(
               (model.command_sequence + 1).to_string(),
               "expected_exception_digest": exception.digest,
               "expected_assignment_version": assignment
-              .map(value => value.version.to_json())
+              .map(value => Json(value.version))
               .unwrap_or(Json::null()),
               "expected_assignment_digest": assignment
-              .map(value => value.digest.to_json())
+              .map(value => Json(value.digest))
               .unwrap_or(Json::null()),
               "owner": model.operator.actor,
               "owner_role": model.operator.role,
@@ -1010,7 +1010,7 @@ fn update_current(
       } else {
         let body : Json = {
           "packet": packet,
-          "imported_at": model.operator.recorded_at.to_json(),
+          "imported_at": Json(model.operator.recorded_at),
         }
         let cmd = @http.post("/api/v2/needs-intakes")
           .with_json(body)
@@ -1105,10 +1105,12 @@ fn update_current(
           } else {
             let imported = matches[matches.length() - 1]
             let body : Json = {
-              "packet_version": imported.packet.packet_version.to_json(),
-              "expected_provenance_digest": imported.validation.provenance_digest.to_json(),
-              "project_id": model.intake_seed_project_id.to_json(),
-              "recorded_at": model.operator.recorded_at.to_json(),
+              "packet_version": Json(imported.packet.packet_version),
+              "expected_provenance_digest": Json(
+                imported.validation.provenance_digest,
+              ),
+              "project_id": Json(model.intake_seed_project_id),
+              "recorded_at": Json(model.operator.recorded_at),
             }
             let cmd = @http.post(
                 "/api/v2/needs-intakes/" +
@@ -1286,7 +1288,7 @@ fn update_current(
           "title": model.create.title,
           "objective": model.create.objective,
           "audience": model.create.audience,
-          "channels": split_csv(model.create.channels).to_json(),
+          "channels": Json(split_csv(model.create.channels)),
           "rights_owner": model.create.rights_owner,
           "rights_confirmed": model.create.rights_confirmed,
           "target_duration_seconds": duration,
@@ -1469,7 +1471,7 @@ fn update_current(
           let routes : Json = [
             {
               "route_id": form.route_id,
-              "shot_ids": project.shots.map(shot => shot.id).to_json(),
+              "shot_ids": Json(project.shots.map(shot => shot.id)),
               "asset_kind": "video",
               "provider": form.provider,
               "model": form.model,
@@ -1478,7 +1480,7 @@ fn update_current(
               "cost_ceiling_cny": @string.parse_double(form.cost_ceiling_cny) catch {
                 _ => 0.0
               },
-              "fallback_route_ids": split_csv(form.fallback_route_ids).to_json(),
+              "fallback_route_ids": Json(split_csv(form.fallback_route_ids)),
               "retry_limit": @string.parse_int(form.retry_limit) catch {
                 _ => 0
               },
@@ -1633,7 +1635,9 @@ fn update_current(
                 "attempt_id": form.attempt_id,
                 "route_id": form.route_id,
                 "prompt_digest": form.prompt_digest,
-                "source_asset_digests": split_csv(form.source_asset_digests).to_json(),
+                "source_asset_digests": Json(
+                  split_csv(form.source_asset_digests),
+                ),
                 "seed": Json::null(),
                 "cost_cny": @string.parse_double(form.cost_cny) catch {
                   _ => 0.0
@@ -1677,12 +1681,12 @@ fn update_current(
             "expected_finding_version": if form.finding_digest == "" {
               Json::null()
             } else {
-              (@string.parse_int(form.finding_version) catch { _ => 1 }).to_json()
+              Json(@string.parse_int(form.finding_version) catch { _ => 1 })
             },
             "expected_finding_digest": if form.finding_digest == "" {
               Json::null()
             } else {
-              form.finding_digest.to_json()
+              Json(form.finding_digest)
             },
             "status": form.finding_status,
             "evidence_digest": form.evidence_digest,
@@ -1805,11 +1809,11 @@ fn update_current(
           let body : Json = {
             "expected_project_revision": project.revision,
             "expected_master_version": match project.master {
-              Some(master) => master.version.to_json()
+              Some(master) => Json(master.version)
               None => Json::null()
             },
             "expected_master_digest": match project.master {
-              Some(master) => master.digest.to_json()
+              Some(master) => Json(master.digest)
               None => Json::null()
             },
             "duration_seconds": project.target_duration_seconds,
@@ -1888,7 +1892,7 @@ fn update_current(
                     "expected_project_revision": project.revision,
                     "expected_master_version": master.version,
                     "expected_master_digest": master.digest,
-                    "destination_ids": split_csv(form.destination_ids).to_json(),
+                    "destination_ids": Json(split_csv(form.destination_ids)),
                     "manifest_digest": form.manifest_digest,
                     "rights_ledger_digest": form.rights_ledger_digest,
                     "human_confirmed": model.operator.human_confirmed,
@@ -1901,7 +1905,7 @@ fn update_current(
                     "expected_master_digest": master.digest,
                     "expected_delivery_version": delivery.version,
                     "expected_delivery_digest": delivery.digest,
-                    "destination_ids": split_csv(form.destination_ids).to_json(),
+                    "destination_ids": Json(split_csv(form.destination_ids)),
                     "manifest_digest": form.manifest_digest,
                     "rights_ledger_digest": form.rights_ledger_digest,
                     "human_confirmed": model.operator.human_confirmed,
@@ -1986,7 +1990,7 @@ fn update_current(
                 "note": model.operator.note,
               }
               if form.publication_expires_at != "" {
-                body_fields["expires_at"] = form.publication_expires_at.to_json()
+                body_fields["expires_at"] = Json(form.publication_expires_at)
               }
               let body = Json::object(body_fields)
               let cmd = @http.post(
@@ -2261,7 +2265,7 @@ fn update_current(
             "due_at": if form.billing_due_at == "" {
               Json::null()
             } else {
-              form.billing_due_at.to_json()
+              Json(form.billing_due_at)
             },
             "reference": form.billing_reference,
             "human_confirmed": model.operator.human_confirmed,
@@ -2330,7 +2334,7 @@ fn update_current(
                 "title": form.repeat_title,
                 "objective": form.repeat_objective,
                 "audience": form.repeat_audience,
-                "channels": project.channels.to_json(),
+                "channels": Json(project.channels),
                 "rights_owner": form.repeat_rights_owner,
                 "rights_confirmed": true,
                 "target_duration_seconds": @string.parse_int(
@@ -2759,7 +2763,7 @@ fn update_current(
           _ => 0.0
         },
         "channels": ["review-only"],
-        "measurable_acceptance": split_lines(form.measurable_acceptance).to_json(),
+        "measurable_acceptance": Json(split_lines(form.measurable_acceptance)),
         "repeat_hypothesis": form.repeat_hypothesis,
       }
       let cmd = @http.post("/api/commercial-intake/leads")
@@ -2864,20 +2868,20 @@ fn update_current(
               "expected_lead_version": if revising {
                 Json::null()
               } else {
-                lead.version.to_json()
+                Json(lead.version)
               },
               "expected_lead_digest": if revising {
                 Json::null()
               } else {
-                lead.digest.to_json()
+                Json(lead.digest)
               },
               "expected_version": if revising {
-                quotes[0].version.to_json()
+                Json(quotes[0].version)
               } else {
                 Json::null()
               },
               "expected_digest": if revising {
-                quotes[0].digest.to_json()
+                Json(quotes[0].digest)
               } else {
                 Json::null()
               },
@@ -2899,7 +2903,7 @@ fn update_current(
               "start_date": form.start_date,
               "delivery_date": form.delivery_date,
               "revision_rounds": 2,
-              "deliverables": split_lines(form.deliverables).to_json(),
+              "deliverables": Json(split_lines(form.deliverables)),
               "provider_overage_policy": "Customer approval required before provider overage.",
               "rights_restrictions": ["Contract-defined rights only"],
               "model_restrictions": [
@@ -3057,7 +3061,7 @@ fn update_current(
       let body : Json = {
         "name": form.resource_name,
         "role": form.resource_role,
-        "skills": split_csv(form.resource_skills).to_json(),
+        "skills": Json(split_csv(form.resource_skills)),
         "weekly_hours": @string.parse_double(form.weekly_hours) catch {
           _ => 0.0
         },
@@ -3092,8 +3096,8 @@ fn update_current(
               "quote_version": quote.version,
               "quote_digest": quote.digest,
               "resource_id": form.resource_id,
-              "skills": split_csv(form.reservation_skills).to_json(),
-              "depends_on": split_csv(form.depends_on).to_json(),
+              "skills": Json(split_csv(form.reservation_skills)),
+              "depends_on": Json(split_csv(form.depends_on)),
               "start_date": form.reservation_start,
               "end_date": form.reservation_end,
               "hours": @string.parse_double(form.reservation_hours) catch {

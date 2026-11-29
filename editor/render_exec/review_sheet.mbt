@@ -4,8 +4,8 @@
 /// frame. Source must have square pixels and start at zero (checked by CLI).
 pub fn compile_review_frame(
   source : String,
-  video_index : Int,
-  requested_ms : Int,
+  video_index : Int32,
+  requested_ms : Int32,
   output : String,
 ) -> @process.CommandSpec {
   {

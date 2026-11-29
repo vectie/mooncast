@@ -6,7 +6,7 @@ fn digest(value : String) -> String {
 ///|
 pub fn task_digest(task : AnalyzerTask) -> String {
   digest(
-    { ..task, reference: { ..task.reference, digest: "" } }
+    { ..task, reference: { ..task.reference, digest: "", }, }
     .to_json()
     .stringify(),
   )

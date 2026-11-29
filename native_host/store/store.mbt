@@ -1,29 +1,31 @@
 ///|
+#derive(Debug, Eq)
 pub(all) struct StoredBlob {
   key : String
   bytes : Bytes
   sha256 : String
-} derive(Debug, Eq)
+}
 
 ///|
 pub struct AtomicStore {
   root : String
-  max_read_bytes : Int
+  max_read_bytes : Int32
 }
 
 ///|
+#derive(Debug)
 pub suberror StoreError {
   InvalidKey(String)
-  ObjectTooLarge(key~ : String, size~ : Int64, limit~ : Int)
+  ObjectTooLarge(key~ : String, size~ : Int64, limit~ : Int32)
   InvalidJson(String)
-} derive(Debug)
+}
 
 ///|
 pub fn AtomicStore::new(
   root : String,
-  max_read_bytes? : Int = 268435456,
+  max_read_bytes~ : Int32 = 268435456,
 ) -> AtomicStore {
-  { root, max_read_bytes }
+  { root, max_read_bytes, }
 }
 
 ///|
@@ -33,7 +35,7 @@ fn valid_key(key : String) -> Bool {
   }
   for char in key {
     match char {
-      'a'..='z' | 'A'..='Z' | '0'..='9' | '-' | '_' | '.' => ()
+      'a'..<='z' | 'A'..<='Z' | '0'..<='9' | '-' | '_' | '.' => ()
       _ => return false
     }
   }
@@ -111,23 +113,19 @@ pub async fn AtomicStore::put_blob(
   let nonce = @crypto.bytes_to_hex_string(@tls.rand_bytes(8))
   let temporary = destination + ".tmp-" + @async.now().to_string() + "-" + nonce
   let file = @fs.create(temporary, permission=0o600, sync=Full)
-  try {
-    file.write(bytes)
-    file.sync()
+  errdefer @async.protect_from_cancel(() => {
     file.close()
-    @fsx.atomic_rename(temporary, destination)
-  } catch {
-    error => {
-      file.close()
-      if @fs.exists(temporary) {
-        @fs.remove(temporary) catch {
-          _ => ()
-        }
+    if @fs.exists(temporary) {
+      @fs.remove(temporary) catch {
+        _ => ()
       }
-      raise error
     }
-  }
-  { key, bytes, sha256: digest(bytes) }
+  })
+  file.write(bytes)
+  file.sync()
+  file.close()
+  @fsx.atomic_rename(temporary, destination)
+  { key, bytes, sha256: digest(bytes), }
 }
 
 ///|
@@ -144,7 +142,7 @@ pub async fn AtomicStore::get_blob(
     raise ObjectTooLarge(key~, size~, limit=self.max_read_bytes)
   }
   let bytes = file.read_exactly_at(size.to_int(), position=0)
-  { key, bytes, sha256: digest(bytes) } |> Some
+  { key, bytes, sha256: digest(bytes), } |> Some
 }
 
 ///|
@@ -180,8 +178,8 @@ pub async fn AtomicStore::remove(self : AtomicStore, key : String) -> Bool {
 ///|
 pub async fn AtomicStore::list_keys(
   self : AtomicStore,
-  prefix? : String = "",
-  suffix? : String = "",
+  prefix~ : String = "",
+  suffix~ : String = "",
 ) -> Array[String] {
   guard @fs.exists(self.root) else { return [] }
   let names = @fs.readdir(

@@ -2,7 +2,7 @@
 fn locate_track(
   project : EditorProject,
   track_id : String,
-) -> Int raise EditorError {
+) -> Int32 raise EditorError {
   for index, track in project.timeline.tracks {
     if track.track_id == track_id {
       return index
@@ -15,7 +15,7 @@ fn locate_track(
 fn locate_clip(
   project : EditorProject,
   clip_id : String,
-) -> (Int, Int) raise EditorError {
+) -> (Int32, Int32) raise EditorError {
   for track_index, track in project.timeline.tracks {
     for clip_index, clip in track.clips {
       if clip.clip_id == clip_id {
@@ -64,25 +64,25 @@ fn ordered_clips(clips : Array[Clip]) -> Array[Clip] {
 
 ///|
 fn with_tracks(project : EditorProject, tracks : Array[Track]) -> EditorProject {
-  { ..project, timeline: { ..project.timeline, tracks, } }
+  { ..project, timeline: { ..project.timeline, tracks, }, }
 }
 
 ///|
 fn put_track(
   project : EditorProject,
-  index : Int,
+  index : Int32,
   track : Track,
 ) -> EditorProject {
   let tracks = project.timeline.tracks.copy()
-  tracks[index] = { ..track, clips: ordered_clips(track.clips) }
+  tracks[index] = { ..track, clips: ordered_clips(track.clips), }
   with_tracks(project, tracks)
 }
 
 ///|
 fn put_clip(
   project : EditorProject,
-  track_index : Int,
-  clip_index : Int,
+  track_index : Int32,
+  clip_index : Int32,
   clip : Clip,
 ) -> EditorProject {
   let track = project.timeline.tracks[track_index]
@@ -94,7 +94,7 @@ fn put_clip(
 ///|
 fn remove_clip(
   project : EditorProject,
-  track_index : Int,
+  track_index : Int32,
   clip_id : String,
 ) -> EditorProject {
   let track = project.timeline.tracks[track_index]
@@ -107,7 +107,7 @@ fn remove_clip(
 ///|
 fn add_clip(
   project : EditorProject,
-  track_index : Int,
+  track_index : Int32,
   clip : Clip,
 ) -> EditorProject raise EditorError {
   guard !has_clip(project, clip.clip_id) else {
@@ -122,15 +122,15 @@ fn add_clip(
 ///|
 fn shift_suffix(
   track : Track,
-  from_tick : Int,
-  delta : Int,
+  from_tick : Int32,
+  delta : Int32,
   excluded : String?,
 ) -> Track {
   {
     ..track,
     clips: track.clips.map(clip => {
       if clip.start_tick >= from_tick && Some(clip.clip_id) != excluded {
-        { ..clip, start_tick: clip.start_tick + delta }
+        { ..clip, start_tick: clip.start_tick + delta, }
       } else {
         clip
       }
@@ -142,7 +142,7 @@ fn shift_suffix(
 fn insert_tick(
   track : Track,
   before_clip_id : String?,
-) -> Int raise EditorError {
+) -> Int32 raise EditorError {
   match before_clip_id {
     Some(id) => {
       for clip in track.clips {
@@ -154,7 +154,7 @@ fn insert_tick(
     }
     None =>
       track.clips.fold(init=0, (end_tick, clip) => {
-        Int::max(end_tick, clip.start_tick + clip.duration_ticks)
+        Int32::max(end_tick, clip.start_tick + clip.duration_ticks)
       })
   }
 }
@@ -162,7 +162,7 @@ fn insert_tick(
 ///|
 fn ripple_insert(
   project : EditorProject,
-  track_index : Int,
+  track_index : Int32,
   clip : Clip,
   before_clip_id : String?,
 ) -> EditorProject raise EditorError {
@@ -173,23 +173,23 @@ fn ripple_insert(
   let start = insert_tick(track, before_clip_id)
   let shifted = shift_suffix(track, start, clip.duration_ticks, None)
   let clips = shifted.clips.copy()
-  clips.push({ ..clip, start_tick: start })
+  clips.push({ ..clip, start_tick: start, })
   put_track(project, track_index, { ..shifted, clips, })
 }
 
 ///|
 fn set_project_revision(
   project : EditorProject,
-  revision : Int,
+  revision : Int32,
 ) -> EditorProject {
-  { ..project, revision, timeline: { ..project.timeline, revision, } }
+  { ..project, revision, timeline: { ..project.timeline, revision, }, }
 }
 
 ///|
 fn split_one(
   project : EditorProject,
   clip_id : String,
-  split_tick : Int,
+  split_tick : Int32,
   left_id : String,
   right_id : String,
 ) -> EditorProject raise EditorError {
@@ -350,7 +350,7 @@ fn apply_edit(
         snapshot,
         track_index,
         shift_suffix(
-          { ..track, clips: kept },
+          { ..track, clips: kept, },
           end_tick,
           -clip.duration_ticks,
           None,
@@ -418,10 +418,10 @@ fn apply_edit(
     ConfigureTrack(track_id~, mix~) => {
       let ti = locate_track(snapshot, track_id)
       let track = snapshot.timeline.tracks[ti]
-      put_track(snapshot, ti, { ..track, mix: Some(mix) })
+      put_track(snapshot, ti, { ..track, mix: Some(mix), })
     }
     ConfigureOutput(output) =>
-      { ..snapshot, timeline: { ..snapshot.timeline, output, } }
+      { ..snapshot, timeline: { ..snapshot.timeline, output, }, }
     SetKeyframes(clip_id~, keyframes~) => {
       let (ti, ci) = locate_clip(snapshot, clip_id)
       put_clip(snapshot, ti, ci, {
@@ -434,7 +434,7 @@ fn apply_edit(
         item.transition_id != value.transition_id
       })
       transitions.push(value)
-      { ..snapshot, timeline: { ..snapshot.timeline, transitions, } }
+      { ..snapshot, timeline: { ..snapshot.timeline, transitions, }, }
     }
     RemoveTransition(id) => {
       guard snapshot.timeline.transitions.any(value => value.transition_id == id) else {
@@ -486,7 +486,7 @@ fn apply_edit(
       }
     }
     ConfigureDeliveryAudio(value) =>
-      { ..snapshot, timeline: { ..snapshot.timeline, delivery_audio: value } }
+      { ..snapshot, timeline: { ..snapshot.timeline, delivery_audio: value, }, }
     Undo(..) | Redo(..) =>
       raise InvalidCommand("undo and redo are history operations")
   }

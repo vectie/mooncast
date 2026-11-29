@@ -20,6 +20,7 @@ pub fn production_outcome_evidence_valid(ProductionOutcomeEvidence) -> Bool
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BookkeeperDurableRecord {
   contract_version : String
   record : BookkeeperRecordReference
@@ -35,32 +36,36 @@ pub(all) struct BookkeeperDurableRecord {
   requires_human_review : Bool
   next_action : String
   source_product : String
-  recorded_at : Int
-  payload : Json
+  recorded_at : Int32
+  payload : @json.Json
   side_effects_applied : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BookkeeperEvidenceReference {
   reference_id : String
   reference_version : String
   digest : String
   provenance_ref : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BookkeeperIngressBundle {
   contract : String
   request_ref : RecordRef
   record : BookkeeperDurableRecord
   envelope : BookkeeperTransportEnvelope
   post_order : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BookkeeperRecordReference {
   record_id : String
   record_version : String
   record_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BookkeeperTransportEnvelope {
   contract_version : String
   envelope : BookkeeperRecordReference
@@ -72,12 +77,13 @@ pub(all) struct BookkeeperTransportEnvelope {
   links : Array[BookkeeperRecordReference]
   evidence_refs : Array[BookkeeperEvidenceReference]
   authority_ref : String
-  recorded_at : Int
-  payload : Json
+  recorded_at : Int32
+  payload : @json.Json
   external_activation_allowed : Bool
   side_effects_applied : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ExternalHandoffReceiptReference {
   contract : String
   record : RecordRef
@@ -87,8 +93,9 @@ pub(all) struct ExternalHandoffReceiptReference {
   external_receipt_ref : RecordRef
   recorded_at : String
   authoritative_payload_stored : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ExternalHandoffRequest {
   contract : String
   record : RecordRef
@@ -103,8 +110,9 @@ pub(all) struct ExternalHandoffRequest {
   payload_digest : String
   requested_at : String
   external_effect_authorized : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct FinalDeliverableEvidence {
   contract : String
   record : RecordRef
@@ -114,13 +122,14 @@ pub(all) struct FinalDeliverableEvidence {
   editor_output_digest : String
   render_plan_digest : String
   lineage_evidence_digest : String
-  duration_seconds : Int
+  duration_seconds : Int32
   source_refs : Array[RecordRef]
   publication_authority : Bool
   external_effect_authorized : Bool
   prepared_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct HumanReview {
   reviewer_id : String
   reviewer_kind : String
@@ -128,8 +137,9 @@ pub(all) struct HumanReview {
   authority_ref : String
   authorized : Bool
   evidence_refs : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProductionOutcomeEvidence {
   contract : String
   record : RecordRef
@@ -139,16 +149,16 @@ pub(all) struct ProductionOutcomeEvidence {
   evidence_refs : Array[RecordRef]
   inference_used : Bool
   observed_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RecordRef {
   record_id : String
   record_version : String
   record_digest : String
   provenance_ref : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 
 // Traits
-

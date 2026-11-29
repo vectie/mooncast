@@ -1,5 +1,5 @@
 ///|
-async fn read_local(path : String, limit : Int) -> String {
+async fn read_local(path : String, limit : Int32) -> String {
   guard !path.contains("://") && @fs.exists(path) && @fs.kind(path) is Regular else {
     fail("expected an existing local file: " + path)
   }
@@ -96,7 +96,7 @@ async fn main {
         )
         @fs.write_file(
           report,
-          @utf8.encode(result.preview.to_json().stringify(indent=2) + "\n"),
+          @utf8.encode(Json(result.preview).stringify(indent=2) + "\n"),
           create_mode=CreateNew,
         )
         println("Created " + output + " and " + report)

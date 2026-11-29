@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, FromJson)
 struct LeadCreateInput {
   customer : String
   customer_contact_ref : String
@@ -8,11 +9,12 @@ struct LeadCreateInput {
   channels : Array[String]
   measurable_acceptance : Array[String]
   repeat_hypothesis : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct HumanDecisionInput {
-  expected_version : Int
+  expected_version : Int32
   expected_digest : String
   decision : String
   note : String
@@ -20,30 +22,32 @@ struct HumanDecisionInput {
   actor : String
   actor_role : String
   authority : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct QuoteMilestoneInput {
   kind : String
   amount_cny : Double
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct QuoteInput {
-  expected_lead_version : Int?
+  expected_lead_version : Int32?
   expected_lead_digest : String?
-  expected_version : Int?
+  expected_version : Int32?
   expected_digest : String?
   project_id : String
   title : String
   objective : String
   audience : String
   rights_owner : String
-  target_duration_seconds : Int
+  target_duration_seconds : Int32
   production_budget_cny : Double
   start_date : String
   delivery_date : String
-  revision_rounds : Int
+  revision_rounds : Int32
   deliverables : Array[String]
   provider_overage_policy : String
   rights_restrictions : Array[String]
@@ -56,9 +60,10 @@ struct QuoteInput {
   founder_hours : Double
   contingency_percent : Double
   milestones : Array[QuoteMilestoneInput]
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ResourceInput {
   name : String
@@ -70,13 +75,14 @@ struct ResourceInput {
   human_confirmed : Bool
   actor : String
   actor_role : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ReservationInput {
   quote_id : String
-  quote_version : Int
+  quote_version : Int32
   quote_digest : String
   resource_id : String
   skills : Array[String]
@@ -87,12 +93,13 @@ struct ReservationInput {
   human_confirmed : Bool
   actor : String
   actor_role : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ReservationRescheduleInput {
-  expected_revision : Int
+  expected_revision : Int32
   expected_digest : String
   start_date : String
   end_date : String
@@ -100,21 +107,23 @@ struct ReservationRescheduleInput {
   human_confirmed : Bool
   actor : String
   actor_role : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson, ToJson)
 struct QuoteConversionInput {
-  expected_version : Int
+  expected_version : Int32
   expected_digest : String
   expected_capacity_digest : String
   human_confirmed : Bool
   actor : String
   actor_role : String
-} derive(FromJson, ToJson)
+}
 
 ///|
+#derive(FromJson)
 struct RepeatOrderInput {
-  expected_project_revision : Int
+  expected_project_revision : Int32
   expected_bible_digest : String
   expected_build_digest : String
   new_project_id : String
@@ -124,19 +133,20 @@ struct RepeatOrderInput {
   channels : Array[String]
   rights_owner : String
   rights_confirmed : Bool
-  target_duration_seconds : Int
+  target_duration_seconds : Int32
   max_budget_cny : Double
   reusable_asset_ids : Array[String]
   human_confirmed : Bool
   actor : String
   actor_role : String
-} derive(FromJson)
+}
 
 ///|
+#derive(ToJson)
 struct LeadProjection {
   contract : String
   lead_id : String
-  version : Int
+  version : Int32
   digest : String
   customer : String
   customer_contact_ref : String
@@ -148,18 +158,20 @@ struct LeadProjection {
   repeat_hypothesis : String
   status : String
   qualification : Json?
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct MarginScenarioProjection {
   name : String
   cost_multiplier : Double
   cost_cny : Double
   contribution_cny : Double
   contribution_rate : Double
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct MarginProjection {
   quoted_revenue_cny : Double
   provider_cost_cny : Double
@@ -174,26 +186,28 @@ struct MarginProjection {
   founder_hours : Double
   sensitivity : Array[MarginScenarioProjection]
   digest : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct QuoteScheduleProjection {
   start_date : String
   delivery_date : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct QuoteProjection {
   contract : String
   quote_id : String
-  version : Int
+  version : Int32
   digest : String
   source_lead_id : String
-  source_lead_version : Int
+  source_lead_version : Int32
   source_lead_digest : String
   project : @commerce.QuotedProject
   deliverables : Array[String]
-  revision_rounds : Int
+  revision_rounds : Int32
   provider_overage_policy : String
   milestones : Array[@commerce.QuoteMilestone]
   restrictions : Json
@@ -202,13 +216,14 @@ struct QuoteProjection {
   status : String
   internal_approvals : Json
   client_acceptance : Json?
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct ResourceProjection {
   contract : String
   resource_id : String
-  version : Int
+  version : Int32
   digest : String
   name : String
   role : String
@@ -216,16 +231,17 @@ struct ResourceProjection {
   weekly_hours : Double
   available_from : String
   available_to : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct ReservationProjection {
   contract : String
   reservation_id : String
-  revision : Int
+  revision : Int32
   digest : String
   quote_id : String
-  quote_version : Int
+  quote_version : Int32
   quote_digest : String
   resource_id : String
   role : String
@@ -235,14 +251,15 @@ struct ReservationProjection {
   hours : Double
   depends_on : Array[String]
   status : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct ConversionProjection {
   initialization_status : String?
   contract : String
   quote_id : String
-  quote_version : Int
+  quote_version : Int32
   quote_digest : String
   capacity_digest : String
   project_id : String
@@ -252,12 +269,13 @@ struct ConversionProjection {
   digest : String
   payment_effect_performed : Bool
   publication_authority : Bool
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct CommercialDashboardProjection {
   contract : String
-  revision : Int
+  revision : Int32
   record_digest : String
   leads : Array[LeadProjection]
   quotes : Array[QuoteProjection]
@@ -265,13 +283,14 @@ struct CommercialDashboardProjection {
   reservations : Array[ReservationProjection]
   conversions : Array[ConversionProjection]
   external_effects : Bool
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct CapacityBoardProjection {
   contract : String
   quote_id : String
-  quote_version : Int
+  quote_version : Int32
   quote_digest : String
   reservations : Array[ReservationProjection]
   utilization : Array[Json]
@@ -279,25 +298,27 @@ struct CapacityBoardProjection {
   ready : Bool
   calculated_at : String
   digest : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct ConversionResultProjection {
   conversion : ConversionProjection
   project : Json
   external_effect_performed : Bool
   payment_effect_performed : Bool
   publication_authority : Bool
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct RepeatOrderResultProjection {
   proposal : @commerce.RepeatOrderProposal
   project : Json
   client_approval_carried : Bool
   publication_authority_carried : Bool
   external_effect_performed : Bool
-} derive(ToJson)
+}
 
 ///|
 fn latest_lead(
@@ -398,7 +419,7 @@ fn lead_projection(
         }
       None => lead.status
     },
-    qualification: decision.map(item => item.to_json()),
+    qualification: decision.map(item => Json(item)),
   }
 }
 
@@ -461,11 +482,11 @@ fn quote_projection(
   let client = decisions.iter().find_first(item => item.authority == "client")
   let approvals : Map[String, Json] = Map([])
   match commercial {
-    Some(value) => approvals["commercial"] = value.to_json()
+    Some(value) => approvals["commercial"] = Json(value)
     None => ()
   }
   match production {
-    Some(value) => approvals["production"] = value.to_json()
+    Some(value) => approvals["production"] = Json(value)
     None => ()
   }
   let status = match client {
@@ -492,9 +513,9 @@ fn quote_projection(
     provider_overage_policy: quote.provider_overage_policy,
     milestones: quote.milestones,
     restrictions: Json::object({
-      "rights": quote.rights_restrictions.to_json(),
-      "models": quote.model_restrictions.to_json(),
-      "data": quote.data_restrictions.to_json(),
+      "rights": Json(quote.rights_restrictions),
+      "models": Json(quote.model_restrictions),
+      "data": Json(quote.data_restrictions),
     }),
     schedule: {
       start_date: quote.start_date,
@@ -503,7 +524,7 @@ fn quote_projection(
     forecast: margin_projection(quote.forecast),
     status,
     internal_approvals: Json::object(approvals),
-    client_acceptance: client.map(item => item.to_json()),
+    client_acceptance: client.map(item => Json(item)),
   }
 }
 
@@ -604,7 +625,7 @@ pub async fn StudioService::commercial_dashboard_projection(
   {
     contract: "mooncast.commercial-intake-dashboard.v1",
     revision: snapshot.revision,
-    record_digest: "sha256:" + sha256_text(snapshot.to_json().stringify()),
+    record_digest: "sha256:" + sha256_text(Json(snapshot).stringify()),
     leads,
     quotes,
     resources: snapshot.resources.map(resource_projection),
@@ -645,8 +666,7 @@ pub async fn StudioService::create_commercial_lead(
 ) -> LeadProjection {
   let snapshot = self.commerce_application.load()
   let lead_id = @runtime.new_id(prefix="lead")
-  let digest = "sha256:" +
-    sha256_text(input.to_json().stringify() + ":" + lead_id)
+  let digest = "sha256:" + sha256_text(Json(input).stringify() + ":" + lead_id)
   let lead : @commerce.QualifiedLead = {
     contract: "mooncast.qualified-lead.v1",
     lead: { id: lead_id, version: 1, digest, },
@@ -779,9 +799,7 @@ pub async fn StudioService::create_or_revise_quote(
     }
   }
   let digest = "sha256:" +
-    sha256_text(
-      id + ":" + version.to_string() + ":" + input.to_json().stringify(),
-    )
+    sha256_text(id + ":" + version.to_string() + ":" + Json(input).stringify())
   let quote : @commerce.ScopedQuote = {
     contract: "mooncast.scoped-quote.v1",
     quote: { id, version, digest, },
@@ -910,7 +928,7 @@ async fn StudioService::record_capacity_board(
     sha256_text(
       quote.quote.digest +
       ":" +
-      snapshot.reservations.to_json().stringify() +
+      Json(snapshot.reservations).stringify() +
       ":" +
       calculated_at,
     )
@@ -1079,7 +1097,7 @@ pub async fn StudioService::capacity_board_projection(
       let calculated_at = now_string()
       let digest = "sha256:" +
         sha256_text(
-          quote.quote.digest + ":" + snapshot.reservations.to_json().stringify(),
+          quote.quote.digest + ":" + Json(snapshot.reservations).stringify(),
         )
       let board = @commerce.calculate_capacity(
         quote,
@@ -1112,7 +1130,7 @@ pub async fn StudioService::convert_commercial_quote(
   quote_id : String,
   input : QuoteConversionInput,
 ) -> ConversionResultProjection {
-  self.convert_quote_intake(quote_id, input, async fn(_) { () })
+  self.convert_quote_intake(quote_id, input, _ => ())
 }
 
 ///|

@@ -3,27 +3,29 @@
 /// are bare scalars. Invalid text must never become invented zero evidence.
 fn control_tower_actuals_body(
   model : Model,
-  project_revision : Int,
-  actuals_version : Int?,
+  project_revision : Int32,
+  actuals_version : Int32?,
   actuals_digest : String?,
 ) -> Result[Json, String] {
   let form = model.control_tower_actuals_form
   let fields : Map[String, Json] = {
-    "command_id": ("tower-actuals-" + (model.command_sequence + 1).to_string()).to_json(),
-    "expected_project_revision": project_revision.to_json(),
-    "provider_cost_reconciled": form.provider_cost_reconciled.to_json(),
-    "evidence_refs": split_lines(form.evidence_refs).to_json(),
-    "actor": model.operator.actor.to_json(),
-    "actor_role": model.operator.role.to_json(),
-    "observed_at": model.operator.recorded_at.to_json(),
-    "human_confirmed": model.operator.human_confirmed.to_json(),
+    "command_id": Json(
+      "tower-actuals-" + (model.command_sequence + 1).to_string(),
+    ),
+    "expected_project_revision": Json(project_revision),
+    "provider_cost_reconciled": Json(form.provider_cost_reconciled),
+    "evidence_refs": Json(split_lines(form.evidence_refs)),
+    "actor": Json(model.operator.actor),
+    "actor_role": Json(model.operator.role),
+    "observed_at": Json(model.operator.recorded_at),
+    "human_confirmed": Json(model.operator.human_confirmed),
   }
   match actuals_version {
-    Some(value) => fields["expected_actuals_version"] = value.to_json()
+    Some(value) => fields["expected_actuals_version"] = Json(value)
     None => ()
   }
   match actuals_digest {
-    Some(value) => fields["expected_actuals_digest"] = value.to_json()
+    Some(value) => fields["expected_actuals_digest"] = Json(value)
     None => ()
   }
   for
@@ -47,10 +49,10 @@ fn control_tower_actuals_body(
     if !(number >= 0.0 && number <= 1.7976931348623157e308) {
       return Err(key + ": enter a finite nonnegative number or leave it blank.")
     }
-    fields[key] = number.to_json()
+    fields[key] = Json(number)
   }
   if form.forecast_completion_date.trim() != "" {
-    fields["forecast_completion_date"] = form.forecast_completion_date.to_json()
+    fields["forecast_completion_date"] = Json(form.forecast_completion_date)
   }
   Ok(Json::object(fields))
 }

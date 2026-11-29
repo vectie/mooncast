@@ -1,41 +1,44 @@
 ///|
+#derive(Eq, ToJson)
 pub(all) struct Excerpt {
-  cue_number : Int
-  start_ms : Int
-  end_ms : Int
+  cue_number : Int32
+  start_ms : Int32
+  end_ms : Int32
   text : String
-} derive(Eq, ToJson)
+}
 
 ///|
+#derive(Eq, ToJson)
 pub(all) struct Card {
-  number : Int
+  number : Int32
   title : String
-  start_ms : Int
-  end_ms : Int
-  requested_ms : Int
+  start_ms : Int32
+  end_ms : Int32
+  requested_ms : Int32
   image : String
   excerpts : Array[Excerpt]
-} derive(Eq, ToJson)
+}
 
 ///|
+#derive(Eq, ToJson)
 pub(all) struct Sheet {
   contract : String
   title : String
   mode : String
-  duration_ms : Int
+  duration_ms : Int32
   has_captions : Bool
   cards : Array[Card]
-} derive(Eq, ToJson)
+}
 
 ///|
-fn validate_duration(duration_ms : Int) -> Unit raise {
+fn validate_duration(duration_ms : Int32) -> Unit raise {
   guard duration_ms > 0 && duration_ms <= 7200000 else {
     fail("video must last 1 millisecond to two hours")
   }
 }
 
 ///|
-fn milliseconds(ticks : Int, rate : Int) -> Int raise {
+fn milliseconds(ticks : Int32, rate : Int32) -> Int32 raise {
   let scaled = ticks.to_int64() * 1000L
   guard scaled % rate.to_int64() == 0L && scaled / rate.to_int64() <= 7200000L else {
     fail("chapter times must be exact whole milliseconds within two hours")
@@ -45,10 +48,10 @@ fn milliseconds(ticks : Int, rate : Int) -> Int raise {
 
 ///|
 fn compose(
-  duration_ms : Int,
+  duration_ms : Int32,
   title : String,
   mode : String,
-  starts : Array[Int],
+  starts : Array[Int32],
   titles : Array[String],
   captions : @captions.CaptionDraft?,
 ) -> Sheet raise {
@@ -122,8 +125,8 @@ fn compose(
 /// Midpoints avoid empty frames at an exact end boundary. This is sampling,
 /// not shot detection; transitions or brief shots may be missed.
 pub fn uniform(
-  duration_ms : Int,
-  count : Int,
+  duration_ms : Int32,
+  count : Int32,
   title : String,
   captions? : @captions.CaptionDraft,
 ) -> Sheet raise {
@@ -144,7 +147,7 @@ pub fn uniform(
 /// Sample each selected chapter's midpoint, including any uncovered opening.
 /// Matching clocks do not prove media identity: the operator chooses the drafts.
 pub fn by_chapters(
-  duration_ms : Int,
+  duration_ms : Int32,
   chapters : @chapters.Draft,
   title : String,
   captions? : @captions.CaptionDraft,
@@ -156,7 +159,7 @@ pub fn by_chapters(
     50 else {
     fail("chapter and video durations differ by more than 50 ms")
   }
-  let starts : Array[Int] = []
+  let starts : Array[Int32] = []
   let titles : Array[String] = []
   if chapters.markers[0].start_tick > 0 {
     starts.push(0)

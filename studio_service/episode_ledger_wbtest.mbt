@@ -149,12 +149,9 @@ async test "episode ledger missing evidence is unknown read only scoped and safe
   assert_eq(json_member(ledger, "actual_labor_cost_cny"), Some(Json::null()))
   assert_eq(
     json_member(ledger, "client_acceptance_recorded"),
-    Some(false.to_json()),
+    Some(Json(false)),
   )
-  assert_eq(
-    json_member(ledger, "payment_evidence_recorded"),
-    Some(false.to_json()),
-  )
+  assert_eq(json_member(ledger, "payment_evidence_recorded"), Some(Json(false)))
   assert_eq(json_member(ledger, "master_url"), Some(Json::null()))
   let page = restarted.episode_ledger_page(graph.project_id, episode_id)
   let text = @utf8.decode(page.body)
@@ -201,10 +198,7 @@ async test "episode ledger quote conversion survives reload without duplicate co
   assert_eq(ledger_list(evidence, "decisions").length(), 3)
   assert_eq(ledger_list(evidence, "capacity_at_conversion").length(), 1)
   assert_eq(json_member(ledger, "actual_provider_cost_cny"), Some(Json::null()))
-  assert_eq(
-    json_member(ledger, "payment_evidence_recorded"),
-    Some(false.to_json()),
-  )
+  assert_eq(json_member(ledger, "payment_evidence_recorded"), Some(Json(false)))
   assert_eq(
     restarted.episode_ledger(
       project.project_id,
@@ -245,7 +239,7 @@ async test "episode ledger quote conversion survives reload without duplicate co
     restarted.store,
     project_experience_key(project.project_id),
   ).unwrap()
-  assert_eq(saved.to_json(), metadata.to_json())
+  assert_eq(Json(saved), Json(metadata))
   assert_eq(restarted.commerce_application.load(), before_retry)
   // A completed initialization is terminal: later removal never reopens the
   // seed plan or turns this existing project into an inferred new commission.

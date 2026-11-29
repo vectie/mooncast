@@ -113,5 +113,5 @@ pub fn apply_agent_proposal(
       "proposal must advance the same project graph by one revision",
     )
   }
-  (proposal.proposed_graph, { ..proposal, applied: true })
+  (proposal.proposed_graph, { ..proposal, applied: true, })
 }

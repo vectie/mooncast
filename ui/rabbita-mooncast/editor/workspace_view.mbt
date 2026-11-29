@@ -186,9 +186,9 @@ fn workspace_node_position(
   node_id : String,
 ) -> WorkspaceNodePosition {
   if workspace_graph_node(model, node_id) is Some(node) {
-    return { x: node.x, y: node.y }
+    return { x: node.x, y: node.y, }
   }
-  { x: 40, y: 80 }
+  { x: 40, y: 80, }
 }
 
 ///|
@@ -797,7 +797,7 @@ fn workspace_edge_view(
   let target = workspace_node_position(model, edge.target_node_id)
   let left = source.x + 190
   let top = source.y + 62
-  let width = Int::max(24, target.x - left)
+  let width = Int32::max(24, target.x - left)
   @html.button(
     type_="button",
     class="canvas-edge" +
@@ -902,9 +902,17 @@ fn workspace_app_view(
       disabled=model.busy ||
         (is_local_concat && model.utility_concat.files.is_empty()),
       on_click=dispatch(
-        if is_local_concat { StartUtilityConcat } else { StartWorkspaceRecipe },
+        if is_local_concat {
+          StartUtilityConcat
+        } else {
+          StartWorkspaceRecipe
+        },
       ),
-      if is_local_concat { "Combine selected videos" } else { "Run recipe" },
+      if is_local_concat {
+        "Combine selected videos"
+      } else {
+        "Run recipe"
+      },
     ),
     @html.small(
       if is_local_concat {

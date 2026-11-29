@@ -1,11 +1,12 @@
 ///|
+#derive(ToJson)
 pub(all) struct Plan {
   track : @audio.AudioTrack
   duration_ms : Double
-  target_lufs : Int
-  ceiling_dbtp : Int
-  omitted_stream_indices : Array[Int]
-} derive(ToJson)
+  target_lufs : Int32
+  ceiling_dbtp : Int32
+  omitted_stream_indices : Array[Int32]
+}
 
 ///|
 pub extend Plan with ToJson::{to_json}
@@ -15,9 +16,9 @@ pub extend Plan with ToJson::{to_json}
 /// channel duplication, stream selection or rights decision is performed.
 pub fn prepare(
   source : @audio.Source,
-  index : Int,
-  target_lufs : Int,
-  ceiling_dbtp : Int,
+  index : Int32,
+  target_lufs : Int32,
+  ceiling_dbtp : Int32,
 ) -> Plan raise {
   guard target_lufs >= -23 &&
     target_lufs <= -14 &&
@@ -57,6 +58,7 @@ pub fn prepare(
 }
 
 ///|
+#derive(ToJson)
 pub(all) struct Measurement {
   integrated_lufs : Double
   true_peak_dbtp : Double
@@ -64,7 +66,7 @@ pub(all) struct Measurement {
   threshold_lufs : Double
   offset_db : Double
   normalization_type : String
-} derive(ToJson)
+}
 
 ///|
 pub extend Measurement with ToJson::{to_json}

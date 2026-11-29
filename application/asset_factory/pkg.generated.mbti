@@ -12,22 +12,24 @@ import {
 // Values
 
 // Errors
+#derive(@debug.Debug)
 pub suberror AssetFactoryApplicationError {
   FactoryInvalid(String)
   FactoryConflict(String)
   FactoryAuthorityRequired(String)
-} derive(@debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct AssetApprovalRequest {
   asset_id : String
-  asset_version : Int
+  asset_version : Int32
   variant_id : String
   actor : String
   actor_role : String
   approved_at : String
   human_confirmed : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 pub struct AssetFactoryService {
   store : @store.AtomicStore
@@ -35,7 +37,7 @@ pub struct AssetFactoryService {
 }
 pub async fn AssetFactoryService::approve_asset(Self, AssetApprovalRequest) -> @vectie/mooncast/production/asset_factory.ApprovedReusableAsset
 pub async fn AssetFactoryService::authorize_variants(Self, String, FactoryExecutionRequest) -> Array[@vectie/mooncast/production/asset_factory.AssetGenerationVariant]
-pub async fn AssetFactoryService::bind_approved_assets(Self, String, Int, ArrayView[String], String) -> Array[@vectie/mooncast/production/asset_factory.ShotAssetBinding]
+pub async fn AssetFactoryService::bind_approved_assets(Self, String, Int32, ArrayView[String], String) -> Array[@vectie/mooncast/production/asset_factory.ShotAssetBinding]
 pub async fn AssetFactoryService::current_plan(Self, String) -> @vectie/mooncast/production/asset_factory.AssetFactoryPlan?
 pub async fn AssetFactoryService::decide_plan(Self, String, PlanDecisionRequest) -> @vectie/mooncast/production/asset_factory.AssetFactoryPlanDecision
 pub async fn AssetFactoryService::list_approved_assets(Self) -> Array[@vectie/mooncast/production/asset_factory.ApprovedReusableAsset]
@@ -46,20 +48,22 @@ pub async fn AssetFactoryService::list_plans(Self, String) -> Array[@vectie/moon
 pub async fn AssetFactoryService::list_variants(Self) -> Array[@vectie/mooncast/production/asset_factory.AssetGenerationVariant]
 pub fn AssetFactoryService::new(String, @execution.ProviderExecutionService) -> Self
 pub async fn AssetFactoryService::record_finding(Self, FindingRequest) -> @vectie/mooncast/production/asset_factory.AssetQcFinding
-pub async fn AssetFactoryService::record_plan(Self, @vectie/mooncast/production/asset_factory.AssetFactoryPlan, @project.ProjectGraph, Int) -> @vectie/mooncast/production/asset_factory.AssetFactoryPlan
+pub async fn AssetFactoryService::record_plan(Self, @vectie/mooncast/production/asset_factory.AssetFactoryPlan, @project.ProjectGraph, Int32) -> @vectie/mooncast/production/asset_factory.AssetFactoryPlan
 pub async fn AssetFactoryService::run_pending(Self, String, FactoryExecutionRequest) -> Array[@vectie/mooncast/production/asset_factory.AssetGenerationVariant]
-pub async fn AssetFactoryService::shot_assets(Self, String, Int, String) -> Array[@project.Asset]?
+pub async fn AssetFactoryService::shot_assets(Self, String, Int32, String) -> Array[@project.Asset]?
 pub async fn AssetFactoryService::variant(Self, String) -> @vectie/mooncast/production/asset_factory.AssetGenerationVariant?
 pub async fn AssetFactoryService::workspace(Self, String) -> @vectie/mooncast/production/asset_factory.AssetFactoryWorkspace
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct FactoryExecutionRequest {
-  expected_plan_version : Int
+  expected_plan_version : Int32
   expected_plan_digest : String
   actor : String
   human_confirmed : Bool
   network_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct FindingRequest {
   variant_id : String
   dimension : String
@@ -69,10 +73,11 @@ pub(all) struct FindingRequest {
   reviewer_role : String
   reviewed_at : String
   human_confirmed : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PlanDecisionRequest {
-  expected_plan_version : Int
+  expected_plan_version : Int32
   expected_plan_digest : String
   decision : String
   actor : String
@@ -80,9 +85,8 @@ pub(all) struct PlanDecisionRequest {
   note : String
   decided_at : String
   human_confirmed : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 
 // Traits
-

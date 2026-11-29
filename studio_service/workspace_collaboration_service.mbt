@@ -48,7 +48,7 @@ pub async fn StudioService::renew_workspace_presence_lease(
     display_name: request.display_name,
     target_kind: request.target_kind,
     target_id: request.target_id,
-    lease_expires_at: (now + Int64::from_int(request.lifetime_seconds)).to_string(),
+    lease_expires_at: (now + request.lifetime_seconds.to_int64()).to_string(),
     updated_at: now.to_string(),
   })
 }
@@ -69,7 +69,7 @@ pub async fn StudioService::create_secure_workspace_share(
     @runtime.new_id(prefix="secret")
   let created_at = (@runtime.wall_clock_ms() / 1000L).to_string()
   let expires_at = (@runtime.wall_clock_ms() / 1000L +
-  Int64::from_int(request.lifetime_seconds)).to_string()
+  request.lifetime_seconds.to_int64()).to_string()
   let share = self.create_workspace_share({
     share_id,
     project_id: request.project_id,
@@ -140,7 +140,7 @@ pub async fn StudioService::revoke_workspace_share(
     guard self.find_workspace_share(share_id) is Some(share) else {
       raise NotFound(entity="workspace_share", id=share_id)
     }
-    let revoked = { ..share, revoked: true }
+    let revoked = { ..share, revoked: true, }
     save_value(
       self.store,
       workspace_feature_key("share", share.project_id, share.share_id),

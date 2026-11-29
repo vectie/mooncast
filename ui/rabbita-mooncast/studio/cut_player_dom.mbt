@@ -72,8 +72,8 @@ extern "js" fn cut_player_dom_watch(
 extern "js" fn cut_player_dom_command(
   id : String,
   action : String,
-  start_ms : Int,
-  end_ms : Int,
+  start_ms : Int32,
+  end_ms : Int32,
   notify : (String, Double, Double) -> Unit,
 ) -> Unit =
   #| (id, action, startMs, endMs, notify) => {

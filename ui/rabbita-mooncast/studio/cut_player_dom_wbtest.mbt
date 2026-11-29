@@ -45,12 +45,17 @@ test "DOM range starts at in point pauses exactly at out point and close release
   cut_player_dom_command("fixture", "preview", 1250, 2501, notify)
   assert_true(
     @json.parse(cut_player_dom_fixture_status())
-    is { "time": Number(1.25), "paused": False, "plays": Number(1), .. },
+    is { "time": Number(1.25, ..), "paused": False, "plays": Number(1, ..), .. },
   )
   cut_player_dom_fixture_event("timeupdate", 2.7)
   assert_true(
     @json.parse(cut_player_dom_fixture_status())
-    is { "time": Number(2.501), "paused": True, "frames": Number(0), .. },
+    is {
+      "time": Number(2.501, ..),
+      "paused": True,
+      "frames": Number(0, ..),
+      ..
+    },
   )
   cut_player_dom_command("fixture", "mark-start", 0, 0, notify)
   assert_eq(events.last(), Some(("mark-start", 2.501, 4.0)))
@@ -59,10 +64,10 @@ test "DOM range starts at in point pauses exactly at out point and close release
     @json.parse(cut_player_dom_fixture_status())
     is {
       "paused": True,
-      "loads": Number(1),
+      "loads": Number(1, ..),
       "src": String(""),
-      "listeners": Number(0),
-      "frames": Number(0),
+      "listeners": Number(0, ..),
+      "frames": Number(0, ..),
       ..
     },
   )

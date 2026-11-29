@@ -365,9 +365,9 @@ fn control_node_definition(
   input_cardinality : PortCardinality,
   output_kind : ArtifactKind,
   output_cardinality : PortCardinality,
-  node_kind? : WorkspaceNodeKind = ControlNode,
-  authority? : @pack.AuthorityClass = SandboxExecution,
-  review_required? : Bool = false,
+  node_kind~ : WorkspaceNodeKind = ControlNode,
+  authority~ : @pack.AuthorityClass = SandboxExecution,
+  review_required~ : Bool = false,
 ) -> NodeDefinition {
   {
     definition_id,

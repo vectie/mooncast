@@ -1,6 +1,7 @@
 ///|
 /// Frozen before the first conversion write. Canonical records are reconciled
 /// before each checkpoint, so a lost acknowledgement never repeats a seed.
+#derive(ToJson, FromJson)
 struct QuoteIntakePlan {
   contract : String
   conversion : @commerce.QuoteConversion
@@ -11,7 +12,7 @@ struct QuoteIntakePlan {
   adopt_existing : Bool
   completed_steps : Array[String]
   complete : Bool
-} derive(ToJson, FromJson)
+}
 
 ///|
 let quote_intake_locks : Map[String, @semaphore.Semaphore] = Map([])
@@ -231,7 +232,7 @@ async fn StudioService::resume_quote_intake(
     ignore(
       self.production_repository.synchronize_canonical(
         current.snapshot,
-        "sha256:" + sha256_text(current.snapshot.to_json().stringify()),
+        "sha256:" + sha256_text(Json(current.snapshot).stringify()),
         current.updated_at,
       ),
     )

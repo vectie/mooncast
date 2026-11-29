@@ -3,8 +3,9 @@ name = "vectie/mooncast-rabbita"
 version = "0.1.0"
 
 import {
-  "moonbit-community/rabbita@0.12.4",
-  "moonbitlang/x@0.4.50",
+  "moonbitlang/async@0.22.11",
+  "moonbit-community/rabbita@0.17.2",
+  "moonbitlang/x@0.5.9",
 }
 
 preferred_target = "js"

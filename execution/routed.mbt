@@ -1,39 +1,42 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ShotJobBinding {
   shot_id : String
   route_id : String
   job_id : String
   cost_ceiling_cny : Double
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoutedExecution {
   contract : String
   execution_id : String
   project_id : String
-  project_revision_anchor : Int
+  project_revision_anchor : Int32
   routing_plan : @project.VersionRef
   binding_digest : String
   aggregate_cost_ceiling_cny : Double
   currency : String
   actor_id : String
   state : String
-  revision : Int
+  revision : Int32
   shots : Array[ShotJobBinding]
   created_at : String
   updated_at : String
   publication_authority : Bool
   record_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoutedPlanResult {
   ok : Bool
   error_code : String?
   execution : RoutedExecution?
   external_effect_performed : Bool
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn routes_for_shot(

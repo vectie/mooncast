@@ -37,10 +37,7 @@ test "reflow wraps words and preserves input timing identity and wording" {
   assert_eq(result.origins[0].source_cue, 1)
   assert_false(result.origins[0].estimated_timing)
   assert_eq(@caption_layout.reflow(result.draft, profile()), result)
-  assert_eq(
-    @captions.read_draft(result.draft.to_json().stringify()),
-    result.draft,
-  )
+  assert_eq(@captions.read_draft(Json(result.draft).stringify()), result.draft)
 }
 
 ///|
@@ -110,9 +107,17 @@ test "Unicode scalar width does not split emoji or punctuation" {
 ///|
 test "reflow refuses long unbreakable words including nonbreaking spaces" {
   let too_long = draft([{ start_ms: 0, end_ms: 3000, text: "unbreakableword", }])
-  assert_true((try? @caption_layout.reflow(too_long, profile())) is Err(_))
+  assert_true(
+    (Ok(@caption_layout.reflow(too_long, profile())) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
   let nbsp = draft([{ start_ms: 0, end_ms: 3000, text: "abcdef\u{a0}ghijkl", }])
-  assert_true((try? @caption_layout.reflow(nbsp, profile())) is Err(_))
+  assert_true(
+    (Ok(@caption_layout.reflow(nbsp, profile())) catch { error => Err(error) })
+    is Err(_),
+  )
 }
 
 ///|
@@ -121,10 +126,18 @@ test "pagination fails atomically on too short pages and enforces single page mi
     { start_ms: 0, end_ms: 1000, text: "Grow fresh herbs in pots today.", },
   ])
   let strict = { ..profile(), min_duration_ms: 500, }
-  assert_true((try? @caption_layout.paginate(source, strict)) is Err(_))
+  assert_true(
+    (Ok(@caption_layout.paginate(source, strict)) catch { error => Err(error) })
+    is Err(_),
+  )
   assert_eq(source.cues.length(), 1)
   let short = draft([{ start_ms: 0, end_ms: 99, text: "Short", }])
-  assert_true((try? @caption_layout.paginate(short, profile())) is Err(_))
+  assert_true(
+    (Ok(@caption_layout.paginate(short, profile())) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
   assert_eq(@caption_layout.reflow(short, profile()).draft.cues[0].end_ms, 99)
 }
 
@@ -157,7 +170,7 @@ test "review covers thresholds and both sides of nested overlaps without treatin
 ///|
 test "profile parsing bounds and invalid draft errors are explicit" {
   assert_eq(
-    @caption_layout.read_profile(profile().to_json().stringify()),
+    @caption_layout.read_profile(Json(profile()).stringify()),
     profile(),
   )
   for
@@ -172,10 +185,20 @@ test "profile parsing bounds and invalid draft errors are explicit" {
       { ..profile(), max_chars_per_second: 0, },
       { ..profile(), max_chars_per_second: 101, },
     ] {
-    assert_true((try? invalid.validate()) is Err(_))
+    assert_true(
+      (Ok(invalid.validate()) catch { error => Err(error) }) is Err(_),
+    )
   }
-  assert_true((try? @caption_layout.read_profile("{}")) is Err(_))
-  assert_true((try? @caption_layout.reflow(draft([]), profile())) is Err(_))
+  assert_true(
+    (Ok(@caption_layout.read_profile("{}")) catch { error => Err(error) })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@caption_layout.reflow(draft([]), profile())) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
 }
 
 ///|
@@ -195,7 +218,10 @@ test "maximum duration integer arithmetic and cue count bound remain safe" {
       text: "abcdefgh ijklmnop",
     }),
   )
-  assert_true((try? @caption_layout.paginate(huge, narrow)) is Err(_))
+  assert_true(
+    (Ok(@caption_layout.paginate(huge, narrow)) catch { error => Err(error) })
+    is Err(_),
+  )
 }
 
 ///|
@@ -237,8 +263,18 @@ test "blank lines control characters and voice markup remain outside the plain t
       "one\rtwo",
     ] {
     let invalid = draft([{ start_ms: 0, end_ms: 3000, text, }])
-    assert_true((try? @caption_layout.reflow(invalid, profile())) is Err(_))
-    assert_true((try? @caption_layout.paginate(invalid, profile())) is Err(_))
+    assert_true(
+      (Ok(@caption_layout.reflow(invalid, profile())) catch {
+        error => Err(error)
+      })
+      is Err(_),
+    )
+    assert_true(
+      (Ok(@caption_layout.paginate(invalid, profile())) catch {
+        error => Err(error)
+      })
+      is Err(_),
+    )
   }
 }
 
@@ -257,5 +293,10 @@ test "every pagination origin is uniquely addressable and short final remainders
   assert_eq(result.origins.map(origin => origin.source_cue), [1, 2, 1, 2, 1, 2])
   assert_eq(result.origins.map(origin => origin.page), [1, 1, 2, 2, 3, 3])
   let remainder = draft([{ start_ms: 0, end_ms: 200, text: "abcdefgh x", }])
-  assert_true((try? @caption_layout.paginate(remainder, narrow)) is Err(_))
+  assert_true(
+    (Ok(@caption_layout.paginate(remainder, narrow)) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
 }

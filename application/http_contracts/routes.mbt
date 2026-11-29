@@ -1,5 +1,6 @@
 ///|
 /// Host-neutral route metadata. Template matching remains in the global host.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ApplicationRouteDescriptor {
   request_method : String
   path_template : String
@@ -11,7 +12,7 @@ pub(all) struct ApplicationRouteDescriptor {
   performs_payment : Bool
   performs_publication : Bool
   performs_deployment : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn inert_route(

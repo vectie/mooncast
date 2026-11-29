@@ -1,8 +1,9 @@
 ///|
+#derive(ToJson, FromJson, Eq, Debug)
 struct EpisodeAttributionInput {
   command_id : String
-  expected_project_revision : Int
-  expected_ledger_revision : Int
+  expected_project_revision : Int32
+  expected_ledger_revision : Int32
   expected_actuals_digest : String?
   category : String
   value : Double
@@ -12,9 +13,10 @@ struct EpisodeAttributionInput {
   supersedes_id : String?
   supersedes_digest : String?
   human_confirmed : Bool
-} derive(ToJson, FromJson, Eq, Debug)
+}
 
 ///|
+#derive(ToJson, FromJson, Eq, Debug)
 struct EpisodeAttributionRecord {
   record_id : String
   project_id : String
@@ -22,7 +24,7 @@ struct EpisodeAttributionRecord {
   input : EpisodeAttributionInput
   recorded_at : String
   digest : String
-} derive(ToJson, FromJson, Eq, Debug)
+}
 
 ///|
 fn episode_attribution_key(project_id : String) -> String {
@@ -41,8 +43,7 @@ async fn StudioService::episode_attribution_records(
   for index, record in records {
     guard record.project_id == project_id &&
       record.input.expected_ledger_revision == index &&
-      record.digest ==
-      tower_digest({ ..record, digest: "", }.to_json().stringify()) else {
+      record.digest == tower_digest(Json({ ..record, digest: "", }).stringify()) else {
       raise Conflict(
         code="episode_attribution_integrity",
         message="Saved attribution history is inconsistent; repair requires separate review.",
@@ -219,7 +220,7 @@ async fn StudioService::record_episode_attribution(
       recorded_at: now_string(),
       digest: "",
     }
-    let record = { ..core, digest: tower_digest(core.to_json().stringify()), }
+    let record = { ..core, digest: tower_digest(Json(core).stringify()), }
     // One atomic rename commits the append, command receipt and correction link
     // together. A failed write leaves the complete previous history intact.
     save_value(
@@ -290,39 +291,35 @@ async fn StudioService::episode_attribution_view_unlocked(
       "comparable"
     }
     Json::object({
-      "category": category.to_json(),
+      "category": Json(category),
       "project_total": ledger_optional_json(total),
-      "recorded_attributed_total": attributed.to_json(),
+      "recorded_attributed_total": Json(attributed),
       "episode_recorded_value": if episode.is_empty() {
         Json::null()
       } else {
-        episode
-        .fold(init=0.0, (sum, record) => sum + record.input.value)
-        .to_json()
+        Json(episode.fold(init=0.0, (sum, record) => sum + record.input.value))
       },
       "unallocated_remainder": if status == "comparable" {
         ledger_optional_json(total.map(value => (value - attributed).max(0.0)))
       } else {
         Json::null()
       },
-      "status": status.to_json(),
+      "status": Json(status),
     })
   })
   Json::object({
-    "contract": "mooncast.episode-actual-attribution.v1".to_json(),
-    "project_id": project_id.to_json(),
-    "episode_id": episode_id.to_json(),
-    "project_revision": project.snapshot.revision.to_json(),
-    "ledger_revision": records.length().to_json(),
+    "contract": Json("mooncast.episode-actual-attribution.v1"),
+    "project_id": Json(project_id),
+    "episode_id": Json(episode_id),
+    "project_revision": Json(project.snapshot.revision),
+    "ledger_revision": Json(records.length()),
     "actuals_digest": ledger_optional_json(actuals.map(value => value.digest)),
-    "effective_records": effective
-    .filter(record => record.episode_id == episode_id)
-    .to_json(),
-    "history": records
-    .filter(record => record.episode_id == episode_id)
-    .to_json(),
-    "reconciliation": rows.to_json(),
-    "author_identity_verified": false.to_json(),
-    "payment_effect_performed": false.to_json(),
+    "effective_records": Json(
+      effective.filter(record => record.episode_id == episode_id),
+    ),
+    "history": Json(records.filter(record => record.episode_id == episode_id)),
+    "reconciliation": Json(rows),
+    "author_identity_verified": Json(false),
+    "payment_effect_performed": Json(false),
   })
 }

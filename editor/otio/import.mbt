@@ -1,5 +1,5 @@
 ///|
-fn reel(index : Int) -> String {
+fn reel(index : Int32) -> String {
   let s = (index + 1).to_string()
   "R" +
   (if s.length() == 1 { "00" } else if s.length() == 2 { "0" } else { "" }) +
@@ -198,7 +198,7 @@ pub fn import_timeline(
 }
 
 ///|
-fn audio_tick(frame : Int, ticks_per_frame : Int) -> Int raise {
+fn audio_tick(frame : Int32, ticks_per_frame : Int32) -> Int32 raise {
   let value = frame.to_int64() * ticks_per_frame.to_int64()
   guard value >= 0L && value <= 2147483647L else {
     fail("OTIO audio ticks exceed the native integer clock")

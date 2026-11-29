@@ -97,11 +97,15 @@ test "empty chapter gets explicit text and accessible continuation link" {
 test "reject unequal durations" {
   let cap = captions()
   assert_true(
-    (try? @readable_transcript.compose(
-      { ..cap, duration_ms: 6001, },
-      chapters(),
-      "x",
-    ))
+    (Ok(
+      @readable_transcript.compose(
+        { ..cap, duration_ms: 6001, },
+        chapters(),
+        "x",
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -110,14 +114,18 @@ test "reject unequal durations" {
 test "reject submillisecond boundaries instead of silently rounding" {
   let chap = chapters()
   assert_true(
-    (try? @readable_transcript.compose(
-      captions(),
-      {
-        ..chap,
-        markers: [{ marker_id: "a", start_tick: 1, title: "fraction", }],
-      },
-      "x",
-    ))
+    (Ok(
+      @readable_transcript.compose(
+        captions(),
+        {
+          ..chap,
+          markers: [{ marker_id: "a", start_tick: 1, title: "fraction", }],
+        },
+        "x",
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -126,34 +134,46 @@ test "reject submillisecond boundaries instead of silently rounding" {
 test "reject invalid input ordering and duplicate chapter IDs" {
   let chap = chapters()
   assert_true(
-    (try? @readable_transcript.compose(
-      captions(),
-      { ..chap, markers: [chap.markers[1], chap.markers[0]], },
-      "x",
-    ))
+    (Ok(
+      @readable_transcript.compose(
+        captions(),
+        { ..chap, markers: [chap.markers[1], chap.markers[0]], },
+        "x",
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? @readable_transcript.compose(
-      captions(),
-      {
-        ..chap,
-        markers: [
-          { marker_id: "a", start_tick: 0, title: "a", },
-          chap.markers[0],
-        ],
-      },
-      "x",
-    ))
+    (Ok(
+      @readable_transcript.compose(
+        captions(),
+        {
+          ..chap,
+          markers: [
+            { marker_id: "a", start_tick: 0, title: "a", },
+            chap.markers[0],
+          ],
+        },
+        "x",
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   let cap = captions()
   assert_true(
-    (try? @readable_transcript.compose(
-      { ..cap, cues: [cap.cues[2], cap.cues[0]], },
-      chap,
-      "x",
-    ))
+    (Ok(
+      @readable_transcript.compose(
+        { ..cap, cues: [cap.cues[2], cap.cues[0]], },
+        chap,
+        "x",
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -161,10 +181,15 @@ test "reject invalid input ordering and duplicate chapter IDs" {
 ///|
 test "reject empty or multiline title" {
   assert_true(
-    (try? @readable_transcript.compose(captions(), chapters(), " ")) is Err(_),
+    (Ok(@readable_transcript.compose(captions(), chapters(), " ")) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   assert_true(
-    (try? @readable_transcript.compose(captions(), chapters(), "a\nb"))
+    (Ok(@readable_transcript.compose(captions(), chapters(), "a\nb")) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -201,11 +226,15 @@ test "bounded pathological cross chapter expansion" {
     title: "part",
   })
   assert_true(
-    (try? @readable_transcript.compose(
-      { ..cap, cues, },
-      { ..chap, ticks_per_second: 1000, duration_ticks: 6000, markers, },
-      "x",
-    ))
+    (Ok(
+      @readable_transcript.compose(
+        { ..cap, cues, },
+        { ..chap, ticks_per_second: 1000, duration_ticks: 6000, markers, },
+        "x",
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }

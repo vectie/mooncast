@@ -1,12 +1,17 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "vectie/mooncast/cmd/media_relink"
 
+import {
+  "moonbitlang/core/json",
+}
+
 // Values
 
 // Errors
 
 // Types and methods
-type VerifiedFile derive(ToJson)
+#derive(@json.ToJson)
+type VerifiedFile
 
 // Type aliases
 

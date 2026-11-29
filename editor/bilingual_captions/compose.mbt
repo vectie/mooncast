@@ -1,32 +1,35 @@
 ///|
 /// One half-open display interval, with one-based input cue references.
+#derive(Eq, ToJson)
 pub(all) struct Segment {
-  start_ms : Int
-  end_ms : Int
-  primary_cue : Int?
-  secondary_cue : Int?
-} derive(Eq, ToJson)
+  start_ms : Int32
+  end_ms : Int32
+  primary_cue : Int32?
+  secondary_cue : Int32?
+}
 
 ///|
 /// Coverage measures time, not translation completeness or correctness.
+#derive(Eq, ToJson)
 pub(all) struct Coverage {
-  shared_ms : Int
-  primary_only_ms : Int
-  secondary_only_ms : Int
-  uncaptioned_ms : Int
-} derive(Eq, ToJson)
+  shared_ms : Int32
+  primary_only_ms : Int32
+  secondary_only_ms : Int32
+  uncaptioned_ms : Int32
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct Composition {
   contract : String
   primary_source_file : String
   secondary_source_file : String
-  primary_cue_count : Int
-  secondary_cue_count : Int
+  primary_cue_count : Int32
+  secondary_cue_count : Int32
   coverage : Coverage
   segments : Array[Segment]
   draft : @captions.CaptionDraft
-} derive(ToJson)
+}
 
 ///|
 fn validate_track(draft : @captions.CaptionDraft, name : String) -> Unit raise {

@@ -13,5 +13,4 @@ import {
 supported_targets = "native"
 
 import {
-  "vectie/mooncast/production/project",
 } for "wbtest"

@@ -41,6 +41,7 @@ pub fn snapshot_to_json(ProjectSnapshot) -> String
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CommandResult {
   schema_version : String
   kernel_version : String
@@ -52,27 +53,31 @@ pub(all) struct CommandResult {
   readiness : GateReadiness?
   projection : ProductionProjection
   authority : @governance.AuthorityBoundary
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GateReadiness {
   gate : String
   ready : Bool
   reasons : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct KernelError {
   code : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProductionProjection {
   current_gate : String?
   next_gate : String?
   stage : String
   complete : Bool
   graph_validation : @project.GraphValidation
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProjectCommand {
   schema_version : String
   kernel_version : String
@@ -99,8 +104,9 @@ pub(all) struct ProjectCommand {
   publication_authorization : @governance.PublicationAuthorization?
   publication_observation : @governance.PublicationObservation?
   performance_review : @governance.PerformanceReview?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProjectEvent {
   schema_version : String
   event_id : String
@@ -124,11 +130,12 @@ pub(all) struct ProjectEvent {
   publication_observation : @governance.PublicationObservation?
   performance_review : @governance.PerformanceReview?
   gate_receipt : @governance.GateReceipt?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProjectSnapshot {
   schema_version : String
-  revision : Int
+  revision : Int32
   graph : @project.ProjectGraph
   qualification : @governance.ClientQualification?
   creative_artifacts : Array[@creative.CreativeArtifact]
@@ -146,9 +153,8 @@ pub(all) struct ProjectSnapshot {
   publication_observations : Array[@governance.PublicationObservation]
   performance_reviews : Array[@governance.PerformanceReview]
   gate_receipts : Array[@governance.GateReceipt]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 
 // Traits
-

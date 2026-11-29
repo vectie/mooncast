@@ -5,7 +5,7 @@ pub fn apply_delivery_event(
 ) -> DeliveryBuild {
   let updated = match event.kind {
     "build-started" =>
-      { ..build, state: "building", attempt_count: build.attempt_count + 1 }
+      { ..build, state: "building", attempt_count: build.attempt_count + 1, }
     "build-completed" =>
       {
         ..build,
@@ -16,15 +16,15 @@ pub fn apply_delivery_event(
         last_error_code: None,
       }
     "build-failed" =>
-      { ..build, state: "failed", last_error_code: event.error_code }
-    "build-cancelled" => { ..build, state: "cancelled" }
-    "build-retried" => { ..build, state: "queued", last_error_code: None }
-    "build-invalidated" => { ..build, state: "invalidated" }
+      { ..build, state: "failed", last_error_code: event.error_code, }
+    "build-cancelled" => { ..build, state: "cancelled", }
+    "build-retried" => { ..build, state: "queued", last_error_code: None, }
+    "build-invalidated" => { ..build, state: "invalidated", }
     "build-recovered" =>
-      { ..build, state: "queued", recovery_count: build.recovery_count + 1 }
+      { ..build, state: "queued", recovery_count: build.recovery_count + 1, }
     _ => build
   }
-  { ..updated, revision: updated.revision + 1, updated_at: event.recorded_at }
+  { ..updated, revision: updated.revision + 1, updated_at: event.recorded_at, }
 }
 
 ///|

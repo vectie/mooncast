@@ -141,12 +141,12 @@ async fn ProviderExecutionService::save_job(
   self : ProviderExecutionService,
   record : ProviderJobRecord,
 ) -> Unit {
-  ignore(self.store.put_json(job_key(record.job.job_id), record.to_json()))
+  ignore(self.store.put_json(job_key(record.job.job_id), Json(record)))
 }
 
 ///|
 fn config_digest(config : ProviderAdapterConfig) -> String {
-  json_digest(config.to_json())
+  json_digest(Json(config))
 }
 
 ///|
@@ -227,9 +227,7 @@ pub async fn ProviderExecutionService::authorize(
     !self.catalog.authority_actors.any(actor => actor == authority.actor_id) {
     raise AuthorityDenied("exact named host authority is required")
   }
-  let binding_digest = json_digest(
-    [plan.to_json(), authority.to_json()].to_json(),
-  )
+  let binding_digest = json_digest(Json([Json(plan), Json(authority)]))
   let identity_digest = sha256(
     @utf8.encode(
       plan.plan_digest + ":" + digest + ":" + authority.receipt_digest,

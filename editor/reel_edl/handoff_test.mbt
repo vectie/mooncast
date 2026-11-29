@@ -28,7 +28,7 @@ fn cues() -> Array[@domain.SubtitleCue] {
 test "ordered repeated multi-source cuts preserve internal gaps and parse in the existing EDL reader" {
   let input = recipe()
   let transcript = cues()
-  let before = (input.to_json(), transcript.to_json())
+  let before = (Json(input), Json(transcript))
   let result = @reel_edl.export_reel_edl(
     input,
     [transcript, transcript],
@@ -55,7 +55,7 @@ test "ordered repeated multi-source cuts preserve internal gaps and parse in the
   ])
   assert_false(result.excerpts.any(e => e.rounded))
   assert_true(result.edl.contains("* FROM CLIP NAME: zebra footage.mp4"))
-  assert_eq((input.to_json(), transcript.to_json()), before)
+  assert_eq((Json(input), Json(transcript)), before)
 }
 
 ///|
@@ -79,7 +79,10 @@ test "cover explicitly rounds source bounds outwards and accumulates record dura
     { cue_id: "fraction", start_tick: 17, end_tick: 1051, text: "Words", },
   ]
   assert_true(
-    (try? @reel_edl.export_reel_edl(one, [transcript], 24, "exact")) is Err(_),
+    (Ok(@reel_edl.export_reel_edl(one, [transcript], 24, "exact")) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   let result = @reel_edl.export_reel_edl(one, [transcript], 24, "cover")
   assert_eq(result.excerpts.map(e => e.cut.source_in_frame), [0, 0, 0])
@@ -122,12 +125,17 @@ test "exact frame boundaries work at 25fps and unsupported rates and policies fa
   assert_false(result.excerpts[0].rounded)
   for fps in [-1, 0, 61, 2147483647] {
     assert_true(
-      (try? @reel_edl.export_reel_edl(one, [transcript], fps, "cover"))
+      (Ok(@reel_edl.export_reel_edl(one, [transcript], fps, "cover")) catch {
+        error => Err(error)
+      })
       is Err(_),
     )
   }
   assert_true(
-    (try? @reel_edl.export_reel_edl(one, [transcript], 25, "nearest")) is Err(_),
+    (Ok(@reel_edl.export_reel_edl(one, [transcript], 25, "nearest")) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
 }
 
@@ -151,7 +159,10 @@ test "two-hour bound applies after frame covering without integer overflow" {
     { cue_id: "fraction", start_tick: 1, end_tick: 3600001, text: "Long", },
   ]
   assert_true(
-    (try? @reel_edl.export_reel_edl(twice, [fraction], 24, "cover")) is Err(_),
+    (Ok(@reel_edl.export_reel_edl(twice, [fraction], 24, "cover")) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
 }
 
@@ -159,7 +170,10 @@ test "two-hour bound applies after frame covering without integer overflow" {
 test "missing source cues invalid ranges and unsafe source comments retain recipe validation" {
   let input = recipe()
   assert_true(
-    (try? @reel_edl.export_reel_edl(input, [cues()], 24, "exact")) is Err(_),
+    (Ok(@reel_edl.export_reel_edl(input, [cues()], 24, "exact")) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   let bad = {
     ..input,
@@ -169,17 +183,23 @@ test "missing source cues invalid ranges and unsafe source comments retain recip
     ],
   }
   assert_true(
-    (try? @reel_edl.export_reel_edl(bad, [cues(), cues()], 24, "cover"))
+    (Ok(@reel_edl.export_reel_edl(bad, [cues(), cues()], 24, "cover")) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   let unsafe_source = { ..input.sources[0], media: "footage\nFCM: DROP FRAME", }
   assert_true(
-    (try? @reel_edl.export_reel_edl(
-      { ..input, sources: [unsafe_source, input.sources[1]], },
-      [cues(), cues()],
-      24,
-      "cover",
-    ))
+    (Ok(
+      @reel_edl.export_reel_edl(
+        { ..input, sources: [unsafe_source, input.sources[1]], },
+        [cues(), cues()],
+        24,
+        "cover",
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }

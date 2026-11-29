@@ -1,5 +1,6 @@
 ///|
 /// Evidence gates for the systematic long-form production lifecycle.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum ProductionGate {
   G0Brief
   G1RightsBible
@@ -9,9 +10,10 @@ pub(all) enum ProductionGate {
   G5Master
   G6ClientAcceptance
   G7Delivery
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum ProductionStage {
   Draft
   BriefReady
@@ -23,17 +25,19 @@ pub(all) enum ProductionStage {
   ClientAccepted
   DeliveryAuthorized
   Delivered
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GateReceipt {
   gate : ProductionGate
   actor : String
   evidence_digest : String
   decided_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProductionReadiness {
   brief_complete : Bool
   rights_cleared : Bool
@@ -49,20 +53,21 @@ pub(all) struct ProductionReadiness {
   editorial_approved : Bool
   client_accepted : Bool
   delivery_planned : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProductionProjectSummary {
   project_id : String
   stage : ProductionStage
-  target_duration_seconds : Int
-  episode_count : Int
-  scene_count : Int
-  shot_count : Int
+  target_duration_seconds : Int32
+  episode_count : Int32
+  scene_count : Int32
+  shot_count : Int32
   budget_cny : Double
   spent_cny : Double
   gate_receipts : Array[GateReceipt]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn production_gate_sequence() -> Array[ProductionGate] {

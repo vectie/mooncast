@@ -1,6 +1,6 @@
 ///|
 /// Parse exactly HH:MM:SS:FF, NDF, within one 24-hour day.
-pub fn timecode_frames(value : String, fps : Int) -> Int raise {
+pub fn timecode_frames(value : String, fps : Int32) -> Int32 raise {
   valid_fps(fps)
   guard value.length() == 11 &&
     value[2] == ':' &&
@@ -8,7 +8,7 @@ pub fn timecode_frames(value : String, fps : Int) -> Int raise {
     value[8] == ':' else {
     fail("expected non-drop-frame HH:MM:SS:FF: " + value)
   }
-  let digits : Array[Int] = []
+  let digits : Array[Int32] = []
   for i = 0; i < value.length(); i = i + 1 {
     if i != 2 && i != 5 && i != 8 {
       guard value[i] >= '0' && value[i] <= '9' else {
@@ -28,13 +28,13 @@ pub fn timecode_frames(value : String, fps : Int) -> Int raise {
 }
 
 ///|
-fn pad(value : Int, width : Int) -> String {
+fn pad(value : Int32, width : Int32) -> String {
   let text = value.to_string()
   "0".repeat(width - text.length()) + text
 }
 
 ///|
-pub fn frames_timecode(frame : Int, fps : Int) -> String raise {
+pub fn frames_timecode(frame : Int32, fps : Int32) -> String raise {
   valid_fps(fps)
   guard frame >= 0 && frame < 86400 * fps else {
     fail("timecode must fit within one 24-hour day; rollover is unsupported")
@@ -50,7 +50,11 @@ pub fn frames_timecode(frame : Int, fps : Int) -> String raise {
 }
 
 ///|
-fn frames_to_ticks(frames : Int, fps : Int, timebase : Int) -> Int raise {
+fn frames_to_ticks(
+  frames : Int32,
+  fps : Int32,
+  timebase : Int32,
+) -> Int32 raise {
   let numerator = frames.to_int64() * timebase.to_int64()
   guard numerator % fps.to_int64() == 0L else {
     fail("frame boundary is not representable at this native timebase")
@@ -59,7 +63,7 @@ fn frames_to_ticks(frames : Int, fps : Int, timebase : Int) -> Int raise {
 }
 
 ///|
-fn ticks_to_frames(ticks : Int, fps : Int, timebase : Int) -> Int raise {
+fn ticks_to_frames(ticks : Int32, fps : Int32, timebase : Int32) -> Int32 raise {
   guard timebase > 0 && ticks >= 0 else {
     fail("invalid native tick or timebase")
   }
@@ -71,7 +75,7 @@ fn ticks_to_frames(ticks : Int, fps : Int, timebase : Int) -> Int raise {
 }
 
 ///|
-fn exact_timebase(timebase : Int, fps : Int) -> Int raise {
+fn exact_timebase(timebase : Int32, fps : Int32) -> Int32 raise {
   guard timebase > 0 else { fail("project timebase must be positive") }
   let mut a = timebase
   let mut b = fps

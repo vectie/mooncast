@@ -1,6 +1,7 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PlanDecisionRequest {
-  expected_plan_version : Int
+  expected_plan_version : Int32
   expected_plan_digest : String
   decision : String
   actor : String
@@ -8,18 +9,20 @@ pub(all) struct PlanDecisionRequest {
   note : String
   decided_at : String
   human_confirmed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct FactoryExecutionRequest {
-  expected_plan_version : Int
+  expected_plan_version : Int32
   expected_plan_digest : String
   actor : String
   human_confirmed : Bool
   network_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct FindingRequest {
   variant_id : String
   dimension : String
@@ -29,18 +32,19 @@ pub(all) struct FindingRequest {
   reviewer_role : String
   reviewed_at : String
   human_confirmed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AssetApprovalRequest {
   asset_id : String
-  asset_version : Int
+  asset_version : Int32
   variant_id : String
   actor : String
   actor_role : String
   approved_at : String
   human_confirmed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub struct AssetFactoryService {
@@ -49,18 +53,19 @@ pub struct AssetFactoryService {
 }
 
 ///|
+#derive(Debug)
 pub suberror AssetFactoryApplicationError {
   FactoryInvalid(String)
   FactoryConflict(String)
   FactoryAuthorityRequired(String)
-} derive(Debug)
+}
 
 ///|
 pub fn AssetFactoryService::new(
   root : String,
   execution : @execution_app.ProviderExecutionService,
 ) -> AssetFactoryService {
-  { store: @store.AtomicStore::new(root), execution }
+  { store: @store.AtomicStore::new(root), execution, }
 }
 
 ///|
@@ -69,7 +74,7 @@ fn digest_text(value : String) -> String {
 }
 
 ///|
-fn plan_key(project_id : String, version : Int) -> String {
+fn plan_key(project_id : String, version : Int32) -> String {
   "asset-plan-" + project_id + "-v" + version.to_string() + ".json"
 }
 
@@ -89,7 +94,7 @@ fn finding_key(finding_id : String) -> String {
 }
 
 ///|
-fn approved_key(asset_id : String, version : Int) -> String {
+fn approved_key(asset_id : String, version : Int32) -> String {
   "approved-asset-" + asset_id + "-v" + version.to_string() + ".json"
 }
 
@@ -103,7 +108,7 @@ pub async fn AssetFactoryService::record_plan(
   self : AssetFactoryService,
   plan : @factory.AssetFactoryPlan,
   graph : @project.ProjectGraph,
-  project_revision : Int,
+  project_revision : Int32,
 ) -> @factory.AssetFactoryPlan {
   let errors = @factory.plan_errors(plan, graph, project_revision)
   guard errors.is_empty() else { raise FactoryInvalid(errors.join("; ")) }
@@ -218,7 +223,7 @@ pub async fn AssetFactoryService::decide_plan(
     provider_execution_authority: false,
     publication_authority: false,
   }
-  ignore(self.store.put_json(decision_key(digest), decision.to_json()))
+  ignore(self.store.put_json(decision_key(digest), Json(decision)))
   decision
 }
 
@@ -340,7 +345,7 @@ pub async fn AssetFactoryService::authorize_variants(
         publication_authority: false,
         immutable: false,
       }
-      ignore(self.store.put_json(variant_key(variant_id), item.to_json()))
+      ignore(self.store.put_json(variant_key(variant_id), Json(item)))
       variants.push(item)
     }
   }
@@ -369,7 +374,7 @@ async fn AssetFactoryService::refresh_variant(
         immutable: record.job.state == "completed",
       }
       ignore(
-        self.store.put_json(variant_key(value.variant_id), refreshed.to_json()),
+        self.store.put_json(variant_key(value.variant_id), Json(refreshed)),
       )
       refreshed
     }
@@ -440,7 +445,7 @@ pub async fn AssetFactoryService::record_finding(
     human_confirmed: true,
     immutable: true,
   }
-  ignore(self.store.put_json(finding_key(finding_id), finding.to_json()))
+  ignore(self.store.put_json(finding_key(finding_id), Json(finding)))
   finding
 }
 
@@ -566,7 +571,7 @@ pub async fn AssetFactoryService::approve_asset(
       prior
     }
     None => {
-      ignore(self.store.put_json(key, approved.to_json()))
+      ignore(self.store.put_json(key, Json(approved)))
       approved
     }
   }
@@ -609,7 +614,7 @@ pub async fn AssetFactoryService::list_approved_assets(
 pub async fn AssetFactoryService::bind_approved_assets(
   self : AssetFactoryService,
   project_id : String,
-  project_revision : Int,
+  project_revision : Int32,
   shot_ids : ArrayView[String],
   bound_at : String,
 ) -> Array[@factory.ShotAssetBinding] {
@@ -665,7 +670,7 @@ pub async fn AssetFactoryService::bind_approved_assets(
       immutable: true,
       publication_authority: false,
     }
-    ignore(self.store.put_json(binding_key(binding_id), binding.to_json()))
+    ignore(self.store.put_json(binding_key(binding_id), Json(binding)))
     bindings.push(binding)
   }
   bindings
@@ -689,7 +694,7 @@ pub async fn AssetFactoryService::list_bindings(
 pub async fn AssetFactoryService::shot_assets(
   self : AssetFactoryService,
   project_id : String,
-  project_revision : Int,
+  project_revision : Int32,
   shot_id : String,
 ) -> Array[@project.Asset]? {
   let matches = self

@@ -3,9 +3,9 @@
 /// refreshes. A navigation or retry invalidates the entire previous generation.
 priv struct ProjectRequest {
   project_id : String
-  generation : Int
-  selection_generation : Int
-  tab_generation : Int
+  generation : Int32
+  selection_generation : Int32
+  tab_generation : Int32
 }
 
 ///|

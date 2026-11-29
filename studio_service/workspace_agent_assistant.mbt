@@ -10,10 +10,10 @@ fn workspace_agent_set_flag(
       return node
     }
     let parameters = node.parameters.filter(parameter => parameter.key != key)
-    parameters.push({ key, value: true.to_json() })
+    parameters.push({ key, value: Json(true), })
     { ..node, parameters, }
   })
-  Some({ ..graph, revision: graph.revision + 1, nodes })
+  Some({ ..graph, revision: graph.revision + 1, nodes, })
 }
 
 ///|
@@ -22,9 +22,9 @@ fn workspace_agent_layout(
 ) -> @workspace.WorkspaceGraph {
   let nodes : Array[@workspace.WorkflowNode] = []
   for index, node in graph.nodes {
-    nodes.push({ ..node, x: 48 + index % 4 * 280, y: 96 + index / 4 * 190 })
+    nodes.push({ ..node, x: 48 + index % 4 * 280, y: 96 + index / 4 * 190, })
   }
-  { ..graph, revision: graph.revision + 1, nodes }
+  { ..graph, revision: graph.revision + 1, nodes, }
 }
 
 ///|

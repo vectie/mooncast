@@ -1,5 +1,12 @@
 ///|
-#warnings("-alert_unstable")
+priv struct AppModel(Model)
+
+///|
+impl Eq for AppModel with fn equal(_, _) {
+  false
+}
+
+///|
 fn main {
   let base = initial_model()
   let model = if standalone_player_route() {
@@ -7,11 +14,15 @@ fn main {
   } else {
     base
   }
-  let (dispatch, cell) = @rabbita.cell_with_emit(
-    model~,
-    update~,
-    view~,
-    subscriptions=editor_subscriptions,
-  )
-  @rabbita.new(cell)..with_init(dispatch(Bootstrap)).mount("app")
+  @rabbita.new(() => {
+    let (state, emit) = @rabbita.create_state_with_init(
+      init=emit => (AppModel(model), emit(Bootstrap)),
+      update=(state, message, emit) => {
+        let (command, next) = update(emit, message, state.0)
+        (AppModel(next), command)
+      },
+      subscriptions=(state, emit) => editor_subscriptions(emit, state.0),
+    )
+    state.map(state => view(emit, state.0))
+  }).mount("app")
 }

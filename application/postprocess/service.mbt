@@ -1,29 +1,32 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PostprocessRunRequest {
-  expected_task_version : Int
+  expected_task_version : Int32
   expected_task_digest : String
   actor : String
   human_confirmed : Bool
   network_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PostprocessBindRequest {
   output_asset_id : String
-  output_asset_version : Int
+  output_asset_version : Int32
   destination_kind : String
   destination_id : String
   editor_media_digest : String?
   actor : String
   bound_at : String
   human_confirmed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug)
 pub suberror PostprocessApplicationError {
   PostprocessInvalid(String)
   PostprocessConflict(String)
-} derive(Debug)
+}
 
 ///|
 pub struct PostprocessService {
@@ -36,7 +39,7 @@ pub fn PostprocessService::new(
   root : String,
   execution : @execution_app.ProviderExecutionService,
 ) -> PostprocessService {
-  { store: @store.AtomicStore::new(root), execution }
+  { store: @store.AtomicStore::new(root), execution, }
 }
 
 ///|
@@ -45,12 +48,12 @@ fn digest(value : String) -> String {
 }
 
 ///|
-fn task_key(project_id : String, version : Int) -> String {
+fn task_key(project_id : String, version : Int32) -> String {
   "postprocess-task-" + project_id + "-v" + version.to_string() + ".json"
 }
 
 ///|
-fn output_key(asset_id : String, version : Int) -> String {
+fn output_key(asset_id : String, version : Int32) -> String {
   "postprocess-output-" + asset_id + "-v" + version.to_string() + ".json"
 }
 
@@ -219,7 +222,7 @@ pub async fn PostprocessService::run(
     publication_authority: false,
     immutable: true,
   }
-  ignore(self.store.put_json(key, core.to_json()))
+  ignore(self.store.put_json(key, Json(core)))
   core
 }
 
@@ -296,7 +299,7 @@ pub async fn PostprocessService::bind(
   ignore(
     self.store.put_json(
       "postprocess-binding-" + binding_id + ".json",
-      binding.to_json(),
+      Json(binding),
     ),
   )
   binding

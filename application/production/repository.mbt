@@ -1,23 +1,25 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProjectRepositoryEvent {
   contract : String
   project_id : String
-  revision : Int
+  revision : Int32
   kind : String
   evidence_digest : String
   recorded_at : String
   domain_events : Array[@kernel.ProjectEvent]
   external_effect_performed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug)
 pub suberror ProjectRepositoryError {
   ProjectExists(String)
   ProjectNotFound(String)
   ProjectCorrupt(String)
   ProjectRevisionConflict(String)
   ProjectCommandRejected(String)
-} derive(Debug)
+}
 
 ///|
 pub struct ProjectRepository {
@@ -26,13 +28,13 @@ pub struct ProjectRepository {
 
 ///|
 pub fn ProjectRepository::new(root : String) -> ProjectRepository {
-  { store: @store.AtomicStore::new(root, max_read_bytes=67108864) }
+  { store: @store.AtomicStore::new(root, max_read_bytes=67108864), }
 }
 
 ///|
 pub async fn ProjectRepository::recover_temporary_files(
   self : ProjectRepository,
-) -> Int {
+) -> Int32 {
   let mut removed = 0
   for key in self.store.list_keys() {
     if key.contains(".tmp-") && self.store.remove(key) {
@@ -59,17 +61,14 @@ pub async fn ProjectRepository::create(
     raise ProjectExists(snapshot.graph.project_id)
   }
   ignore(
-    self.store.put_json(
-      project_key(snapshot.graph.project_id),
-      snapshot.to_json(),
-    ),
+    self.store.put_json(project_key(snapshot.graph.project_id), Json(snapshot)),
   )
   let event : ProjectRepositoryEvent = {
     contract: "mooncast.project-event.v2",
     project_id: snapshot.graph.project_id,
     revision: snapshot.revision,
     kind: "project.created",
-    evidence_digest: content_digest(snapshot.to_json().stringify()),
+    evidence_digest: content_digest(Json(snapshot).stringify()),
     recorded_at: @runtime.wall_clock_ms().to_string(),
     domain_events: [],
     external_effect_performed: false,
@@ -77,7 +76,7 @@ pub async fn ProjectRepository::create(
   ignore(
     self.store.put_json(
       "project-event-" + snapshot.graph.project_id + "-0.json",
-      event.to_json(),
+      Json(event),
     ),
   )
   snapshot
@@ -148,14 +147,14 @@ pub async fn ProjectRepository::handle(
         "-" +
         event.event_id +
         ".json",
-        event.to_json(),
+        Json(event),
       ),
     )
   }
   ignore(
     self.store.put_json(
       project_key(snapshot.graph.project_id),
-      result.snapshot.to_json(),
+      Json(result.snapshot),
     ),
   )
   let repository_event : ProjectRepositoryEvent = {
@@ -175,7 +174,7 @@ pub async fn ProjectRepository::handle(
       "-" +
       result.snapshot.revision.to_string() +
       ".json",
-      repository_event.to_json(),
+      Json(repository_event),
     ),
   )
   result
@@ -187,7 +186,7 @@ pub async fn ProjectRepository::handle(
 pub async fn ProjectRepository::replace(
   self : ProjectRepository,
   snapshot : @kernel.ProjectSnapshot,
-  expected_revision : Int,
+  expected_revision : Int32,
   evidence_digest : String,
   recorded_at : String,
 ) -> @kernel.ProjectSnapshot {
@@ -202,10 +201,7 @@ pub async fn ProjectRepository::replace(
     raise ProjectRevisionConflict(snapshot.graph.project_id)
   }
   ignore(
-    self.store.put_json(
-      project_key(snapshot.graph.project_id),
-      snapshot.to_json(),
-    ),
+    self.store.put_json(project_key(snapshot.graph.project_id), Json(snapshot)),
   )
   let event : ProjectRepositoryEvent = {
     contract: "mooncast.project-event.v2",
@@ -224,7 +220,7 @@ pub async fn ProjectRepository::replace(
       "-" +
       snapshot.revision.to_string() +
       ".json",
-      event.to_json(),
+      Json(event),
     ),
   )
   snapshot
@@ -246,10 +242,7 @@ pub async fn ProjectRepository::synchronize_canonical(
     raise ProjectCorrupt(snapshot.graph.project_id)
   }
   ignore(
-    self.store.put_json(
-      project_key(snapshot.graph.project_id),
-      snapshot.to_json(),
-    ),
+    self.store.put_json(project_key(snapshot.graph.project_id), Json(snapshot)),
   )
   let event : ProjectRepositoryEvent = {
     contract: "mooncast.project-event.v2",
@@ -268,7 +261,7 @@ pub async fn ProjectRepository::synchronize_canonical(
       "-" +
       snapshot.revision.to_string() +
       "-canonical.json",
-      event.to_json(),
+      Json(event),
     ),
   )
   snapshot
@@ -308,7 +301,7 @@ pub async fn ProjectRepository::record_repository_event(
       "-" +
       @runtime.new_id(prefix="event") +
       ".json",
-      event.to_json(),
+      Json(event),
     ),
   )
   event

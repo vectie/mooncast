@@ -54,7 +54,7 @@ async fn main {
   )
   for
     (name, text) in [
-      ("captions.json", result.draft.to_json().stringify(indent=2) + "\n"),
+      ("captions.json", Json(result.draft).stringify(indent=2) + "\n"),
       ("captions.srt", srt),
       ("captions.vtt", vtt),
       ("composition.json", report_text),

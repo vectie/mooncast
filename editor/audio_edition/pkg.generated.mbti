@@ -2,45 +2,49 @@
 package "vectie/mooncast/editor/audio_edition"
 
 import {
+  "moonbitlang/core/json",
   "vectie/mooncast/editor/chapters",
 }
 
 // Values
-pub fn inspect_source(Json) -> Source raise
+pub fn inspect_source(@json.Json) -> Source raise
 
-pub fn prepare(@chapters.Draft, Source, Int) -> Plan raise
+pub fn prepare(@chapters.Draft, Source, Int32) -> Plan raise
 
-pub fn verify_output(Plan, @chapters.Draft, Json) -> Unit raise
+pub fn verify_output(Plan, @chapters.Draft, @json.Json) -> Unit raise
 
 // Errors
 
 // Types and methods
+#derive(Eq, @json.ToJson)
 pub(all) struct AudioTrack {
-  index : Int
+  index : Int32
   codec : String
   language : String
   title : String
-  channels : Int
-  sample_rate : Int
+  channels : Int32
+  sample_rate : Int32
   start_ms : Double
   duration_ms : Double?
-} derive(Eq, ToJson)
+}
 
+#derive(@json.ToJson)
 pub(all) struct Plan {
   track : AudioTrack
-  duration_ms : Int
-  omitted_stream_indices : Array[Int]
+  duration_ms : Int32
+  omitted_stream_indices : Array[Int32]
   output_codec : String
-  output_sample_rate : Int
-  target_bitrate : Int
-} derive(ToJson)
+  output_sample_rate : Int32
+  target_bitrate : Int32
+}
 
+#derive(@json.ToJson)
 pub(all) struct Source {
   format : String
   duration_ms : Double
   audio_tracks : Array[AudioTrack]
-  stream_indices : Array[Int]
-} derive(ToJson)
+  stream_indices : Array[Int32]
+}
 
 // Type aliases
 

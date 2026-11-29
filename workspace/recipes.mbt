@@ -3,9 +3,17 @@ fn recipe_node(
   node_id : String,
   definition_id : String,
   title : String,
-  x : Int,
+  x : Int32,
 ) -> WorkflowNode {
-  { node_id, definition_id, title, x, y: 120, parameters: [], collapsed: false }
+  {
+    node_id,
+    definition_id,
+    title,
+    x,
+    y: 120,
+    parameters: [],
+    collapsed: false,
+  }
 }
 
 ///|

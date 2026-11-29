@@ -9,15 +9,16 @@ import {
 }
 
 // Values
-pub fn export_download(@jobs.EditorJob, Int) -> DownloadDescriptor raise
+pub fn export_download(@jobs.EditorJob, Int32) -> DownloadDescriptor raise
 
 pub fn media_download(@media.MediaByteDescriptor, String) -> DownloadDescriptor
 
-pub fn preview_download(@jobs.EditorJob, Int) -> DownloadDescriptor raise
+pub fn preview_download(@jobs.EditorJob, Int32) -> DownloadDescriptor raise
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DownloadDescriptor {
   contract : String
   content_key : String
@@ -25,13 +26,12 @@ pub(all) struct DownloadDescriptor {
   mime_type : String
   file_name : String
   disposition : String
-  size_bytes : Int
+  size_bytes : Int32
   range_supported : Bool
   immutable : Bool
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 
 // Traits
-

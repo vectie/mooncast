@@ -2,6 +2,7 @@
 package "vectie/mooncast/editor/screening"
 
 import {
+  "moonbitlang/core/json",
   "vectie/mooncast/editor/caption_media",
   "vectie/mooncast/editor/captions",
   "vectie/mooncast/editor/chapters",
@@ -13,18 +14,20 @@ pub fn plan(@caption_media.Media, String, captions? : @captions.CaptionDraft, ch
 // Errors
 
 // Types and methods
+#derive(Eq, @json.ToJson)
 pub(all) struct Chapter {
   title : String
   start_ms : Int32
-} derive(Eq, ToJson)
+}
 
+#derive(Eq, @json.ToJson)
 pub(all) struct Plan {
   contract : String
   title : String
   duration_ms : Int32
   cues : Array[@captions.Caption]
   chapters : Array[Chapter]
-} derive(Eq, ToJson)
+}
 pub fn Plan::html(Self, String, String) -> String
 
 // Type aliases

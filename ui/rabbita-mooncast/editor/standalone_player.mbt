@@ -83,8 +83,14 @@ fn standalone_player_view(
       ]),
       player_caption_controls(dispatch, model, url != ""),
       if model.player_captions.error != "" {
-        @html.p(class="error-text", attrs=@html.Attrs::build().role("alert"), model.player_captions.error)
-      } else { @html.nothing },
+        @html.p(
+          class="error-text",
+          attrs=@html.Attrs::build().role("alert"),
+          model.player_captions.error,
+        )
+      } else {
+        @html.nothing
+      },
       if url == "" {
         @html.div(class="standalone-player-empty", [
           @html.h2("Open something to watch"),
@@ -98,20 +104,23 @@ fn standalone_player_view(
           Map::from_array([
             (
               url,
-              @html.div(class="player-video-frame", [@html.video(
-                id="standalone-video",
-                src=url,
-                controls=true,
-                preload="metadata",
-                attrs=@html.Attrs::build().aria_label(
-                  if model.player_file_name == "" {
-                    "Latest project render"
-                  } else {
-                    model.player_file_name
-                  },
+              @html.div(class="player-video-frame", [
+                @html.video(
+                  id="standalone-video",
+                  src=url,
+                  controls=true,
+                  preload="metadata",
+                  attrs=@html.Attrs::build().aria_label(
+                    if model.player_file_name == "" {
+                      "Latest project render"
+                    } else {
+                      model.player_file_name
+                    },
+                  ),
+                  "This media format could not be played.",
                 ),
-                "This media format could not be played.",
-              ), player_caption_output(model)]),
+                player_caption_output(model),
+              ]),
             ),
           ]),
         )

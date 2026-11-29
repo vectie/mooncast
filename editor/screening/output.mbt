@@ -11,8 +11,7 @@ fn escape_html(text : String) -> String {
 ///|
 /// Embedded data avoids local-file fetch/CORS requirements. Never insert raw HTML.
 fn script_data(plan : Plan) -> String {
-  plan
-  .to_json()
+  Json(plan)
   .stringify()
   .replace_all(old="<", new="\\u003c")
   .replace_all(old=">", new="\\u003e")

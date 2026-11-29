@@ -150,20 +150,14 @@ test "rolling editor guards stale project loading busy and absent source metadat
 ///|
 test "rolling timeline renders connected controls and conservative blocker" {
   let model = roll_ui_model()
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(rolling_edit_controls(_ => @rabbita.none, model)),
-  )
+  let html = rolling_edit_controls(_ => @rabbita.none, model).render_to_string()
   assert_true(html.contains("Roll −1f"))
   assert_true(html.contains("Roll +1f"))
   assert_false(html.contains("disabled"))
-  let empty = @rabbita.render_to_string(
-    @rabbita.static_cell(
-      rolling_edit_controls(_ => @rabbita.none, {
-        ..model,
-        selected_clip_ids: [],
-      }),
-    ),
-  )
+  let empty = rolling_edit_controls(_ => @rabbita.none, {
+    ..model,
+    selected_clip_ids: [],
+  }).render_to_string()
   assert_true(empty.contains("disabled"))
   assert_true(empty.contains("Select exactly two adjacent clips"))
 }

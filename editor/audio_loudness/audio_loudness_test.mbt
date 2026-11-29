@@ -49,7 +49,12 @@ test "explicit selection retains mono stereo and omitted stream list" {
   assert_eq(stereo.track.language, "fra")
   assert_eq(stereo.track.channels, 2)
   for i in [-1, 0, 3] {
-    assert_true((try? @audio_loudness.prepare(source(), i, -16, -2)) is Err(_))
+    assert_true(
+      (Ok(@audio_loudness.prepare(source(), i, -16, -2)) catch {
+        error => Err(error)
+      })
+      is Err(_),
+    )
   }
 }
 
@@ -57,22 +62,32 @@ test "explicit selection retains mono stereo and omitted stream list" {
 test "bounded targets timing and surround do not silently transform" {
   for target in [-24, -13] {
     assert_true(
-      (try? @audio_loudness.prepare(source(), 1, target, -2)) is Err(_),
+      (Ok(@audio_loudness.prepare(source(), 1, target, -2)) catch {
+        error => Err(error)
+      })
+      is Err(_),
     )
   }
   for peak in [-4, 0] {
     assert_true(
-      (try? @audio_loudness.prepare(source(), 1, -16, peak)) is Err(_),
+      (Ok(@audio_loudness.prepare(source(), 1, -16, peak)) catch {
+        error => Err(error)
+      })
+      is Err(_),
     )
   }
   for duration in [2999.0, 7200001.0] {
     assert_true(
-      (try? @audio_loudness.prepare(
-        { ..source(), duration_ms: duration, },
-        1,
-        -16,
-        -2,
-      ))
+      (Ok(
+        @audio_loudness.prepare(
+          { ..source(), duration_ms: duration, },
+          1,
+          -16,
+          -2,
+        ),
+      ) catch {
+        error => Err(error)
+      })
       is Err(_),
     )
   }
@@ -84,12 +99,16 @@ test "bounded targets timing and surround do not silently transform" {
       { ..track, duration_ms: Some(2000.0), },
     ] {
     assert_true(
-      (try? @audio_loudness.prepare(
-        { ..source(), audio_tracks: [changed], },
-        1,
-        -16,
-        -2,
-      ))
+      (Ok(
+        @audio_loudness.prepare(
+          { ..source(), audio_tracks: [changed], },
+          1,
+          -16,
+          -2,
+        ),
+      ) catch {
+        error => Err(error)
+      })
       is Err(_),
     )
   }
@@ -114,7 +133,9 @@ test "parse measured input values and actual linear or dynamic mode" {
 test "silence NaN missing and ambiguous measurements fail" {
   for i in ["-inf", "NaN", "inf", "-71", "1"] {
     assert_true(
-      (try? @audio_loudness.parse_measurement(report(i, "-12", "linear")))
+      (Ok(@audio_loudness.parse_measurement(report(i, "-12", "linear"))) catch {
+        error => Err(error)
+      })
       is Err(_),
     )
   }
@@ -127,7 +148,10 @@ test "silence NaN missing and ambiguous measurements fail" {
       report("-20", "-12", "unknown"),
       report("-20", "-12", "linear") + report("-20", "-12", "linear"),
     ] {
-    assert_true((try? @audio_loudness.parse_measurement(bad)) is Err(_))
+    assert_true(
+      (Ok(@audio_loudness.parse_measurement(bad)) catch { error => Err(error) })
+      is Err(_),
+    )
   }
 }
 
@@ -142,10 +166,14 @@ test "actual waveform loudness tolerance and peak ceiling" {
   }
   for pair in [("-19.51", "-2"), ("-18.49", "-2"), ("-19", "-1.89")] {
     assert_true(
-      (try? @audio_loudness.verify_loudness(
-        plan,
-        @audio_loudness.parse_measurement(report(pair.0, pair.1, "linear")),
-      ))
+      (Ok(
+        @audio_loudness.verify_loudness(
+          plan,
+          @audio_loudness.parse_measurement(report(pair.0, pair.1, "linear")),
+        ),
+      ) catch {
+        error => Err(error)
+      })
       is Err(_),
     )
   }
@@ -191,6 +219,11 @@ test "actual output requires one complete correctly encoded WAV" {
     },
   ]
   for bad in invalid {
-    assert_true((try? @audio_loudness.verify_output(plan, bad)) is Err(_))
+    assert_true(
+      (Ok(@audio_loudness.verify_output(plan, bad)) catch {
+        error => Err(error)
+      })
+      is Err(_),
+    )
   }
 }

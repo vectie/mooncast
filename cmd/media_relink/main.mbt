@@ -1,5 +1,5 @@
 ///|
-async fn read_local(path : String, limit : Int) -> String {
+async fn read_local(path : String, limit : Int32) -> String {
   guard !path.contains("://") && @fs.kind(path) is Regular else {
     fail("expected a local regular input: " + path)
   }
@@ -35,12 +35,13 @@ async fn write_new(path : String, text : String) -> Unit {
 }
 
 ///|
+#derive(ToJson)
 struct VerifiedFile {
   media_ref_id : String
   uri : String
   sha256 : String
-  size_bytes : Int
-} derive(ToJson)
+  size_bytes : Int32
+}
 
 ///|
 /// Root is supplied by the operator; media URIs cannot escape it or traverse
@@ -51,7 +52,7 @@ async fn verify_file(root : String, media : @domain.MediaRef) -> VerifiedFile {
   let mut path = root
   let parts = uri.split("/").to_array()
   for i, part in parts {
-    path = path + "/" + part.to_string()
+    path = path + "/" + part.to_owned()
     let kind = @fs.kind(path, follow_symlink=false)
     let expected_kind = if i == parts.length() - 1 {
       @fs.Regular
@@ -113,14 +114,11 @@ async fn main {
   match args[1] {
     "inventory" => {
       guard args.length() == 3 else { fail(help) }
-      println(@relink.inventory(project).to_json().stringify(indent=2))
+      println(Json(@relink.inventory(project)).stringify(indent=2))
     }
     "seed" => {
       guard args.length() == 4 else { fail(help) }
-      write_new(
-        args[3],
-        @relink.seed(project).to_json().stringify(indent=2) + "\n",
-      )
+      write_new(args[3], Json(@relink.seed(project)).stringify(indent=2) + "\n")
       println("Created source-bound map: " + args[3])
     }
     "preview" | "apply" => {

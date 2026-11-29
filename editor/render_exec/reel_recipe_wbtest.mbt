@@ -19,7 +19,7 @@ fn recipe_example() -> ReelRecipe {
 test "multi-source recipe preserves interleaving repetition gaps and source identity" {
   let recipe = recipe_example()
   let source = example_cues()
-  let before = source.to_json().stringify()
+  let before = Json(source).stringify()
   let reel = multi_source_reel(recipe, [source, source])
   assert_eq(reel.excerpts.map(e => e.source_id), ["studio", "garden", "studio"])
   assert_eq(reel.excerpts.map(e => e.source_index), [1, 0, 1])
@@ -28,9 +28,9 @@ test "multi-source recipe preserves interleaving repetition gaps and source iden
   assert_eq(reel.cues.map(c => c.start_tick), [0, 1000, 2500, 3500])
   assert_eq(reel.cues[3].text, source[2].text)
   assert_true(reel.srt().contains("00:00:03,500 --> 00:00:04,500"))
-  assert_eq(source.to_json().stringify(), before)
+  assert_eq(Json(source).stringify(), before)
   assert_false(reel.publication_authority)
-  assert_eq(parse_reel_recipe(recipe.to_json().stringify()), recipe)
+  assert_eq(parse_reel_recipe(Json(recipe).stringify()), recipe)
 }
 
 ///|
@@ -87,20 +87,30 @@ test "multi-source recipe rejects invalid schema canvas source IDs paths and cho
       { ..good, choices: [{ source_id: "missing", selection: "1", }], },
       { ..good, choices: [{ source_id: "garden", selection: "1", }], },
     ] {
-    assert_true((try? validate_reel_recipe(recipe)) is Err(_))
+    assert_true(
+      (Ok(validate_reel_recipe(recipe)) catch { error => Err(error) }) is Err(_),
+    )
   }
-  let json = good.to_json().stringify()
+  let json = Json(good).stringify()
   assert_true(
-    (try? parse_reel_recipe(
-      json.replace_all(
-        old="\"letterbox\"",
-        new="\"letterbox\",\"ignored\":true",
+    (Ok(
+      parse_reel_recipe(
+        json.replace_all(
+          old="\"letterbox\"",
+          new="\"letterbox\",\"ignored\":true",
+        ),
       ),
-    ))
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
-  assert_true((try? parse_reel_recipe("[]")) is Err(_))
-  assert_true((try? parse_reel_recipe("{")) is Err(_))
+  assert_true(
+    (Ok(parse_reel_recipe("[]")) catch { error => Err(error) }) is Err(_),
+  )
+  assert_true(
+    (Ok(parse_reel_recipe("{")) catch { error => Err(error) }) is Err(_),
+  )
 }
 
 ///|
@@ -108,18 +118,30 @@ test "multi-source recipe selection refusal and bounded output" {
   let base = { ..recipe_example(), sources: [recipe_example().sources[0]], }
   for selection in ["", "0", "4", "3-1", "1-2-3"] {
     let recipe = { ..base, choices: [{ source_id: "garden", selection, }], }
-    assert_true((try? multi_source_reel(recipe, [example_cues()])) is Err(_))
+    assert_true(
+      (Ok(multi_source_reel(recipe, [example_cues()])) catch {
+        error => Err(error)
+      })
+      is Err(_),
+    )
   }
   let many = Array::make(101, "1").join(",")
   assert_true(
-    (try? multi_source_reel(
-      { ..base, choices: [{ source_id: "garden", selection: many, }], },
-      [example_cues()],
-    ))
+    (Ok(
+      multi_source_reel(
+        { ..base, choices: [{ source_id: "garden", selection: many, }], },
+        [example_cues()],
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? multi_source_reel(recipe_example(), [example_cues()])) is Err(_),
+    (Ok(multi_source_reel(recipe_example(), [example_cues()])) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   let long : @domain.SubtitleCue = {
     cue_id: "long",
@@ -128,18 +150,26 @@ test "multi-source recipe selection refusal and bounded output" {
     text: "long",
   }
   assert_true(
-    (try? multi_source_reel(
-      { ..base, choices: [{ source_id: "garden", selection: "1,1", }], },
-      [[long]],
-    ))
+    (Ok(
+      multi_source_reel(
+        { ..base, choices: [{ source_id: "garden", selection: "1,1", }], },
+        [[long]],
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   let tiny = { ..long, end_tick: 33, }
   assert_true(
-    (try? multi_source_reel(
-      { ..base, choices: [{ source_id: "garden", selection: "1", }], },
-      [[tiny]],
-    ))
+    (Ok(
+      multi_source_reel(
+        { ..base, choices: [{ source_id: "garden", selection: "1", }], },
+        [[tiny]],
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -163,7 +193,12 @@ test "multi-source selected overlapping captions are refused rather than silentl
     end_tick: 2000,
     text: "b",
   }
-  assert_true((try? multi_source_reel(recipe, [[first, second]])) is Err(_))
+  assert_true(
+    (Ok(multi_source_reel(recipe, [[first, second]])) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
 }
 
 ///|
@@ -176,14 +211,20 @@ test "multi-source source choice and caption caps are enforced" {
   })
   let all = nine.map(s => ReelChoice::{ source_id: s.id, selection: "1", })
   assert_true(
-    (try? validate_reel_recipe({ ..good, sources: nine, choices: all, }))
+    (Ok(validate_reel_recipe({ ..good, sources: nine, choices: all, })) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? validate_reel_recipe({
-      ..good,
-      choices: Array::make(101, good.choices[0]),
-    }))
+    (Ok(
+      validate_reel_recipe({
+        ..good,
+        choices: Array::make(101, good.choices[0]),
+      }),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   let base = {
@@ -197,5 +238,8 @@ test "multi-source source choice and caption caps are enforced" {
     end_tick: i * 40 + 34,
     text: "bounded caption",
   })
-  assert_true((try? multi_source_reel(base, [cues])) is Err(_))
+  assert_true(
+    (Ok(multi_source_reel(base, [cues])) catch { error => Err(error) })
+    is Err(_),
+  )
 }

@@ -396,39 +396,6 @@ test "late decision cannot close a new portal or clear its annotation draft" {
 }
 
 ///|
-struct AnnotationTestScheduler {
-  hooks : @cmd.Hooks
-}
-
-///|
-impl @cmd.Scheduler for AnnotationTestScheduler with fn run_effect(
-  self,
-  _kind,
-  effect,
-) {
-  effect(self)
-}
-
-///|
-impl @cmd.Scheduler for AnnotationTestScheduler with fn queue_message(
-  _self,
-  _id,
-  send,
-) {
-  send()
-}
-
-///|
-impl @cmd.Scheduler for AnnotationTestScheduler with fn drain_message(_self) {
-  ()
-}
-
-///|
-impl @cmd.Scheduler for AnnotationTestScheduler with fn hooks(self) {
-  self.hooks
-}
-
-///|
 extern "js" fn install_annotation_http_fixture() -> Unit =
   #| () => {
   #|   globalThis.__castAnnotationFixture = { oldFetch: globalThis.fetch, requests: [], callbacks: [] };
@@ -443,7 +410,7 @@ extern "js" fn install_annotation_http_fixture() -> Unit =
   #| }
 
 ///|
-extern "js" fn annotation_fixture_reply(index : Int, body : String) -> Unit =
+extern "js" fn annotation_fixture_reply(index : Int32, body : String) -> Unit =
   #| (index, body) => { globalThis.__castAnnotationFixture.callbacks[index].success({text() { return {then(fn) { fn(body); }}; }}); }
 
 ///|
@@ -456,14 +423,13 @@ extern "js" fn restore_annotation_http_fixture() -> Unit = "() => { globalThis.f
 test "actual annotation HTTP command submits A once and delayed completion preserves B" {
   install_annotation_http_fixture()
   defer restore_annotation_http_fixture()
-  let scheduler = AnnotationTestScheduler::{
-    hooks: { url_request: None, url_changed: None, },
-  }
+  let (scheduler, close_host) = fixture_command_host()
+  defer close_host()
   let cell = Ref(annotation_ready())
   fn dispatch(message : Msg) -> @rabbita.Cmd {
     let (command, next) = update(dispatch, message, cell.val)
     cell.val = next
-    @cmd.Scheduler::add(scheduler, command)
+    fixture_run_command(scheduler, command)
     @rabbita.none
   }
   ignore(dispatch(SubmitAnnotation))
@@ -509,9 +475,7 @@ test "pending and completed annotation views retain editable newer draft and out
     pending,
     AnnotationBodyChanged("Visible newer draft"),
   )
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(view(_ => @rabbita.none, edited)),
-  )
+  let html = view(_ => @rabbita.none, edited).render_to_string()
   assert_true(html.contains("Visible newer draft"))
   assert_true(html.contains("Recording an immutable timecode annotation"))
   let completed = client_step(
@@ -522,9 +486,7 @@ test "pending and completed annotation views retain editable newer draft and out
       Ok(annotation_fixture("A", "build-A")),
     ),
   )
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(view(_ => @rabbita.none, completed)),
-  )
+  let html = view(_ => @rabbita.none, completed).render_to_string()
   assert_true(html.contains("Visible newer draft"))
   assert_true(html.contains("Annotation recorded against the exact master"))
   assert_true(html.contains("note A"))

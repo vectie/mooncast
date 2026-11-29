@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RecordRef {
   record_id : String
   record_version : String
   record_digest : String
   provenance_ref : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn exact_ref(reference : RecordRef, record : RecordRef) -> Bool {
@@ -16,6 +17,7 @@ pub fn exact_ref(reference : RecordRef, record : RecordRef) -> Bool {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct HumanReview {
   reviewer_id : String
   reviewer_kind : String
@@ -23,4 +25,4 @@ pub(all) struct HumanReview {
   authority_ref : String
   authorized : Bool
   evidence_refs : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}

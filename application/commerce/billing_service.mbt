@@ -2,7 +2,7 @@
 pub async fn CommercialApplicationService::transition_billing(
   self : CommercialApplicationService,
   billing_id : String,
-  expected_revision : Int,
+  expected_revision : Int32,
   state : String,
   actor : String,
   actor_role : String,
@@ -31,7 +31,7 @@ pub async fn CommercialApplicationService::transition_billing(
   let billing = snapshot.billing.filter(entry => entry.billing_id != billing_id)
   billing.push(updated)
   let revision = snapshot.revision + 1
-  self.save({ ..snapshot, revision, billing })
+  self.save({ ..snapshot, revision, billing, })
   self.audit_action(
     "billing.state-recorded",
     @runtime.new_id(prefix="billing-state"),

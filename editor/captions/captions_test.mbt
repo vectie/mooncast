@@ -29,7 +29,7 @@ test "correct text and timing then export the actual corrected captions" {
     .vtt()
     .contains("00:00:02.100 --> 00:00:03.250\nCorrected 世界\nSecond line"),
   )
-  assert_eq(@captions.read_draft(updated.to_json().stringify()), updated)
+  assert_eq(@captions.read_draft(Json(updated).stringify()), updated)
 }
 
 ///|
@@ -211,10 +211,7 @@ fn expect_error(work : () -> Unit raise) -> Unit raise {
 ///|
 test "hand edited fractional clocks and oversized exports fail explicitly" {
   let draft = sample()
-  let fractional = draft
-    .to_json()
-    .stringify()
-    .replace_all(old="500", new="500.5")
+  let fractional = Json(draft).stringify().replace_all(old="500", new="500.5")
   expect_error(() => ignore(@captions.read_draft(fractional)))
   let long = Array::make(2001, "x").join("")
   expect_error(() => ignore(draft.set_cue(1, 500, 1500, long)))

@@ -1,28 +1,32 @@
 ///|
+#derive(Eq, Debug, ToJson, FromJson)
 pub(all) struct CollectedFile {
   source_uri : String
   uri : String
   sha256 : String
-  size_bytes : Int
-} derive(Eq, Debug, ToJson, FromJson)
+  size_bytes : Int32
+}
 
 ///|
+#derive(Eq, Debug, ToJson, FromJson)
 pub(all) struct Member {
   media_ref_id : String
   source_uri : String
   uri : String
-} derive(Eq, Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct CollectionPlan {
   source_binding : String
   project : @domain.EditorProject
   files : Array[CollectedFile]
   members : Array[Member]
   total_size_bytes : Int64
-} derive(ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson, FromJson)
 pub(all) struct CollectionManifest {
   contract : String
   source_binding : String
@@ -31,7 +35,7 @@ pub(all) struct CollectionManifest {
   files : Array[CollectedFile]
   members : Array[Member]
   total_size_bytes : Int64
-} derive(Eq, Debug, ToJson, FromJson)
+}
 
 ///|
 pub fn digest(bytes : Bytes) -> String {
@@ -41,10 +45,10 @@ pub fn digest(bytes : Bytes) -> String {
 ///|
 /// Keep the source suffix because some existing consumers select parsers by it.
 fn collected_uri(row : @relink.InventoryRow) -> String {
-  let name = row.uri.split("/").last().unwrap().to_string()
+  let name = row.uri.split("/").last().unwrap().to_owned()
   let parts = name.split(".").to_array()
   let suffix = if parts.length() > 1 && !parts.last().unwrap().is_empty() {
-    "." + parts.last().unwrap().to_string()
+    "." + parts.last().unwrap().to_owned()
   } else {
     ""
   }
@@ -58,8 +62,8 @@ pub fn prepare(project : @domain.EditorProject) -> CollectionPlan raise {
   let rows = @relink.inventory(project)
   let files : Array[CollectedFile] = []
   let members : Array[Member] = []
-  let sizes : Map[String, Int] = {}
-  let outputs : Map[String, Bool] = {}
+  let sizes : Map[String, Int32] = Map([])
+  let outputs : Map[String, Bool] = Map([])
   let mut total = 0L
   let mut source_total = 0L
   for row in rows {

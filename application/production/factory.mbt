@@ -4,6 +4,7 @@ fn content_digest(value : String) -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct NewProductionRequest {
   project_id : String
   title : String
@@ -11,9 +12,9 @@ pub(all) struct NewProductionRequest {
   audience : String
   rights_owner : String
   rights_confirmed : Bool
-  target_duration_seconds : Int
+  target_duration_seconds : Int32
   maximum_budget_cny : Double
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Build the first saleable Mooncast unit: one complete episode split into
@@ -23,7 +24,7 @@ pub(all) struct NewProductionRequest {
 pub fn episode_production_graph(
   project_id : String,
   title : String,
-  target_duration_seconds : Int,
+  target_duration_seconds : Int32,
   maximum_budget_cny : Double,
 ) -> @project.ProjectGraph {
   let shot_count = (target_duration_seconds + 11) / 12
@@ -62,7 +63,7 @@ pub fn episode_production_graph(
     target_duration_seconds,
     maximum_budget_cny,
     episodes: [
-      { episode_id: project_id + "-episode-1", order: 1, title, scenes },
+      { episode_id: project_id + "-episode-1", order: 1, title, scenes, },
     ],
     assets: [],
   }
@@ -84,15 +85,15 @@ fn creative_artifact(
   kind : @creative.ArtifactKind,
   content : String,
   dependencies : Array[String],
-  duration? : Int,
+  duration? : Int32,
   expected_cost? : Double,
-  rights_cleared? : Bool = false,
+  rights_cleared~ : Bool = false,
 ) -> @creative.CreativeArtifact {
   let digest = content_digest(
     kind.to_string() + ":" + content + ":" + dependencies.join("|"),
   )
   {
-    reference: { id: project_id + "-" + kind.to_string(), version: 1, digest },
+    reference: { id: project_id + "-" + kind.to_string(), version: 1, digest, },
     kind,
     dependency_digests: dependencies,
     duration_seconds: duration,
@@ -191,7 +192,7 @@ pub fn new_production_snapshot(
       }
     }
   }
-  let route_digest = content_digest(routes.to_json().stringify())
+  let route_digest = content_digest(Json(routes).stringify())
   let routing : @governance.ModelRoutingPlan = {
     reference: {
       id: request.project_id + "-model-routing",
@@ -212,14 +213,15 @@ pub fn new_production_snapshot(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProductionBreakdown {
   project_id : String
-  episode_count : Int
-  scene_count : Int
-  shot_count : Int
-  duration_seconds : Int
+  episode_count : Int32
+  scene_count : Int32
+  shot_count : Int32
+  duration_seconds : Int32
   digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn derive_production_breakdown(
@@ -232,6 +234,6 @@ pub fn derive_production_breakdown(
     scene_count: validation.scene_count,
     shot_count: validation.shot_count,
     duration_seconds: validation.planned_duration_ms / 1000,
-    digest: content_digest(snapshot.graph.to_json().stringify()),
+    digest: content_digest(Json(snapshot.graph).stringify()),
   }
 }

@@ -44,10 +44,10 @@ pub fn creative_decision_request_from_json(
 
 ///|
 pub fn master_provenance_to_json(value : MasterProvenance) -> String {
-  value.to_json().stringify()
+  Json(value).stringify()
 }
 
 ///|
 pub fn preview_asset_to_json(value : PreviewAsset) -> String {
-  value.to_json().stringify()
+  Json(value).stringify()
 }

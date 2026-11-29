@@ -2,15 +2,17 @@
 /// Explicit Studio command for preparing the post-delivery operating evidence
 /// outbox. The command records no acceptance, invokes no agent runtime and
 /// performs no MoonFlow, Bookkeeper, publication or payment side effect.
+#derive(FromJson)
 struct OutcomeHandoffPrepareInput {
-  expected_project_revision : Int
+  expected_project_revision : Int32
   final_deliverable_record_id : String
   human_confirmed : Bool
   actor : String
   actor_role : String
-} derive(FromJson)
+}
 
 ///|
+#derive(ToJson)
 struct OutcomeHandoffPrepareProjection {
   outcome : @handoff.ProductionOutcomeEvidence
   request : @handoff.ExternalHandoffRequest
@@ -20,7 +22,7 @@ struct OutcomeHandoffPrepareProjection {
   publication_authority : Bool
   payment_authority : Bool
   external_effect_authorized : Bool
-} derive(ToJson)
+}
 
 ///|
 async fn StudioService::final_deliverable_matches_accepted_project(
@@ -96,13 +98,13 @@ async fn StudioService::outcome_handoff_projection(
       outcomes.any(outcome => outcome.record == request.subject_ref)
     })
   Json::object({
-    "contract": "mooncast.studio-outcome-handoff.v1".to_json(),
-    "eligible_final_deliverables": candidates.to_json(),
-    "production_outcomes": outcomes.to_json(),
-    "external_handoff_requests": requests.to_json(),
-    "publication_authority": false.to_json(),
-    "payment_authority": false.to_json(),
-    "external_effect_authorized": false.to_json(),
+    "contract": Json("mooncast.studio-outcome-handoff.v1"),
+    "eligible_final_deliverables": Json(candidates),
+    "production_outcomes": Json(outcomes),
+    "external_handoff_requests": Json(requests),
+    "publication_authority": Json(false),
+    "payment_authority": Json(false),
+    "external_effect_authorized": Json(false),
   })
 }
 
@@ -168,7 +170,7 @@ async fn StudioService::prepare_production_outcome_handoff(
     sha256_text(
       deliverable_evidence.record.record_digest +
       ":" +
-      performance.to_json().stringify(),
+      Json(performance).stringify(),
     )
   let outcome_id = "outcome-" +
     sha256_text(

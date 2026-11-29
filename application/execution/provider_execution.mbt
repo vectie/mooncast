@@ -36,7 +36,7 @@ fn execution_command(
   record : ProviderJobRecord,
   action : String,
   attempt? : @execution_domain.ProviderAttemptPhase,
-  artifacts? : Array[@execution_domain.ProviderResultArtifact] = [],
+  artifacts~ : Array[@execution_domain.ProviderResultArtifact] = [],
   cost_cny? : Double,
   project_ingest_digest? : String,
 ) -> @execution_domain.ProviderExecutionCommand raise {
@@ -159,7 +159,7 @@ async fn ProviderExecutionService::materialize_artifacts(
     ignore(
       self.artifact_store.put_json(
         "provider-artifact-" + artifact_id + ".json",
-        item.to_json(),
+        Json(item),
       ),
     )
     normalized.push(item)
@@ -250,7 +250,7 @@ async fn ProviderExecutionService::deterministic_fixture_result(
         "capability": input.capability,
         "variant": input.variant,
       },
-      cost: { currency: "CNY", amount: 0.0 },
+      cost: { currency: "CNY", amount: 0.0, },
       provider_receipt: {
         "contract": "mooncast.deterministic-provider-receipt.v1",
         "attempt_id": attempt_id,
@@ -346,7 +346,7 @@ async fn ProviderExecutionService::deterministic_fixture_result(
       "duration_seconds": duration_seconds,
       "validation_only": true,
     },
-    cost: { currency: "CNY", amount: duration_seconds * 0.08 },
+    cost: { currency: "CNY", amount: duration_seconds * 0.08, },
     provider_receipt: {
       "contract": "mooncast.deterministic-provider-receipt.v1",
       "attempt_id": attempt_id,
@@ -366,7 +366,7 @@ fn append_effect(
   state : String,
   performed_at : String,
   response_digest : String?,
-  network_effect_performed? : Bool = true,
+  network_effect_performed~ : Bool = true,
 ) -> Array[ProviderHostEffectReceipt] {
   let receipts = record.host_effect_receipts.copy()
   receipts.push({
@@ -393,7 +393,7 @@ async fn ProviderExecutionService::persist_response_failure(
   response_digest : String,
   code : String,
   message : String,
-  network_effect_performed? : Bool = true,
+  network_effect_performed~ : Bool = true,
 ) -> ProviderJobRecord {
   let completed_at = now()
   let failed = @execution_domain.reduce_provider_command(
@@ -460,7 +460,7 @@ pub async fn ProviderExecutionService::execute(
       started.error_code.unwrap_or("provider_job_not_executable"),
     )
   }
-  let running = { ..record, job: started.job, updated_at: started_at }
+  let running = { ..record, job: started.job, updated_at: started_at, }
   self.save_job(running)
   let deterministic_fixture = config.api_style ==
     "mooncast-deterministic-ffmpeg-v1"
@@ -500,7 +500,7 @@ pub async fn ProviderExecutionService::execute(
         return durable
       }
     }
-    (200, wire.to_json(), false)
+    (200, Json(wire), false)
   } else {
     let headers = headers_for(config)
     let response = @transport.send_json({
@@ -696,7 +696,7 @@ pub async fn ProviderExecutionService::record_project_ingest(
   if !result.ok {
     raise InvalidPlan(result.error_code.unwrap_or("provider_ingest_invalid"))
   }
-  let durable = { ..record, job: result.job, updated_at: now() }
+  let durable = { ..record, job: result.job, updated_at: now(), }
   self.save_job(durable)
   durable
 }
@@ -725,7 +725,7 @@ pub async fn ProviderExecutionService::cancel(
   if !result.ok {
     raise InvalidPlan(result.error_code.unwrap_or("provider_cancel_invalid"))
   }
-  let durable = { ..record, job: result.job, updated_at: now() }
+  let durable = { ..record, job: result.job, updated_at: now(), }
   self.save_job(durable)
   durable
 }
@@ -733,7 +733,7 @@ pub async fn ProviderExecutionService::cancel(
 ///|
 pub async fn ProviderExecutionService::recover_interrupted(
   self : ProviderExecutionService,
-) -> Int {
+) -> Int32 {
   let mut recovered = 0
   for key in self.store.list_keys(prefix="provider-job-", suffix=".json") {
     match self.store.get_json(key) {
@@ -764,7 +764,7 @@ pub async fn ProviderExecutionService::recover_interrupted(
             ),
           )
           if result.ok {
-            self.save_job({ ..record, job: result.job, updated_at: now() })
+            self.save_job({ ..record, job: result.job, updated_at: now(), })
             recovered = recovered + 1
           }
         }

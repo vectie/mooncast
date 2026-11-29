@@ -3,6 +3,7 @@
 /// it is deliberately not an agent runtime or a second workflow engine.
 
 ///|
+#derive(Debug, Eq)
 struct MoonflowOperationSpec {
   operation_id : String
   authority : String
@@ -10,9 +11,10 @@ struct MoonflowOperationSpec {
   output_schema : String
   claim_ceiling : String
   idempotent : Bool
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct MoonflowAdapterRequest {
   request_id : String
   run_id : String
@@ -30,17 +32,19 @@ struct MoonflowAdapterRequest {
   required_claim : String
   input_digest : String
   input_artifacts : Array[String]
-  timeout_ms : Int
+  timeout_ms : Int32
   created_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct MoonflowInvokeEnvelope {
   request : MoonflowAdapterRequest
   binding : Json
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct MoonflowAttemptRecord {
   contract_id : String
   adapter_id : String
@@ -56,9 +60,10 @@ struct MoonflowAttemptRecord {
   result : Json?
   started_at : String
   updated_at : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct MoonflowAdapterExercise {
   contract_id : String
   adapter_id : String
@@ -68,7 +73,7 @@ struct MoonflowAdapterExercise {
   output_digest : String
   result_ref : String
   exercised_at : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 fn moonflow_operation_claims() -> Array[MoonflowOperationSpec] {
@@ -495,7 +500,7 @@ async fn moonflow_write_immutable_json(
 fn moonflow_binding_string(
   binding : Json,
   name : String,
-  default? : String = "",
+  default~ : String = "",
 ) -> String {
   match binding {
     Object(fields) =>
@@ -511,8 +516,8 @@ fn moonflow_binding_string(
 fn moonflow_binding_int(
   binding : Json,
   name : String,
-  default? : Int = 0,
-) -> Int {
+  default~ : Int32 = 0,
+) -> Int32 {
   match binding {
     Object(fields) =>
       match fields.get(name) {
@@ -527,7 +532,7 @@ fn moonflow_binding_int(
 fn moonflow_binding_bool(
   binding : Json,
   name : String,
-  default? : Bool = false,
+  default~ : Bool = false,
 ) -> Bool {
   match binding {
     Object(fields) =>
@@ -698,9 +703,9 @@ fn moonflow_external_authority_granted(
   let now = utc_timestamp_from_seconds(@runtime.wall_clock_ms() / 1000L)
   artifacts.any(value => {
     moonflow_json_member(value, "contract") ==
-    Some("mooncast.host-authority-grant.v1".to_json()) &&
-    moonflow_json_member(value, "authority") == Some(authority_kind.to_json()) &&
-    moonflow_json_member(value, "granted") == Some(true.to_json()) &&
+    Some(Json("mooncast.host-authority-grant.v1")) &&
+    moonflow_json_member(value, "authority") == Some(Json(authority_kind)) &&
+    moonflow_json_member(value, "granted") == Some(Json(true)) &&
     (match moonflow_json_member(value, "granted_by") {
       Some(String(actor)) => !actor.is_blank()
       _ => false
@@ -713,7 +718,7 @@ fn moonflow_external_authority_granted(
       Some(String(valid_until)) => valid_until > now
       _ => false
     }) &&
-    moonflow_json_member(value, "publication_authority") != Some(true.to_json())
+    moonflow_json_member(value, "publication_authority") != Some(Json(true))
   })
 }
 
@@ -739,10 +744,10 @@ fn moonflow_extract_creative_output(
   } else {
     "mooncast.creative-artifact.v1"
   }
-  let with_contract = moonflow_json_with(output, "contract", contract.to_json())
+  let with_contract = moonflow_json_with(output, "contract", Json(contract))
   if decision &&
     moonflow_json_member(with_contract, "client_revision_round") is None {
-    moonflow_json_with(with_contract, "client_revision_round", (0).to_json())
+    moonflow_json_with(with_contract, "client_revision_round", Json(0))
   } else {
     with_contract
   }
@@ -755,16 +760,18 @@ async fn StudioService::moonflow_editor_plan(
   input : Json,
 ) -> Json {
   let editor = self.get_editor_project(project_id)
-  guard moonflow_json_member(input, "project_id") == Some(project_id.to_json()) &&
-    moonflow_json_member(input, "revision") == Some(editor.revision.to_json()) else {
+  guard moonflow_json_member(input, "project_id") == Some(Json(project_id)) &&
+    moonflow_json_member(input, "revision") == Some(Json(editor.revision)) else {
     fail("Mooncast render plan input is not the current editor project")
   }
-  @editor_http.freeze_render_plan(
-    self.editor_repository,
-    project_id,
-    editor.media_bindings,
-    "original",
-  ).to_json()
+  Json(
+    @editor_http.freeze_render_plan(
+      self.editor_repository,
+      project_id,
+      editor.media_bindings,
+      "original",
+    ),
+  )
 }
 
 ///|
@@ -805,7 +812,7 @@ async fn StudioService::moonflow_editor_preview(
     self.get_editor_project(project_id).snapshot.to_json(),
   )
   guard moonflow_json_member(current, "plan_digest") ==
-    Some(plan.plan_digest.to_json()) else {
+    Some(Json(plan.plan_digest)) else {
     fail("Mooncast preview must bind the current frozen render plan")
   }
   let job_id = match moonflow_binding_string(binding, "resource_id") {
@@ -862,7 +869,7 @@ fn moonflow_export_job(
   let spec = moonflow_json_with(
     spec_seed,
     "spec_digest",
-    ("sha256:" + sha256_text(spec_seed.stringify())).to_json(),
+    Json("sha256:" + sha256_text(spec_seed.stringify())),
   )
   let error : Json = if view.job.state == "failed" &&
     !view.job.attempts.is_empty() {
@@ -1048,7 +1055,7 @@ async fn StudioService::moonflow_editor_import(
   moonflow_json_with(
     seed,
     "import_digest",
-    ("sha256:" + sha256_text(seed.stringify())).to_json(),
+    Json("sha256:" + sha256_text(seed.stringify())),
   )
 }
 
@@ -1199,7 +1206,7 @@ async fn StudioService::moonflow_prepare_delivery(
   request : MoonflowAdapterRequest,
   binding : Json,
 ) -> Json {
-  guard moonflow_json_member(input, "id") == Some(project_id.to_json()) else {
+  guard moonflow_json_member(input, "id") == Some(Json(project_id)) else {
     fail("Mooncast delivery input is not the current production project")
   }
   let canonical = self.get_project(project_id)
@@ -1308,7 +1315,7 @@ async fn StudioService::moonflow_asset_generate(
   guard moonflow_json_member(input, "plan") is Some(plan) else {
     fail("Mooncast asset generation requires a versioned asset plan")
   }
-  let version : Int = match moonflow_json_member(plan, "version") {
+  let version : Int32 = match moonflow_json_member(plan, "version") {
     Some(value) => @json.from_json(value)
     None => fail("Mooncast asset plan version is missing")
   }
@@ -1357,7 +1364,7 @@ async fn StudioService::moonflow_asset_generate(
     variants
     .iter()
     .find_first(value => {
-      moonflow_json_member(value, "variant_id") == Some(wanted.to_json())
+      moonflow_json_member(value, "variant_id") == Some(Json(wanted))
     })
     is Some(variant) else {
     fail("Mooncast asset generation requires an exact output variant binding")
@@ -1381,8 +1388,8 @@ async fn StudioService::moonflow_asset_review(
   let dimensions : Array[String] = []
   for finding in artifacts {
     guard moonflow_json_member(finding, "contract") ==
-      Some("mooncast.asset-qc-finding.v1".to_json()) &&
-      moonflow_json_member(finding, "variant_id") == Some(variant_id.to_json()) else {
+      Some(Json("mooncast.asset-qc-finding.v1")) &&
+      moonflow_json_member(finding, "variant_id") == Some(Json(variant_id)) else {
       fail("Mooncast asset QC finding targets another variant")
     }
     let dimension = moonflow_json_string(finding, "dimension")
@@ -1401,7 +1408,7 @@ async fn StudioService::moonflow_asset_review(
             "reviewer_role": moonflow_json_string(finding, "reviewer_role"),
             "reviewed_at": moonflow_json_string(finding, "reviewed_at"),
             "human_confirmed": moonflow_json_member(finding, "human_confirmed") ==
-            Some(true.to_json()),
+            Some(Json(true)),
           },
         ),
       ),
@@ -1535,7 +1542,7 @@ async fn StudioService::moonflow_client_decide(
       "client-token-" + sha256_text(portal_id) + ".json",
     )
     is Some(secret) &&
-    moonflow_json_member(secret, "portal_id") == Some(portal_id.to_json()) &&
+    moonflow_json_member(secret, "portal_id") == Some(Json(portal_id)) &&
     moonflow_json_member(secret, "token") is Some(String(token)) else {
     fail(
       "Mooncast client decision requires the portal's retained one-time token",
@@ -1665,7 +1672,7 @@ async fn StudioService::moonflow_execute_operation(
         bindings
         .iter()
         .find_first(value => {
-          moonflow_json_member(value, "shot_id") == Some(resource_id.to_json())
+          moonflow_json_member(value, "shot_id") == Some(Json(resource_id))
         })
         is Some(found) else {
         fail("Mooncast shot binding output is missing the requested shot")
@@ -1732,7 +1739,7 @@ async fn StudioService::moonflow_execute_operation(
           ),
         ),
       )
-      self.get_project(project_id).snapshot.routing_plan.unwrap().to_json()
+      Json(self.get_project(project_id).snapshot.routing_plan.unwrap())
     }
     "model-routing.plan.decide" => {
       let canonical = self.get_project(project_id)
@@ -1761,7 +1768,7 @@ async fn StudioService::moonflow_execute_operation(
         ),
       )
       let decisions = self.get_project(project_id).snapshot.routing_decisions
-      decisions[decisions.length() - 1].to_json()
+      Json(decisions[decisions.length() - 1])
     }
     "routed-execution.create" =>
       moonflow_result_or_fail(
@@ -1867,9 +1874,9 @@ async fn StudioService::moonflow_execute_operation(
         _ => ""
       }
       if date.is_blank() {
-        self.production_control_tower().to_json()
+        Json(self.production_control_tower())
       } else {
-        self.production_control_tower(as_of_date=date).to_json()
+        Json(self.production_control_tower(as_of_date=date))
       }
     }
     "control-tower.actuals.record" =>
@@ -1920,7 +1927,7 @@ fn moonflow_result_ref(request : MoonflowAdapterRequest) -> String {
 
 ///|
 fn moonflow_request_fingerprint(envelope : MoonflowInvokeEnvelope) -> String {
-  "sha256:" + sha256_text(envelope.to_json().stringify())
+  "sha256:" + sha256_text(Json(envelope).stringify())
 }
 
 ///|
@@ -1930,7 +1937,7 @@ fn moonflow_adapter_result(
   output_digest : String,
   output_artifacts : Array[String],
   error_kind : String,
-  external_job_id? : String = "",
+  external_job_id~ : String = "",
 ) -> Json {
   {
     "result_id": "mooncast-result-" + request.attempt_id,
@@ -1987,7 +1994,7 @@ async fn StudioService::moonflow_record_exercise(
   ignore(
     store.put_json(
       "exercise-" + sha256_text(request.operation) + ".json",
-      exercise.to_json(),
+      Json(exercise),
     ),
   )
 }
@@ -2037,12 +2044,12 @@ async fn StudioService::moonflow_finish_attempt(
       ignore(
         state_store.put_json(
           moonflow_attempt_key(request.idempotency_key),
-          {
+          Json({
             ..prepared,
             status: "failed",
             result: Some(result),
             updated_at: request.created_at,
-          }.to_json(),
+          }),
         ),
       )
       result
@@ -2071,14 +2078,14 @@ async fn StudioService::moonflow_finish_attempt(
       ignore(
         state_store.put_json(
           moonflow_attempt_key(request.idempotency_key),
-          {
+          Json({
             ..prepared,
             status: "succeeded",
             output_ref,
             output_digest,
             result: Some(result),
             updated_at: request.created_at,
-          }.to_json(),
+          }),
         ),
       )
       self.moonflow_record_exercise(request, output_ref, output_digest)
@@ -2160,7 +2167,7 @@ async fn StudioService::moonflow_invoke(
       ignore(
         state_store.put_json(
           moonflow_attempt_key(request.idempotency_key),
-          prepared.to_json(),
+          Json(prepared),
         ),
       )
       self.moonflow_finish_attempt(envelope, spec, input, inputs, prepared)

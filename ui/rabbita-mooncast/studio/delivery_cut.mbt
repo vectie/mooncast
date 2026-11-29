@@ -1,28 +1,35 @@
 ///|
+// These private diagnostic/equality implementations are also used by whitebox fixtures.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv struct DeliveryCutSelection {
   cut_id : String
   channel : String
   source_variant : String
-  start_ms : Int
-  end_ms : Int
-} derive(Eq, Debug)
+  start_ms : Int32
+  end_ms : Int32
+}
 
 ///|
+#derive(Eq, Debug, ToJson, FromJson)
 priv struct DeliveryCutDraft {
-  key : Int
+  key : Int32
   selected : Bool
   cut_id : String
   channel : String
   source_variant : String
   start : String
   end : String
-} derive(Eq, Debug, ToJson, FromJson)
+}
 
 ///|
+// These private diagnostic/equality implementations are also used by whitebox fixtures.
+#warnings("-unused_value")
+#derive(Eq, Debug, ToJson, FromJson)
 priv struct DeliveryCutDraftSet {
   master_sha256 : String
   cuts : Array[DeliveryCutDraft]
-} derive(Eq, Debug, ToJson, FromJson)
+}
 
 ///|
 fn delivery_cut_drafts(model : Model) -> DeliveryCutDraftSet {
@@ -35,10 +42,10 @@ fn delivery_cut_drafts(model : Model) -> DeliveryCutDraftSet {
 fn delivery_cut_name_valid(name : String) -> Bool {
   name.length() > 0 &&
   name.length() <= 80 &&
-  name[0] is ('a'..='z' | 'A'..='Z' | '0'..='9') &&
+  name[0] is ('a'..<='z' | 'A'..<='Z' | '0'..<='9') &&
   name
   .iter()
-  .all(c => c is ('a'..='z' | 'A'..='Z' | '0'..='9' | '.' | '_' | '-')) &&
+  .all(c => c is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '.' | '_' | '-')) &&
   !["master", "horizontal-1080p", "vertical-1080p"].contains(name.to_lower())
 }
 
@@ -137,7 +144,7 @@ fn edit_delivery_cuts(model : Model, msg : Msg) -> Model {
 ///|
 /// Parse decimal seconds directly into milliseconds without floating-point
 /// rounding. Reject exponent notation, non-finite values and sub-ms precision.
-fn delivery_cut_milliseconds(value : String) -> Int? {
+fn delivery_cut_milliseconds(value : String) -> Int32? {
   let parts = value.trim().to_owned().split(".").to_array()
   if parts.length() < 1 || parts.length() > 2 {
     return None
@@ -247,8 +254,8 @@ fn delivery_cut_selection(
 fn delivery_cut_range(
   start : String,
   end : String,
-  duration : Int,
-) -> Result[(Int, Int), String] {
+  duration : Int32,
+) -> Result[(Int32, Int32), String] {
   let start = start.trim().to_owned()
   let end = end.trim().to_owned()
   if start == "" || end == "" {
@@ -279,7 +286,7 @@ fn delivery_cut_range(
 ///|
 fn delivery_profile(
   cuts : Array[DeliveryCutSelection],
-  covers? : Array[DeliveryCoverSelection] = [],
+  covers~ : Array[DeliveryCoverSelection] = [],
 ) -> Json {
   let cuts : Array[Json] = cuts.map(cut => {
     "cut_id": cut.cut_id,
@@ -308,18 +315,18 @@ fn delivery_profile(
         "policy": "crop",
       },
     ],
-    "cuts": cuts.to_json(),
-    "covers": covers
-    .map(cover => {
-      (
-        {
-          "cover_id": cover.cover_id,
-          "source_variant": cover.source_variant,
-          "timestamp_seconds": cover.timestamp_ms.to_double() / 1000.0,
-          "format": cover.format,
-        } : Json)
-    })
-    .to_json(),
+    "cuts": Json(cuts),
+    "covers": Json(
+      covers.map(cover => {
+        (
+          {
+            "cover_id": cover.cover_id,
+            "source_variant": cover.source_variant,
+            "timestamp_seconds": cover.timestamp_ms.to_double() / 1000.0,
+            "format": cover.format,
+          } : Json)
+      }),
+    ),
     "include_subtitles": true,
     "include_metadata": true,
     "include_provenance_rights_ai_manifest": true,

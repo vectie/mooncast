@@ -73,11 +73,13 @@ test "within-track overlap must be resolved by the editor" {
     { start_ms: 1000, end_ms: 3000, text: "Second", },
   ])
   let plain = draft("plain", [{ start_ms: 0, end_ms: 3000, text: "Other", }])
-  guard (try? @bilingual.compose(overlap, plain)) is Err(Failure(message)) else {
+  guard (Ok(@bilingual.compose(overlap, plain)) catch { error => Err(error) })
+    is Err(Failure(message)) else {
     fail("expected primary overlap refusal")
   }
   assert_true(message.contains("primary cue 2 overlaps"))
-  guard (try? @bilingual.compose(plain, overlap)) is Err(Failure(message)) else {
+  guard (Ok(@bilingual.compose(plain, overlap)) catch { error => Err(error) })
+    is Err(Failure(message)) else {
     fail("expected secondary overlap refusal")
   }
   assert_true(message.contains("secondary cue 2 overlaps"))
@@ -87,12 +89,17 @@ test "within-track overlap must be resolved by the editor" {
 test "unequal durations and oversized combined text do not produce drafts" {
   let plain = draft("plain", [{ start_ms: 0, end_ms: 1000, text: "Other", }])
   assert_true(
-    (try? @bilingual.compose(plain, { ..plain, duration_ms: 6001, })) is Err(_),
+    (Ok(@bilingual.compose(plain, { ..plain, duration_ms: 6001, })) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   let text = Array::make(1100, "a").join("")
   let long = draft("long", [{ start_ms: 0, end_ms: 1000, text, }])
   long.validate()
-  assert_true((try? @bilingual.compose(long, long)) is Err(_))
+  assert_true(
+    (Ok(@bilingual.compose(long, long)) catch { error => Err(error) }) is Err(_),
+  )
 }
 
 ///|
@@ -109,7 +116,10 @@ test "derived interval limit is independent of input cue limits" {
       text: "B",
     }),
   )
-  guard (try? @bilingual.compose(primary, secondary)) is Err(Failure(message)) else {
+  guard (Ok(@bilingual.compose(primary, secondary)) catch {
+      error => Err(error)
+    })
+    is Err(Failure(message)) else {
     fail("expected derived interval limit")
   }
   assert_true(message.contains("exceeds 5000"))

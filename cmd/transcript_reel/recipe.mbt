@@ -31,7 +31,7 @@ fn digest(bytes : Bytes) -> String {
 
 ///|
 fn parent_path(path : String) -> String {
-  let parts = path.split("/").map(p => p.to_string()).collect()
+  let parts = path.split("/").map(p => p.to_owned()).collect()
   ignore(parts.pop())
   if parts.is_empty() {
     "."
@@ -51,7 +51,7 @@ async fn recipe_source_path(parent : String, path : String) -> String {
 async fn render_recipe(
   recipe_path : String,
   prefix : String,
-  from_record? : Bool = false,
+  from_record~ : Bool = false,
 ) -> Unit {
   let input_limit = if from_record { 33554432 } else { 1048576 }
   let recipe_bytes = local_file(recipe_path, input_limit)
@@ -81,7 +81,7 @@ async fn render_recipe(
     fail("invalid local output prefix")
   }
   let output_parent = @fs.realpath(parent_path(prefix))
-  let name = prefix.split("/").last().unwrap().to_string()
+  let name = prefix.split("/").last().unwrap().to_owned()
   guard !name.is_empty() && name != "." && name != ".." else {
     fail("invalid output filename")
   }
@@ -159,7 +159,8 @@ async fn render_recipe(
       is Some(video) else {
       fail("source must contain video")
     }
-    guard video is { "width": Number(width), "height": Number(height), .. } &&
+    guard video
+      is { "width": Number(width, ..), "height": Number(height, ..), .. } &&
       width >= 2.0 &&
       height >= 2.0 &&
       width <= 8192.0 &&
@@ -171,7 +172,8 @@ async fn render_recipe(
         fail("source video must use square pixels")
       }
     }
-    guard !(video is { "disposition": { "attached_pic": Number(1), .. }, .. }) else {
+    guard !(video
+      is { "disposition": { "attached_pic": Number(1, ..), .. }, .. }) else {
       fail("attached cover art is not source video")
     }
     for stream in streams {
@@ -210,13 +212,13 @@ async fn render_recipe(
     identities.push({
       "id": source.id,
       "media": path,
-      "media_bytes": identity.0.to_json(),
+      "media_bytes": Json(identity.0),
       "media_sha256": identity.1,
       "transcript": transcript_path,
       "transcript_sha256": digest(transcript_bytes),
       "parser_version": parsed.parser_version,
       "cue_digest": parsed.cue_digest,
-      "has_audio": has_audio.to_json(),
+      "has_audio": Json(has_audio),
       "probe": probe,
     })
   }
@@ -226,7 +228,7 @@ async fn render_recipe(
   }) else {
     fail("selected transcript extends beyond source media")
   }
-  let plan_digest = digest(@utf8.encode(reel.to_json().stringify()))
+  let plan_digest = digest(@utf8.encode(Json(reel).stringify()))
   let srt = @utf8.encode(reel.srt())
   @fs.write_file(output + ".srt", srt, create_mode=CreateNew)
   let receipt = @render.render_multi_source_reel(
@@ -257,8 +259,8 @@ async fn render_recipe(
       s
       is {
         "codec_name": String("h264"),
-        "width": Number(w),
-        "height": Number(h),
+        "width": Number(w, ..),
+        "height": Number(h, ..),
         "nb_frames": String(frames),
         ..
       } &&
@@ -271,7 +273,7 @@ async fn render_recipe(
       is {
         "codec_name": String("aac"),
         "sample_rate": String("48000"),
-        "channels": Number(2),
+        "channels": Number(2, ..),
         ..
       }
     }) &&
@@ -301,12 +303,12 @@ async fn render_recipe(
     } else {
       "recipe"
     },
-    "recipe_sha256": digest(@utf8.encode(normalized.to_json().stringify())),
-    "recipe": normalized.to_json(),
-    "sources": identities.to_json(),
-    "reel": reel.to_json(),
+    "recipe_sha256": digest(@utf8.encode(Json(normalized).stringify())),
+    "recipe": Json(normalized),
+    "sources": Json(identities),
+    "reel": Json(reel),
     "plan_sha256": plan_digest,
-    "render_receipt": receipt.to_json(),
+    "render_receipt": Json(receipt),
     "output_probe": output_probe,
     "output_media_sha256": output_identity.1,
     "sidecar_sha256": digest(srt),

@@ -58,10 +58,7 @@ async fn main {
     return
   }
   @fs.mkdir(folder, recursive=false)
-  write_new(
-    folder + "/chapters.json",
-    draft.to_json().stringify(indent=2) + "\n",
-  )
+  write_new(folder + "/chapters.json", Json(draft).stringify(indent=2) + "\n")
   write_new(folder + "/chapters.ffmetadata", metadata)
   write_new(folder + "/chapters.vtt", draft.webvtt())
   let output = folder + "/audio.m4a"

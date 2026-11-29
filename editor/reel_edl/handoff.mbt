@@ -1,33 +1,36 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct ReelEdlSource {
   reel : String
   source_id : String
   media : String
   transcript : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct ReelEdlExcerpt {
   source_id : String
-  first_cue : Int
-  last_cue : Int
-  source_start_ms : Int
-  source_end_ms : Int
+  first_cue : Int32
+  last_cue : Int32
+  source_start_ms : Int32
+  source_end_ms : Int32
   rounded : Bool
   cut : @edl.Cut
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct ReelEdl {
   contract : String
-  fps : Int
+  fps : Int32
   rounding : String
   record_start_timecode : String
-  duration_frames : Int
+  duration_frames : Int32
   sources : Array[ReelEdlSource]
   excerpts : Array[ReelEdlExcerpt]
   edl : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Create a video-only CMX3600 cut list from transcript selections. Exact mode
@@ -36,7 +39,7 @@ pub(all) struct ReelEdl {
 pub fn export_reel_edl(
   recipe : @render.ReelRecipe,
   transcripts : Array[Array[@domain.SubtitleCue]],
-  fps : Int,
+  fps : Int32,
   rounding : String,
 ) -> ReelEdl raise {
   // Reuse the established recipe/selection bounds, cue order and overlap rules.
@@ -105,7 +108,7 @@ pub fn export_reel_edl(
       @edl.frames_timecode(cut.record_out_frame, fps),
     )
     lines.push(
-      "* FROM CLIP NAME: " + source.media.split("/").last().unwrap().to_string(),
+      "* FROM CLIP NAME: " + source.media.split("/").last().unwrap().to_owned(),
     )
     lines.push("* SOURCE FILE: " + source.media)
     excerpts.push({
@@ -140,7 +143,7 @@ pub fn export_reel_edl(
 ///|
 // Source IDs have already been validated as ASCII. String's pinned Ord is
 // shortlex, so compare code units explicitly to implement lexical reel order.
-fn ascii_id_compare(left : String, right : String) -> Int {
+fn ascii_id_compare(left : String, right : String) -> Int32 {
   for i = 0; i < left.length() && i < right.length(); i = i + 1 {
     if left[i] < right[i] {
       return -1

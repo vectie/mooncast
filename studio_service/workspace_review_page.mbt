@@ -41,7 +41,7 @@ async fn StudioService::workspace_review_content(
           "<li><strong>" +
           workspace_html_escape(node.node_id) +
           "</strong><span>" +
-          workspace_html_escape(node.state.to_json().stringify()) +
+          workspace_html_escape(Json(node.state).stringify()) +
           "</span>" +
           latest
           .map(attempt => {
@@ -66,9 +66,7 @@ async fn StudioService::workspace_review_content(
         })
         .join("")
       "<h2>Run evidence</h2><p>" +
-      workspace_html_escape(
-        run.run_id + " · " + run.state.to_json().stringify(),
-      ) +
+      workspace_html_escape(run.run_id + " · " + Json(run.state).stringify()) +
       "</p><ul>" +
       nodes +
       "</ul>"

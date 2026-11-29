@@ -1,15 +1,17 @@
 ///|
 /// A visual-change candidate measured by FFmpeg, not a semantic scene label.
+#derive(Eq, ToJson)
 pub(all) struct Detection {
-  start_ms : Int
+  start_ms : Int32
   score : Double
-} derive(Eq, ToJson)
+}
 
 ///|
+#derive(Eq, ToJson)
 pub(all) struct Input {
-  duration_ms : Int
-  video_index : Int
-} derive(Eq, ToJson)
+  duration_ms : Int32
+  video_index : Int32
+}
 
 ///|
 /// Use the existing local MP4/Matroska profile and one explicitly selected
@@ -51,7 +53,7 @@ pub fn inspect_probe(probe : Json) -> Input raise {
 }
 
 ///|
-pub fn validate_options(threshold : Int, min_scene_ms : Int) -> Unit raise {
+pub fn validate_options(threshold : Int32, min_scene_ms : Int32) -> Unit raise {
   guard threshold >= 1 && threshold <= 100 else {
     fail("scene threshold must be an integer from 1 to 100")
   }
@@ -66,8 +68,8 @@ pub fn validate_options(threshold : Int, min_scene_ms : Int) -> Unit raise {
 /// untouched. No shell, network protocols, scene names or provider are used.
 pub fn command(
   source : String,
-  video_index : Int,
-  threshold : Int,
+  video_index : Int32,
+  threshold : Int32,
 ) -> @process.CommandSpec raise {
   validate_options(threshold, 100)
   guard source.has_prefix("/") &&
@@ -118,13 +120,13 @@ pub fn command(
 /// integer milliseconds; pts_time is descriptive and is never used for timing.
 pub fn parse_detections(
   text : String,
-  duration_ms : Int,
+  duration_ms : Int32,
 ) -> Array[Detection] raise {
   guard text.length() <= 2097152 && duration_ms > 0 && duration_ms <= 1800000 else {
     fail("invalid detector output size or duration")
   }
   let detections : Array[Detection] = []
-  let mut pending : Int? = None
+  let mut pending : Int32? = None
   let mut previous = -1
   for raw in text.split("\n") {
     let line = raw.trim().to_owned()

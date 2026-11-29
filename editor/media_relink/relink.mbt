@@ -1,38 +1,43 @@
 ///|
+#derive(Eq, Debug, ToJson, FromJson)
 pub(all) struct Replacement {
   media_ref_id : String
   new_uri : String
-} derive(Eq, Debug, ToJson, FromJson)
+}
 
 ///|
 /// A source-bound local plan. A subset of media IDs may be changed.
+#derive(Eq, Debug, ToJson, FromJson)
 pub(all) struct RelinkMap {
   contract : String
   source_binding : String
   replacements : Array[Replacement]
-} derive(Eq, Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) struct InventoryRow {
   media_ref_id : String
   uri : String
   sha256 : String
-  size_bytes : Int
+  size_bytes : Int32
   clip_ids : Array[String]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) struct Change {
   media_ref_id : String
   before_uri : String
   after_uri : String
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub(all) struct RelinkResult {
   project : @domain.EditorProject
   changes : Array[Change]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
 /// Matches the existing native media-reference schema's portable URI profile.
@@ -66,7 +71,7 @@ fn validate(project : @domain.EditorProject) -> Unit raise {
   guard project.media_refs.length() > 0 && project.media_refs.length() <= 1000 else {
     fail("expected 1–1000 media references")
   }
-  let ids : Map[String, Bool] = {}
+  let ids : Map[String, Bool] = Map([])
   for media in project.media_refs {
     let id = media.media_ref_id
     guard !id.is_empty() && !ids.contains(id) else {
@@ -165,7 +170,7 @@ pub fn prepare(
     map.replacements.length() <= project.media_refs.length() else {
     fail("expected a nonempty mapping, at most one row per media ID")
   }
-  let uris : Map[String, String] = {}
+  let uris : Map[String, String] = Map([])
   for row in map.replacements {
     guard !uris.contains(row.media_ref_id) &&
       project.media_refs.any(media => media.media_ref_id == row.media_ref_id) else {

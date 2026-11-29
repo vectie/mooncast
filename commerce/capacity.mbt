@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapacityResource {
   contract : String
   resource : @project.VersionRef
@@ -8,9 +9,10 @@ pub(all) struct CapacityResource {
   weekly_hours : Double
   available_from : String
   available_to : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapacityReservation {
   contract : String
   reservation : @project.VersionRef
@@ -23,18 +25,20 @@ pub(all) struct CapacityReservation {
   hours : Double
   depends_on : Array[String]
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapacityConflict {
   kind : String
   resource_id : String
   reservation_id : String
   conflicting_reservation_id : String?
   detail : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapacityBoard {
   contract : String
   quote : @project.VersionRef
@@ -43,7 +47,7 @@ pub(all) struct CapacityBoard {
   ready : Bool
   calculated_at : String
   digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn overlaps(first : CapacityReservation, second : CapacityReservation) -> Bool {

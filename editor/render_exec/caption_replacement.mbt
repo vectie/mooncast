@@ -2,8 +2,8 @@
 /// Explicitly map the new SRT in the selected stream's original position.
 /// Preserve all other compressed streams, chapters, labels and dispositions.
 pub fn compile_caption_replacement(
-  indices : Array[Int],
-  output_position : Int,
+  indices : Array[Int32],
+  output_position : Int32,
   suffix : String,
   stream_dispositions : Array[Array[String]],
   source : String,

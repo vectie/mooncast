@@ -1,12 +1,13 @@
 ///|
 /// One atomic group trim: the outer boundaries and all asset references stay put.
+#derive(ToJson)
 pub(all) struct RollCutPlan {
   payload : Json
-  boundary_tick : Int
-} derive(ToJson)
+  boundary_tick : Int32
+}
 
 ///|
-pub fn roll_frame_ticks(timeline : Timeline) -> Result[Int, String] {
+pub fn roll_frame_ticks(timeline : Timeline) -> Result[Int32, String] {
   let fps = timeline.output
     .bind(output => output.fps)
     .unwrap_or({ numerator: 24, denominator: 1, })
@@ -48,8 +49,8 @@ fn roll_has_animation(clip : Clip) -> Bool {
 pub fn plan_roll_cut(
   timeline : Timeline,
   selected_ids : Array[String],
-  source_durations : Map[String, Int],
-  delta_ticks : Int,
+  source_durations : Map[String, Int32],
+  delta_ticks : Int32,
 ) -> Result[RollCutPlan, String] {
   guard selected_ids.length() == 2 && selected_ids[0] != selected_ids[1] else {
     Err(

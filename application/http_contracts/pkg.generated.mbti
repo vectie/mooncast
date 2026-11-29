@@ -137,14 +137,16 @@ pub async fn routed_list_handler(@vectie/mooncast/application/execution.Provider
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct AnalyticsHttpRequest {
-  expected_project_revision : Int
+  expected_project_revision : Int32
   source : String
-  views : Int
+  views : Int32
   completion_rate : Double
   recorded_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ApplicationRouteDescriptor {
   request_method : String
   path_template : String
@@ -156,65 +158,73 @@ pub(all) struct ApplicationRouteDescriptor {
   performs_payment : Bool
   performs_publication : Bool
   performs_deployment : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BillingStateHttpRequest {
-  expected_revision : Int
+  expected_revision : Int32
   state : String
   actor : String
   actor_role : String
   reference : String
   recorded_at : String
   record_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryBuildHttpAction {
-  expected_revision : Int
+  expected_revision : Int32
   expected_record_digest : String
   economics_receipt_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PortalControlHttpRequest {
-  expected_revision : Int
+  expected_revision : Int32
   actor : String
   observed_at : String
   record_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PreviewReviewHttpRequest {
   decision : String
   actor : String
   note : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProviderAuthorizationHttpRequest {
   plan : @vectie/mooncast/application/execution.ProviderHttpPlan
   authority : @vectie/mooncast/application/execution.ProviderAuthorityReceipt
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProviderCancelHttpRequest {
   actor_id : String
   note : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReservationRescheduleHttpRequest {
   expected : @vectie/mooncast/commerce.CapacityReservation
   updated : @vectie/mooncast/commerce.CapacityReservation
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoutedActionHttpRequest {
-  expected_revision : Int
+  expected_revision : Int32
   actor_id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoutedCreateHttpRequest {
-  expected_project_revision : Int
+  expected_project_revision : Int32
   actor_id : String
   binding_digest : String
   network_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 
 // Traits
-

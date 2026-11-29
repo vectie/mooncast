@@ -1,0 +1,65 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/mooncast-rabbita/client"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+type AnnotationDraft
+
+#derive(@json.ToJson)
+type AnnotationRequest
+
+#derive(@json.FromJson)
+type ClientAnnotation
+
+#derive(@json.FromJson)
+type ClientBrand
+
+#derive(@json.FromJson)
+type ClientDecisionReceipt
+
+#derive(@json.FromJson)
+type ClientDelivery
+
+#derive(@json.FromJson)
+type ClientEpisodeSummary
+
+#derive(@json.FromJson)
+type ClientPortalSummary
+
+#derive(@json.FromJson)
+type ClientProjectSummary
+
+#derive(@json.FromJson)
+type ClientProjection
+
+type DecisionDraft
+
+#derive(@json.ToJson)
+type DecisionRequest
+
+#derive(@json.FromJson)
+type DeliveryArtifact
+
+#derive(@json.FromJson)
+type ExactBuildBinding
+
+type Model
+
+type Msg
+
+#derive(Eq)
+type PortalAvailability
+
+#derive(@json.FromJson)
+type RevisionPolicy
+
+// Type aliases
+
+// Traits

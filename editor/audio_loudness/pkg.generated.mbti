@@ -2,21 +2,23 @@
 package "vectie/mooncast/editor/audio_loudness"
 
 import {
+  "moonbitlang/core/json",
   "vectie/mooncast/editor/audio_edition",
 }
 
 // Values
 pub fn parse_measurement(String) -> Measurement raise
 
-pub fn prepare(@audio_edition.Source, Int, Int, Int) -> Plan raise
+pub fn prepare(@audio_edition.Source, Int32, Int32, Int32) -> Plan raise
 
 pub fn verify_loudness(Plan, Measurement) -> Unit raise
 
-pub fn verify_output(Plan, Json) -> Unit raise
+pub fn verify_output(Plan, @json.Json) -> Unit raise
 
 // Errors
 
 // Types and methods
+#derive(@json.ToJson)
 pub(all) struct Measurement {
   integrated_lufs : Double
   true_peak_dbtp : Double
@@ -24,17 +26,18 @@ pub(all) struct Measurement {
   threshold_lufs : Double
   offset_db : Double
   normalization_type : String
-} derive(ToJson)
-pub fn Measurement::to_json(Self) -> Json
+}
+pub fn Measurement::to_json(Self) -> @json.Json
 
+#derive(@json.ToJson)
 pub(all) struct Plan {
   track : @audio_edition.AudioTrack
   duration_ms : Double
-  target_lufs : Int
-  ceiling_dbtp : Int
-  omitted_stream_indices : Array[Int]
-} derive(ToJson)
-pub fn Plan::to_json(Self) -> Json
+  target_lufs : Int32
+  ceiling_dbtp : Int32
+  omitted_stream_indices : Array[Int32]
+}
+pub fn Plan::to_json(Self) -> @json.Json
 
 // Type aliases
 

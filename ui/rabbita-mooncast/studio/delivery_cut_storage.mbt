@@ -87,7 +87,7 @@ fn decode_delivery_cut_draft(
   if draft.cuts.length() > 12 || draft.master_sha256.length() > 512 {
     return Err("Saved cut draft exceeds its bounds.")
   }
-  let keys : Array[Int] = []
+  let keys : Array[Int32] = []
   for cut in draft.cuts {
     if cut.key < 1 ||
       cut.key > 1000000 ||

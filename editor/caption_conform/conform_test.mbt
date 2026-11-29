@@ -156,10 +156,7 @@ test "crop and retime multiple sources with gaps and repeated selections" {
   assert_eq(result.timeline_revision, 8)
   assert_eq(result.project_revision, 7)
   assert_eq(p, project())
-  assert_eq(
-    @captions.read_draft(result.draft.to_json().stringify()),
-    result.draft,
-  )
+  assert_eq(@captions.read_draft(Json(result.draft).stringify()), result.draft)
 }
 
 ///|
@@ -350,9 +347,13 @@ test "submillisecond intersections and all-silent cuts report no usable captions
     cues: [{ start_ms: 0, end_ms: 1000, text: "Tiny selected fragment", }],
   }
   match
-    (try? @caption_conform.conform(short, [
-      { media_ref_id: "media.a", draft: Some(short_source), },
-    ])) {
+    (Ok(
+      @caption_conform.conform(short, [
+        { media_ref_id: "media.a", draft: Some(short_source), },
+      ]),
+    ) catch {
+      error => Err(error)
+    }) {
     Err(error) =>
       assert_true(
         error.to_string().contains("shorter than a representable millisecond"),

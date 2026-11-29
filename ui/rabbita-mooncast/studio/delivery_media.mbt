@@ -1,12 +1,14 @@
 ///|
+#derive(FromJson)
 struct DeliveryVideoCaptionsProjection {
   name : String
   sha256 : String
   preview_url : String
   download_url : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct DeliveryVideoProjection {
   output_id : String
   kind : String
@@ -14,21 +16,22 @@ struct DeliveryVideoProjection {
   orientation : String?
   in_seconds : Double?
   out_seconds : Double?
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   name : String
   sha256 : String
   preview_url : String
   download_url : String
   captions : DeliveryVideoCaptionsProjection?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct DeliveryCaptionPreviewProjection {
   name : String
   sha256 : String
   content : String
-} derive(FromJson)
+}
 
 ///|
 fn selected_delivery_video(model : Model) -> DeliveryVideoProjection? {
@@ -111,7 +114,7 @@ fn select_delivery_media(
 ///|
 fn receive_delivery_captions(
   model : Model,
-  generation : Int,
+  generation : Int32,
   url : String,
   result : Result[DeliveryCaptionPreviewProjection, Error],
 ) -> Model {

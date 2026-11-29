@@ -11,7 +11,9 @@ fn read(events : String) -> @ass.Import raise {
 
 ///|
 fn rejected(text : String) -> Unit raise {
-  guard (try? @ass.import_plain(@utf8.encode(text), "invalid.ass", 10000))
+  guard (Ok(@ass.import_plain(@utf8.encode(text), "invalid.ass", 10000)) catch {
+      error => Err(error)
+    })
     is Err(_) else {
     fail("expected a rejected ASS file")
   }

@@ -1,5 +1,5 @@
 ///|
-fn complete_readiness() -> ProductionReadiness {
+fn complete_readiness() -> @mooncast.ProductionReadiness {
   {
     brief_complete: true,
     rights_cleared: true,
@@ -21,17 +21,20 @@ fn complete_readiness() -> ProductionReadiness {
 ///|
 test "systematic gates fail closed on rights and budget" {
   let readiness = complete_readiness()
-  assert_true(production_gate_ready(G1RightsBible, readiness))
+  assert_true(@mooncast.production_gate_ready(G1RightsBible, readiness))
   assert_false(
-    production_gate_ready(G1RightsBible, { ..readiness, rights_cleared: false }),
+    @mooncast.production_gate_ready(G1RightsBible, {
+      ..readiness,
+      rights_cleared: false,
+    }),
   )
-  let receipts = production_gate_sequence().map(gate => GateReceipt::{
+  let receipts = @mooncast.production_gate_sequence().map(gate => @mooncast.GateReceipt::{
     gate,
     actor: "operator",
     evidence_digest: "sha256",
     decided_at: "2026-07-16T00:00:00Z",
   })
-  let summary : ProductionProjectSummary = {
+  let summary : @mooncast.ProductionProjectSummary = {
     project_id: "systematic-fixture",
     stage: DeliveryAuthorized,
     target_duration_seconds: 180,
@@ -42,20 +45,23 @@ test "systematic gates fail closed on rights and budget" {
     spent_cny: 4.8,
     gate_receipts: receipts,
   }
-  assert_true(systematic_delivery_ready(summary, readiness))
+  assert_true(@mooncast.systematic_delivery_ready(summary, readiness))
   assert_false(
-    systematic_delivery_ready({ ..summary, spent_cny: 20.1 }, readiness),
+    @mooncast.systematic_delivery_ready(
+      { ..summary, spent_cny: 20.1, },
+      readiness,
+    ),
   )
 }
 
 ///|
 test "next gate preserves G0 through G7 order" {
-  assert_true(next_production_gate([]) is Some(G0Brief))
-  let first : GateReceipt = {
+  assert_true(@mooncast.next_production_gate([]) is Some(G0Brief))
+  let first : @mooncast.GateReceipt = {
     gate: G0Brief,
     actor: "producer",
     evidence_digest: "digest",
     decided_at: "now",
   }
-  assert_true(next_production_gate([first]) is Some(G1RightsBible))
+  assert_true(@mooncast.next_production_gate([first]) is Some(G1RightsBible))
 }

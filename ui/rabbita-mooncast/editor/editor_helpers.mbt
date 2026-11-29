@@ -394,7 +394,7 @@ fn decode_analysis_response(value : Json) -> @api.MediaAnalysis? {
     thumbnail: Some(direct.thumbnail),
     waveform: Some({
       state: direct.waveform.state,
-      peaks: direct.waveform.peaks.map(value => Double::from_int(value)),
+      peaks: direct.waveform.peaks.map(value => value.to_double()),
     }),
     video: Some(direct.video),
     audio: Some(direct.audio),
@@ -836,7 +836,7 @@ fn handoff_source_refs(model : Model) -> Array[Json]? {
 
 ///|
 fn timeline_scale(model : Model) -> Double {
-  96.0 * model.zoom / Double::from_int(ticks_per_second(model))
+  96.0 * model.zoom / ticks_per_second(model).to_double()
 }
 
 ///|
@@ -891,7 +891,7 @@ fn drag_delta(model : Model, drag : TimelineDrag, mouse_x : Int32) -> Int32 {
     is Some(clip) else {
     return 0
   }
-  let raw = (Double::from_int(mouse_x - drag.origin_client_x) /
+  let raw = ((mouse_x - drag.origin_client_x).to_double() /
   timeline_scale(model)).to_int()
   let rounded = quantize_ticks(model, raw)
   let anchor = match drag.mode {
@@ -1148,9 +1148,9 @@ fn draw_text_overlay(
   context.set_fill_style(@js.Union3::from0(overlay.background))
   context.fill_rect(
     canvas_width * 0.06,
-    y - Double::from_int(overlay.font_size) - 16.0,
+    y - overlay.font_size.to_double() - 16.0,
     canvas_width * 0.88,
-    Double::from_int(overlay.font_size) + 30.0,
+    overlay.font_size.to_double() + 30.0,
   )
   context.set_fill_style(@js.Union3::from0(overlay.color))
   context.set_font("700 \{overlay.font_size}px ui-sans-serif")
@@ -1215,8 +1215,7 @@ fn paint_program_canvas(model : Model) -> Unit {
   context.set_font("500 24px ui-monospace")
   context.fill_text(timecode(model, model.playhead_ticks), 38.0, 49.0)
   let total = Int32::max(1, duration_ticks(model))
-  let progress = Double::from_int(model.playhead_ticks) /
-    Double::from_int(total)
+  let progress = model.playhead_ticks.to_double() / total.to_double()
   context.set_fill_style(@js.Union3::from0("#24304f"))
   let progress_width = width - 84.0
   context.fill_rect(42.0, height - 58.0, progress_width, 12.0)
@@ -1256,8 +1255,8 @@ fn sync_program_media(model : Model, force_seek : Bool) -> Unit {
                   clip.start_tick
                 media.load()
                 media.set_current_time(
-                  Double::from_int(Int32::max(0, local_tick)) /
-                  Double::from_int(ticks_per_second(model)),
+                  Int32::max(0, local_tick).to_double() /
+                  ticks_per_second(model).to_double(),
                 )
               }
               if !active || !model.playing {
@@ -1280,8 +1279,7 @@ fn sync_authoritative_media(model : Model) -> Unit {
   }
   guard element.to_html_video_element() is Some(video) else { return }
   video.set_current_time(
-    Double::from_int(model.playhead_ticks) /
-    Double::from_int(ticks_per_second(model)),
+    model.playhead_ticks.to_double() / ticks_per_second(model).to_double(),
   )
   video.set_muted(model.muted)
   video.set_volume(

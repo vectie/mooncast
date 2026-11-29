@@ -11,14 +11,14 @@ fn tokens(line : String) -> Array[String] {
 ///|
 /// Bounded CMX3600: one V channel, C edits, NON-DROP FRAME, 1–999 events.
 /// Descriptive comments are ignored. Every other directive is rejected.
-pub fn parse_edl(input : String, fps : Int) -> EditList raise {
+pub fn parse_edl(input : String, fps : Int32) -> EditList raise {
   valid_fps(fps)
   guard input.length() <= 2097152 else { fail("EDL exceeds 2 MiB") }
   let mut title = "MoonCast cut"
   let mut has_title = false
   let mut has_fcm = false
   let cuts : Array[Cut] = []
-  let events : Map[Int, Bool] = Map([])
+  let events : Map[Int32, Bool] = Map([])
   for index, raw in input.split("\n").to_array() {
     let line = raw.trim().to_owned()
     if line.is_empty() {
@@ -69,7 +69,7 @@ pub fn parse_edl(input : String, fps : Int) -> EditList raise {
       fields[0].iter().all(c => c >= '0' && c <= '9') else {
       fail(label + "event number must be three decimal digits (001–999)")
     }
-    let event_number = @string.parse_int(fields[0], base=10)
+    let event_number = @string.parse_int(fields[0], radix=10)
     guard event_number > 0 && !events.contains(event_number) else {
       fail(label + "duplicate or zero event number")
     }

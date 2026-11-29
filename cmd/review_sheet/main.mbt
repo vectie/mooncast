@@ -49,7 +49,7 @@ async fn main {
       captions?,
     )
   }
-  let source_name = source.split("/").last().unwrap().to_string()
+  let source_name = source.split("/").last().unwrap().to_owned()
   let identity : Json = {
     "source_name": source_name,
     "source_sha256": source_hash,
@@ -153,7 +153,7 @@ async fn main {
 }
 
 ///|
-fn validate_video(probe : Json, index : Int) -> Unit raise {
+fn validate_video(probe : Json, index : Int32) -> Unit raise {
   guard probe is { "streams": Array(streams), .. } else {
     fail("missing streams")
   }

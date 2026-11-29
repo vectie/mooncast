@@ -150,7 +150,7 @@ test "relink preserves native snapshot contents and opens in editing consumers" 
 test "no-op mapping keeps revision and semantic JSON binding" {
   let source = source_project()
   let map = @relink.seed(source)
-  let parsed = @relink.read_map(map.to_json().stringify(indent=2))
+  let parsed = @relink.read_map(Json(map).stringify(indent=2))
   assert_eq(@relink.prepare(source, parsed).project, source)
   assert_eq(@relink.prepare(source, parsed).changes.length(), 0)
   let formatted = @domain.snapshot_from_json(
@@ -163,12 +163,19 @@ test "no-op mapping keeps revision and semantic JSON binding" {
 test "stale source revision and silent timeline changes reject entire plan" {
   let source = source_project()
   let map = @relink.seed(source)
-  assert_true((try? @relink.prepare({ ..source, revision: 8, }, map)) is Err(_))
+  assert_true(
+    (Ok(@relink.prepare({ ..source, revision: 8, }, map)) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
   let changed = {
     ..source,
     timeline: { ..source.timeline, timeline_id: "other", },
   }
-  assert_true((try? @relink.prepare(changed, map)) is Err(_))
+  assert_true(
+    (Ok(@relink.prepare(changed, map)) catch { error => Err(error) }) is Err(_),
+  )
 }
 
 ///|
@@ -176,17 +183,25 @@ test "duplicate or unknown media mapping rejects" {
   let source = source_project()
   let map = @relink.seed(source)
   assert_true(
-    (try? @relink.prepare(source, {
-      ..map,
-      replacements: [map.replacements[0], map.replacements[0]],
-    }))
+    (Ok(
+      @relink.prepare(source, {
+        ..map,
+        replacements: [map.replacements[0], map.replacements[0]],
+      }),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? @relink.prepare(source, {
-      ..map,
-      replacements: [{ media_ref_id: "unknown", new_uri: "media.mp4", }],
-    }))
+    (Ok(
+      @relink.prepare(source, {
+        ..map,
+        replacements: [{ media_ref_id: "unknown", new_uri: "media.mp4", }],
+      }),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -196,10 +211,16 @@ test "empty mapping and foreign map contract reject" {
   let source = source_project()
   let map = @relink.seed(source)
   assert_true(
-    (try? @relink.prepare(source, { ..map, replacements: [], })) is Err(_),
+    (Ok(@relink.prepare(source, { ..map, replacements: [], })) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   assert_true(
-    (try? @relink.prepare(source, { ..map, contract: "wrong", })) is Err(_),
+    (Ok(@relink.prepare(source, { ..map, contract: "wrong", })) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
 }
 
@@ -221,14 +242,20 @@ test "same destination for distinct media IDs preserves identities" {
 test "duplicate source IDs and missing clip media reject" {
   let source = source_project()
   assert_true(
-    (try? @relink.inventory({
-      ..source,
-      media_refs: [source.media_refs[0], source.media_refs[0]],
-    }))
+    (Ok(
+      @relink.inventory({
+        ..source,
+        media_refs: [source.media_refs[0], source.media_refs[0]],
+      }),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? @relink.seed({ ..source, media_refs: [source.media_refs[0]], }))
+    (Ok(@relink.seed({ ..source, media_refs: [source.media_refs[0]], })) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -246,10 +273,14 @@ test "portable URI profile excludes traversal URLs and ambiguous paths" {
   let source = source_project()
   let map = @relink.seed(source)
   assert_true(
-    (try? @relink.prepare(source, {
-      ..map,
-      replacements: [{ media_ref_id: "media.a", new_uri: "../outside.mp4", }],
-    }))
+    (Ok(
+      @relink.prepare(source, {
+        ..map,
+        replacements: [{ media_ref_id: "media.a", new_uri: "../outside.mp4", }],
+      }),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -259,32 +290,47 @@ test "unverifiable metadata and unsupported locator kinds reject" {
   let source = source_project()
   let media = source.media_refs[0]
   assert_true(
-    (try? @relink.seed({
-      ..source,
-      media_refs: [
-        { ..media, metadata: { ..media.metadata, sha256: "unknown", }, },
-        source.media_refs[1],
-      ],
-    }))
+    (Ok(
+      @relink.seed({
+        ..source,
+        media_refs: [
+          { ..media, metadata: { ..media.metadata, sha256: "unknown", }, },
+          source.media_refs[1],
+        ],
+      }),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? @relink.seed({
-      ..source,
-      media_refs: [
-        { ..media, locator: { kind: "remote", uri: "asset.mp4", }, },
-        source.media_refs[1],
-      ],
-    }))
+    (Ok(
+      @relink.seed({
+        ..source,
+        media_refs: [
+          { ..media, locator: { kind: "remote", uri: "asset.mp4", }, },
+          source.media_refs[1],
+        ],
+      }),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
 
 ///|
 test "map parse and input limits reject malformed documents" {
-  assert_true((try? @relink.read_map("{}")) is Err(_))
-  assert_true((try? @relink.read_map("{")) is Err(_))
-  assert_true((try? @relink.read_map(" ".repeat(2097153))) is Err(_))
+  assert_true(
+    (Ok(@relink.read_map("{}")) catch { error => Err(error) }) is Err(_),
+  )
+  assert_true(
+    (Ok(@relink.read_map("{")) catch { error => Err(error) }) is Err(_),
+  )
+  assert_true(
+    (Ok(@relink.read_map(" ".repeat(2097153))) catch { error => Err(error) })
+    is Err(_),
+  )
 }
 
 ///|
@@ -293,10 +339,14 @@ test "revision boundary supports no-op and rejects overflow" {
   let map = @relink.seed(source)
   assert_eq(@relink.prepare(source, map).project.revision, 2147483647)
   assert_true(
-    (try? @relink.prepare(source, {
-      ..map,
-      replacements: [{ media_ref_id: "media.a", new_uri: "moved.mp4", }],
-    }))
+    (Ok(
+      @relink.prepare(source, {
+        ..map,
+        replacements: [{ media_ref_id: "media.a", new_uri: "moved.mp4", }],
+      }),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }

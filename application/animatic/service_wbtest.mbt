@@ -74,7 +74,7 @@ async test "rendered animatic produces immutable sheet video cost and approval e
   }
   let base : @animatic_domain.AnimaticPlan = {
     contract: "mooncast.animatic-plan.v1",
-    reference: { id: "animatic-plan", version: 1, digest: "" },
+    reference: { id: "animatic-plan", version: 1, digest: "", },
     project_id: graph.project_id,
     project_revision: 4,
     bible: bible.reference,
@@ -106,7 +106,7 @@ async test "rendered animatic produces immutable sheet video cost and approval e
   }
   let plan = {
     ..base,
-    reference: { ..base.reference, digest: @animatic_domain.plan_digest(base) },
+    reference: { ..base.reference, digest: @animatic_domain.plan_digest(base), },
   }
   ignore(service.record_plan(plan, graph, artifacts))
   let rendered = service.render(graph.project_id, {
@@ -151,7 +151,7 @@ async test "rendered animatic produces immutable sheet video cost and approval e
     duration_seconds: Some(3),
     expected_cost_cny: Some(rendered.budget.actual_cny),
     rights_cleared: true,
-    content: approval.to_json().stringify(),
+    content: Json(approval).stringify(),
   }
   let decision : @creative.CreativeDecision = {
     artifact: canonical_animatic.reference,

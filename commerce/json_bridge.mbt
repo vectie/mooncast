@@ -1,12 +1,12 @@
 ///|
 pub fn commercial_command_json(input : StringView) -> String raise {
   let command : CommercialCommand = @json.from_json(@json.parse(input))
-  reduce_commercial_command(command).to_json().stringify()
+  Json(reduce_commercial_command(command)).stringify()
 }
 
 ///|
 pub fn commercial_snapshot_json(snapshot : CommercialSnapshot) -> String {
-  snapshot.to_json().stringify()
+  Json(snapshot).stringify()
 }
 
 ///|

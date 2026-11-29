@@ -172,7 +172,7 @@ pub fn validate_node_parameters(
       warnings.push("undeclared parameter preserved: " + parameter.key)
     }
   }
-  { valid: errors.is_empty(), errors, warnings }
+  { valid: errors.is_empty(), errors, warnings, }
 }
 
 ///|
@@ -192,7 +192,7 @@ pub fn materialize_node_parameters(
     } else {
       match declared.default_value {
         Some(value) => {
-          values.push({ key: declared.parameter_id, value })
+          values.push({ key: declared.parameter_id, value, })
           values
         }
         None => values

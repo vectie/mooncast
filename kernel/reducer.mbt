@@ -1,5 +1,5 @@
 ///|
-fn gate_position(value : String) -> Int {
+fn gate_position(value : String) -> Int32 {
   match value {
     "G0" => 0
     "G1" => 1
@@ -53,7 +53,7 @@ pub fn apply_event(
   let next = match event.event_kind {
     "qualification-recorded" =>
       match event.qualification {
-        Some(value) => { ..state, qualification: Some(value) }
+        Some(value) => { ..state, qualification: Some(value), }
         None => state
       }
     "creative-artifact-recorded" =>
@@ -61,7 +61,7 @@ pub fn apply_event(
         Some(value) => {
           let values = state.creative_artifacts.copy()
           values.push(value)
-          { ..state, creative_artifacts: values }
+          { ..state, creative_artifacts: values, }
         }
         None => state
       }
@@ -70,13 +70,13 @@ pub fn apply_event(
         Some(value) => {
           let values = state.creative_decisions.copy()
           values.push(value)
-          { ..state, creative_decisions: values }
+          { ..state, creative_decisions: values, }
         }
         None => state
       }
     "routing-plan-recorded" =>
       match event.routing_plan {
-        Some(value) => { ..state, routing_plan: Some(value) }
+        Some(value) => { ..state, routing_plan: Some(value), }
         None => state
       }
     "routing-decision-recorded" =>
@@ -84,7 +84,7 @@ pub fn apply_event(
         Some(value) => {
           let values = state.routing_decisions.copy()
           values.push(value)
-          { ..state, routing_decisions: values }
+          { ..state, routing_decisions: values, }
         }
         None => state
       }
@@ -93,7 +93,7 @@ pub fn apply_event(
         Some(value) => {
           let values = state.generation_attempts.copy()
           values.push(value)
-          { ..state, generation_attempts: values }
+          { ..state, generation_attempts: values, }
         }
         None => state
       }
@@ -102,7 +102,7 @@ pub fn apply_event(
         Some(value) => {
           let values = state.qc_findings.copy()
           values.push(value)
-          { ..state, qc_findings: values }
+          { ..state, qc_findings: values, }
         }
         None => state
       }
@@ -111,13 +111,13 @@ pub fn apply_event(
         Some(value) => {
           let values = state.qc_decisions.copy()
           values.push(value)
-          { ..state, qc_decisions: values }
+          { ..state, qc_decisions: values, }
         }
         None => state
       }
     "master-recorded" =>
       match event.master {
-        Some(value) => { ..state, master: Some(value) }
+        Some(value) => { ..state, master: Some(value), }
         None => state
       }
     "master-decision-recorded" =>
@@ -125,13 +125,13 @@ pub fn apply_event(
         Some(value) => {
           let values = state.master_decisions.copy()
           values.push(value)
-          { ..state, master_decisions: values }
+          { ..state, master_decisions: values, }
         }
         None => state
       }
     "delivery-package-recorded" =>
       match event.delivery_package {
-        Some(value) => { ..state, delivery_package: Some(value) }
+        Some(value) => { ..state, delivery_package: Some(value), }
         None => state
       }
     "delivery-acceptance-recorded" =>
@@ -139,7 +139,7 @@ pub fn apply_event(
         Some(value) => {
           let values = state.delivery_acceptances.copy()
           values.push(value)
-          { ..state, delivery_acceptances: values }
+          { ..state, delivery_acceptances: values, }
         }
         None => state
       }
@@ -148,7 +148,7 @@ pub fn apply_event(
         Some(value) => {
           let values = state.publication_authorizations.copy()
           values.push(value)
-          { ..state, publication_authorizations: values }
+          { ..state, publication_authorizations: values, }
         }
         None => state
       }
@@ -157,7 +157,7 @@ pub fn apply_event(
         Some(value) => {
           let values = state.publication_observations.copy()
           values.push(value)
-          { ..state, publication_observations: values }
+          { ..state, publication_observations: values, }
         }
         None => state
       }
@@ -166,7 +166,7 @@ pub fn apply_event(
         Some(value) => {
           let values = state.performance_reviews.copy()
           values.push(value)
-          { ..state, performance_reviews: values }
+          { ..state, performance_reviews: values, }
         }
         None => state
       }
@@ -175,13 +175,13 @@ pub fn apply_event(
         Some(value) => {
           let values = state.gate_receipts.copy()
           values.push(value)
-          { ..state, gate_receipts: values }
+          { ..state, gate_receipts: values, }
         }
         None => state
       }
     _ => state
   }
-  { ..next, revision: next.revision + 1 }
+  { ..next, revision: next.revision + 1, }
 }
 
 ///|
@@ -239,7 +239,7 @@ fn error_result(
     kernel_version: production_kernel_version,
     command_id: command.command_id,
     ok: false,
-    error: Some({ code, message }),
+    error: Some({ code, message, }),
     snapshot: command.snapshot,
     emitted_events: [],
     readiness: None,

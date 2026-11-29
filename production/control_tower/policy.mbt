@@ -1,5 +1,5 @@
 ///|
-fn iso_digit(value : String, index : Int) -> Int? {
+fn iso_digit(value : String, index : Int32) -> Int32? {
   guard index >= 0 && index < value.length() else { return None }
   let code = value[index].to_int()
   if code >= 48 && code <= 57 {
@@ -12,11 +12,11 @@ fn iso_digit(value : String, index : Int) -> Int? {
 ///|
 fn iso_component(
   value : String,
-  first : Int,
-  second : Int,
-  third? : Int,
-  fourth? : Int,
-) -> Int? {
+  first : Int32,
+  second : Int32,
+  third? : Int32,
+  fourth? : Int32,
+) -> Int32? {
   guard iso_digit(value, first) is Some(a) &&
     iso_digit(value, second) is Some(b) else {
     return None
@@ -43,7 +43,7 @@ fn iso_component(
 
 ///|
 /// Gregorian day ordinal for exact `YYYY-MM-DD` dates.
-pub fn iso_date_ordinal(value : String) -> Int? {
+pub fn iso_date_ordinal(value : String) -> Int32? {
   guard value.length() == 10 &&
     value[4] == '-' &&
     value[7] == '-' &&
@@ -79,7 +79,7 @@ pub fn iso_date_ordinal(value : String) -> Int? {
 }
 
 ///|
-pub fn iso_date_delta(later : String, earlier : String) -> Int? {
+pub fn iso_date_delta(later : String, earlier : String) -> Int32? {
   guard iso_date_ordinal(later) is Some(later_day) &&
     iso_date_ordinal(earlier) is Some(earlier_day) else {
     return None
@@ -151,7 +151,7 @@ pub fn remaining_work(snapshot : @kernel.ProjectSnapshot) -> RemainingWork {
     (if delivery_remaining { 1 } else { 0 }) +
     (if client_remaining { 1 } else { 0 }) +
     (if performance_remaining { 1 } else { 0 })
-  let complete = Int::max(0, total - incomplete)
+  let complete = Int32::max(0, total - incomplete)
   let next_actions : Array[String] = []
   if creative_remaining > 0 {
     next_actions.push(
@@ -312,11 +312,13 @@ pub fn spend_variance(
 
 ///|
 pub fn revision_burden(
-  included_rounds : Int?,
-  used_rounds : Int,
+  included_rounds : Int32?,
+  used_rounds : Int32,
 ) -> RevisionBurden {
-  let remaining = included_rounds.map(value => Int::max(0, value - used_rounds))
-  let overage = included_rounds.map(value => Int::max(0, used_rounds - value))
+  let remaining = included_rounds.map(value => {
+    Int32::max(0, value - used_rounds)
+  })
+  let overage = included_rounds.map(value => Int32::max(0, used_rounds - value))
   {
     included_rounds,
     used_rounds,
@@ -347,7 +349,7 @@ pub fn schedule_health(
   let drift = match (forecast_completion_date, delivery_date) {
     (Some(forecast), Some(delivery)) => iso_date_delta(forecast, delivery)
     (None, Some(delivery)) if remaining.completion_rate < 1.0 =>
-      iso_date_delta(as_of_date, delivery).map(value => Int::max(0, value))
+      iso_date_delta(as_of_date, delivery).map(value => Int32::max(0, value))
     _ => None
   }
   let basis : Array[String] = []

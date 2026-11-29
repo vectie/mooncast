@@ -1,5 +1,5 @@
 ///|
-fn mapping(fps? : Int = 24) -> @edl.ReelMap {
+fn mapping(fps~ : Int32 = 24) -> @edl.ReelMap {
   {
     contract: "mooncast.edl-reel-map.v1",
     fps,
@@ -219,11 +219,22 @@ test "timecode boundary rollover and decimal handling are exact" {
       "00:00:00;00", "00:00:00:24", "24:00:00:00", "00:60:00:00", "00:00:60:00",
       "0:00:00:00", "00:00:00:-1",
     ] {
-    assert_true((try? @edl.timecode_frames(bad, 24)) is Err(_))
+    assert_true(
+      (Ok(@edl.timecode_frames(bad, 24)) catch { error => Err(error) })
+      is Err(_),
+    )
   }
-  assert_true((try? @edl.frames_timecode(2073600, 24)) is Err(_))
+  assert_true(
+    (Ok(@edl.frames_timecode(2073600, 24)) catch { error => Err(error) })
+    is Err(_),
+  )
   for fps in [0, 61, -1] {
-    assert_true((try? @edl.timecode_frames("00:00:00:00", fps)) is Err(_))
+    assert_true(
+      (Ok(@edl.timecode_frames("00:00:00:00", fps)) catch {
+        error => Err(error)
+      })
+      is Err(_),
+    )
   }
 }
 
@@ -245,10 +256,15 @@ test "reject transition drop-frame audio retime overlap unordered and unknown di
     sample_edl().replace_all(old="10:00:00:01", new="10:00:02:03"),
   ]
   for input in cases {
-    assert_true((try? @edl.parse_edl(input, 24)) is Err(_))
+    assert_true(
+      (Ok(@edl.parse_edl(input, 24)) catch { error => Err(error) }) is Err(_),
+    )
   }
   assert_true(
-    (try? @edl.parse_edl("TITLE: empty\nFCM: NON-DROP FRAME\n", 24)) is Err(_),
+    (Ok(@edl.parse_edl("TITLE: empty\nFCM: NON-DROP FRAME\n", 24)) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
 }
 
@@ -283,13 +299,21 @@ test "reel mapping rejects missing ambiguous mismatched and out of source ranges
       },
       { ..map, record_start_timecode: "01:00:00:04", },
     ] {
-    assert_true((try? @edl.import_edl(source, sample_edl(), bad)) is Err(_))
+    assert_true(
+      (Ok(@edl.import_edl(source, sample_edl(), bad)) catch {
+        error => Err(error)
+      })
+      is Err(_),
+    )
   }
   let beyond = sample_edl().replace_all(
     old="10:00:00:01 10:00:02:02",
     new="10:00:09:01 10:00:11:02",
   )
-  assert_true((try? @edl.import_edl(source, beyond, map)) is Err(_))
+  assert_true(
+    (Ok(@edl.import_edl(source, beyond, map)) catch { error => Err(error) })
+    is Err(_),
+  )
   let audio = {
     ..source,
     media_refs: [
@@ -300,7 +324,12 @@ test "reel mapping rejects missing ambiguous mismatched and out of source ranges
       source.media_refs[1],
     ],
   }
-  assert_true((try? @edl.import_edl(audio, sample_edl(), map)) is Err(_))
+  assert_true(
+    (Ok(@edl.import_edl(audio, sample_edl(), map)) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
 }
 
 ///|
@@ -330,7 +359,12 @@ test "export rejects fractional frame boundaries visual edits overlap and extra 
         tracks: [{ ..track, clips: [bad_clip, track.clips[1]], }],
       },
     }
-    assert_true((try? @edl.export_edl(bad, mapping(), "Test")) is Err(_))
+    assert_true(
+      (Ok(@edl.export_edl(bad, mapping(), "Test")) catch {
+        error => Err(error)
+      })
+      is Err(_),
+    )
   }
   let overlap = {
     ..project,
@@ -341,11 +375,24 @@ test "export rejects fractional frame boundaries visual edits overlap and extra 
       ],
     },
   }
-  assert_true((try? @edl.export_edl(overlap, mapping(), "Test")) is Err(_))
-  let layers = { ..project, timeline: { ..timeline, tracks: [track, track], }, }
-  assert_true((try? @edl.export_edl(layers, mapping(), "Test")) is Err(_))
   assert_true(
-    (try? @edl.export_edl(project, mapping(fps=30), "Test")) is Err(_),
+    (Ok(@edl.export_edl(overlap, mapping(), "Test")) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
+  let layers = { ..project, timeline: { ..timeline, tracks: [track, track], }, }
+  assert_true(
+    (Ok(@edl.export_edl(layers, mapping(), "Test")) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@edl.export_edl(project, mapping(fps=30), "Test")) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
 }
 
@@ -359,7 +406,12 @@ test "timebase scaling rejects native tick overflow without wrapping" {
       timebase: { ticks_per_second: 2147483647, },
     },
   }
-  assert_true((try? @edl.import_edl(huge, sample_edl(), mapping())) is Err(_))
+  assert_true(
+    (Ok(@edl.import_edl(huge, sample_edl(), mapping())) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
   let media = source.media_refs[0]
   let long = {
     ..source,
@@ -368,7 +420,12 @@ test "timebase scaling rejects native tick overflow without wrapping" {
       source.media_refs[1],
     ],
   }
-  assert_true((try? @edl.import_edl(long, sample_edl(), mapping())) is Err(_))
+  assert_true(
+    (Ok(@edl.import_edl(long, sample_edl(), mapping())) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
 }
 
 ///|
@@ -377,7 +434,7 @@ test "CRLF whitespace comments and map serialization remain interoperable" {
     .replace_all(old="  ", new="\t")
     .replace_all(old="\n", new="\r\n")
   assert_eq(@edl.parse_edl(input, 24), @edl.parse_edl(sample_edl(), 24))
-  assert_eq(@edl.read_reel_map(mapping().to_json().stringify()), mapping())
+  assert_eq(@edl.read_reel_map(Json(mapping()).stringify()), mapping())
 }
 
 ///|
@@ -424,5 +481,8 @@ test "exclusive source out exactly at duration is valid and one extra frame is r
   let imported = @edl.import_edl(source, input, map)
   assert_eq(imported.project.timeline.tracks[0].clips[0].source_out_tick, 30000)
   let beyond = "FCM: NON-DROP FRAME\n001 CAM_A V C 10:00:09:00 10:00:10:01 01:00:00:00 01:00:01:01\n"
-  assert_true((try? @edl.import_edl(source, beyond, map)) is Err(_))
+  assert_true(
+    (Ok(@edl.import_edl(source, beyond, map)) catch { error => Err(error) })
+    is Err(_),
+  )
 }

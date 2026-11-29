@@ -625,7 +625,7 @@ async test "Studio to Cut Editor to Client Review produces a governed 180 second
       path: create_path,
       query: None,
       headers: {},
-      body: @utf8.encode(stale_input.to_json().stringify()),
+      body: @utf8.encode(Json(stale_input).stringify()),
     }).status >=
     400,
   )
@@ -634,7 +634,7 @@ async test "Studio to Cut Editor to Client Review produces a governed 180 second
     path: create_path,
     query: None,
     headers: {},
-    body: @utf8.encode(caption_input.to_json().stringify()),
+    body: @utf8.encode(Json(caption_input).stringify()),
   })
   assert_eq(caption_response.status, 201)
   let caption_response_json = @json.parse(@utf8.decode(caption_response.body))
@@ -679,7 +679,7 @@ async test "Studio to Cut Editor to Client Review produces a governed 180 second
     path: create_path,
     query: None,
     headers: {},
-    body: @utf8.encode(caption_input.to_json().stringify()),
+    body: @utf8.encode(Json(caption_input).stringify()),
   })
   assert_eq(changed_response.status, 409)
   assert_true(
@@ -732,17 +732,14 @@ async test "Studio to Cut Editor to Client Review produces a governed 180 second
   )
   let ledger_episode_id = restarted.get_project(project_id).snapshot.graph.episodes[0].episode_id
   let before_client = restarted.episode_ledger(project_id, ledger_episode_id)
-  assert_eq(
-    json_member(before_client, "master_available"),
-    Some(true.to_json()),
-  )
+  assert_eq(json_member(before_client, "master_available"), Some(Json(true)))
   assert_eq(
     json_member(before_client, "client_acceptance_recorded"),
-    Some(false.to_json()),
+    Some(Json(false)),
   )
   assert_eq(
     json_member(before_client, "payment_evidence_recorded"),
-    Some(false.to_json()),
+    Some(Json(false)),
   )
   assert_eq(
     json_member(before_client, "actual_provider_cost_cny"),
@@ -811,14 +808,8 @@ async test "Studio to Cut Editor to Client Review produces a governed 180 second
   let accepted = restarted.get_project(project_id)
   assert_true(gate_recorded(accepted.snapshot, "G5"))
   let ledger = restarted.episode_ledger(project_id, ledger_episode_id)
-  assert_eq(
-    json_member(ledger, "client_acceptance_recorded"),
-    Some(true.to_json()),
-  )
-  assert_eq(
-    json_member(ledger, "payment_evidence_recorded"),
-    Some(false.to_json()),
-  )
+  assert_eq(json_member(ledger, "client_acceptance_recorded"), Some(Json(true)))
+  assert_eq(json_member(ledger, "payment_evidence_recorded"), Some(Json(false)))
   assert_eq(json_member(ledger, "actual_labor_cost_cny"), Some(Json::null()))
   assert_eq(ledger_list(ledger, "blockers").length(), 0)
   assert_true(
@@ -909,10 +900,11 @@ async test "Studio to Cut Editor to Client Review produces a governed 180 second
   ignore(
     ledger_store.put_json(
       "acceptance-receipt.json",
-      restarted.delivery_application
-      .acceptance(completed_build.build_id)
-      .unwrap()
-      .to_json(),
+      Json(
+        restarted.delivery_application
+        .acceptance(completed_build.build_id)
+        .unwrap(),
+      ),
     ),
   )
   ignore(

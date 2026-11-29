@@ -23,35 +23,40 @@ pub fn seed(@domain.EditorProject) -> RelinkMap raise
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Change {
   media_ref_id : String
   before_uri : String
   after_uri : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct InventoryRow {
   media_ref_id : String
   uri : String
   sha256 : String
-  size_bytes : Int
+  size_bytes : Int32
   clip_ids : Array[String]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RelinkMap {
   contract : String
   source_binding : String
   replacements : Array[Replacement]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct RelinkResult {
   project : @domain.EditorProject
   changes : Array[Change]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Replacement {
   media_ref_id : String
   new_uri : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

@@ -5,7 +5,7 @@ async fn main {
   let issues = @boundary.scan(root) catch {
     error => {
       @stdio.stderr.write("pack boundary scan failed closed: \{Repr(error)}\n")
-      @sys.exit(1)
+      @env.exit(1)
       return
     }
   }
@@ -16,6 +16,6 @@ async fn main {
     for issue in issues {
       @stdio.stderr.write("- \{issue}\n")
     }
-    @sys.exit(1)
+    @env.exit(1)
   }
 }

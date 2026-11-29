@@ -1,6 +1,7 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct IntakeDecisionRequest {
-  packet_version : Int
+  packet_version : Int32
   expected_provenance_digest : String
   decision : String
   actor : String
@@ -8,16 +9,17 @@ pub(all) struct IntakeDecisionRequest {
   note : String
   decided_at : String
   human_confirmed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProjectBindingRequest {
-  packet_version : Int
+  packet_version : Int32
   expected_provenance_digest : String
   project_id : String
-  project_revision : Int
+  project_revision : Int32
   bound_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub struct NeedsIntakeService {
@@ -25,16 +27,17 @@ pub struct NeedsIntakeService {
 }
 
 ///|
+#derive(Debug)
 pub suberror IntakeApplicationError {
   IntakeInvalid(String)
   IntakeConflict(String)
   IntakeNotFound(String)
   IntakeApprovalRequired(String)
-} derive(Debug)
+}
 
 ///|
 pub fn NeedsIntakeService::new(root : String) -> NeedsIntakeService {
-  { store: @store.AtomicStore::new(root, max_read_bytes=33554432) }
+  { store: @store.AtomicStore::new(root, max_read_bytes=33554432), }
 }
 
 ///|
@@ -49,7 +52,7 @@ fn portable_id(value : String) -> Bool {
   }
   for char in value {
     match char {
-      'a'..='z' | 'A'..='Z' | '0'..='9' | '-' | '_' | '.' => ()
+      'a'..<='z' | 'A'..<='Z' | '0'..<='9' | '-' | '_' | '.' => ()
       _ => return false
     }
   }
@@ -57,7 +60,7 @@ fn portable_id(value : String) -> Bool {
 }
 
 ///|
-fn intake_key(packet_id : String, packet_version : Int) -> String {
+fn intake_key(packet_id : String, packet_version : Int32) -> String {
   "moonwiki-intake-" + packet_id + "-v" + packet_version.to_string() + ".json"
 }
 
@@ -118,7 +121,7 @@ pub async fn NeedsIntakeService::import_packet(
           )
         }
       }
-      ignore(self.store.put_json(key, record.to_json()))
+      ignore(self.store.put_json(key, Json(record)))
       record
     }
   }
@@ -147,7 +150,7 @@ pub async fn NeedsIntakeService::list_intakes(
 pub async fn NeedsIntakeService::get_intake(
   self : NeedsIntakeService,
   packet_id : String,
-  packet_version? : Int,
+  packet_version? : Int32,
 ) -> @intake_domain.ImportedIntake? {
   if !portable_id(packet_id) {
     return None
@@ -243,7 +246,7 @@ pub async fn NeedsIntakeService::record_decision(
       prior
     }
     None => {
-      ignore(self.store.put_json(key, decision.to_json()))
+      ignore(self.store.put_json(key, Json(decision)))
       decision
     }
   }
@@ -365,7 +368,7 @@ pub async fn NeedsIntakeService::bind_intake_to_project(
       prior
     }
     None => {
-      ignore(self.store.put_json(key, binding.to_json()))
+      ignore(self.store.put_json(key, Json(binding)))
       binding
     }
   }

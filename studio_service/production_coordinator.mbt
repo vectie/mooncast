@@ -4,24 +4,27 @@
 /// a named human confirmation.
 
 ///|
+#derive(FromJson)
 struct ProductionRunPendingInput {
-  expected_project_revision : Int
-  expected_execution_revision : Int
+  expected_project_revision : Int32
+  expected_execution_revision : Int32
   expected_execution_digest : String
   actor_id : String
   human_confirmed : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct ProductionShotOutputBinding {
   shot_id : String
   output_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct ProductionBatchQcInput {
-  expected_project_revision : Int
-  expected_routing_plan_version : Int
+  expected_project_revision : Int32
+  expected_routing_plan_version : Int32
   expected_routing_plan_digest : String
   shot_outputs : Array[ProductionShotOutputBinding]
   evidence_digest : String
@@ -29,54 +32,58 @@ struct ProductionBatchQcInput {
   actor : String
   actor_role : String
   human_confirmed : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(ToJson)
 struct ProductionShotRunReceipt {
   shot_id : String
   job_id : String
   action : String
   output_digest : String
-  project_revision : Int
-  execution_revision : Int
+  project_revision : Int32
+  execution_revision : Int32
   execution_digest : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct ProductionRunPendingProjection {
   contract : String
   project : Json
   execution : Json
   receipts : Array[ProductionShotRunReceipt]
-  executed_shots : Int
-  already_complete_shots : Int
+  executed_shots : Int32
+  already_complete_shots : Int32
   publication_authority : Bool
   payment_effect_performed : Bool
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct ProductionQcReceipt {
   shot_id : String
   output_digest : String
   dimension : String
-  finding_version : Int
+  finding_version : Int32
   finding_digest : String
   decision_actor : String
   decision_role : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct ProductionBatchQcProjection {
   contract : String
   batch_digest : String
   project : Json
   receipts : Array[ProductionQcReceipt]
-  created_receipts : Int
-  existing_receipts : Int
+  created_receipts : Int32
+  existing_receipts : Int32
   g4_approved : Bool
   publication_authority : Bool
   payment_effect_performed : Bool
-} derive(ToJson)
+}
 
 ///|
 fn exact_current_attempt(
@@ -263,16 +270,15 @@ async fn StudioService::run_pending_shots_feature(
         job.job.authority.network_authority &&
         !job.job.authority.publication_authority &&
         !job.job.publication_authority &&
-        json_member(body, "project_id") == Some(project_id.to_json()) &&
+        json_member(body, "project_id") == Some(Json(project_id)) &&
         json_member(body, "project_revision") ==
-        Some(routed.execution.project_revision_anchor.to_json()) &&
-        json_member(body, "shot") == Some(shot.to_json()) &&
-        json_member(body, "source_assets") ==
-        Some(expected_source_assets.to_json()) &&
+        Some(Json(routed.execution.project_revision_anchor)) &&
+        json_member(body, "shot") == Some(Json(shot)) &&
+        json_member(body, "source_assets") == Some(Json(expected_source_assets)) &&
         json_member(body, "approved_animatic_digest") ==
-        Some(approved_animatic_digest.to_json()) &&
-        json_member(body, "route") == Some(route.to_json()) &&
-        json_member(body, "publication_authority") == Some(false.to_json()) &&
+        Some(Json(approved_animatic_digest)) &&
+        json_member(body, "route") == Some(Json(route)) &&
+        json_member(body, "publication_authority") == Some(Json(false)) &&
         (
           job.job.state == "authorized" ||
           job.job.state == "retryable_failure" ||

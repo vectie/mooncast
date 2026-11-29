@@ -119,6 +119,7 @@ test "cover profile preserves named cuts captions variants rights and exact imag
           "source_variant": "vertical-1080p",
           "timestamp_seconds": 12.25,
           "format": "jpg",
+          ..
         },
       ],
       "cuts": Array([_]),

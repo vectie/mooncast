@@ -1,23 +1,25 @@
 ///|
 /// Actual container stream index, not a subtitle ordinal. Language is metadata,
 /// supplied by the file's author, never detected from the text.
+#derive(Eq, ToJson)
 pub(all) struct Track {
-  index : Int
+  index : Int32
   kind : String
   codec : String
   language : String
   title : String
   is_default : Bool
   forced : Bool
-} derive(Eq, ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct Media {
   suffix : String
-  duration_ms : Int
+  duration_ms : Int32
   tracks : Array[Track]
   chapters : Array[Json]
-} derive(ToJson)
+}
 
 ///|
 fn tag(stream : Json, name : String, fallback : String) -> String {
@@ -67,7 +69,7 @@ pub fn inspect_media(probe : Json) -> Media raise {
   for stream in streams {
     guard stream
       is {
-        "index": Number(index),
+        "index": Number(index, ..),
         "codec_type": String(kind),
         "codec_name": String(codec),
         ..
@@ -88,7 +90,8 @@ pub fn inspect_media(probe : Json) -> Media raise {
     }
     if kind == "video" {
       videos += 1
-      guard stream is { "disposition": { "attached_pic": Number(0), .. }, .. } else {
+      guard stream
+        is { "disposition": { "attached_pic": Number(0, ..), .. }, .. } else {
         fail("attached pictures are outside this profile")
       }
     }
@@ -101,8 +104,9 @@ pub fn inspect_media(probe : Json) -> Media raise {
       codec,
       language: tag(stream, "language", "und"),
       title: tag(stream, "title", tag(stream, "handler_name", "")),
-      is_default: stream is { "disposition": { "default": Number(1), .. }, .. },
-      forced: stream is { "disposition": { "forced": Number(1), .. }, .. },
+      is_default: stream
+      is { "disposition": { "default": Number(1, ..), .. }, .. },
+      forced: stream is { "disposition": { "forced": Number(1, ..), .. }, .. },
     })
   }
   guard videos == 1 && tracks.length() <= 17 && chapters.length() <= 1000 else {
@@ -114,7 +118,7 @@ pub fn inspect_media(probe : Json) -> Media raise {
 ///|
 /// Select only an explicitly named text-subtitle stream. No OCR or speech
 /// recognition is attempted for image subtitles or audio tracks.
-pub fn select_track(media : Media, index : Int) -> Track raise {
+pub fn select_track(media : Media, index : Int32) -> Track raise {
   guard media.tracks.iter().find_first(t => t.index == index) is Some(track) else {
     fail("stream index was not found; use inspect first")
   }
@@ -225,7 +229,7 @@ pub fn attach_arguments(
 }
 
 ///|
-pub fn extract_arguments(source : String, index : Int) -> Array[String] {
+pub fn extract_arguments(source : String, index : Int32) -> Array[String] {
   [
     "-hide_banner",
     "-v",

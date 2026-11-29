@@ -1,5 +1,4 @@
 import {
-  "moonbitlang/core/json",
   "vectie/mooncast/application/execution" @execution_app,
   "vectie/mooncast/application/production" @production_app,
   "vectie/mooncast/execution",

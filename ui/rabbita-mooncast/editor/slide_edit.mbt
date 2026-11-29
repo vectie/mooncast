@@ -14,10 +14,10 @@ fn selected_slide_plan(model : Model) -> Result[@api.SlideClipPlan, String] {
     timeline(model) is Some(value) else {
     Err("Open and reconcile this project's timeline first.")
   }
-  let durations : Map[String, Int] = {}
+  let durations : Map[String, Int32] = Map([])
   for take in takes(model) {
     durations[take.media_ref_id] = match durations.get(take.media_ref_id) {
-      Some(previous) => Int::min(previous, take.duration_ticks)
+      Some(previous) => Int32::min(previous, take.duration_ticks)
       None => take.duration_ticks
     }
   }

@@ -71,7 +71,7 @@ fn duplicate_values(values : Array[String]) -> Array[String] {
 
 ///|
 fn topological_order(graph : WorkspaceGraph) -> Array[String] {
-  let indegree : Map[String, Int] = Map([])
+  let indegree : Map[String, Int32] = Map([])
   let outgoing : Map[String, Array[String]] = Map([])
   for node in graph.nodes {
     indegree[node.node_id] = 0

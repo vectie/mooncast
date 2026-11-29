@@ -27,7 +27,7 @@ test "import external chapter titles and exact frames then edit and export" {
   assert_eq(imported.markers[1].start_tick, 25)
   assert_eq(imported.markers[0].title, "猫 A=B; # C\\D")
   assert_eq(source.markers[0].title, "Old")
-  let reopened = @chapters.read_draft(imported.to_json().stringify())
+  let reopened = @chapters.read_draft(Json(imported).stringify())
   assert_true(reopened == imported)
   assert_true(imported.import_ffmetadata(imported.ffmetadata()) == imported)
   let edited = reopened.put({
@@ -73,7 +73,12 @@ test "unsupported structures refuse rather than silently retime" {
       "wrong header\n",
       ";FFMETADATA1\n",
     ] {
-    assert_true((try? imported_example().import_ffmetadata(invalid)) is Err(_))
+    assert_true(
+      (Ok(imported_example().import_ffmetadata(invalid)) catch {
+        error => Err(error)
+      })
+      is Err(_),
+    )
   }
 }
 
@@ -86,11 +91,16 @@ test "large exact clocks reduce before multiplying and input bounds hold" {
   }
   let text = ";FFMETADATA1\n[CHAPTER]\nTIMEBASE=2147483647/2147483647\nSTART=0\nEND=1\ntitle=All\n"
   assert_eq(source.import_ffmetadata(text).markers.length(), 1)
-  assert_true((try? source.import_ffmetadata("x".repeat(2097153))) is Err(_))
   assert_true(
-    (try? source.import_ffmetadata(
-      ";FFMETADATA1\n" + "[CHAPTER]\n".repeat(1001),
-    ))
+    (Ok(source.import_ffmetadata("x".repeat(2097153))) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(source.import_ffmetadata(";FFMETADATA1\n" + "[CHAPTER]\n".repeat(1001))) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }

@@ -8,9 +8,9 @@ import {
 }
 
 // Values
-pub fn canonical_record_digest(Json) -> String
+pub fn canonical_record_digest(@json.Json) -> String
 
-pub fn canonical_record_json(Json) -> String
+pub fn canonical_record_json(@json.Json) -> String
 
 pub fn final_deliverable_bookkeeper_bundle(@vectie/mooncast/handoff.ExternalHandoffRequest, @vectie/mooncast/handoff.FinalDeliverableEvidence) -> @vectie/mooncast/handoff.BookkeeperIngressBundle?
 
@@ -21,26 +21,30 @@ pub fn outcome_bookkeeper_bundle(@vectie/mooncast/handoff.ExternalHandoffRequest
 pub fn valid_record_id(String) -> Bool
 
 // Errors
+#derive(@debug.Debug)
 pub suberror ImmutableRecordError {
   InvalidRecordIdentity(String)
   ImmutableRecordConflict(String)
   ImmutableRecordCorrupt(String)
-} derive(@debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ImmutableChainVerification {
   record_type : String
   valid : Bool
-  record_count : Int
+  record_count : Int32
   anchor_digest : String?
   error_code : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ImmutablePutResult {
   envelope : ImmutableRecordEnvelope
   created : Bool
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ImmutableRecordEnvelope {
   contract : String
   record_type : String
@@ -49,8 +53,8 @@ pub(all) struct ImmutableRecordEnvelope {
   payload_digest : String
   previous_anchor_digest : String?
   envelope_digest : String
-  payload : Json
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  payload : @json.Json
+}
 
 pub struct ImmutableRecordStore {
   store : @store.AtomicStore
@@ -58,7 +62,7 @@ pub struct ImmutableRecordStore {
 pub async fn ImmutableRecordStore::get(Self, String, String) -> ImmutableRecordEnvelope?
 pub async fn ImmutableRecordStore::list(Self, String) -> Array[ImmutableRecordEnvelope]
 pub fn ImmutableRecordStore::new(String) -> Self
-pub async fn ImmutableRecordStore::put(Self, String, String, String, Json) -> ImmutablePutResult
+pub async fn ImmutableRecordStore::put(Self, String, String, String, @json.Json) -> ImmutablePutResult
 pub async fn ImmutableRecordStore::verify(Self, String) -> ImmutableChainVerification
 
 pub struct LegacyBookkeeperReadOnlyAdapter {
@@ -67,9 +71,9 @@ pub struct LegacyBookkeeperReadOnlyAdapter {
   immutable_store : ImmutableRecordStore
 }
 pub async fn LegacyBookkeeperReadOnlyAdapter::immutable_record(Self, String, String) -> ImmutableRecordEnvelope?
-pub async fn LegacyBookkeeperReadOnlyAdapter::learning_record(Self, String) -> Json?
+pub async fn LegacyBookkeeperReadOnlyAdapter::learning_record(Self, String) -> @json.Json?
 pub fn LegacyBookkeeperReadOnlyAdapter::new(String, String) -> Self
-pub async fn LegacyBookkeeperReadOnlyAdapter::snapshot(Self) -> Json?
+pub async fn LegacyBookkeeperReadOnlyAdapter::snapshot(Self) -> @json.Json?
 
 pub struct OutboundHandoffService {
   outbox : ImmutableRecordStore
@@ -81,11 +85,10 @@ pub async fn OutboundHandoffService::list_production_outcome_evidence(Self) -> A
 pub fn OutboundHandoffService::new(String) -> Self
 pub async fn OutboundHandoffService::prepare_request(Self, @vectie/mooncast/handoff.ExternalHandoffRequest) -> ImmutablePutResult
 pub async fn OutboundHandoffService::record_final_deliverable_evidence(Self, @vectie/mooncast/handoff.FinalDeliverableEvidence) -> ImmutablePutResult
-pub async fn OutboundHandoffService::record_json(Self, String, String) -> Json?
+pub async fn OutboundHandoffService::record_json(Self, String, String) -> @json.Json?
 pub async fn OutboundHandoffService::record_production_outcome_evidence(Self, @vectie/mooncast/handoff.ProductionOutcomeEvidence) -> ImmutablePutResult
 pub async fn OutboundHandoffService::record_receipt_reference(Self, @vectie/mooncast/handoff.ExternalHandoffReceiptReference) -> ImmutablePutResult
 
 // Type aliases
 
 // Traits
-

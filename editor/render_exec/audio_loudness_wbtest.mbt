@@ -29,9 +29,15 @@ test "loudness compiles explicit track two passes and literal paths" {
   assert_true(second.arguments.any(s => s.contains(":linear=true")))
   assert_false(second.arguments.contains("-ac"))
   assert_true(
-    (try? compile_audio_loudness("a", 0, -16, -2, [], Some("b"))) is Err(_),
+    (Ok(compile_audio_loudness("a", 0, -16, -2, [], Some("b"))) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   assert_true(
-    (try? compile_audio_loudness("a", -1, -16, -2, [], None)) is Err(_),
+    (Ok(compile_audio_loudness("a", -1, -16, -2, [], None)) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
 }

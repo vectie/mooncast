@@ -1,27 +1,30 @@
 ///|
+#derive(Debug)
 pub(all) struct CommandSpec {
   executable : String
   arguments : Array[String]
   working_directory : String?
-  timeout_ms : Int
-  max_output_bytes : Int
-} derive(Debug)
+  timeout_ms : Int32
+  max_output_bytes : Int32
+}
 
 ///|
+#derive(Debug)
 pub(all) struct CommandResult {
-  exit_code : Int?
+  exit_code : Int32?
   stdout : Bytes
   stderr : Bytes
   timed_out : Bool
   output_truncated : Bool
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub suberror CommandError {
   InvalidExecutable
-  InvalidArgument(Int)
+  InvalidArgument(Int32)
   InvalidLimit
-} derive(Debug)
+}
 
 ///|
 fn validate(spec : CommandSpec) -> Unit raise CommandError {
@@ -39,7 +42,10 @@ fn validate(spec : CommandSpec) -> Unit raise CommandError {
 }
 
 ///|
-async fn[R : @io.Reader] read_bounded(reader : R, limit : Int) -> (Bytes, Bool) {
+async fn[R : @io.Reader] read_bounded(
+  reader : R,
+  limit : Int32,
+) -> (Bytes, Bool) {
   let output : Array[Byte] = []
   let mut truncated = false
   for ;; {

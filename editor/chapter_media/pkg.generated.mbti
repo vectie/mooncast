@@ -2,30 +2,32 @@
 package "vectie/mooncast/editor/chapter_media"
 
 import {
+  "moonbitlang/core/json",
   "vectie/mooncast/editor/chapters",
 }
 
 // Values
-pub fn extract(@chapters.Draft, Json) -> @chapters.Draft raise
+pub fn extract(@chapters.Draft, @json.Json) -> @chapters.Draft raise
 
-pub fn prepare(@chapters.Draft, Json) -> MediaPlan raise
+pub fn prepare(@chapters.Draft, @json.Json) -> MediaPlan raise
 
 pub fn remux_arguments(MediaPlan, String, String, String) -> Array[String]
 
 pub fn validate_draft(@chapters.Draft) -> Unit raise
 
-pub fn verify_output(MediaPlan, @chapters.Draft, Json) -> Unit raise
+pub fn verify_output(MediaPlan, @chapters.Draft, @json.Json) -> Unit raise
 
 // Errors
 
 // Types and methods
+#derive(@json.ToJson)
 pub(all) struct MediaPlan {
   duration_ms : Double
-  stream_indices : Array[Int]
+  stream_indices : Array[Int32]
   stream_signatures : Array[String]
-  replaced_chapters : Int
-  replaced_chapter_data_streams : Int
-} derive(ToJson)
+  replaced_chapters : Int32
+  replaced_chapter_data_streams : Int32
+}
 
 // Type aliases
 

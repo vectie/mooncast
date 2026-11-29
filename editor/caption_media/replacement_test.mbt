@@ -212,7 +212,7 @@ test "replacement retains ordinal mapping after output stream renumbering" {
   guard! output is { "streams": Array(streams), .. }
   for i, stream in streams {
     guard! stream is Object(fields)
-    fields["index"] = i.to_json()
+    fields["index"] = Json(i)
   }
   assert_eq(@caption_media.verify_replacement(plan, output).index, 3)
   assert_eq(plan.selected.index, 6)

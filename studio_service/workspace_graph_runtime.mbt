@@ -169,7 +169,7 @@ pub async fn StudioService::expand_workspace_capsule_node(
       let retained = parameters.filter(parameter => {
         parameter.key != exposed.node_parameter_key
       })
-      retained.push({ key: exposed.node_parameter_key, value })
+      retained.push({ key: exposed.node_parameter_key, value, })
       parameters.clear()
       parameters.append(retained)
     }
@@ -319,7 +319,7 @@ async fn StudioService::cached_outputs_for_graph(
   let mut plan = self.freeze_workspace_plan({
     graph,
     requested_output_node_ids,
-    context: { provider, model, policy_digest, cached_outputs: [] },
+    context: { provider, model, policy_digest, cached_outputs: [], },
     frozen_at: now_string(),
   })
   let ordered_ids = plan.nodes.map(node => node.node_id)
@@ -327,7 +327,7 @@ async fn StudioService::cached_outputs_for_graph(
     plan = self.freeze_workspace_plan({
       graph,
       requested_output_node_ids,
-      context: { provider, model, policy_digest, cached_outputs: cached },
+      context: { provider, model, policy_digest, cached_outputs: cached, },
       frozen_at: now_string(),
     })
     guard plan.nodes.iter().find_first(value => value.node_id == node_id)

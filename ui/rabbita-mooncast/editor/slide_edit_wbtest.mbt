@@ -45,9 +45,7 @@ test "slide UI previews signed edit and sends one canonical mutation with guards
       0,
     )
   }
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(slide_edit_controls(_ => @rabbita.none, original)),
-  )
+  let html = slide_edit_controls(_ => @rabbita.none, original).render_to_string()
   assert_true(html.contains("Slide shot"))
   assert_true(html.contains("2480–4480"))
   assert_true(html.contains("Same track only"))

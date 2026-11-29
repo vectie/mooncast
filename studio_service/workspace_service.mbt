@@ -12,7 +12,7 @@ fn workspace_graph_key(project_id : String, graph_id : String) -> String {
 fn workspace_graph_revision_key(
   project_id : String,
   graph_id : String,
-  revision : Int,
+  revision : Int32,
 ) -> String {
   workspace_graph_prefix(project_id, graph_id) +
   "-revision-" +
@@ -26,7 +26,7 @@ fn workspace_run_key(run_id : String) -> String {
 }
 
 ///|
-fn workspace_artifact_key(artifact_id : String, version : Int) -> String {
+fn workspace_artifact_key(artifact_id : String, version : Int32) -> String {
   "workspace-artifact-" +
   sha256_text(artifact_id + "\u{0000}" + version.to_string()) +
   ".json"
@@ -684,9 +684,9 @@ pub async fn StudioService::register_utility_concat_workspace_artifact(
     "local",
     "ffmpeg-bundled",
     {
-      "job_id": job.job_id.to_json(),
-      "request_digest": job.request_digest.to_json(),
-      "output_size": job.output_size.to_json(),
+      "job_id": Json(job.job_id),
+      "request_digest": Json(job.request_digest),
+      "output_size": Json(job.output_size),
     },
     "cleared",
     "passed",
@@ -721,7 +721,7 @@ pub async fn StudioService::register_utility_concat_workspace_artifact(
 ///|
 pub async fn StudioService::list_workspace_artifacts(
   self : StudioService,
-  project_id? : String = "",
+  project_id~ : String = "",
 ) -> WorkspaceArtifactProjection {
   let artifacts : Array[@workspace.WorkspaceArtifact] = []
   for key in self.store.list_keys(prefix="workspace-artifact-", suffix=".json") {
@@ -744,7 +744,7 @@ pub async fn StudioService::list_workspace_artifacts(
 async fn StudioService::workspace_artifact(
   self : StudioService,
   artifact_id : String,
-  version : Int,
+  version : Int32,
 ) -> @workspace.WorkspaceArtifact {
   let value : @workspace.WorkspaceArtifact? = load_value(
     self.store,
@@ -1354,7 +1354,7 @@ pub async fn StudioService::search_workspace(
         " " +
         run.plan.frozen_graph.title +
         " " +
-        run.state.to_json().stringify())
+        Json(run.state).stringify())
         .to_lower()
         .contains(normalized) {
         matches.push({
@@ -1365,7 +1365,7 @@ pub async fn StudioService::search_workspace(
           title: run.run_id,
           detail: run.plan.frozen_graph.title +
           " · " +
-          run.state.to_json().stringify(),
+          Json(run.state).stringify(),
           score: 80,
         })
       }
@@ -1378,7 +1378,7 @@ pub async fn StudioService::search_workspace(
     for artifact in artifacts {
       let haystack = (artifact.artifact_id +
       " " +
-      artifact.kind.to_json().stringify() +
+      Json(artifact.kind).stringify() +
       " " +
       artifact.provider +
       " " +

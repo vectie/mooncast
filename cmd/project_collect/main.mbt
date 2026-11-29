@@ -66,9 +66,7 @@ async fn main {
       @domain.snapshot_to_json(plan.project) + "\n",
     )
     let manifest = plan.manifest(output_bytes)
-    let manifest_bytes = @utf8.encode(
-      manifest.to_json().stringify(indent=2) + "\n",
-    )
+    let manifest_bytes = @utf8.encode(Json(manifest).stringify(indent=2) + "\n")
     guard output_bytes.length() <= 16777216 &&
       manifest_bytes.length() <= 2097152 else {
       fail("collection metadata exceeds size limit")

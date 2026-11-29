@@ -5,9 +5,7 @@ test "standalone Player exposes captions translation languages and local model d
     workspace_lens: PlayerLens,
     player_file_url: "blob:test",
   }
-  let markup = @rabbita.render_to_string(
-    @rabbita.static_cell(standalone_player_view(_ => @rabbita.none, model)),
-  )
+  let markup = standalone_player_view(_ => @rabbita.none, model).render_to_string()
   assert_true(markup.contains("Live captions"))
   assert_true(markup.contains("Translate to"))
   assert_true(markup.contains("日本語"))

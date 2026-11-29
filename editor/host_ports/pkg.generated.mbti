@@ -11,41 +11,47 @@ import {
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ContentWriteReceipt {
   content_key : String
   digest : String
-  size_bytes : Int
+  size_bytes : Int32
   safe_path : String
   immutable : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ContentWriteRequest {
   content_key : String
   expected_digest : String
   mime_type : String
   temporary_path : String
   immutable : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EditorCliRequest {
   command : String
   payload_path : String
   output_root : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct FileReadRequest {
   safe_path : String
-  maximum_bytes : Int
+  maximum_bytes : Int32
   expected_digest : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JobWakeRequest {
   project_id : String
   job_id : String
   kind : String
   observation_ref : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MediaToolPort {
   ffmpeg : String
   ffprobe : String
@@ -53,24 +59,26 @@ pub(all) struct MediaToolPort {
   provider_version : String
   publication_authority : Bool
   provider_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ResolvedContent {
   digest : String
   content_key : String
   safe_path : String
-  size_bytes : Int
+  size_bytes : Int32
   mime_type : String
   immutable : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct StreamDescriptor {
   transport : String
   path_template : String
   event_contract : String
-  heartbeat_seconds : Int
+  heartbeat_seconds : Int32
   replay_cursor_parameter : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 
@@ -84,7 +92,7 @@ pub(open) trait ContentPathResolver {
 }
 
 pub(open) trait EditorCliPort {
-  fn submit_cli(Self, request~ : EditorCliRequest) -> Int
+  fn submit_cli(Self, request~ : EditorCliRequest) -> Int32
 }
 
 pub(open) trait EditorClock {
@@ -102,4 +110,3 @@ pub(open) trait EditorIdSource {
 pub(open) trait EditorWorkerWakePort {
   fn wake(Self, request~ : JobWakeRequest) -> Unit
 }
-

@@ -55,22 +55,23 @@ pub async fn StudioService::episode_ledger(
     Some(value) => {
       let conversion = conversions[0]
       Json::object({
-        "quote": value.to_json(),
-        "conversion": conversion.to_json(),
-        "decisions": commercial.quote_decisions
-        .filter(item => item.quote == value.quote)
-        .to_json(),
-        "source_lead": commercial.leads
-        .filter(item => item.lead == value.source_lead)
-        .to_json(),
-        "capacity_at_conversion": commercial.capacity_boards
-        .filter(item => {
-          item.quote == value.quote && item.digest == conversion.capacity_digest
-        })
-        .to_json(),
-        "reservation_history": commercial.reservations
-        .filter(item => item.quote == value.quote)
-        .to_json(),
+        "quote": Json(value),
+        "conversion": Json(conversion),
+        "decisions": Json(
+          commercial.quote_decisions.filter(item => item.quote == value.quote),
+        ),
+        "source_lead": Json(
+          commercial.leads.filter(item => item.lead == value.source_lead),
+        ),
+        "capacity_at_conversion": Json(
+          commercial.capacity_boards.filter(item => {
+            item.quote == value.quote &&
+            item.digest == conversion.capacity_digest
+          }),
+        ),
+        "reservation_history": Json(
+          commercial.reservations.filter(item => item.quote == value.quote),
+        ),
       })
     }
   }
@@ -117,32 +118,35 @@ pub async fn StudioService::episode_ledger(
       }
       shots.push(
         Json::object({
-          "scene_id": scene.scene_id.to_json(),
-          "shot": shot.to_json(),
-          "source_assets": snapshot.graph.assets
-          .filter(asset => shot.source_asset_ids.contains(asset.asset_id))
-          .to_json(),
-          "reusable_asset_bindings": assets.shot_bindings
-          .filter(binding => {
-            binding.project_id == project_id && binding.shot_id == shot.shot_id
-          })
-          .to_json(),
-          "approved_reusable_assets": assets.approved_assets
-          .filter(asset => {
-            assets.shot_bindings.any(binding => {
+          "scene_id": Json(scene.scene_id),
+          "shot": Json(shot),
+          "source_assets": Json(
+            snapshot.graph.assets.filter(asset => {
+              shot.source_asset_ids.contains(asset.asset_id)
+            }),
+          ),
+          "reusable_asset_bindings": Json(
+            assets.shot_bindings.filter(binding => {
               binding.project_id == project_id &&
-              binding.shot_id == shot.shot_id &&
-              binding.assets.contains(asset.reference)
-            })
-          })
-          .to_json(),
-          "missing_source_asset_ids": missing_sources.to_json(),
-          "source_bindings_current": source_bindings_current.to_json(),
-          "attempts": attempts.to_json(),
+              binding.shot_id == shot.shot_id
+            }),
+          ),
+          "approved_reusable_assets": Json(
+            assets.approved_assets.filter(asset => {
+              assets.shot_bindings.any(binding => {
+                binding.project_id == project_id &&
+                binding.shot_id == shot.shot_id &&
+                binding.assets.contains(asset.reference)
+              })
+            }),
+          ),
+          "missing_source_asset_ids": Json(missing_sources),
+          "source_bindings_current": Json(source_bindings_current),
+          "attempts": Json(attempts),
           "latest_attempt": ledger_optional_json(latest),
-          "latest_attempt_qc_passed": current_qc.to_json(),
-          "qc_findings": findings.to_json(),
-          "qc_decisions": decisions.to_json(),
+          "latest_attempt_qc_passed": Json(current_qc),
+          "qc_findings": Json(findings),
+          "qc_decisions": Json(decisions),
         }),
       )
     }
@@ -150,12 +154,10 @@ pub async fn StudioService::episode_ledger(
   let gates = @governance.gate_sequence().map(gate => {
     let readiness = @kernel.gate_readiness(snapshot, gate)
     Json::object({
-      "gate": gate.to_string().to_json(),
-      "current_ready": readiness.ready.to_json(),
-      "reasons": readiness.reasons.to_json(),
-      "receipts": snapshot.gate_receipts
-      .filter(item => item.gate == gate)
-      .to_json(),
+      "gate": Json(gate.to_string()),
+      "current_ready": Json(readiness.ready),
+      "reasons": Json(readiness.reasons),
+      "receipts": Json(snapshot.gate_receipts.filter(item => item.gate == gate)),
     })
   })
   // Do not call editor_production_source here: its legacy fallback writes a
@@ -257,9 +259,9 @@ pub async fn StudioService::episode_ledger(
     }
     build_views.push(
       Json::object({
-        "build": build.to_json(),
-        "current_for_episode": current.to_json(),
-        "build_acceptance_recorded": accepted.to_json(),
+        "build": Json(build),
+        "current_for_episode": Json(current),
+        "build_acceptance_recorded": Json(accepted),
         "download_url": ledger_optional_json(download_url),
       }),
     )
@@ -285,9 +287,9 @@ pub async fn StudioService::episode_ledger(
       client_accepted = true
     }
     Json::object({
-      "portal": portal.to_json(),
-      "current_for_episode": current.to_json(),
-      "exact_client_acceptance_recorded": exact_acceptance.to_json(),
+      "portal": Json(portal),
+      "current_for_episode": Json(current),
+      "exact_client_acceptance_recorded": Json(exact_acceptance),
     })
   })
   let actuals = self.control_tower_actuals(project_id)
@@ -322,52 +324,55 @@ pub async fn StudioService::episode_ledger(
   }
   let current_rights = current_creative(snapshot, @creative.RightsLedger)
   Json::object({
-    "contract": "mooncast.episode-ledger.v1".to_json(),
-    "project_id": project_id.to_json(),
-    "episode_id": episode_id.to_json(),
-    "title": episode.title.to_json(),
-    "project_revision": snapshot.revision.to_json(),
-    "commercial_revision": commercial.revision.to_json(),
-    "commercial_scope": "project-wide; not allocated or summed per episode".to_json(),
+    "contract": Json("mooncast.episode-ledger.v1"),
+    "project_id": Json(project_id),
+    "episode_id": Json(episode_id),
+    "title": Json(episode.title),
+    "project_revision": Json(snapshot.revision),
+    "commercial_revision": Json(commercial.revision),
+    "commercial_scope": Json(
+      "project-wide; not allocated or summed per episode",
+    ),
     "quote_evidence": quote_evidence,
-    "creative_history": snapshot.creative_artifacts.to_json(),
-    "creative_decisions": snapshot.creative_decisions.to_json(),
-    "production_history": record.events
-    .filter(event => {
-      event.gate_receipt is Some(_) ||
-      event.master is Some(_) ||
-      event.master_decision is Some(_) ||
-      event.invalidates_from_gate is Some(_)
-    })
-    .to_json(),
+    "creative_history": Json(snapshot.creative_artifacts),
+    "creative_decisions": Json(snapshot.creative_decisions),
+    "production_history": Json(
+      record.events.filter(event => {
+        event.gate_receipt is Some(_) ||
+        event.master is Some(_) ||
+        event.master_decision is Some(_) ||
+        event.invalidates_from_gate is Some(_)
+      }),
+    ),
     "current_rights": ledger_optional_json(current_rights),
     "routing_plan": ledger_optional_json(snapshot.routing_plan),
-    "routing_decisions": snapshot.routing_decisions.to_json(),
-    "episode": episode.to_json(),
-    "shots": shots.to_json(),
-    "shot_count": shots.length().to_json(),
-    "gates": gates.to_json(),
+    "routing_decisions": Json(snapshot.routing_decisions),
+    "episode": Json(episode),
+    "shots": Json(shots),
+    "shot_count": Json(shots.length()),
+    "gates": Json(gates),
     "master": ledger_optional_json(snapshot.master),
-    "master_decisions": snapshot.master_decisions.to_json(),
+    "master_decisions": Json(snapshot.master_decisions),
     "production_source": ledger_optional_json(
       source.filter(value => {
         value.episode_id == episode_id && value.project_id == project_id
       }),
     ),
-    "master_available": master_available.to_json(),
+    "master_available": Json(master_available),
     "master_url": ledger_optional_json(master_url),
     "delivery_package": ledger_optional_json(snapshot.delivery_package),
-    "delivery_builds": build_views.to_json(),
-    "client_reviews": portal_views.to_json(),
-    "client_acceptance_recorded": client_accepted.to_json(),
+    "delivery_builds": Json(build_views),
+    "client_reviews": Json(portal_views),
+    "client_acceptance_recorded": Json(client_accepted),
     "actuals": ledger_optional_json(actuals),
     "episode_actual_attribution": self.episode_attribution_view(
       project_id, episode_id,
     ),
-    "actuals_current_revision": actuals
-    .map(value => value.project_revision == snapshot.revision)
-    .unwrap_or(false)
-    .to_json(),
+    "actuals_current_revision": Json(
+      actuals
+      .map(value => value.project_revision == snapshot.revision)
+      .unwrap_or(false),
+    ),
     "actual_provider_cost_cny": ledger_optional_json(
       actuals.map(value => value.provider_cost_confirmed_cny).unwrap_or(None),
     ),
@@ -380,18 +385,18 @@ pub async fn StudioService::episode_ledger(
     "actual_founder_hours": ledger_optional_json(
       actuals.map(value => value.founder_hours).unwrap_or(None),
     ),
-    "billing_records": billing.to_json(),
-    "payment_evidence_recorded": billing
-    .any(item => {
-      item.state == "paid" && item.paid_at is Some(_) && item.reference != ""
-    })
-    .to_json(),
-    "publication_records": snapshot.publication_authorizations.to_json(),
-    "next_action": next_action.to_json(),
-    "blockers": blockers.to_json(),
-    "read_only": true.to_json(),
-    "client_access_verified": false.to_json(),
-    "payment_effect_performed": false.to_json(),
-    "publication_authority": false.to_json(),
+    "billing_records": Json(billing),
+    "payment_evidence_recorded": Json(
+      billing.any(item => {
+        item.state == "paid" && item.paid_at is Some(_) && item.reference != ""
+      }),
+    ),
+    "publication_records": Json(snapshot.publication_authorizations),
+    "next_action": Json(next_action),
+    "blockers": Json(blockers),
+    "read_only": Json(true),
+    "client_access_verified": Json(false),
+    "payment_effect_performed": Json(false),
+    "publication_authority": Json(false),
   })
 }

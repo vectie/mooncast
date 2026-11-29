@@ -1,10 +1,10 @@
 ///|
-fn rt(value : Int, rate? : Int = 24) -> Json {
+fn rt(value : Int32, rate~ : Int32 = 24) -> Json {
   { "OTIO_SCHEMA": "RationalTime.1", "value": value, "rate": rate }
 }
 
 ///|
-fn span(start : Int, duration : Int) -> Json {
+fn span(start : Int32, duration : Int32) -> Json {
   {
     "OTIO_SCHEMA": "TimeRange.1",
     "start_time": rt(start),
@@ -13,10 +13,14 @@ fn span(start : Int, duration : Int) -> Json {
 }
 
 ///|
-fn clip(start? : Int = 2401, duration? : Int = 48, v2? : Bool = false) -> Json {
+fn clip(
+  start~ : Int32 = 2401,
+  duration~ : Int32 = 48,
+  v2~ : Bool = false,
+) -> Json {
   let fields : Map[String, Json] = {
-    "OTIO_SCHEMA": (if v2 { "Clip.2" } else { "Clip.1" }).to_json(),
-    "name": "Café 🐈".to_json(),
+    "OTIO_SCHEMA": Json(if v2 { "Clip.2" } else { "Clip.1" }),
+    "name": Json("Café 🐈"),
     "metadata": { "recorded_note": "Literal external metadata" },
     "source_range": span(start, duration),
     "effects": [],
@@ -38,7 +42,7 @@ fn clip(start? : Int = 2401, duration? : Int = 48, v2? : Bool = false) -> Json {
 }
 
 ///|
-fn gap(duration : Int) -> Json {
+fn gap(duration : Int32) -> Json {
   { "OTIO_SCHEMA": "Gap.1", "source_range": span(0, duration) }
 }
 
@@ -361,7 +365,7 @@ test "OTIO structural and numeric limits have explicit refusal outcomes" {
     let bad = modified(
       valid,
       "tracks",
-      modified(root["tracks"], "children", children.to_json()),
+      modified(root["tracks"], "children", Json(children)),
     )
     try @otio.catalog_timeline(bad.stringify(), 24) catch {
       _ => ()

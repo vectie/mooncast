@@ -178,7 +178,7 @@ fn frozen_transition(
   } else if relationship == "layer-overlap" {
     incoming_start
   } else {
-    Int::max(0, cut_tick - value.outgoing_handle_ticks)
+    Int32::max(0, cut_tick - value.outgoing_handle_ticks)
   }
   {
     transition_id: value.transition_id,
@@ -194,15 +194,15 @@ fn frozen_transition(
     transition_digest: value.transition_digest,
     relationship,
     cut_tick,
-    range: { start_tick, duration_ticks: value.duration_ticks },
+    range: { start_tick, duration_ticks: value.duration_ticks, },
   }
 }
 
 ///|
-fn plan_duration(project : @domain.EditorProject) -> Int {
+fn plan_duration(project : @domain.EditorProject) -> Int32 {
   project.timeline.tracks.fold(init=0, (timeline_end, track) => {
     track.clips.fold(init=timeline_end, (end_tick, clip) => {
-      Int::max(end_tick, clip.start_tick + clip.duration_ticks)
+      Int32::max(end_tick, clip.start_tick + clip.duration_ticks)
     })
   })
 }
@@ -249,7 +249,7 @@ pub fn freeze(
   let transitions = project.timeline.transitions.map(value => {
     frozen_transition(project, value)
   })
-  let range = { start_tick: 0, duration_ticks: plan_duration(project) }
+  let range = { start_tick: 0, duration_ticks: plan_duration(project), }
   if range.duration_ticks <= 0 {
     findings.push({
       code: "empty-timeline",
@@ -279,7 +279,7 @@ pub fn freeze(
     publication_authority: false,
     plan_digest: "",
   }
-  { ..provisional, plan_digest: sha256_text(provisional.to_json().stringify()) }
+  { ..provisional, plan_digest: sha256_text(Json(provisional).stringify()), }
 }
 
 ///|
@@ -319,11 +319,11 @@ pub fn cache_projection(
     delivery_audio_digest: plan.delivery_audio.delivery_audio_digest,
     cache_key: "",
   }
-  { ..provisional, cache_key: sha256_text(provisional.to_json().stringify()) }
+  { ..provisional, cache_key: sha256_text(Json(provisional).stringify()), }
 }
 
 ///|
 pub fn rehash(value : RenderPlan) -> RenderPlan {
-  let provisional = { ..value, plan_digest: "" }
-  { ..provisional, plan_digest: sha256_text(provisional.to_json().stringify()) }
+  let provisional = { ..value, plan_digest: "", }
+  { ..provisional, plan_digest: sha256_text(Json(provisional).stringify()), }
 }

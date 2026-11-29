@@ -165,20 +165,30 @@ test "collected project and manifest can be verified without original locations"
   let plan = @collect.prepare(source_project())
   let bytes = @utf8.encode(@domain.snapshot_to_json(plan.project) + "\n")
   let manifest = plan.manifest(bytes)
-  let parsed = @collect.read_manifest(manifest.to_json().stringify())
+  let parsed = @collect.read_manifest(Json(manifest).stringify())
   assert_eq(@collect.verify_manifest(parsed, bytes), plan.project)
   assert_eq(@collect.prepare(plan.project).project.revision, 8)
   assert_true(
-    (try? @collect.verify_manifest({ ..parsed, files: [], }, bytes)) is Err(_),
+    (Ok(@collect.verify_manifest({ ..parsed, files: [], }, bytes)) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   assert_true(
-    (try? @collect.verify_manifest({ ..parsed, members: [], }, bytes)) is Err(_),
+    (Ok(@collect.verify_manifest({ ..parsed, members: [], }, bytes)) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   assert_true(
-    (try? @collect.verify_manifest(
-      parsed,
-      @utf8.encode(@domain.snapshot_to_json(plan.project)),
-    ))
+    (Ok(
+      @collect.verify_manifest(
+        parsed,
+        @utf8.encode(@domain.snapshot_to_json(plan.project)),
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -189,27 +199,38 @@ test "conflicting metadata and collection size limits reject" {
   let first = source.media_refs[0]
   let second = source.media_refs[1]
   assert_true(
-    (try? @collect.prepare({
-      ..source,
-      media_refs: [
-        first,
-        { ..second, metadata: { ..second.metadata, size_bytes: 2, }, },
-      ],
-    }))
+    (Ok(
+      @collect.prepare({
+        ..source,
+        media_refs: [
+          first,
+          { ..second, metadata: { ..second.metadata, size_bytes: 2, }, },
+        ],
+      }),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? @collect.prepare({
-      ..source,
-      media_refs: [
-        { ..first, metadata: { ..first.metadata, size_bytes: 268435457, }, },
-        second,
-      ],
-    }))
+    (Ok(
+      @collect.prepare({
+        ..source,
+        media_refs: [
+          { ..first, metadata: { ..first.metadata, size_bytes: 268435457, }, },
+          second,
+        ],
+      }),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? @collect.prepare({ ..source, revision: 2147483647, })) is Err(_),
+    (Ok(@collect.prepare({ ..source, revision: 2147483647, })) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
 }
 
@@ -217,18 +238,27 @@ test "conflicting metadata and collection size limits reject" {
 test "missing library member or unsafe locator cannot be collected" {
   let source = source_project()
   assert_true(
-    (try? @collect.prepare({ ..source, media_refs: [source.media_refs[0]], }))
+    (Ok(@collect.prepare({ ..source, media_refs: [source.media_refs[0]], })) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   let first = source.media_refs[0]
   assert_true(
-    (try? @collect.prepare({
-      ..source,
-      media_refs: [
-        { ..first, locator: { kind: "pack-relative", uri: "../outside.mp4", }, },
-        source.media_refs[1],
-      ],
-    }))
+    (Ok(
+      @collect.prepare({
+        ..source,
+        media_refs: [
+          {
+            ..first,
+            locator: { kind: "pack-relative", uri: "../outside.mp4", },
+          },
+          source.media_refs[1],
+        ],
+      }),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -280,6 +310,9 @@ test "aggregate byte budget is enforced before copying" {
     })
   }
   assert_true(
-    (try? @collect.prepare({ ..source, media_refs: refs, })) is Err(_),
+    (Ok(@collect.prepare({ ..source, media_refs: refs, })) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
 }

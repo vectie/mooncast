@@ -442,8 +442,21 @@ fn update_project(
       }
     SwitchWorkspaceLens(workspace_lens) => {
       standalone_player_location(workspace_lens == PlayerLens)
-      if workspace_lens != PlayerLens { player_audio_stop(); standalone_player_pause() }
-      (@rabbita.none, { ..model, workspace_lens, player_captions: { ..model.player_captions.invalidate(), enabled: false, }, })
+      if workspace_lens != PlayerLens {
+        player_audio_stop()
+        standalone_player_pause()
+      }
+      (
+        @rabbita.none,
+        {
+          ..model,
+          workspace_lens,
+          player_captions: {
+            ..model.player_captions.invalidate(),
+            enabled: false,
+          },
+        },
+      )
     }
     SelectWorkspaceRecipe(selected_workspace_recipe) => {
       let selected_workspace_node = match selected_workspace_recipe {
@@ -505,10 +518,10 @@ fn update_project(
           "/expand-capsule",
         )
         .with_json({
-          "expected_revision": graph.revision.to_json(),
-          "capsule_id": capsule_id.to_json(),
-          "capsule_version": capsule_version.to_json(),
-          "actor": model.workspace_actor_name.to_json(),
+          "expected_revision": Json(graph.revision),
+          "capsule_id": Json(capsule_id),
+          "capsule_version": Json(capsule_version),
+          "actor": Json(model.workspace_actor_name),
         })
         .expect_json(result => dispatch(WorkspaceGraphLoaded(result))),
         {
@@ -782,8 +795,8 @@ fn update_project(
           selected_workspace_node: node_id,
           workspace_canvas_drag: Some({
             node_id,
-            origin_client_x: mouse.client_pos().x,
-            origin_client_y: mouse.client_pos().y,
+            origin_client_x: mouse.client_pos().x.to_int(),
+            origin_client_y: mouse.client_pos().y.to_int(),
             origin_x: position.x,
             origin_y: position.y,
           }),
@@ -796,11 +809,11 @@ fn update_project(
         Some(drag) => {
           let x = Int32::max(
             0,
-            drag.origin_x + mouse.client_pos().x - drag.origin_client_x,
+            drag.origin_x + mouse.client_pos().x.to_int() - drag.origin_client_x,
           )
           let y = Int32::max(
             0,
-            drag.origin_y + mouse.client_pos().y - drag.origin_client_y,
+            drag.origin_y + mouse.client_pos().y.to_int() - drag.origin_client_y,
           )
           (@rabbita.none, workspace_graph_move_node(model, drag.node_id, x, y))
         }
@@ -2674,9 +2687,7 @@ fn update_project(
       let seconds = parse_number(value, 0.0)
       update(
         raw_dispatch,
-        SeekTicks(
-          (seconds * Double::from_int(ticks_per_second(model))).to_int(),
-        ),
+        SeekTicks((seconds * ticks_per_second(model).to_double()).to_int()),
         model,
       )
     }
@@ -2728,7 +2739,12 @@ fn update_project(
         { "url": String(url), "name": String(name), .. } =>
           (
             @rabbita.none,
-            { ..model, player_file_url: url, player_file_name: name, player_captions: model.player_captions.invalidate(), },
+            {
+              ..model,
+              player_file_url: url,
+              player_file_name: name,
+              player_captions: model.player_captions.invalidate(),
+            },
           )
         _ => (@rabbita.none, model)
       }
@@ -2736,37 +2752,89 @@ fn update_project(
     ClosePlayerFile => {
       standalone_player_release(model.player_file_url)
       player_audio_stop()
-      (@rabbita.none, { ..model, player_file_url: "", player_file_name: "", player_captions: model.player_captions.invalidate(), })
+      (
+        @rabbita.none,
+        {
+          ..model,
+          player_file_url: "",
+          player_file_name: "",
+          player_captions: model.player_captions.invalidate(),
+        },
+      )
     }
     TogglePlayerCaptions => {
       player_audio_resume()
       let state = model.player_captions.invalidate()
-      if state.enabled { player_audio_stop() }
-      (@rabbita.none, { ..model, player_captions: { ..state, enabled: !state.enabled, }, })
+      if state.enabled {
+        player_audio_stop()
+      }
+      (
+        @rabbita.none,
+        { ..model, player_captions: { ..state, enabled: !state.enabled, }, },
+      )
     }
     SetPlayerTranslation(target) => {
-      let allowed = ["off", "en", "zh", "ja", "ko", "fr", "de", "es", "ru", "ar"]
-      if !allowed.contains(target) { return (@rabbita.none, model) }
-      (@rabbita.none, { ..model, player_captions: { ..model.player_captions.invalidate(), target, }, })
+      let allowed = [
+        "off", "en", "zh", "ja", "ko", "fr", "de", "es", "ru", "ar",
+      ]
+      if !allowed.contains(target) {
+        return (@rabbita.none, model)
+      }
+      (
+        @rabbita.none,
+        {
+          ..model,
+          player_captions: { ..model.player_captions.invalidate(), target, },
+        },
+      )
     }
     PollPlayerCaptions => {
       let state = model.player_captions
-      guard model.workspace_lens == PlayerLens && state.enabled else { return (@rabbita.none, model) }
-      let sample = @json.parse(player_audio_poll(state.generation, state.pending == "")) catch { _ => Json::null() }
+      guard model.workspace_lens == PlayerLens && state.enabled else {
+        return (@rabbita.none, model)
+      }
+      let sample = @json.parse(
+        player_audio_poll(state.generation, state.pending == ""),
+      ) catch {
+        _ => Json::null()
+      }
       match sample {
-        { "reset": True, .. } => (@rabbita.none, { ..model, player_captions: state.invalidate(), })
-        { "error": String(error), .. } => (@rabbita.none, { ..model, player_captions: { ..state.invalidate(), enabled: false, error, }, })
-        { "audio": String(audio), "key": String(key), .. } if state.pending == "" => (
-          @http.post("/api/player/captions")
-          .with_json({ "audio": audio, "target_language": state.target })
-          .expect_json(result => dispatch(PlayerCaptionsLoaded(state.generation, key, result))),
-          { ..model, player_captions: { ..state, pending: key, }, },
-        )
+        { "reset": True, .. } =>
+          (@rabbita.none, { ..model, player_captions: state.invalidate(), })
+        { "error": String(error), .. } =>
+          (
+            @rabbita.none,
+            {
+              ..model,
+              player_captions: { ..state.invalidate(), enabled: false, error, },
+            },
+          )
+        { "audio": String(audio), "key": String(key), .. } if state.pending ==
+          "" =>
+          (
+            @http.post("/api/player/captions")
+            .with_json({ "audio": audio, "target_language": state.target })
+            .expect_json(result => {
+              dispatch(PlayerCaptionsLoaded(state.generation, key, result))
+            }),
+            { ..model, player_captions: { ..state, pending: key, }, },
+          )
         _ => (@rabbita.none, model)
       }
     }
     PlayerCaptionsLoaded(generation, key, result) =>
-      (@rabbita.none, { ..model, player_captions: player_caption_reply(model.player_captions, generation, key, result), })
+      (
+        @rabbita.none,
+        {
+          ..model,
+          player_captions: player_caption_reply(
+            model.player_captions,
+            generation,
+            key,
+            result,
+          ),
+        },
+      )
     ToggleLocalCaptions =>
       (
         @rabbita.none,
@@ -2884,7 +2952,7 @@ fn update_project(
           1,
           (elapsed *
           playback_rate(model) *
-          Double::from_int(ticks_per_second(model)) /
+          ticks_per_second(model).to_double() /
           1000.0).to_int(),
         )
       }
@@ -3028,7 +3096,7 @@ fn update_project(
       if model.blade {
         let local_tick = quantize_ticks(
           model,
-          (Double::from_int(pointer) / timeline_scale(model)).to_int(),
+          (pointer / timeline_scale(model)).to_int(),
         )
         let tick = Int32::min(
           clip.start_tick + clip.duration_ticks - frame_ticks(model),
@@ -3059,10 +3127,10 @@ fn update_project(
       } else {
         [clip_id]
       }
-      let edge = 11
+      let edge = 11.0
       let mode = if pointer <= edge {
         DragTrimStart
-      } else if pointer >= width - edge {
+      } else if pointer >= width.to_double() - edge {
         DragTrimEnd
       } else {
         DragMove
@@ -3080,7 +3148,7 @@ fn update_project(
           timeline_drag: Some({
             clip_id,
             mode,
-            origin_client_x: mouse.client_pos().x,
+            origin_client_x: mouse.client_pos().x.to_int(),
             preview_delta_ticks: 0,
           }),
           playing: false,
@@ -3100,7 +3168,7 @@ fn update_project(
                 preview_delta_ticks: drag_delta(
                   model,
                   drag,
-                  mouse.client_pos().x,
+                  mouse.client_pos().x.to_int(),
                 ),
               }),
             },
@@ -3139,17 +3207,18 @@ fn update_project(
         }
       }
     TimelineScrolled(scroll) =>
-      (@rabbita.none, { ..model, timeline_scroll_x: scroll.offset_pos().x, })
+      (
+        @rabbita.none,
+        { ..model, timeline_scroll_x: scroll.offset_pos().x.to_int(), },
+      )
     ZoomIn =>
       (@rabbita.none, { ..model, zoom: Double::min(8.0, model.zoom * 1.5), })
     ZoomOut =>
       (@rabbita.none, { ..model, zoom: Double::max(0.25, model.zoom / 1.5), })
     FitTimeline => {
-      let seconds = Double::from_int(Int32::max(1, duration_ticks(model))) /
-        Double::from_int(ticks_per_second(model))
-      let available = Double::from_int(
-        Int32::max(320, model.viewport_width - 420),
-      )
+      let seconds = Int32::max(1, duration_ticks(model)).to_double() /
+        ticks_per_second(model).to_double()
+      let available = Int32::max(320, model.viewport_width - 420).to_double()
       (
         @rabbita.none,
         {
@@ -3373,11 +3442,7 @@ fn update_project(
         "delete"
       }
       let payload : Json = if model.selected_clip_ids.length() > 1 {
-        {
-          "clip_ids": Json::array(
-            model.selected_clip_ids.map(id => id.to_json()),
-          ),
-        }
+        { "clip_ids": Json::array(model.selected_clip_ids.map(id => Json(id))) }
       } else {
         { "clip_id": model.selected_clip_ids[0] }
       }
@@ -3635,7 +3700,7 @@ fn update_project(
       let midpoint_timeline = Int32::max(1, clip.duration_ticks / 2)
       let source_span = clip.source_out_tick - clip.source_in_tick
       let midpoint_source = clip.source_in_tick +
-        (Double::from_int(source_span) *
+        (source_span.to_double() *
         parse_number(draft.speed_midpoint, 50.0) /
         100.0).to_int()
       let speed : Json = {
@@ -3770,8 +3835,8 @@ fn update_project(
         "clip": {
           "clip_id": fresh_key(model, role),
           "media_ref_id": source.media_ref_id,
-          "identity": source.identity.to_json(),
-          "intent": source.intent.to_json(),
+          "identity": Json(source.identity),
+          "intent": Json(source.intent),
           "start_tick": model.playhead_ticks,
           "duration_ticks": duration,
           "source_in_tick": source.source_in_tick,
@@ -3835,8 +3900,8 @@ fn update_project(
         "clip": {
           "clip_id": fresh_key(model, role),
           "media_ref_id": source.media_ref_id,
-          "identity": source.identity.to_json(),
-          "intent": source.intent.to_json(),
+          "identity": Json(source.identity),
+          "intent": Json(source.intent),
           "start_tick": model.playhead_ticks,
           "duration_ticks": source.duration_ticks,
           "source_in_tick": source.source_in_tick,
@@ -3884,7 +3949,7 @@ fn update_project(
         )
       }
       let duration = (parse_number(model.inspector.transition_seconds, 0.5) *
-      Double::from_int(ticks_per_second(model))).to_int()
+      ticks_per_second(model).to_double()).to_int()
       let outgoing = Int32::max(1, duration / 2)
       let incoming = Int32::max(1, duration - outgoing)
       let transition : Json = {
@@ -4145,7 +4210,7 @@ fn update_project(
       let draft = model.intake
       let channels = draft.channels
         .split(",")
-        .map(value => value.trim().to_owned().to_json())
+        .map(value => Json(value.trim().to_owned()))
         .collect()
       let body : Json = {
         "expected_editor_revision": selected_revision(model),
@@ -4161,9 +4226,9 @@ fn update_project(
         "duration_ticks": Int32::max(
           1,
           (parse_number(draft.duration_seconds, 5.0) *
-          Double::from_int(ticks_per_second(model))).to_int(),
+          ticks_per_second(model).to_double()).to_int(),
         ),
-        "identity": binding.to_json(),
+        "identity": Json(binding),
         "rights": {
           "confirmed": true,
           "owner": draft.owner,
@@ -4389,7 +4454,7 @@ fn update_project(
         "timeline_id": value.timeline_id,
         "project_revision": selected_revision(model),
         "timeline_revision": value.revision,
-        "timebase": value.timebase.to_json(),
+        "timebase": Json(value.timebase),
         "range": { "start_tick": 0, "duration_ticks": duration_ticks(model) },
         "quality": "original",
         "created_at": "rabbita-editor",
@@ -5136,7 +5201,7 @@ fn update_project(
       }
     }
     Resized(viewport) =>
-      (@rabbita.none, { ..model, viewport_width: viewport.width, })
+      (@rabbita.none, { ..model, viewport_width: viewport.width.to_int(), })
     UrlRequested(request) =>
       match request {
         Internal(url) => (@nav.push_url(url.to_string()), model)

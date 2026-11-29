@@ -1,21 +1,23 @@
 ///|
+#derive(Eq, ToJson, FromJson)
 pub(all) struct Marker {
   marker_id : String
-  start_tick : Int
+  start_tick : Int32
   title : String
-} derive(Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Eq, ToJson, FromJson)
 pub(all) struct Draft {
   contract : String
   project_id : String
-  project_revision : Int
+  project_revision : Int32
   timeline_id : String
-  timeline_revision : Int
-  ticks_per_second : Int
-  duration_ticks : Int
+  timeline_revision : Int32
+  ticks_per_second : Int32
+  duration_ticks : Int32
   markers : Array[Marker]
-} derive(Eq, ToJson, FromJson)
+}
 
 ///|
 fn single_line(text : String) -> Bool {
@@ -39,7 +41,7 @@ pub fn Draft::validate(self : Draft) -> Unit raise {
       "expected a chapter draft with source identity, positive clock/duration and 1–1000 markers",
     )
   }
-  let ids : Map[String, Bool] = {}
+  let ids : Map[String, Bool] = Map([])
   let mut previous = -1
   for marker in self.markers {
     guard single_line(marker.marker_id) && single_line(marker.title) else {

@@ -242,10 +242,10 @@ fn program_monitor(
 
 ///|
 fn transport(dispatch : @rabbita.Emit[Msg], model : Model) -> @rabbita.Html {
-  let seconds = Double::from_int(model.playhead_ticks) /
-    Double::from_int(ticks_per_second(model))
-  let total = Double::from_int(duration_ticks(model)) /
-    Double::from_int(ticks_per_second(model))
+  let seconds = model.playhead_ticks.to_double() /
+    ticks_per_second(model).to_double()
+  let total = duration_ticks(model).to_double() /
+    ticks_per_second(model).to_double()
   @html.div(class="transport") <| [
     @html.button(
       type_="button",

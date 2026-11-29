@@ -1,12 +1,12 @@
 ///|
-fn test_capsule() -> CreativeCapsule {
-  combine_videos_capsule(
+fn test_capsule() -> @workspace.CreativeCapsule {
+  @workspace.combine_videos_capsule(
     "project-workspace", "operator", "2026-09-04T00:00:00Z",
   )
 }
 
 ///|
-fn test_context() -> ExecutionContext {
+fn test_context() -> @workspace.ExecutionContext {
   {
     provider: "local",
     model: "ffmpeg-bundled",
@@ -18,7 +18,10 @@ fn test_context() -> ExecutionContext {
 ///|
 test "combine-videos capsule is a valid typed graph" {
   let capsule = test_capsule()
-  let validation = validate_graph(capsule.graph, builtin_workspace_catalog())
+  let validation = @workspace.validate_graph(
+    capsule.graph,
+    @workspace.builtin_workspace_catalog(),
+  )
   assert_true(validation.valid)
   inspect(
     validation.topological_node_ids.join(","),
@@ -31,15 +34,18 @@ test "combine-videos capsule is a valid typed graph" {
 ///|
 test "graph validation rejects incompatible ports and cycles" {
   let capsule = test_capsule()
-  let incompatible : WorkflowEdge = {
+  let incompatible : @workspace.WorkflowEdge = {
     edge_id: "bad",
     source_node_id: "concat",
     source_port_id: "video",
     target_node_id: "probe",
     target_port_id: "media",
   }
-  let graph = { ..capsule.graph, edges: capsule.graph.edges + [incompatible] }
-  let validation = validate_graph(graph, builtin_workspace_catalog())
+  let graph = { ..capsule.graph, edges: capsule.graph.edges + [incompatible], }
+  let validation = @workspace.validate_graph(
+    graph,
+    @workspace.builtin_workspace_catalog(),
+  )
   assert_false(validation.valid)
   assert_true(
     validation.errors.any(value => value.contains("incompatible artifact kinds")),
@@ -50,9 +56,9 @@ test "graph validation rejects incompatible ports and cycles" {
 ///|
 test "planning is deterministic and limited to selected ancestors" {
   let capsule = test_capsule()
-  let plan = freeze_plan(
+  let plan = @workspace.freeze_plan(
     capsule.graph,
-    builtin_workspace_catalog(),
+    @workspace.builtin_workspace_catalog(),
     ["concat"],
     test_context(),
     "2026-09-04T00:01:00Z",
@@ -64,14 +70,17 @@ test "planning is deterministic and limited to selected ancestors" {
   assert_true(plan.graph_digest.has_prefix("sha256:"))
   assert_eq(
     plan.frozen_graph,
-    materialize_graph_parameters(capsule.graph, builtin_workspace_catalog()),
+    @workspace.materialize_graph_parameters(
+      capsule.graph,
+      @workspace.builtin_workspace_catalog(),
+    ),
   )
   assert_true(plan.nodes.all(node => node.tool_digest.has_prefix("sha256:")))
   assert_true(plan.plan_id.has_prefix("plan-"))
   assert_false(plan.publication_authority)
-  let second = freeze_plan(
+  let second = @workspace.freeze_plan(
     capsule.graph,
-    builtin_workspace_catalog(),
+    @workspace.builtin_workspace_catalog(),
     ["concat"],
     test_context(),
     "later",
@@ -86,23 +95,23 @@ test "planning is deterministic and limited to selected ancestors" {
 ///|
 test "matching content-addressed records produce cache hits" {
   let capsule = test_capsule()
-  let first = freeze_plan(
+  let first = @workspace.freeze_plan(
     capsule.graph,
-    builtin_workspace_catalog(),
+    @workspace.builtin_workspace_catalog(),
     ["intake"],
     test_context(),
     "first",
   )
-  let cached : CachedNodeOutput = {
+  let cached : @workspace.CachedNodeOutput = {
     node_id: "intake",
     cache_key: first.nodes[0].cache_key,
     output_digest: "sha256:input",
     output_ref: "workspace://artifact/input",
   }
-  let context = { ..test_context(), cached_outputs: [cached] }
-  let second = freeze_plan(
+  let context = { ..test_context(), cached_outputs: [cached], }
+  let second = @workspace.freeze_plan(
     capsule.graph,
-    builtin_workspace_catalog(),
+    @workspace.builtin_workspace_catalog(),
     ["intake"],
     context,
     "second",
@@ -114,14 +123,14 @@ test "matching content-addressed records produce cache hits" {
 ///|
 test "workspace runs expose node progress and unblock downstream work" {
   let capsule = test_capsule()
-  let plan = freeze_plan(
+  let plan = @workspace.freeze_plan(
     capsule.graph,
-    builtin_workspace_catalog(),
+    @workspace.builtin_workspace_catalog(),
     ["probe"],
     test_context(),
     "freeze",
   )
-  let run = new_run(plan, "run-1", "operator", "created")
+  let run = @workspace.new_run(plan, "run-1", "operator", "created")
   assert_eq(run.nodes[0].state, Ready)
   assert_eq(run.nodes[1].state, Blocked)
   let running = run.start_node("intake", "started")
@@ -138,17 +147,17 @@ test "workspace runs expose node progress and unblock downstream work" {
 ///|
 test "failed nodes retry and running nodes recover after restart" {
   let capsule = test_capsule()
-  let plan = freeze_plan(
+  let plan = @workspace.freeze_plan(
     capsule.graph,
-    builtin_workspace_catalog(),
+    @workspace.builtin_workspace_catalog(),
     ["intake"],
     test_context(),
     "freeze",
   )
-  let running = new_run(plan, "run-2", "operator", "created").start_node(
+  let running = @workspace.new_run(plan, "run-2", "operator", "created").start_node(
     "intake", "started",
   )
-  let recovered = recover_run_after_restart(running, "restart")
+  let recovered = @workspace.recover_run_after_restart(running, "restart")
   assert_eq(recovered.nodes[0].state, Ready)
   assert_eq(recovered.nodes[0].retry_count, 1)
   assert_eq(recovered.nodes[0].attempts[0].error_code, "process-restarted")
@@ -169,7 +178,7 @@ test "agent proposals are revision checked and auditable" {
     revision: 2,
     title: "Combine launch videos",
   }
-  let proposal : AgentGraphProposal = {
+  let proposal : @workspace.AgentGraphProposal = {
     contract: "mooncast.agent-graph-proposal.v1",
     proposal_id: "proposal-1",
     project_id: capsule.graph.project_id,
@@ -185,17 +194,20 @@ test "agent proposals are revision checked and auditable" {
     created_at: "now",
     applied: false,
   }
-  let diff = graph_diff(capsule.graph, proposed_graph)
+  let diff = @workspace.graph_diff(capsule.graph, proposed_graph)
   assert_true(diff.added_node_ids.is_empty())
   assert_eq(diff.changed_graph_fields, ["title"])
-  let (applied, receipt) = apply_agent_proposal(capsule.graph, proposal)
+  let (applied, receipt) = @workspace.apply_agent_proposal(
+    capsule.graph,
+    proposal,
+  )
   assert_eq(applied.revision, 2)
   assert_true(receipt.applied)
 }
 
 ///|
 test "artifacts preserve immutable lineage and time-ranged annotations" {
-  let artifact = new_workspace_artifact(
+  let artifact = @workspace.new_workspace_artifact(
     "asset-1",
     1,
     "project-workspace",
@@ -210,7 +222,7 @@ test "artifacts preserve immutable lineage and time-ranged annotations" {
     "",
     "local",
     "ffmpeg-bundled",
-    { "receipt_id": "local-concat-1" }.to_json(),
+    Json({ "receipt_id": "local-concat-1" }),
     "cleared",
     "passed",
     ["streams-readable", "duration-positive"],
@@ -286,14 +298,17 @@ test "manifest-backed generation capsule exposes external and human gates" {
       review_required=false,
     ),
   ]
-  let capsule = brief_to_delivery_capsule(
+  let capsule = @workspace.brief_to_delivery_capsule(
     "project-generated", "operator", "now",
   )
-  let validation = validate_graph(capsule.graph, complete_node_catalog(tools))
-  assert_true(validation.valid)
-  let plan = freeze_plan(
+  let validation = @workspace.validate_graph(
     capsule.graph,
-    complete_node_catalog(tools),
+    @workspace.complete_node_catalog(tools),
+  )
+  assert_true(validation.valid)
+  let plan = @workspace.freeze_plan(
+    capsule.graph,
+    @workspace.complete_node_catalog(tools),
     ["delivery"],
     test_context(),
     "freeze",
@@ -308,7 +323,7 @@ test "manifest-backed generation capsule exposes external and human gates" {
   assert_true(
     plan.nodes.any(node => node.node_id == "review" && node.review_required),
   )
-  let catalog = complete_node_catalog(tools)
+  let catalog = @workspace.complete_node_catalog(tools)
   assert_true(
     catalog.any(node => {
       node.tool_id == "shots.generate" && node.node_kind == OperationNode
@@ -324,7 +339,7 @@ test "manifest-backed generation capsule exposes external and human gates" {
 ///|
 test "capsule installation starts an independent graph lineage" {
   let capsule = test_capsule()
-  let graph = instantiate_capsule(
+  let graph = @workspace.instantiate_capsule(
     capsule, "launch-cut", "project-launch", "Launch cut", "creator", "now",
   )
   assert_eq(graph.graph_id, "launch-cut")
@@ -336,19 +351,21 @@ test "capsule installation starts an independent graph lineage" {
 ///|
 test "graph editing is revisioned typed and cycle safe" {
   let capsule = test_capsule()
-  let moved = move_graph_node(capsule.graph, "concat", 900, 240)
+  let moved = @workspace.move_graph_node(capsule.graph, "concat", 900, 240)
   assert_eq(moved.revision, 2)
   assert_true(
     moved.nodes.any(node => node.node_id == "concat" && node.x == 900),
   )
-  let parameterized = set_graph_node_parameter(moved, "concat", {
+  let parameterized = @workspace.set_graph_node_parameter(moved, "concat", {
     key: "mode",
-    value: "copy-or-normalize".to_json(),
+    value: Json("copy-or-normalize"),
   })
   assert_eq(parameterized.revision, 3)
-  let disconnected = disconnect_graph_edge(parameterized, "e-concat-verify")
+  let disconnected = @workspace.disconnect_graph_edge(
+    parameterized, "e-concat-verify",
+  )
   assert_eq(disconnected.revision, 4)
-  let reconnected = connect_graph_nodes(
+  let reconnected = @workspace.connect_graph_nodes(
     disconnected,
     {
       edge_id: "e-concat-verify-v2",
@@ -357,16 +374,16 @@ test "graph editing is revisioned typed and cycle safe" {
       target_node_id: "verify",
       target_port_id: "video",
     },
-    builtin_workspace_catalog(),
+    @workspace.builtin_workspace_catalog(),
   )
   assert_eq(reconnected.revision, 5)
-  let forked = fork_graph(
+  let forked = @workspace.fork_graph(
     reconnected, "combine-videos-vertical", "Combine vertical videos", "operator",
     "later",
   )
   assert_eq(forked.revision, 1)
   assert_eq(forked.graph_id, "combine-videos-vertical")
-  let removed = remove_graph_node(forked, "normalize")
+  let removed = @workspace.remove_graph_node(forked, "normalize")
   assert_false(
     removed.edges.any(edge => {
       edge.source_node_id == "normalize" || edge.target_node_id == "normalize"
@@ -376,7 +393,7 @@ test "graph editing is revisioned typed and cycle safe" {
 
 ///|
 test "asset comparison promotion and specialized lenses are governed" {
-  let first = new_workspace_artifact(
+  let first = @workspace.new_workspace_artifact(
     "variant-a",
     1,
     "project-workspace",
@@ -391,7 +408,7 @@ test "asset comparison promotion and specialized lenses are governed" {
     "sha256:prompt",
     "provider-a",
     "model-a",
-    { "receipt": "a" }.to_json(),
+    Json({ "receipt": "a" }),
     "cleared",
     "passed",
     ["probe-passed"],
@@ -406,7 +423,7 @@ test "asset comparison promotion and specialized lenses are governed" {
     provider: "provider-b",
     duration_seconds: 6.0,
   }
-  let comparison = compare_artifacts(
+  let comparison = @workspace.compare_artifacts(
     "project-workspace",
     [first, second],
     "variant-a",
@@ -414,25 +431,25 @@ test "asset comparison promotion and specialized lenses are governed" {
   assert_true(comparison.comparable)
   assert_true(comparison.differences.contains("provider"))
   assert_true(comparison.differences.contains("duration"))
-  let promotion = promote_artifact(
+  let promotion = @workspace.promote_artifact(
     "project-workspace", first, "master-candidate", "reviewer", "Approved", "later",
   )
   assert_eq(promotion.artifact_id, "variant-a")
   assert_false(promotion.publication_authority)
-  let branch = branch_workspace_artifact(
+  let branch = @workspace.branch_workspace_artifact(
     first, "variant-a-branch", "sha256:variant-a-branch", "workspace://artifact/variant-a-branch/1",
     "/preview/a-branch", "run-branch", "edit", "later",
   )
   assert_eq(branch.version, 1)
   assert_true(branch.parent_digests.contains(first.digest))
-  assert_eq(specialized_lens_for(TextArtifact), ScriptLens)
-  assert_eq(specialized_lens_for(AudioArtifact), AudioTranscriptLens)
-  assert_eq(specialized_lens_for(ReviewDecisionArtifact), ReviewLens)
+  assert_eq(@workspace.specialized_lens_for(TextArtifact), ScriptLens)
+  assert_eq(@workspace.specialized_lens_for(AudioArtifact), AudioTranscriptLens)
+  assert_eq(@workspace.specialized_lens_for(ReviewDecisionArtifact), ReviewLens)
 }
 
 ///|
 test "collaboration shares and capsule publishing are least-authority" {
-  let comment = new_workspace_comment(
+  let comment = @workspace.new_workspace_comment(
     "comment-1",
     "project-workspace",
     NodeTarget,
@@ -444,7 +461,7 @@ test "collaboration shares and capsule publishing are least-authority" {
     Some(200),
   )
   assert_eq(comment.body, "Try the alternate framing.")
-  let presence = renew_workspace_presence(
+  let presence = @workspace.renew_workspace_presence(
     "project-workspace",
     "actor-1",
     "Director",
@@ -454,7 +471,7 @@ test "collaboration shares and capsule publishing are least-authority" {
     "now",
   )
   assert_eq(presence.target_id, "generate")
-  let share = create_workspace_share(
+  let share = @workspace.create_workspace_share(
     "share-1",
     "project-workspace",
     RunTarget,
@@ -468,7 +485,7 @@ test "collaboration shares and capsule publishing are least-authority" {
   assert_true(share.token_digest.has_prefix("sha256:"))
   assert_false(share.token_digest.has_prefix("sha256:sha256:"))
   assert_false(share.publication_authority)
-  let publication = publish_capsule(
+  let publication = @workspace.publish_capsule(
     "publication-1",
     test_capsule(),
     "workspace",
@@ -478,9 +495,9 @@ test "collaboration shares and capsule publishing are least-authority" {
   assert_true(publication.immutable_digest.has_prefix("sha256:"))
   assert_false(publication.immutable_digest.has_prefix("sha256:sha256:"))
   assert_false(publication.publication_authority)
-  let promoted = capsule_from_graph(
+  let promoted = @workspace.capsule_from_graph(
     test_capsule().graph,
-    builtin_workspace_catalog(),
+    @workspace.builtin_workspace_catalog(),
     "combine-promoted",
     "Combine promoted",
     "Promoted from a successful run",
@@ -494,21 +511,21 @@ test "collaboration shares and capsule publishing are least-authority" {
 ///|
 test "provider dispatch is deterministic and receipt driven" {
   let capsule = test_capsule()
-  let plan = freeze_plan(
+  let plan = @workspace.freeze_plan(
     capsule.graph,
-    builtin_workspace_catalog(),
+    @workspace.builtin_workspace_catalog(),
     ["probe"],
     test_context(),
     "freeze",
   )
-  let run = new_run(plan, "dispatch-run", "operator", "created")
-  let dispatch = prepare_workspace_dispatch(
+  let run = @workspace.new_run(plan, "dispatch-run", "operator", "created")
+  let dispatch = @workspace.prepare_workspace_dispatch(
     run,
     "intake",
     ["workspace://input/folder"],
     "started",
   )
-  let repeated = prepare_workspace_dispatch(
+  let repeated = @workspace.prepare_workspace_dispatch(
     run,
     "intake",
     ["workspace://input/folder"],
@@ -516,21 +533,23 @@ test "provider dispatch is deterministic and receipt driven" {
   )
   assert_eq(dispatch.dispatch_id, repeated.dispatch_id)
   assert_eq(dispatch.state, PreparedDispatch)
-  let completed = apply_dispatch_receipt(dispatch, {
+  let completed = @workspace.apply_dispatch_receipt(dispatch, {
     contract: "mooncast.workspace-dispatch-receipt.v1",
     dispatch_id: dispatch.dispatch_id,
     idempotency_key: dispatch.idempotency_key,
     state: SucceededDispatch,
     output_digest: "sha256:folder",
     output_ref: "workspace://artifact/folder",
-    provider_receipt: { "worker": "moonclaw" }.to_json(),
+    provider_receipt: Json({ "worker": "moonclaw" }),
     error_code: "",
     error_message: "",
     recorded_at: "finished",
   })
   assert_eq(completed.state, SucceededDispatch)
-  let event = workspace_run_event(run, "snapshot")
-  assert_true(workspace_sse(event).has_prefix("retry: 1000\n"))
-  assert_true(workspace_sse(event).contains("event: workspace-run-snapshot"))
-  assert_true(workspace_sse(event).contains("data: {"))
+  let event = @workspace.workspace_run_event(run, "snapshot")
+  assert_true(@workspace.workspace_sse(event).has_prefix("retry: 1000\n"))
+  assert_true(
+    @workspace.workspace_sse(event).contains("event: workspace-run-snapshot"),
+  )
+  assert_true(@workspace.workspace_sse(event).contains("data: {"))
 }

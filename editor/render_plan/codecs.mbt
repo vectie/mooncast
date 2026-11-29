@@ -1,6 +1,6 @@
 ///|
 pub fn render_plan_to_json(value : RenderPlan) -> String {
-  value.to_json().stringify()
+  Json(value).stringify()
 }
 
 ///|
@@ -14,7 +14,7 @@ pub fn render_plan_from_json(input : StringView) -> RenderPlan raise {
 
 ///|
 pub fn cache_projection_to_json(value : CacheKeyProjection) -> String {
-  value.to_json().stringify()
+  Json(value).stringify()
 }
 
 ///|
@@ -30,7 +30,7 @@ pub fn cache_projection_from_json(
 
 ///|
 pub fn cache_report_to_json(value : PreviewCacheReport) -> String {
-  value.to_json().stringify()
+  Json(value).stringify()
 }
 
 ///|

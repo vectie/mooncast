@@ -1,39 +1,45 @@
 ///|
 /// Ephemeral editor state. Durable editorial truth is never synthesized here;
 /// it is replaced by project-scoped server snapshots after every mutation.
+#derive(Eq)
 enum MonitorMode {
   SourceMonitor
   ProgramMonitor
-} derive(Eq)
+}
 
 ///|
+#derive(Eq)
 enum ProgramSurface {
   InteractiveProxy
   AuthoritativePreview
-} derive(Eq)
+}
 
 ///|
+#derive(Eq)
 enum TimelineDragMode {
   DragMove
   DragTrimStart
   DragTrimEnd
-} derive(Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 enum WorkspaceLens {
   GraphLens
   EditorLens
   ReviewLens
   PlayerLens
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 enum WorkspaceRecipe {
   CombineVideosRecipe
   BriefToDeliveryRecipe
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 enum WorkspaceArtifactKind {
   TextArtifact
   ImageArtifact
@@ -46,15 +52,17 @@ enum WorkspaceArtifactKind {
   DeliveryPackageArtifact
   DataArtifact
   AnyArtifact
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 enum WorkspacePortCardinality {
   One
   Many
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 enum WorkspaceNodeKindSummary {
   InputNode
   OperationNode
@@ -62,9 +70,10 @@ enum WorkspaceNodeKindSummary {
   HumanGateNode
   OutputNode
   CapsuleNode
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 enum WorkspaceAuthoritySummary {
   CognitiveMaintenance
   ExternalEffect
@@ -72,9 +81,10 @@ enum WorkspaceAuthoritySummary {
   PhysicalEffect
   SandboxExecution
   WorkspaceMutation
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct WorkspacePortSummary {
   port_id : String
   label : String
@@ -82,9 +92,10 @@ struct WorkspacePortSummary {
   artifact_kind : WorkspaceArtifactKind
   cardinality : WorkspacePortCardinality
   required : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 enum WorkspaceParameterValueKind {
   TextValue
   IntegerValue
@@ -94,9 +105,10 @@ enum WorkspaceParameterValueKind {
   AssetReferenceValue
   ProviderValue
   ModelValue
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 enum WorkspaceParameterControl {
   TextFieldControl
   TextAreaControl
@@ -108,15 +120,17 @@ enum WorkspaceParameterControl {
   AssetPickerControl
   ProviderPickerControl
   ModelPickerControl
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct WorkspaceParameterOption {
   value : String
   label : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct WorkspaceParameterDefinition {
   parameter_id : String
   label : String
@@ -130,9 +144,10 @@ struct WorkspaceParameterDefinition {
   maximum : Double?
   step : Double?
   options : Array[WorkspaceParameterOption]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct WorkspaceDefinitionSummary {
   definition_id : String
   display_name : String
@@ -147,15 +162,17 @@ struct WorkspaceDefinitionSummary {
   idempotent : Bool
   review_required : Bool
   evidence_outputs : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct WorkspaceNodeParameterSummary {
   key : String
   value : Json
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct WorkspaceGraphNodeSummary {
   node_id : String
   definition_id : String
@@ -164,18 +181,20 @@ struct WorkspaceGraphNodeSummary {
   y : Int32
   parameters : Array[WorkspaceNodeParameterSummary]
   collapsed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct WorkspaceGraphEdgeSummary {
   edge_id : String
   source_node_id : String
   source_port_id : String
   target_node_id : String
   target_port_id : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct WorkspaceGraphSummary {
   contract : String
   graph_id : String
@@ -187,29 +206,32 @@ struct WorkspaceGraphSummary {
   output_node_ids : Array[String]
   created_by : String
   created_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Decode the catalog envelope separately from contributed definitions so one
 /// future or malformed extension cannot hide every usable workspace node.
+#derive(FromJson)
 struct WorkspaceCatalogRawPayload {
   definitions : Array[Json]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceCapsuleSummary {
   capsule_id : String
   version : Int32
   title : String
   summary : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceCapsulePayload {
   capsules : Array[WorkspaceCapsuleSummary]
-} derive(FromJson)
+}
 
 ///|
 struct WorkspaceNodePosition {
@@ -227,6 +249,7 @@ struct WorkspaceCanvasDrag {
 }
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 enum WorkspaceNodeRunState {
   Blocked
@@ -236,9 +259,10 @@ enum WorkspaceNodeRunState {
   Succeeded
   Failed
   Cancelled
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceNodeAttemptSummary {
   attempt : Int32
@@ -249,9 +273,10 @@ struct WorkspaceNodeAttemptSummary {
   output_ref : String
   error_code : String
   error_message : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceNodeRunSummary {
   node_id : String
@@ -261,58 +286,65 @@ struct WorkspaceNodeRunSummary {
   retry_count : Int32
   maximum_retries : Int32
   attempts : Array[WorkspaceNodeAttemptSummary]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceRunPayload {
   run_id : String
   state : Json
   nodes : Array[WorkspaceNodeRunSummary]
   updated_at : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceRunEventSummary {
   event_id : String
   event_name : String
   run : WorkspaceRunPayload
   recorded_at : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceRunEventPayload {
   events : Array[WorkspaceRunEventSummary]
   last_event_id : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceRunBlockerSummary {
   node_id : String
   execution_owner : String
   reason : String
   required_action : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceRunAdvancePayload {
   run : WorkspaceRunPayload
   executed_node_ids : Array[String]
   blockers : Array[WorkspaceRunBlockerSummary]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceRunListPayload {
   runs : Array[WorkspaceRunPayload]
   total : Int32
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceProposalSummary {
   proposal_id : String
@@ -324,25 +356,28 @@ struct WorkspaceProposalSummary {
   required_approvals : Array[String]
   applied : Bool
   created_by : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceShareSummary {
   share_id : String
   expires_at : String
   revoked : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceShareCreatedPayload {
   share : WorkspaceShareSummary
   access_path : String
   token : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceAssetArtifactSummary {
   artifact_id : String
@@ -356,18 +391,20 @@ struct WorkspaceAssetArtifactSummary {
   qc_state : String
   rights_state : String
   created_at : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceAssetEntrySummary {
   artifact : WorkspaceAssetArtifactSummary
   tags : Array[String]
   deleted : Bool
   updated_at : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceAssetLibraryPayload {
   entries : Array[WorkspaceAssetEntrySummary]
@@ -375,17 +412,19 @@ struct WorkspaceAssetLibraryPayload {
   offset : Int32
   limit : Int32
   has_more : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceArtifactComparisonPayload {
   baseline_artifact_id : String
   comparable : Bool
   differences : Array[String]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceCommentSummary {
   comment_id : String
@@ -394,39 +433,44 @@ struct WorkspaceCommentSummary {
   actor : String
   created_at : String
   resolved : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspacePresenceSummary {
   actor_id : String
   display_name : String
   target_id : String
   lease_expires_at : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceFeaturesPayload {
   comments : Array[WorkspaceCommentSummary]
   presence : Array[WorkspacePresenceSummary]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceProposalPayload {
   proposals : Array[WorkspaceProposalSummary]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceAgentAssistPayload {
   diagnosis : Array[String]
   execute_authority : Bool
   publication_authority : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceGraphDiffSummary {
   changed_graph_fields : Array[String]
@@ -436,17 +480,19 @@ struct WorkspaceGraphDiffSummary {
   added_edge_ids : Array[String]
   removed_edge_ids : Array[String]
   modified_edge_ids : Array[String]
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceProposalReviewPayload {
   current_graph_revision : Int32
   stale : Bool
   diff : WorkspaceGraphDiffSummary
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceSearchSummary {
   project_id : String
@@ -454,13 +500,14 @@ struct WorkspaceSearchSummary {
   title : String
   detail : String
   score : Int32
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct WorkspaceSearchPayload {
   matches : Array[WorkspaceSearchSummary]
-} derive(FromJson)
+}
 
 ///|
 struct TimelineDrag {
@@ -551,6 +598,7 @@ struct UtilityConcatInput {
 }
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct UtilityConcatJobInput {
   index : Int32
@@ -559,9 +607,10 @@ struct UtilityConcatJobInput {
   size_bytes : Int32
   sha256 : String
   uploaded : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct UtilityConcatJob {
   contract : String
@@ -580,7 +629,7 @@ struct UtilityConcatJob {
   updated_at : String
   publication_authority : Bool
   provider_authority : Bool
-} derive(FromJson)
+}
 
 ///|
 struct UtilityConcatState {
@@ -615,20 +664,23 @@ struct ExportState {
 }
 
 ///|
+#derive(FromJson)
 struct ExportReceiptView {
   digest : String
   plan_digest : String
   output_ref : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct EditorJobResultView {
   export_receipt : ExportReceiptView?
-} derive(FromJson)
+}
 
 ///|
 /// Accepts both the native direct job response and the legacy data-wrapped
 /// transport while keeping the editor state typed.
+#derive(FromJson)
 struct EditorJobPayload {
   session_id : String?
   job_id : String?
@@ -639,9 +691,10 @@ struct EditorJobPayload {
   output_digest : String?
   media_url : String?
   result : EditorJobResultView?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct EditorJobResponse {
   data : EditorJobPayload?
   session_id : String?
@@ -654,9 +707,10 @@ struct EditorJobResponse {
   media_url : String?
   result : EditorJobResultView?
   error : @api.ApiErrorBody?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ImmutableRecordView {
   contract : String
@@ -664,17 +718,19 @@ struct ImmutableRecordView {
   record_id : String
   payload_digest : String
   envelope_digest : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct ImmutablePutView {
   envelope : ImmutableRecordView?
   created : Bool?
   error : @api.ApiErrorBody?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct MasterPromotionResponse {
   contract : String?
@@ -690,9 +746,10 @@ struct MasterPromotionResponse {
   authority_ref : String?
   publication_authority : Bool?
   error : @api.ApiErrorBody?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct NativeProjectSummary {
   project_id : String
@@ -700,9 +757,10 @@ struct NativeProjectSummary {
   timeline_id : String
   duration_ticks : Int32
   updated_at : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct NativeTakeRecord {
   take_id : String
@@ -721,24 +779,27 @@ struct NativeTakeRecord {
   track_id : String
   track_kind : String
   add_clip_template : @api.AddClipTemplate?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct NativeTickRange {
   start_tick : Int32
   duration_ticks : Int32
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct NativeReviewComment {
   comment_id : String
   range : NativeTickRange
   text : String
   revision_round : Int32
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct NativeEditorOpen {
   project_id : String
@@ -752,17 +813,19 @@ struct NativeEditorOpen {
   master_promotion : @api.MasterPromotion?
   publication_authority : Bool
   provider_authority : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct NativeWaveform {
   state : String
   peaks : Array[Int32]
   digest : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct NativeMediaAnalysis {
   contract : String
   state : String
@@ -774,15 +837,16 @@ struct NativeMediaAnalysis {
   waveform : NativeWaveform
   video : Json
   audio : Json
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 #warnings("-unused_field")
 struct NativePreparedIntake {
   intake_id : String
   upload_url : String
   status : String
-} derive(FromJson)
+}
 
 ///|
 struct Model {
@@ -920,13 +984,16 @@ enum PendingAction {
 }
 
 ///|
+// Whitebox catalog transitions inspect this private state directly.
+#warnings("-unused_value")
+#derive(Debug, Eq)
 priv enum ProjectCatalogState {
   CatalogIdle
   CatalogLoading
   CatalogReady
   CatalogEmpty
   CatalogFailed
-} derive(Eq, Debug)
+}
 
 ///|
 fn initial_inspector() -> InspectorDraft {

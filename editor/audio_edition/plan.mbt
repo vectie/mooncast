@@ -1,32 +1,35 @@
 ///|
+#derive(Eq, ToJson)
 pub(all) struct AudioTrack {
-  index : Int
+  index : Int32
   codec : String
   language : String
   title : String
-  channels : Int
-  sample_rate : Int
+  channels : Int32
+  sample_rate : Int32
   start_ms : Double
   duration_ms : Double?
-} derive(Eq, ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct Source {
   format : String
   duration_ms : Double
   audio_tracks : Array[AudioTrack]
-  stream_indices : Array[Int]
-} derive(ToJson)
+  stream_indices : Array[Int32]
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct Plan {
   track : AudioTrack
-  duration_ms : Int
-  omitted_stream_indices : Array[Int]
+  duration_ms : Int32
+  omitted_stream_indices : Array[Int32]
   output_codec : String
-  output_sample_rate : Int
-  target_bitrate : Int
-} derive(ToJson)
+  output_sample_rate : Int32
+  target_bitrate : Int32
+}
 
 ///|
 fn text(value : Json, key : String) -> String raise {
@@ -78,10 +81,11 @@ pub fn inspect_source(probe : Json) -> Source raise {
   guard !streams.is_empty() && streams.length() <= 32 else {
     fail("source must contain 1–32 streams")
   }
-  let indices : Array[Int] = []
+  let indices : Array[Int32] = []
   let tracks : Array[AudioTrack] = []
   for stream in streams {
-    guard stream is { "index": Number(index), "codec_type": String(kind), .. } &&
+    guard stream
+      is { "index": Number(index, ..), "codec_type": String(kind), .. } &&
       index >= 0.0 &&
       index <= 1000.0 &&
       index == index.to_int().to_double() &&
@@ -92,7 +96,7 @@ pub fn inspect_source(probe : Json) -> Source raise {
     if kind != "audio" {
       continue
     }
-    guard stream is { "channels": Number(channels), .. } &&
+    guard stream is { "channels": Number(channels, ..), .. } &&
       channels >= 1.0 &&
       channels <= 64.0 &&
       channels == channels.to_int().to_double() else {
@@ -141,7 +145,7 @@ pub fn inspect_source(probe : Json) -> Source raise {
 pub fn prepare(
   draft : @chapters.Draft,
   source : Source,
-  index : Int,
+  index : Int32,
 ) -> Plan raise {
   @chapter_media.validate_draft(draft)
   guard draft.markers[0].start_tick == 0 else {

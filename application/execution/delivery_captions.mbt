@@ -1,12 +1,13 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DeliveryOutputCaptions {
   content : String
   digest : String
   mapping : Json
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
-fn caption_milliseconds(seconds : Double) -> Int raise {
+fn caption_milliseconds(seconds : Double) -> Int32 raise {
   // SRT cannot represent sub-millisecond edits. Never silently round them.
   guard seconds >= 0.0 && seconds <= 2147483.0 else {
     fail(
@@ -24,8 +25,8 @@ fn caption_milliseconds(seconds : Double) -> Int raise {
 }
 
 ///|
-fn caption_clock(value : Int) -> String {
-  fn pad(value : Int, width : Int) -> String {
+fn caption_clock(value : Int32) -> String {
+  fn pad(value : Int32, width : Int32) -> String {
     let mut text = value.to_string()
     while text.length() < width {
       text = "0" + text
@@ -97,8 +98,8 @@ pub fn delivery_output_captions(
   let cue_mapping : Array[Json] = []
   let lines : Array[String] = []
   for cue in parsed.cues {
-    let start = Int::max(cue.start_tick, start_ms)
-    let finish = Int::min(cue.end_tick, end_ms)
+    let start = Int32::max(cue.start_tick, start_ms)
+    let finish = Int32::min(cue.end_tick, end_ms)
     if finish > start {
       lines.append([
         (cue_mapping.length() + 1).to_string(),

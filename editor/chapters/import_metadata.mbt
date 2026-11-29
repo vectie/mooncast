@@ -16,15 +16,19 @@ fn gcd(a : Int64, b : Int64) -> Int64 {
 }
 
 ///|
-fn metadata_tick(value : String, timebase : String, clock : Int) -> Int raise {
+fn metadata_tick(
+  value : String,
+  timebase : String,
+  clock : Int32,
+) -> Int32 raise {
   let parts = timebase.split("/").to_array()
   guard parts.length() == 2 else { fail("expected rational chapter TIMEBASE") }
   let factors = [
     metadata_number(value),
-    metadata_number(parts[0].to_string()),
+    metadata_number(parts[0].to_owned()),
     clock.to_int64(),
   ]
-  let mut denominator = metadata_number(parts[1].to_string())
+  let mut denominator = metadata_number(parts[1].to_owned())
   guard factors[1] > 0L && denominator > 0L else {
     fail("TIMEBASE must be positive")
   }
@@ -48,7 +52,7 @@ fn metadata_tick(value : String, timebase : String, clock : Int) -> Int raise {
 
 ///|
 fn metadata_unescape(text : String) -> String raise {
-  let out = StringBuilder::new()
+  let out = StringBuilder::StringBuilder()
   let mut escaped = false
   for c in text {
     if escaped {
@@ -81,12 +85,12 @@ pub fn Draft::import_ffmetadata(self : Draft, text : String) -> Draft raise {
   }
   let lines = text.split("\n").to_array()
   guard lines.length() > 0 &&
-    lines[0].to_string().trim_end(chars="\r") == ";FFMETADATA1" else {
+    lines[0].to_owned().trim_end(chars="\r") == ";FFMETADATA1" else {
     fail("expected ;FFMETADATA1 header")
   }
   let sections : Array[Map[String, String]] = []
   for i in 1..<lines.length() {
-    let line = lines[i].to_string().trim_end(chars="\r").to_string()
+    let line = lines[i].to_owned().trim_end(chars="\r").to_owned()
     if line.trim().is_empty() || line.has_prefix(";") || line.has_prefix("#") {
       continue
     }
@@ -102,8 +106,8 @@ pub fn Draft::import_ffmetadata(self : Draft, text : String) -> Draft raise {
     }
     let parts = line.split("=").to_array()
     guard parts.length() >= 2 else { fail("expected FFmetadata key=value") }
-    let key = parts[0].to_string()
-    let value = parts[1:].map(p => p.to_string()).join("=")
+    let key = parts[0].to_owned()
+    let value = parts[1:].map(p => p.to_owned()).join("=")
     if sections.is_empty() {
       continue
     } // Container tags do not describe chapters.

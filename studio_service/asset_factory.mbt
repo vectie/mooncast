@@ -1,20 +1,22 @@
 ///|
+#derive(FromJson)
 struct AssetPlanRecordRequest {
   plan : @asset_factory.AssetFactoryPlan
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct AssetBindingRequest {
-  project_revision : Int
+  project_revision : Int32
   bound_at : String
   human_confirmed : Bool
-} derive(FromJson)
+}
 
 ///|
 async fn StudioService::approved_asset_map(
   self : StudioService,
   project_id : String,
-  project_revision : Int,
+  project_revision : Int32,
 ) -> Map[String, Array[@project.Asset]] {
   let result : Map[String, Array[@project.Asset]] = Map([])
   match self.asset_factory.current_plan(project_id) {
@@ -110,13 +112,13 @@ async fn StudioService::dispatch_asset_factory_http(
         ..input.plan,
         project_id,
         project_revision: canonical.snapshot.revision,
-        plan: { ..input.plan.plan, digest: "" },
+        plan: { ..input.plan.plan, digest: "", },
         publication_authority: false,
         provider_execution_authority: false,
       }
       let exact = {
         ..base,
-        plan: { ..base.plan, digest: @asset_factory.plan_digest(base) },
+        plan: { ..base.plan, digest: @asset_factory.plan_digest(base), },
       }
       Some(
         json_value_response(

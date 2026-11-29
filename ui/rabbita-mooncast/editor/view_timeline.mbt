@@ -17,8 +17,8 @@ fn clip_lane_item(
   let selected = model.selected_clip_ids.contains(clip.clip_id)
   let scale = timeline_scale(model)
   let (preview_start, preview_duration) = preview_geometry(model, clip)
-  let left = Double::from_int(preview_start) * scale
-  let width = Double::max(28.0, Double::from_int(preview_duration) * scale)
+  let left = preview_start.to_double() * scale
+  let width = Double::max(28.0, preview_duration.to_double() * scale)
   let take = takes(model)
     .iter()
     .find_first(item => item.media_ref_id == clip.media_ref_id)
@@ -56,11 +56,11 @@ fn track_lane(
   model : Model,
   track : @api.Track,
 ) -> @rabbita.Html {
-  let duration = Int::max(duration_ticks(model), ticks_per_second(model) * 10)
-  let width = Double::from_int(duration) *
+  let duration = Int32::max(duration_ticks(model), ticks_per_second(model) * 10)
+  let width = duration.to_double() *
     96.0 *
     model.zoom /
-    Double::from_int(ticks_per_second(model))
+    ticks_per_second(model).to_double()
   let mix = track.mix
   @html.div(class="track-row") <| [
     @html.div(class="track-header") <| [
@@ -83,7 +83,7 @@ fn track_lane(
       @html.span(
         class="playhead",
         style=[
-          "left: \{Double::from_int(model.playhead_ticks) * 96.0 * model.zoom / Double::from_int(ticks_per_second(model))}px",
+          "left: \{(model.playhead_ticks).to_double() * 96.0 * model.zoom / (ticks_per_second(model)).to_double()}px",
         ],
         @html.nothing,
       ),
@@ -226,7 +226,7 @@ fn timeline_toolbar(
 
 ///|
 fn timeline_view(dispatch : @rabbita.Emit[Msg], model : Model) -> @rabbita.Html {
-  let seconds = Int::max(1, duration_ticks(model) / ticks_per_second(model))
+  let seconds = Int32::max(1, duration_ticks(model) / ticks_per_second(model))
   @html.section(class="timeline-panel") <| [
     timeline_toolbar(dispatch, model),
     rolling_edit_controls(dispatch, model),
@@ -238,7 +238,7 @@ fn timeline_view(dispatch : @rabbita.Emit[Msg], model : Model) -> @rabbita.Html 
         class="timeline-seek",
         input_type=@html.Range,
         min=0,
-        max=Int::max(1, duration_ticks(model)),
+        max=Int32::max(1, duration_ticks(model)),
         step=frame_ticks(model),
         value=model.playhead_ticks.to_string(),
         on_input=dispatch.map(value => SeekTicks(parse_whole(value, 0))),
@@ -251,7 +251,7 @@ fn timeline_view(dispatch : @rabbita.Emit[Msg], model : Model) -> @rabbita.Html 
     ) <| [
       @html.div(class="scroll-state") <| [
         @html.span(
-          "\{timecode(model, (Double::from_int(model.timeline_scroll_x) / timeline_scale(model)).to_int())}",
+          "\{timecode(model, ((model.timeline_scroll_x).to_double() / timeline_scale(model)).to_int())}",
         ),
         match model.timeline_drag {
           Some(drag) =>

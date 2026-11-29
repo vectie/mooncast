@@ -1,5 +1,6 @@
 ///|
 /// Versioned, append-only facts accepted by the deterministic reducer.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProjectEvent {
   schema_version : String
   event_id : String
@@ -23,10 +24,11 @@ pub(all) struct ProjectEvent {
   publication_observation : @governance.PublicationObservation?
   performance_review : @governance.PerformanceReview?
   gate_receipt : @governance.GateReceipt?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Typed host command. Exactly one payload matching `command` is accepted.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProjectCommand {
   schema_version : String
   kernel_version : String
@@ -53,31 +55,35 @@ pub(all) struct ProjectCommand {
   publication_authorization : @governance.PublicationAuthorization?
   publication_observation : @governance.PublicationObservation?
   performance_review : @governance.PerformanceReview?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct KernelError {
   code : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GateReadiness {
   gate : String
   ready : Bool
   reasons : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProductionProjection {
   current_gate : String?
   next_gate : String?
   stage : String
   complete : Bool
   graph_validation : @project.GraphValidation
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CommandResult {
   schema_version : String
   kernel_version : String
@@ -89,4 +95,4 @@ pub(all) struct CommandResult {
   readiness : GateReadiness?
   projection : ProductionProjection
   authority : @governance.AuthorityBoundary
-} derive(Debug, Eq, ToJson, FromJson)
+}

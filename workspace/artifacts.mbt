@@ -1,7 +1,7 @@
 ///|
 pub fn new_workspace_artifact(
   artifact_id : String,
-  version : Int,
+  version : Int32,
   project_id : String,
   kind : ArtifactKind,
   digest : String,

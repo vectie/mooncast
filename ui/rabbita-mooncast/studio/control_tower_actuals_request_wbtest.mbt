@@ -43,8 +43,8 @@ test "actuals production builder omits unknown fields and preserves explicit zer
   }
   let value = control_tower_actuals_body(model, 8, None, None).unwrap()
   guard value is Object(values) else { fail("object required") }
-  assert_eq(values.get("labor_cost_cny"), Some(20.0.to_json()))
-  assert_eq(values.get("other_cost_cny"), Some(0.0.to_json()))
+  assert_eq(values.get("labor_cost_cny"), Some(Json(20.0)))
+  assert_eq(values.get("other_cost_cny"), Some(Json(0.0)))
   assert_false(values.contains("founder_hours"))
   export_actuals_fixture("actuals-ui-absent", value.stringify())
 }
@@ -55,7 +55,6 @@ test "actuals production builder preserves present optional bindings and values"
   let model = {
     ..initial,
     control_tower_actuals_form: {
-      ..initial.control_tower_actuals_form,
       provider_cost_confirmed_cny: "1.25",
       labor_cost_cny: "2.5",
       other_cost_cny: "3",
@@ -74,16 +73,13 @@ test "actuals production builder preserves present optional bindings and values"
     Some("sha256:observed"),
   ).unwrap()
   guard payload is Object(fields) else { fail("object required") }
-  assert_eq(fields.get("expected_actuals_version"), Some((2).to_json()))
+  assert_eq(fields.get("expected_actuals_version"), Some(Json(2)))
   assert_eq(
     fields.get("expected_actuals_digest"),
-    Some("sha256:observed".to_json()),
+    Some(Json("sha256:observed")),
   )
-  assert_eq(fields.get("provider_cost_confirmed_cny"), Some(1.25.to_json()))
-  assert_eq(
-    fields.get("forecast_completion_date"),
-    Some("2026-10-10".to_json()),
-  )
+  assert_eq(fields.get("provider_cost_confirmed_cny"), Some(Json(1.25)))
+  assert_eq(fields.get("forecast_completion_date"), Some(Json("2026-10-10")))
   for _, value in fields {
     assert_true(value != Json::null())
   }

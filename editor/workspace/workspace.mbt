@@ -1,46 +1,51 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProjectSummary {
   project_id : String
-  revision : Int
+  revision : Int32
   timeline_id : String
-  timeline_revision : Int
+  timeline_revision : Int32
   content_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct WorkspaceSnapshot {
   contract : String
   snapshot : @domain.EditorProject
   command_log : Array[@domain.CommandLogRecord]
-  revision : Int
+  revision : Int32
   publication_authority : Bool
   provider_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct WorkspaceReviewComment {
   contract : String
   project_id : String
   comment_id : String
   kind : String
-  start_tick : Int
-  end_tick : Int
+  start_tick : Int32
+  end_tick : Int32
   text : String
-  revision_round : Int
-  expected_editor_revision : Int
+  revision_round : Int32
+  expected_editor_revision : Int32
   created_by : String
   created_at : String
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct WorkspaceIntake {
   contract : String
   prepared : @media.PreparedIntake
   completed : @media.CompletedIntake?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SourceTakeProjection {
   contract : String
   take : @integration.GeneratedTake
@@ -52,13 +57,13 @@ pub(all) struct SourceTakeProjection {
   thumbnail_path : String?
   publication_authority : Bool
   provider_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
-fn timeline_duration(project : @domain.EditorProject) -> Int {
+fn timeline_duration(project : @domain.EditorProject) -> Int32 {
   project.timeline.tracks.fold(init=0, (end_tick, track) => {
     track.clips.fold(init=end_tick, (value, clip) => {
-      Int::max(value, clip.start_tick + clip.duration_ticks)
+      Int32::max(value, clip.start_tick + clip.duration_ticks)
     })
   })
 }
@@ -252,7 +257,7 @@ pub async fn source_analysis(
           source.source.state
         },
         duration_seconds: None,
-        video: { state: "unavailable", width: None, height: None, codec: None },
+        video: { state: "unavailable", width: None, height: None, codec: None, },
         audio: {
           state: "unavailable",
           channels: None,
@@ -373,14 +378,14 @@ pub async fn list_review_comments(
 pub async fn prepare_local_media_intake(
   repository : @editor_store.EditorRepository,
   project_id : String,
-  expected_revision : Int,
+  expected_revision : Int32,
   idempotency_key : String,
   role : String,
   file_name : String,
   mime_type : String,
-  size_bytes : Int,
+  size_bytes : Int32,
   sha256 : String,
-  duration_ticks : Int,
+  duration_ticks : Int32,
   identity : @domain.ProductionIdentity,
   rights : @domain.RightsAttestation,
   source : @domain.MediaSourceAttestation,
@@ -474,10 +479,10 @@ pub async fn complete_local_media_intake(
     is Some(track_role) else {
     fail("local media target track is unavailable")
   }
-  let receipt = { ..raw_completed.receipt, track_id: track_role.track_id }
+  let receipt = { ..raw_completed.receipt, track_id: track_role.track_id, }
   let actual_receipt_digest = "sha256:" +
     @crypto.bytes_to_hex_string(
-      @crypto.sha256(@utf8.encode(receipt.to_json().stringify())),
+      @crypto.sha256(@utf8.encode(Json(receipt).stringify())),
     )
   guard receipt_digest == actual_receipt_digest else {
     fail("local media receipt digest mismatch")
@@ -487,7 +492,7 @@ pub async fn complete_local_media_intake(
     intake_receipt: receipt,
     intake_receipt_digest: actual_receipt_digest,
   }
-  let completed = { ..raw_completed, receipt, binding }
+  let completed = { ..raw_completed, receipt, binding, }
   let media_refs = record.base_snapshot.media_refs.copy()
   let declarations = media_refs.filter(value => {
     value.media_ref_id == completed.media_ref.media_ref_id
@@ -505,7 +510,7 @@ pub async fn complete_local_media_intake(
     record.command_log.map(entry => entry.command),
   )
   ignore(repository.save_session(replayed, receipt_digest))
-  let value = { ..existing, completed: Some(completed) }
+  let value = { ..existing, completed: Some(completed), }
   repository.put_intake(project_id, intake_id, value)
   value
 }

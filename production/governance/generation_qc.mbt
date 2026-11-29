@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GenerationAttempt {
   attempt : @project.VersionRef
   shot_id : String
@@ -6,21 +7,22 @@ pub(all) struct GenerationAttempt {
   route_plan : @project.VersionRef
   prompt_digest : String
   source_asset_digests : Array[String]
-  seed : Int?
-  duration_ms : Int
+  seed : Int32?
+  duration_ms : Int32
   cost_cny : Double
   output_digest : String
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum QcDimension {
   Technical
   Continuity
   Safety
   Claims
   Rights
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn qc_dimensions() -> Array[QcDimension] {
@@ -28,6 +30,7 @@ pub fn qc_dimensions() -> Array[QcDimension] {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct QcFinding {
   finding : @project.VersionRef
   shot_id : String
@@ -36,16 +39,17 @@ pub(all) struct QcFinding {
   status : String
   evidence_digest : String
   note : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct QcDecision {
   finding : @project.VersionRef
   decision : String
   actor : String
   role : String
   decided_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn shot_passes_qc(

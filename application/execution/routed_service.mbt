@@ -1,38 +1,42 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ShotProviderAuthorization {
   shot_id : String
   http_plan : ProviderHttpPlan
   authority : ProviderAuthorityReceipt
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoutedExecutionRecord {
   contract : String
   execution : @execution_domain.RoutedExecution
   job_ids : Array[String]
   updated_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct RoutedShotProviderInput {
   contract : String
   project_id : String
-  project_revision : Int
+  project_revision : Int32
   shot : @project.Shot
   source_assets : Array[@project.Asset]
   route : @governance.ModelRoute
   approved_animatic_digest : String
   default_parameters : Json
   publication_authority : Bool
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(Debug)
 pub suberror RoutedApplicationError {
   RoutedPlanInvalid(String)
   RoutedExecutionNotFound(String)
   RoutedRevisionConflict(String)
   RoutedShotNotFound(String)
-} derive(Debug)
+}
 
 ///|
 fn routed_key(execution_id : String) -> String {
@@ -128,8 +132,8 @@ pub async fn ProviderExecutionService::create_routed_from_catalog(
   actor_id : String,
   binding_digest : String,
   network_authority : Bool,
-  approved_assets_by_shot? : Map[String, Array[@project.Asset]] = {},
-  approved_animatic_digest? : String = "",
+  approved_assets_by_shot~ : Map[String, Array[@project.Asset]] = {},
+  approved_animatic_digest~ : String = "",
 ) -> RoutedExecutionRecord {
   if !network_authority {
     raise AuthorityDenied("network authority must be explicitly granted")
@@ -167,7 +171,7 @@ pub async fn ProviderExecutionService::create_routed_from_catalog(
       None => raise AdapterUnavailable(route.provider + ":" + route.model)
     }
     let request_id = execution_id + ":" + shot.shot_id
-    let body = RoutedShotProviderInput::{
+    let body = Json(RoutedShotProviderInput::{
       contract: "mooncast.routed-shot-provider-input.v1",
       project_id: graph.project_id,
       project_revision: graph.revision,
@@ -179,7 +183,7 @@ pub async fn ProviderExecutionService::create_routed_from_catalog(
       approved_animatic_digest,
       default_parameters: config.default_parameters,
       publication_authority: false,
-    }.to_json()
+    })
     let plan = match
       config.request_plan(request_id, body, route.cost_ceiling_cny) {
       Some(value) => value
@@ -218,7 +222,7 @@ pub async fn ProviderExecutionService::create_routed_from_catalog(
       granted_at,
       receipt_digest: sha256(@utf8.encode(receipt_core)),
     }
-    authorizations.push({ shot_id: shot.shot_id, http_plan: plan, authority })
+    authorizations.push({ shot_id: shot.shot_id, http_plan: plan, authority, })
   }
   self.create_routed_execution(
     graph, routing, actor_id, binding_digest, authorizations,
@@ -282,17 +286,17 @@ pub async fn ProviderExecutionService::create_routed_execution(
       )
     }
     let job = self.authorize(authorization.http_plan, authorization.authority)
-    bindings.push({ ..binding, job_id: job.job.job_id })
+    bindings.push({ ..binding, job_id: job.job.job_id, })
     job_ids.push(job.job.job_id)
   }
-  let execution = { ..base, shots: bindings }
+  let execution = { ..base, shots: bindings, }
   let record : RoutedExecutionRecord = {
     contract: "mooncast.routed-execution-record.v1",
     execution,
     job_ids,
     updated_at: now(),
   }
-  ignore(self.store.put_json(routed_key(execution_id), record.to_json()))
+  ignore(self.store.put_json(routed_key(execution_id), Json(record)))
   record
 }
 
@@ -365,7 +369,7 @@ async fn ProviderExecutionService::refresh_routed(
   ignore(
     self.store.put_json(
       routed_key(updated.execution.execution_id),
-      updated.to_json(),
+      Json(updated),
     ),
   )
   updated
@@ -377,7 +381,7 @@ pub async fn ProviderExecutionService::routed_action(
   execution_id : String,
   shot_id : String,
   action : String,
-  expected_revision : Int,
+  expected_revision : Int32,
   actor_id : String,
 ) -> RoutedExecutionRecord {
   let record = match self.load_routed_execution(execution_id) {

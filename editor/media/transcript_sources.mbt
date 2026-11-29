@@ -3,12 +3,12 @@
 // Audacity's headerless label table uses seconds. The header selects the unit,
 // never the magnitude, so a 1000-second label cannot become a one-second cue.
 fn transcript_cue(
-  number : Int,
+  number : Int32,
   start_ms : Double,
   end_ms : Double,
   text : String,
-  duration_ticks : Int,
-  ticks_per_second : Int,
+  duration_ticks : Int32,
+  ticks_per_second : Int32,
 ) -> @domain.SubtitleCue raise {
   guard duration_ticks > 0 && ticks_per_second > 0 else {
     fail("transcript timeline bounds are invalid")
@@ -76,7 +76,7 @@ fn transcript_result(
     cues,
     cue_digest: "sha256:" +
     @crypto.bytes_to_hex_string(
-      @crypto.sha256(@utf8.encode(cues.to_json().stringify())),
+      @crypto.sha256(@utf8.encode(Json(cues).stringify())),
     ),
   }
 }
@@ -84,8 +84,8 @@ fn transcript_result(
 ///|
 fn parse_whisper_json(
   text : String,
-  duration_ticks : Int,
-  ticks_per_second : Int,
+  duration_ticks : Int32,
+  ticks_per_second : Int32,
 ) -> SubtitleParseResult raise {
   let value = @json.parse(text)
   guard value is { "segments": Array(segments), .. } else {
@@ -96,8 +96,8 @@ fn parse_whisper_json(
   for index, segment in segments {
     guard segment
       is {
-        "start": Number(start),
-        "end": Number(end),
+        "start": Number(start, ..),
+        "end": Number(end, ..),
         "text": String(caption),
         ..
       } else {
@@ -124,8 +124,8 @@ fn parse_whisper_json(
 ///|
 fn parse_transcript_table(
   text : String,
-  duration_ticks : Int,
-  ticks_per_second : Int,
+  duration_ticks : Int32,
+  ticks_per_second : Int32,
 ) -> SubtitleParseResult raise {
   let lines = text.split("\n").filter(line => !line.is_blank()).collect()
   guard !lines.is_empty() else { fail("transcript table is empty") }

@@ -3,24 +3,26 @@ package "vectie/mooncast/editor/ass_captions"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "vectie/mooncast/editor/captions",
 }
 
 // Values
-pub fn import_plain(Bytes, String, Int) -> Import raise
+pub fn import_plain(Bytes, String, Int32) -> Import raise
 
 // Errors
 
 // Types and methods
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct Import {
   draft : @captions.CaptionDraft
   script_type : String
-  comment_events : Int
-  override_cues : Int
-  effect_cues : Int
+  comment_events : Int32
+  override_cues : Int32
+  effect_cues : Int32
   reordered : Bool
-  source_lines : Array[Int]
-} derive(ToJson, @debug.Debug)
+  source_lines : Array[Int32]
+}
 
 // Type aliases
 

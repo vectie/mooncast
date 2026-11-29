@@ -53,8 +53,14 @@ test "inspect explicit sparse stream indices and language metadata" {
   let track = @caption_media.select_track(media, 5)
   assert_eq(track.language, "zho")
   assert_eq(track.title, "中文")
-  assert_true((try? @caption_media.select_track(media, 0)) is Err(_))
-  assert_true((try? @caption_media.select_track(media, 1)) is Err(_))
+  assert_true(
+    (Ok(@caption_media.select_track(media, 0)) catch { error => Err(error) })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@caption_media.select_track(media, 1)) catch { error => Err(error) })
+    is Err(_),
+  )
 }
 
 ///|
@@ -84,29 +90,34 @@ test "attach maps every existing track and only encodes the new subtitle" {
 test "refuse duration mismatch overlap and malformed labels" {
   let media = @caption_media.inspect_media(probe())
   assert_true(
-    (try? @caption_media.validate_attachment(
-      media,
-      { ..draft(), duration_ms: 7000, },
-      "eng",
-      "English",
-    ))
+    (Ok(
+      @caption_media.validate_attachment(
+        media,
+        { ..draft(), duration_ms: 7000, },
+        "eng",
+        "English",
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? @caption_media.validate_attachment(media, draft(), "en", "English"))
+    (Ok(@caption_media.validate_attachment(media, draft(), "en", "English")) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? @caption_media.validate_attachment(media, draft(), "ENG", "English"))
+    (Ok(@caption_media.validate_attachment(media, draft(), "ENG", "English")) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? @caption_media.validate_attachment(
-      media,
-      draft(),
-      "eng",
-      "bad\ntitle",
-    ))
+    (Ok(@caption_media.validate_attachment(media, draft(), "eng", "bad\ntitle")) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   let overlapping = {
@@ -117,9 +128,11 @@ test "refuse duration mismatch overlap and malformed labels" {
     ],
   }
   assert_true(
-    (try? @caption_media.validate_attachment(
-      media, overlapping, "eng", "English",
-    ))
+    (Ok(
+      @caption_media.validate_attachment(media, overlapping, "eng", "English"),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   @caption_media.validate_attachment(
@@ -155,22 +168,30 @@ test "retained stream and appended caption verification" {
   )
   assert_eq(selected.index, 6)
   assert_true(
-    (try? @caption_media.verify_attachment(before, after, "fra", "English"))
+    (Ok(@caption_media.verify_attachment(before, after, "fra", "English")) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? @caption_media.verify_attachment(before, before, "eng", "English"))
+    (Ok(@caption_media.verify_attachment(before, before, "eng", "English")) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   let changed = tracks.copy()
   changed[1] = { ..changed[1], language: "eng", }
   assert_true(
-    (try? @caption_media.verify_attachment(
-      before,
-      { ..after, tracks: changed, },
-      "eng",
-      "English",
-    ))
+    (Ok(
+      @caption_media.verify_attachment(
+        before,
+        { ..after, tracks: changed, },
+        "eng",
+        "English",
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -181,7 +202,10 @@ test "matroska text extraction and image-subtitle refusal" {
   let tracks = base.tracks.copy()
   tracks[2] = { ..tracks[2], codec: "hdmv_pgs_subtitle", }
   assert_true(
-    (try? @caption_media.select_track({ ..base, tracks, }, 5)) is Err(_),
+    (Ok(@caption_media.select_track({ ..base, tracks, }, 5)) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   tracks[2] = { ..tracks[2], codec: "subrip", }
   assert_eq(
@@ -202,20 +226,29 @@ test "matroska text extraction and image-subtitle refusal" {
 
 ///|
 test "media inspection rejects shifted missing and unsupported stream profiles" {
-  let malformed : Json = {}
-  assert_true((try? @caption_media.inspect_media(malformed)) is Err(_))
+  let malformed : Json = Json::empty_object()
+  assert_true(
+    (Ok(@caption_media.inspect_media(malformed)) catch { error => Err(error) })
+    is Err(_),
+  )
   let shifted = probe()
-  guard shifted is Object(fields)
+  guard! shifted is Object(fields)
   fields["format"] = {
     "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
     "start_time": "1.0",
     "duration": "6.0",
   }
-  assert_true((try? @caption_media.inspect_media(shifted)) is Err(_))
+  assert_true(
+    (Ok(@caption_media.inspect_media(shifted)) catch { error => Err(error) })
+    is Err(_),
+  )
   let attachment = probe()
-  guard attachment is { "streams": Array(streams), .. }
+  guard! attachment is { "streams": Array(streams), .. }
   streams.push({ "index": 6, "codec_type": "attachment", "codec_name": "ttf" })
-  assert_true((try? @caption_media.inspect_media(attachment)) is Err(_))
+  assert_true(
+    (Ok(@caption_media.inspect_media(attachment)) catch { error => Err(error) })
+    is Err(_),
+  )
 }
 
 ///|
@@ -245,12 +278,16 @@ test "output verification rejects a changed chapter title or boundary" {
     "tags": { "title": "Other" },
   }
   assert_true(
-    (try? @caption_media.verify_attachment(
-      before,
-      { ..good, chapters: [wrong_title], },
-      "eng",
-      "English",
-    ))
+    (Ok(
+      @caption_media.verify_attachment(
+        before,
+        { ..good, chapters: [wrong_title], },
+        "eng",
+        "English",
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   let wrong_time : Json = {
@@ -259,12 +296,16 @@ test "output verification rejects a changed chapter title or boundary" {
     "tags": { "title": "Original" },
   }
   assert_true(
-    (try? @caption_media.verify_attachment(
-      before,
-      { ..good, chapters: [wrong_time], },
-      "eng",
-      "English",
-    ))
+    (Ok(
+      @caption_media.verify_attachment(
+        before,
+        { ..good, chapters: [wrong_time], },
+        "eng",
+        "English",
+      ),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }

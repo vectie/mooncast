@@ -1,21 +1,22 @@
 ///|
 /// Three trims form one history entry; the middle source window stays fixed.
+#derive(ToJson)
 pub(all) struct SlideClipPlan {
   payload : Json
   left_clip_id : String
   clip_id : String
   right_clip_id : String
-  start_tick : Int
-  end_tick : Int
-  delta_ticks : Int
-} derive(ToJson)
+  start_tick : Int32
+  end_tick : Int32
+  delta_ticks : Int32
+}
 
 ///|
 pub fn plan_slide_clip(
   timeline : Timeline,
   selected_ids : Array[String],
-  source_durations : Map[String, Int],
-  offset_frames : Int,
+  source_durations : Map[String, Int32],
+  offset_frames : Int32,
 ) -> Result[SlideClipPlan, String] {
   guard selected_ids.length() == 1 && offset_frames != 0 else {
     Err("Select one middle clip and enter a nonzero signed frame offset.")

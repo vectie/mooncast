@@ -1,5 +1,5 @@
 ///|
-async fn read_local(path : String, limit : Int) -> String {
+async fn read_local(path : String, limit : Int32) -> String {
   guard !path.contains("://") && @fs.exists(path) && @fs.kind(path) is Regular else {
     fail("expected an existing local file: " + path)
   }
@@ -57,7 +57,7 @@ async fn main {
     return
   }
   if args.length() == 2 && args[1] == "profile" {
-    println(@layout.default_profile().to_json().stringify(indent=2))
+    println(Json(@layout.default_profile()).stringify(indent=2))
     return
   }
   let profile_index = match args[1] {
@@ -96,7 +96,7 @@ async fn main {
     guard !prefix.is_empty() && !prefix.contains("://") else {
       fail("output prefix must be local and nonempty")
     }
-    let result_json = result.draft.to_json().stringify(indent=2) + "\n"
+    let result_json = Json(result.draft).stringify(indent=2) + "\n"
     let report : Json = {
       "contract": "mooncast.caption-layout-report.v1",
       "source_draft": args[2],
@@ -104,9 +104,9 @@ async fn main {
       "output_draft_sha256": digest(result_json),
       "mode": args[3],
       "source_cue_count": draft.cues.length(),
-      "origins": result.origins.to_json(),
-      "before": @layout.review(draft, profile).to_json(),
-      "after": @layout.review(result.draft, profile).to_json(),
+      "origins": Json(result.origins),
+      "before": Json(@layout.review(draft, profile)),
+      "after": Json(@layout.review(result.draft, profile)),
     }
     // Materialize and validate every payload, then preflight every destination
     // before any write. CreateNew independently protects each write from races.

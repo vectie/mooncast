@@ -1,41 +1,47 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MasterTimelineEntry {
   shot_id : String
   asset_id : String
   asset_sha256 : String
   duration_seconds : Double
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MasterMedia {
   duration_seconds : Double
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   video_codec : String
   audio_codec : String
   format_name : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MasterLabels {
   explicit : String
   implicit : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MasterQc {
   status : String
   checks : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MasterPromotionEvidence {
   actor : String
   authority_ref : String
   promoted_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MasterProvenance {
   contract : String
   master_id : String
@@ -50,25 +56,27 @@ pub(all) struct MasterProvenance {
   qc : MasterQc
   editor_export_digest : String
   timeline_id : String
-  project_revision : Int
-  timeline_revision : Int
+  project_revision : Int32
+  timeline_revision : Int32
   plan_digest : String
   local_media_bindings : Array[@domain.LocalMediaBinding]
   promotion : MasterPromotionEvidence
   created_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ShotAttemptBinding {
   shot_id : String
   attempt_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RegisterMasterHandoff {
   contract : String
   project_id : String
-  expected_project_revision : Int
+  expected_project_revision : Int32
   source : String
   master : MasterProvenance
   shot_attempt_digests : Array[ShotAttemptBinding]
@@ -77,12 +85,12 @@ pub(all) struct RegisterMasterHandoff {
   reset_reviews : Bool
   next_stage : String
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn register_master_handoff(
   project_id : String,
-  expected_project_revision : Int,
+  expected_project_revision : Int32,
   master : MasterProvenance,
   shot_attempt_digests : Array[ShotAttemptBinding],
   supersedes_master_digest : String?,
@@ -112,36 +120,40 @@ pub fn register_master_handoff(
 ///|
 /// Typed copy of the generic production `VersionRef` wire contract.
 /// It is declared here so editor code never imports production-domain packages.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProductionVersionRef {
   id : String
-  version : Int
+  version : Int32
   digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Exact payload accepted by the Mooncast v2 production register-master command.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProductionMasterRecord {
   reference : ProductionVersionRef
-  duration_seconds : Int
+  duration_seconds : Int32
   video_digest : String
   audio_digest : String
   subtitle_digest : String
   provenance_digest : String
   ai_label : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProductionActionContext {
   command_id : String
-  expected_revision : Int
+  expected_revision : Int32
   recorded_at : String
   evidence_digest : String
   actor : String?
   role : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Host-facing call descriptor for `ProjectRepository::register_master`.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProductionRegisterMasterRequest {
   contract : String
   project_id : String
@@ -149,14 +161,14 @@ pub(all) struct ProductionRegisterMasterRequest {
   master : ProductionMasterRecord
   source : String
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Projects an immutable editor master into the exact production application request.
 pub fn production_register_master_request(
   handoff : RegisterMasterHandoff,
   command_id : String,
-  master_version : Int,
+  master_version : Int32,
   master_digest : String,
   audio_digest : String,
   subtitle_digest : String,
@@ -203,27 +215,28 @@ pub fn production_register_master_request(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MasterPromotionBundle {
   contract : String
   promotion : MasterPromotionReceipt
   editor_handoff : RegisterMasterHandoff
   production_request : ProductionRegisterMasterRequest
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// One exact, inert handoff bundle from successful editor export to production registration.
 pub fn promote_master_bundle(
   project_id : String,
-  current_project_revision : Int,
-  editor_revision : Int,
+  current_project_revision : Int32,
+  editor_revision : Int32,
   request : MasterPromotionRequest,
   export_receipt : ExportReceipt,
   master : MasterProvenance,
   shot_attempt_digests : Array[ShotAttemptBinding],
   supersedes_master_digest : String?,
   command_id : String,
-  master_version : Int,
+  master_version : Int32,
   master_digest : String,
   audio_digest : String,
   subtitle_digest : String,
@@ -260,14 +273,16 @@ pub fn promote_master_bundle(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RecordRef {
   record_id : String
   record_version : String
   record_digest : String
   provenance_ref : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AuthoritativeDeliveryBindings {
   delivery_id : String
   delivery_digest : String
@@ -276,25 +291,27 @@ pub(all) struct AuthoritativeDeliveryBindings {
   output_sha256 : String
   master_digest : String
   source_bindings_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonFlowCandidateRequest {
   candidate_id : String
   candidate_version : String
   idempotency_key : String
   project_id : String
   episode_id : String
-  expected_project_revision : Int
+  expected_project_revision : Int32
   workflow_ref : RecordRef
   ability_ref : RecordRef
   intake_authority_ref : RecordRef
   submitted_at : String
-  duration_seconds : Int
+  duration_seconds : Int32
   lineage_evidence_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonFlowHandoffCandidate {
   contract : String
   generic_contract : String
@@ -309,11 +326,11 @@ pub(all) struct MoonFlowHandoffCandidate {
   editor_output_digest : String
   artifact_evidence_digest : String
   output_sha256 : String
-  duration_seconds : Int
+  duration_seconds : Int32
   submitted_at : String
   publication_authority : Bool
   external_effect_authorized : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn materialize_handoff_candidate(

@@ -3,6 +3,7 @@ package "vectie/mooncast/editor/caption_review"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "vectie/mooncast/editor/captions",
 }
 
@@ -16,16 +17,18 @@ pub fn export_sheet(@captions.CaptionDraft) -> String raise
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Change {
   cue_key : String
   before : @captions.Caption
   after : @captions.Caption
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Review {
   draft : @captions.CaptionDraft
   changes : Array[Change]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
 // Type aliases
 

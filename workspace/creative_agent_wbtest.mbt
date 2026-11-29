@@ -21,7 +21,7 @@ test "creative agent proposes bounded parameter edits on the capable node" {
   assert_eq(vertical.graph.revision, 2)
   assert_true(
     node_named(vertical.graph, "generate").unwrap().parameters.any(parameter => {
-      parameter.key == "aspect_ratio" && parameter.value == "9:16".to_json()
+      parameter.key == "aspect_ratio" && parameter.value == Json("9:16")
     }),
   )
   let variants = suggest_creative_graph_edit(
@@ -32,7 +32,7 @@ test "creative agent proposes bounded parameter edits on the capable node" {
   ).unwrap()
   assert_true(
     node_named(variants.graph, "generate").unwrap().parameters.any(parameter => {
-      parameter.key == "variant_count" && parameter.value == (5).to_json()
+      parameter.key == "variant_count" && parameter.value == Json(5)
     }),
   )
 }

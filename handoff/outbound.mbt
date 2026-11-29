@@ -1,6 +1,7 @@
 ///|
 /// Mooncast-owned evidence describing a completed production master. This is
 /// evidence for an external handoff; it is not a Bookkeeper decision.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct FinalDeliverableEvidence {
   contract : String
   record : RecordRef
@@ -10,16 +11,17 @@ pub(all) struct FinalDeliverableEvidence {
   editor_output_digest : String
   render_plan_digest : String
   lineage_evidence_digest : String
-  duration_seconds : Int
+  duration_seconds : Int32
   source_refs : Array[RecordRef]
   publication_authority : Bool
   external_effect_authorized : Bool
   prepared_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Mooncast-owned observation about a delivered production. Classification,
 /// Three-Gap assessment, learning, and capability changes remain external.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProductionOutcomeEvidence {
   contract : String
   record : RecordRef
@@ -29,11 +31,12 @@ pub(all) struct ProductionOutcomeEvidence {
   evidence_refs : Array[RecordRef]
   inference_used : Bool
   observed_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Opaque request for MoonFlow to carry Mooncast evidence to an external
 /// authority. Mooncast cannot execute or interpret the destination contract.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ExternalHandoffRequest {
   contract : String
   record : RecordRef
@@ -48,11 +51,12 @@ pub(all) struct ExternalHandoffRequest {
   payload_digest : String
   requested_at : String
   external_effect_authorized : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// A local pointer to a receipt issued by MoonFlow or MoonBook. The canonical
 /// receipt payload remains owned by its issuer and is never rewritten here.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ExternalHandoffReceiptReference {
   contract : String
   record : RecordRef
@@ -62,28 +66,31 @@ pub(all) struct ExternalHandoffReceiptReference {
   external_receipt_ref : RecordRef
   recorded_at : String
   authoritative_payload_stored : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Exact identity shape consumed by MoonBook's generic Bookkeeper store. It is
 /// mirrored here so Mooncast never imports or owns MoonBook implementation.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperRecordReference {
   record_id : String
   record_version : String
   record_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperEvidenceReference {
   reference_id : String
   reference_version : String
   digest : String
   provenance_ref : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Domain-neutral durable record value for MoonFlow to submit to MoonBook.
 /// Mooncast-specific production semantics remain opaque in `payload`.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperDurableRecord {
   contract_version : String
   record : BookkeeperRecordReference
@@ -99,14 +106,15 @@ pub(all) struct BookkeeperDurableRecord {
   requires_human_review : Bool
   next_action : String
   source_product : String
-  recorded_at : Int
+  recorded_at : Int32
   payload : Json
   side_effects_applied : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Domain-neutral ingress envelope value for MoonFlow to submit only after the
 /// exact durable subject record has been accepted by MoonBook.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperTransportEnvelope {
   contract_version : String
   envelope : BookkeeperRecordReference
@@ -118,23 +126,24 @@ pub(all) struct BookkeeperTransportEnvelope {
   links : Array[BookkeeperRecordReference]
   evidence_refs : Array[BookkeeperEvidenceReference]
   authority_ref : String
-  recorded_at : Int
+  recorded_at : Int32
   payload : Json
   external_activation_allowed : Bool
   side_effects_applied : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// One inert, canonically digested submission bundle. The ordered paths make
 /// the subject-before-envelope requirement explicit without executing either
 /// request from Mooncast.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperIngressBundle {
   contract : String
   request_ref : RecordRef
   record : BookkeeperDurableRecord
   envelope : BookkeeperTransportEnvelope
   post_order : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn record_ref_complete(value : RecordRef) -> Bool {

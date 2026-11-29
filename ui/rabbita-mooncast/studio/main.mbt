@@ -1,16 +1,27 @@
 ///|
-#warnings("-alert_unstable")
+priv struct AppModel(Model)
+
+///|
+impl Eq for AppModel with fn equal(_, _) {
+  false
+}
+
+///|
 fn main {
-  let (emit, cell) = @rabbita.cell_with_emit(
-    model=initial_model(),
-    update~,
-    view=(dispatch, model) => render_app(dispatch, model),
-    subscriptions=(emit, model) => {
-      @sub.batch([
-        cut_player_subscriptions(emit, model),
-        delivery_player_subscriptions(emit, model),
-      ])
-    },
-  )
-  @rabbita.new(cell)..with_init(emit(Bootstrap)).mount("app")
+  @rabbita.new(() => {
+    let (model, emit) = @rabbita.create_state_with_init(
+      init=emit => (AppModel(initial_model()), emit(Bootstrap)),
+      update=(model, message, emit) => {
+        let (command, next) = update(emit, message, model.0)
+        (AppModel(next), command)
+      },
+      subscriptions=(model, emit) => {
+        @sub.batch([
+          cut_player_subscriptions(emit, model.0),
+          delivery_player_subscriptions(emit, model.0),
+        ])
+      },
+    )
+    model.map(model => render_app(emit, model.0))
+  }).mount("app")
 }

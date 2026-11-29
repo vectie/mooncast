@@ -74,9 +74,7 @@ test "project selection leaves the current result and action target visibly asso
   assert_eq(chosen_project(selected), "B")
   assert_eq(selected.export_state.download_url, "/A/master.mp4")
   assert_eq(selected.workspace.bind(value => value.project_id), Some("A"))
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(project_header(_ => @rabbita.none, selected)),
-  )
+  let html = project_header(_ => @rabbita.none, selected).render_to_string()
   assert_true(html.contains("Working in: A"))
   assert_true(html.contains("B selected; use Open to switch"))
   assert_true(html.contains("Open selected project"))
@@ -103,9 +101,7 @@ test "opening empty B hides A results and returning to A restores only its own d
   )
   assert_eq(b.workspace.bind(value => value.project_id), Some("B"))
   assert_eq(b.export_state.download_url, "")
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(production_handoff_view(_ => @rabbita.none, b)),
-  )
+  let html = production_handoff_view(_ => @rabbita.none, b).render_to_string()
   assert_false(html.contains("/A/master.mp4"))
   assert_true(html.contains("No verified export loaded for B"))
   let b = association_step(b, ReviewCommentChanged("B unsent marker"))
@@ -118,7 +114,7 @@ test "opening empty B hides A results and returning to A restores only its own d
   assert_eq(a.workspace_graph.map(value => value.title), Some("A draft"))
   let a = association_step(
     a,
-    WorkspaceGraphLoaded(Ok(association_graph("A").to_json())),
+    WorkspaceGraphLoaded(Ok(Json(association_graph("A")))),
   )
   assert_true(a.workspace_graph_dirty)
   let b = association_step(association_step(a, SelectProject("B")), OpenProject)
@@ -133,7 +129,7 @@ test "late project callbacks cannot repopulate B or a later A visit" {
   let old = ProjectReply(
     "A",
     1,
-    WorkspaceGraphLoaded(Ok(association_graph("A").to_json())),
+    WorkspaceGraphLoaded(Ok(Json(association_graph("A")))),
   )
   let b = association_step(b, old)
   assert_true(b.workspace_graph is None)
@@ -200,14 +196,13 @@ test "actual open HTTP callbacks remain scoped through B then A with reversed re
   association_dom_fixture(true)
   defer restore_catalog_http_fixture()
   defer association_dom_fixture(false)
-  let scheduler = CatalogTestScheduler::{
-    hooks: { url_request: None, url_changed: None, },
-  }
+  let (scheduler, close_host) = fixture_command_host()
+  defer close_host()
   let cell = Ref(association_model())
   fn dispatch(message : Msg) -> @rabbita.Cmd {
     let (command, next) = update(dispatch, message, cell.val)
     cell.val = next
-    @cmd.Scheduler::add(scheduler, command)
+    fixture_run_command(scheduler, command)
     @rabbita.none
   }
   ignore(dispatch(SelectProject("B")))
@@ -217,7 +212,7 @@ test "actual open HTTP callbacks remain scoped through B then A with reversed re
   assert_eq(cell.val.project_id, "A")
   assert_eq(cell.val.open_generation, 3)
   catalog_fixture_reply(0, association_workspace("B").stringify(), false)
-  catalog_fixture_reply(4, association_graph("B").to_json().stringify(), false)
+  catalog_fixture_reply(4, Json(association_graph("B")).stringify(), false)
   assert_true(cell.val.workspace is None)
   assert_true(cell.val.workspace_graph is None)
   catalog_fixture_reply(8, association_workspace("A").stringify(), false)
@@ -273,14 +268,13 @@ test "legacy response cannot hide another project in its canonical snapshot" {
 test "actual export readback ignores duplicate old receipts after changing the resume key" {
   install_catalog_http_fixture()
   defer restore_catalog_http_fixture()
-  let scheduler = CatalogTestScheduler::{
-    hooks: { url_request: None, url_changed: None, },
-  }
+  let (scheduler, close_host) = fixture_command_host()
+  defer close_host()
   let cell = Ref(association_model())
   fn dispatch(message : Msg) -> @rabbita.Cmd {
     let (command, next) = update(dispatch, message, cell.val)
     cell.val = next
-    @cmd.Scheduler::add(scheduler, command)
+    fixture_run_command(scheduler, command)
     @rabbita.none
   }
   ignore(dispatch(PollExport))

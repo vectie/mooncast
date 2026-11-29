@@ -45,7 +45,10 @@ fn slide_native_journey(command : @domain.EditCommand) -> Unit raise {
   assert_eq(slid.command_log.length(), 1)
   assert_eq(slid.dispatch(command), slid)
   assert_true(
-    (try? slid.dispatch({ ..command, command_id: "stale.slide", })) is Err(_),
+    (Ok(slid.dispatch({ ..command, command_id: "stale.slide", })) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   let undo = {
     ..command,
@@ -93,7 +96,9 @@ fn slide_native_journey(command : @domain.EditCommand) -> Unit raise {
       { ..trims[2], clip_id: "missing", },
     ]),
   }
-  assert_true((try? session.dispatch(broken)) is Err(_))
+  assert_true(
+    (Ok(session.dispatch(broken)) catch { error => Err(error) }) is Err(_),
+  )
   assert_eq(session.snapshot, before)
   assert_eq(session.command_log.length(), 0)
 }

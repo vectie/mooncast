@@ -9,13 +9,13 @@ fn escape_html(text : String) -> String {
 }
 
 ///|
-fn pad(value : Int, width : Int) -> String {
+fn pad(value : Int32, width : Int32) -> String {
   let text = value.to_string()
   "0".repeat(width - text.length()) + text
 }
 
 ///|
-pub fn time(ms : Int) -> String {
+pub fn time(ms : Int32) -> String {
   pad(ms / 3600000, 2) +
   ":" +
   pad(ms / 60000 % 60, 2) +

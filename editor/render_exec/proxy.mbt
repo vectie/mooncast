@@ -1,4 +1,5 @@
 ///|
+#derive(Debug)
 pub(all) struct ProxyInvocation {
   contract : String
   source_digest : String
@@ -6,7 +7,7 @@ pub(all) struct ProxyInvocation {
   output_path : String
   profile : String
   command : @process.CommandSpec
-} derive(Debug)
+}
 
 ///|
 pub fn compile_proxy(

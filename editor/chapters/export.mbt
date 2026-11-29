@@ -1,5 +1,5 @@
 ///|
-fn end_tick(draft : Draft, index : Int) -> Int {
+fn end_tick(draft : Draft, index : Int32) -> Int32 {
   if index + 1 < draft.markers.length() {
     draft.markers[index + 1].start_tick
   } else {
@@ -20,7 +20,7 @@ fn metadata_title(title : String) -> String {
 /// FFmpeg chapter metadata preserves the source timeline's exact tick clock.
 pub fn Draft::ffmetadata(self : Draft) -> String raise {
   self.validate()
-  let out = StringBuilder::new()
+  let out = StringBuilder::StringBuilder()
   out.write_string(";FFMETADATA1\n")
   for index, marker in self.markers {
     guard !marker.title.has_suffix("\\") else {
@@ -40,7 +40,7 @@ pub fn Draft::ffmetadata(self : Draft) -> String raise {
 }
 
 ///|
-fn padded(value : Int64, width : Int) -> String {
+fn padded(value : Int64, width : Int32) -> String {
   let text = value.to_string()
   "0".repeat(if width > text.length() { width - text.length() } else { 0 }) +
   text
@@ -62,7 +62,7 @@ fn timestamp(ms : Int64) -> String {
 /// that collapse below its precision are rejected rather than dropped.
 pub fn Draft::webvtt(self : Draft) -> String raise {
   self.validate()
-  let out = StringBuilder::new()
+  let out = StringBuilder::StringBuilder()
   out.write_string("WEBVTT\n\n")
   for index, marker in self.markers {
     let start = marker.start_tick.to_int64() *

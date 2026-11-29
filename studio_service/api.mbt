@@ -1,42 +1,50 @@
 ///|
+#derive(ToJson)
 struct ProjectListResponse {
   projects : Array[ProjectSummary]
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct EventListResponse {
   events : Array[@kernel.ProjectEvent]
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct ProviderListResponse {
   jobs : Array[ProviderJobRecord]
   publication_authority : Bool
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct RoutedListResponse {
   executions : Array[RoutedExecutionRecord]
-} derive(ToJson)
+}
 
 ///|
+#derive(FromJson)
 struct DeleteRequest {
-  expected_revision : Int
-} derive(FromJson)
+  expected_revision : Int32
+}
 
 ///|
+#derive(ToJson)
 struct DeleteResponse {
   deleted : Bool
   project_id : String
-} derive(ToJson)
+}
 
 ///|
+#derive(FromJson)
 struct CanonicalCreateRequest {
   graph : @project.ProjectGraph
   recorded_at : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct LegacyCreateRequest {
   project_id : String
   title : String
@@ -45,103 +53,114 @@ struct LegacyCreateRequest {
   channels : Array[String]?
   rights_owner : String?
   rights_confirmed : Bool?
-  target_duration_seconds : Int
+  target_duration_seconds : Int32
   max_budget_cny : Double
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct LegacyCreativeRevisionInput {
-  expected_project_revision : Int
-  expected_artifact_version : Int
+  expected_project_revision : Int32
+  expected_artifact_version : Int32
   expected_artifact_digest : String
   actor : String
   content : Json
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct LegacyCreativeDecisionInput {
-  expected_project_revision : Int
-  expected_artifact_version : Int
+  expected_project_revision : Int32
+  expected_artifact_version : Int32
   expected_artifact_digest : String
   actor : String
   actor_role : String
   human_confirmed : Bool
   decision : String
   note : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct LegacyAdvanceInput {
   gate : String
   actor : String
   note : String
-} derive(FromJson)
+}
 
 ///|
+#derive(ToJson)
 struct ApiErrorDetail {
   code : String
   message : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct ApiErrorResponse {
   error : ApiErrorDetail
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct ProviderConfigResponse {
   mode : String
   network_execution_enabled : Bool
   publication_authority : Bool
   command_endpoint : String
-} derive(ToJson)
+}
 
 ///|
+#derive(FromJson)
 struct EditorCommandEnvelope {
   command : @editor_domain.EditCommand
   content_digest : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct LegacyEditorCommandEnvelope {
-  expected_revision : Int
+  expected_revision : Int32
   idempotency_key : String
   command : Json
   content_digest : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct LegacyPreviewRequest {
   session_id : String
-  project_revision : Int
+  project_revision : Int32
   quality : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct LegacyPromotionRequest {
   job_id : String
-  expected_project_revision : Int
+  expected_project_revision : Int32
   production_binding_digest : String
   production_digest : String
   g4_receipt_digest : String
   actor : String
   authority_ref : String
-} derive(FromJson)
+}
 
 ///|
+#derive(ToJson)
 struct EditorJobApiResponse {
   session_id : String
   job_id : String
   project_id : String
   state : String
   status : String
-  attempts : Int
-  max_attempts : Int
+  attempts : Int32
+  max_attempts : Int32
   output_digest : String
   media_url : String?
   result : EditorJobView
   publication_authority : Bool
-} derive(ToJson)
+}
 
 ///|
 fn editor_job_api(value : EditorJobView) -> EditorJobApiResponse {
@@ -163,7 +182,7 @@ fn editor_job_api(value : EditorJobView) -> EditorJobApiResponse {
 
 ///|
 fn[T : ToJson] json_value_response(
-  status : Int,
+  status : Int32,
   value : T,
 ) -> @host_http.Response {
   @host_http.json_response(
@@ -185,7 +204,7 @@ fn[T : ToJson] json_value_response(
 
 ///|
 fn api_error(
-  status : Int,
+  status : Int32,
   code : String,
   message : String,
 ) -> @host_http.Response {
@@ -253,8 +272,8 @@ async fn StudioService::project_command_ui(
 ) -> Json {
   Json::object({
     "project": self.studio_project_projection(response.project),
-    "result": response.result.to_json(),
-    "idempotent_replay": response.idempotent_replay.to_json(),
+    "result": Json(response.result),
+    "idempotent_replay": Json(response.idempotent_replay),
   })
 }
 
@@ -798,7 +817,7 @@ async fn StudioService::dispatch_unsafe(
     (Get, ["api", "v2", "projects"]) =>
       json_value_response(
         200,
-        omit_null_fields({ projects: self.list_projects(), }.to_json()),
+        omit_null_fields(Json({ projects: self.list_projects(), })),
       )
     (Post, ["api", "v2", "projects"]) => {
       let json = @json.parse(@utf8.decode(request.body))

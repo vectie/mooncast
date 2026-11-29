@@ -1,7 +1,8 @@
 ///|
+#derive(ToJson, FromJson)
 struct EditorCatalogRecord {
   summary : EditorProjectSummary
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn editor_catalog_key(project_id : String) -> String {
@@ -108,9 +109,9 @@ fn production_source_binding(
     project_id: snapshot.graph.project_id,
     episode_id: episode.episode_id,
     production_revision: snapshot.revision,
-    production_digest: "sha256:" + sha256_text(snapshot.to_json().stringify()),
+    production_digest: "sha256:" + sha256_text(Json(snapshot).stringify()),
     g4_evidence_digest: normalized_digest(g4.evidence_digest),
-    g4_receipt_digest: "sha256:" + sha256_text(g4.to_json().stringify()),
+    g4_receipt_digest: "sha256:" + sha256_text(Json(g4).stringify()),
     g4_snapshot_revision: g4.snapshot_revision,
     provenance_ref: "/api/v2/projects/" + snapshot.graph.project_id,
     binding_digest: "",
@@ -119,7 +120,7 @@ fn production_source_binding(
   }
   {
     ..provisional,
-    binding_digest: "sha256:" + sha256_text(provisional.to_json().stringify()),
+    binding_digest: "sha256:" + sha256_text(Json(provisional).stringify()),
   }
 }
 
@@ -135,13 +136,13 @@ fn production_source_evidence_valid(
   source.production_revision > 0 &&
   source.production_revision <= snapshot.revision &&
   normalized_digest(source.binding_digest) ==
-  normalized_digest("sha256:" + sha256_text(unsigned.to_json().stringify())) &&
+  normalized_digest("sha256:" + sha256_text(Json(unsigned).stringify())) &&
   snapshot.gate_receipts.any(receipt => {
     receipt.gate.to_string() == "G4" &&
     receipt.snapshot_revision == source.g4_snapshot_revision &&
     normalized_digest(receipt.evidence_digest) ==
     normalized_digest(source.g4_evidence_digest) &&
-    normalized_digest("sha256:" + sha256_text(receipt.to_json().stringify())) ==
+    normalized_digest("sha256:" + sha256_text(Json(receipt).stringify())) ==
     normalized_digest(source.g4_receipt_digest)
   }) &&
   !source.publication_authority &&
@@ -177,19 +178,19 @@ async fn StudioService::editor_production_source(
 }
 
 ///|
-fn timeline_duration(project : @editor_domain.EditorProject) -> Int {
+fn timeline_duration(project : @editor_domain.EditorProject) -> Int32 {
   let mut duration = 0
   for track in project.timeline.tracks {
     for clip in track.clips {
-      duration = Int::max(duration, clip.start_tick + clip.duration_ticks)
+      duration = Int32::max(duration, clip.start_tick + clip.duration_ticks)
     }
   }
   duration
 }
 
 ///|
-fn generated_subtitle_timestamp(milliseconds : Int) -> String {
-  fn pad(value : Int, width : Int) -> String {
+fn generated_subtitle_timestamp(milliseconds : Int32) -> String {
+  fn pad(value : Int32, width : Int32) -> String {
     let mut result = value.to_string()
     while result.length() < width {
       result = "0" + result
@@ -223,7 +224,7 @@ fn approved_shot_caption(
   for scene in scenes {
     if json_member(scene, "shots") is Some(Array(shots)) {
       for shot in shots {
-        if json_member(shot, "shot_id") == Some(shot_id.to_json()) &&
+        if json_member(shot, "shot_id") == Some(Json(shot_id)) &&
           json_member(shot, "description") is Some(String(description)) &&
           !description.is_blank() {
           return description
@@ -350,7 +351,7 @@ async fn StudioService::materialize_approved_subtitles(
     prepared.intake_id,
     "media:" +
     sha256_text(project.project_id + ":approved-project-subtitles:" + sha256),
-    "sha256:" + sha256_text(prepared.request.to_json().stringify()),
+    "sha256:" + sha256_text(Json(prepared.request).stringify()),
   )
   save_value(
     self.store,
@@ -397,7 +398,7 @@ fn approved_subtitle_clip(
 fn empty_editor_track(
   id : String,
   kind : String,
-  order : Int,
+  order : Int32,
 ) -> @editor_domain.Track {
   {
     track_id: id,
@@ -1158,7 +1159,7 @@ pub async fn StudioService::import_editor_from_canonical_project(
           base,
         )
         let digest = "sha256:" +
-          sha256_text(canonical.snapshot.to_json().stringify())
+          sha256_text(Json(canonical.snapshot).stringify())
         ignore(
           @editor_http.create_project(self.editor_repository, editor, digest),
         )
@@ -1297,7 +1298,7 @@ pub async fn StudioService::prepare_editor_intake(
     }
     let intake = {
       ..provisional,
-      request_digest: "sha256:" + sha256_text(provisional.to_json().stringify()),
+      request_digest: "sha256:" + sha256_text(Json(provisional).stringify()),
     }
     let key = editor_intake_key(project_id, intake_id)
     let existing : @editor_media.IntakeRequest? = load_value(self.store, key)
@@ -1348,7 +1349,7 @@ pub async fn StudioService::complete_editor_intake(
       )
     }
     let media_ref_id = "media:" + sha256_text(intake_id + ":" + request.sha256)
-    let receipt_digest = "sha256:" + sha256_text(request.to_json().stringify())
+    let receipt_digest = "sha256:" + sha256_text(Json(request).stringify())
     let completed = @editor_http.complete_media_intake_raw(
       self.editor_media,
       request,
@@ -1448,22 +1449,22 @@ async fn StudioService::find_editor_take(
 }
 
 ///|
-fn pcm_waveform(bytes : Bytes) -> Array[Int] {
+fn pcm_waveform(bytes : Bytes) -> Array[Int32] {
   let samples = bytes.length() / 2
   if samples <= 0 {
     return []
   }
-  let bins = Int::min(256, samples)
-  let peaks : Array[Int] = []
+  let bins = Int32::min(256, samples)
+  let peaks : Array[Int32] = []
   for bin in 0..<bins {
     let begin = bin * samples / bins
-    let finish = Int::max(begin + 1, (bin + 1) * samples / bins)
+    let finish = Int32::max(begin + 1, (bin + 1) * samples / bins)
     let mut peak = 0
     for index in begin..<finish {
       let raw = bytes[index * 2].to_int() | (bytes[index * 2 + 1].to_int() << 8)
       let signed = if raw >= 32768 { raw - 65536 } else { raw }
       let magnitude = if signed < 0 { -signed } else { signed }
-      peak = Int::max(peak, magnitude)
+      peak = Int32::max(peak, magnitude)
     }
     peaks.push(peak)
   }
@@ -1636,7 +1637,7 @@ pub async fn StudioService::analyze_editor_media(
       digest: if peaks.is_empty() {
         None
       } else {
-        Some("sha256:" + sha256_text(peaks.to_json().stringify()))
+        Some("sha256:" + sha256_text(Json(peaks).stringify()))
       },
     },
     source_url: Some("/api/editor/media/" + canonical),
@@ -1807,8 +1808,8 @@ fn production_render_plan(
   let tracks = base.tracks.map(track => {
     let clips = track.clips.filter_map(clip => {
       let clip_end = clip.start_tick + clip.duration_ticks
-      let selected_start = Int::max(clip.start_tick, range.start_tick)
-      let selected_end = Int::min(clip_end, range_end)
+      let selected_start = Int32::max(clip.start_tick, range.start_tick)
+      let selected_end = Int32::min(clip_end, range_end)
       if selected_end <= selected_start {
         None
       } else {
@@ -1870,7 +1871,7 @@ fn production_render_plan(
 async fn verified_editor_output(
   path : String,
   digest : String,
-  size : Int,
+  size : Int32,
   plan : @editor_plan.RenderPlan,
   spec : @editor_integration.ExportSpec,
 ) -> @editor_render.OutputInspection? {
@@ -1904,7 +1905,7 @@ async fn StudioService::run_editor_job(
   kind : String,
   request_digest : String,
   quality : String,
-  expected_revision : Int,
+  expected_revision : Int32,
   export_request : @editor_integration.ProductionExportRequest?,
   retry_job : @editor_jobs.EditorJob?,
 ) -> EditorJobView {
@@ -1970,7 +1971,7 @@ async fn StudioService::run_editor_job(
         Some(request) =>
           {
             ..base_queued,
-            maximum_retries: Int::max(0, request.max_attempts - 1),
+            maximum_retries: Int32::max(0, request.max_attempts - 1),
           }
         None => base_queued
       }
@@ -2042,22 +2043,24 @@ async fn StudioService::run_editor_job(
               fail("production subtitle sidecar is empty")
             }
             let provenance = Json::object({
-              "contract": "mooncast.editor-export-provenance.v1".to_json(),
-              "project_id": project_id.to_json(),
-              "job_id": job_id.to_json(),
-              "request": request.to_json(),
-              "plan_digest": plan.plan_digest.to_json(),
-              "output_digest": digest.to_json(),
-              "output_size": blob.bytes.length().to_json(),
-              "subtitle_digest": ("sha256:" + subtitle_blob.sha256).to_json(),
-              "subtitle_url": ("/api/editor/projects/" +
-              project_id +
-              "/exports/" +
-              job_id +
-              "/subtitles").to_json(),
-              "ai_label": "AI GENERATED".to_json(),
-              "inspection": verified.to_json(),
-              "publication_authority": false.to_json(),
+              "contract": Json("mooncast.editor-export-provenance.v1"),
+              "project_id": Json(project_id),
+              "job_id": Json(job_id),
+              "request": Json(request),
+              "plan_digest": Json(plan.plan_digest),
+              "output_digest": Json(digest),
+              "output_size": Json(blob.bytes.length()),
+              "subtitle_digest": Json("sha256:" + subtitle_blob.sha256),
+              "subtitle_url": Json(
+                "/api/editor/projects/" +
+                project_id +
+                "/exports/" +
+                job_id +
+                "/subtitles",
+              ),
+              "ai_label": Json("AI GENERATED"),
+              "inspection": Json(verified),
+              "publication_authority": Json(false),
             })
             let provenance_blob = self.editor_render_files.put_json(
               provenance_key, provenance,
@@ -2074,7 +2077,7 @@ async fn StudioService::run_editor_job(
               provider_version: "argv-port-v1-verified",
               plan_digest: plan.plan_digest,
               spec_digest: "sha256:" +
-              sha256_text(request.spec.to_json().stringify()),
+              sha256_text(Json(request.spec).stringify()),
               test_only: false,
               publication_authority: false,
             }
@@ -2138,7 +2141,7 @@ pub async fn StudioService::create_editor_preview(
     "preview-" +
     sha256_text(project_id + ":" + request.idempotency_key)[:20].to_owned(),
   )
-  let digest = "sha256:" + sha256_text(request.to_json().stringify())
+  let digest = "sha256:" + sha256_text(Json(request).stringify())
   self.with_mutation_lock(() => {
     self.run_editor_job(
       project_id,
@@ -2165,7 +2168,7 @@ pub async fn StudioService::create_editor_export(
       message="idempotency_key must equal export.request_id",
     )
   }
-  let digest = "sha256:" + sha256_text(request.to_json().stringify())
+  let digest = "sha256:" + sha256_text(Json(request).stringify())
   self.with_mutation_lock(() => {
     self.run_editor_job(
       project_id,

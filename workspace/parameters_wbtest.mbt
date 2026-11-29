@@ -5,14 +5,14 @@ test "declarative workspace parameters materialize stable defaults" {
     "workspace.media-concat",
   ).unwrap()
   let parameters = materialize_node_parameters(definition, [
-    { key: "container", value: "mov".to_json() },
-    { key: "legacy-note", value: "preserved".to_json() },
+    { key: "container", value: Json("mov"), },
+    { key: "legacy-note", value: Json("preserved"), },
   ])
   assert_eq(parameters.map(parameter => parameter.key), [
     "container", "fast_start", "legacy-note",
   ])
-  assert_eq(parameters[0].value, "mov".to_json())
-  assert_eq(parameters[1].value, true.to_json())
+  assert_eq(parameters[0].value, Json("mov"))
+  assert_eq(parameters[1].value, Json(true))
 }
 
 ///|
@@ -22,15 +22,15 @@ test "parameter validation reports types bounds and compatible legacy keys" {
     "workspace.control.generate-variants",
   ).unwrap()
   let invalid = validate_node_parameters(definition, [
-    { key: "variant_count", value: (12).to_json() },
-    { key: "legacy", value: "kept".to_json() },
-    { key: "workspace:muted", value: true.to_json() },
+    { key: "variant_count", value: Json(12), },
+    { key: "legacy", value: Json("kept"), },
+    { key: "workspace:muted", value: Json(true), },
   ])
   assert_false(invalid.valid)
   assert_true(invalid.errors.any(error => error.contains("outside its bounds")))
   assert_eq(invalid.warnings, ["undeclared parameter preserved: legacy"])
   let wrong_type = validate_node_parameters(definition, [
-    { key: "variant_count", value: "four".to_json() },
+    { key: "variant_count", value: Json("four"), },
   ])
   assert_true(wrong_type.errors.any(error => error.contains("wrong type")))
 }
@@ -83,12 +83,12 @@ test "execution plans freeze explicit parameter defaults" {
   let concat = node_named(plan.frozen_graph, "concat").unwrap()
   assert_true(
     concat.parameters.any(parameter => {
-      parameter.key == "container" && parameter.value == "mp4".to_json()
+      parameter.key == "container" && parameter.value == Json("mp4")
     }),
   )
   assert_true(
     concat.parameters.any(parameter => {
-      parameter.key == "fast_start" && parameter.value == true.to_json()
+      parameter.key == "fast_start" && parameter.value == Json(true)
     }),
   )
   assert_eq(plan.graph_digest, graph_digest(plan.frozen_graph))

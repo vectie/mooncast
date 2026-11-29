@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ModelRoute {
   route_id : String
   shot_ids : Array[String]
@@ -9,24 +10,26 @@ pub(all) struct ModelRoute {
   permitted_data_class : String
   cost_ceiling_cny : Double
   fallback_route_ids : Array[String]
-  retry_limit : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  retry_limit : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ModelRoutingPlan {
   reference : @project.VersionRef
   routes : Array[ModelRoute]
   total_cost_ceiling_cny : Double
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoutingDecision {
   plan : @project.VersionRef
   decision : String
   actor : String
   role : String
   decided_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn routing_exact_approved(

@@ -1,5 +1,5 @@
 ///|
-extern "js" fn selected_video_blobs(input_id : String) -> Array[@dom.Blob] =
+extern "js" fn selected_video_blobs(input_id : String) -> FixedArray[@dom.Blob] =
   #|(inputId) => Array.from(document.getElementById(inputId)?.files || []).sort((left, right) =>
   #|  String(left.name || "").localeCompare(String(right.name || ""), "en")
   #|)
@@ -10,9 +10,11 @@ extern "js" fn selected_blob_name(blob : @dom.Blob) -> String =
 
 ///|
 fn selected_utility_concat_files() -> Array[UtilityConcatInput] {
-  selected_video_blobs("utility-concat-files").map(blob => {
+  selected_video_blobs("utility-concat-files")
+  .iter()
+  .map(blob => {
     let mime = blob.get_type()
-    {
+    UtilityConcatInput::{
       blob,
       file_name: selected_blob_name(blob),
       mime_type: if mime == "" {
@@ -24,11 +26,12 @@ fn selected_utility_concat_files() -> Array[UtilityConcatInput] {
       sha256: "",
     }
   })
+  .to_array()
 }
 
 ///|
 fn utility_concat_total_bytes(files : Array[UtilityConcatInput]) -> Int64 {
-  files.fold(init=0L, (total, file) => total + Int64::from_int(file.size_bytes))
+  files.fold(init=0L, (total, file) => total + file.size_bytes.to_int64())
 }
 
 ///|
@@ -75,27 +78,27 @@ fn utility_concat_create_body(
   job_id : String,
 ) -> Json {
   {
-    "contract": "mooncast.editor-utility-concat-request.v1".to_json(),
-    "job_id": job_id.to_json(),
-    "idempotency_key": job_id.to_json(),
+    "contract": Json("mooncast.editor-utility-concat-request.v1"),
+    "job_id": Json(job_id),
+    "idempotency_key": Json(job_id),
     "inputs": Json::array(
       files.map(file => {
         Json::object({
-          "file_name": file.file_name.to_json(),
-          "mime_type": file.mime_type.to_json(),
-          "size_bytes": file.size_bytes.to_json(),
-          "sha256": file.sha256.to_json(),
+          "file_name": Json(file.file_name),
+          "mime_type": Json(file.mime_type),
+          "size_bytes": Json(file.size_bytes),
+          "sha256": Json(file.sha256),
         })
       }),
     ),
-    "created_by": "rabbita-editor-operator".to_json(),
+    "created_by": Json("rabbita-editor-operator"),
   }
 }
 
 ///|
 fn hash_utility_concat_file(
   dispatch : @rabbita.Emit[Msg],
-  index : Int,
+  index : Int32,
   file : UtilityConcatInput,
 ) -> @rabbita.Cmd {
   @rabbita.attempt(result => dispatch(UtilityConcatFileHashed(index, result)), async fn() {
@@ -119,7 +122,7 @@ fn create_utility_concat(
 fn upload_utility_concat_input(
   dispatch : @rabbita.Emit[Msg],
   job_id : String,
-  index : Int,
+  index : Int32,
   file : UtilityConcatInput,
 ) -> @rabbita.Cmd {
   @http.post(

@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CommercialAuditReceipt {
   contract : String
   receipt_id : String
-  revision : Int
+  revision : Int32
   action : String
   command_id : String
   evidence_digest : String
@@ -10,9 +11,10 @@ pub(all) struct CommercialAuditReceipt {
   external_effect_performed : Bool
   payment_effect_performed : Bool
   publication_effect_performed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug)
 pub suberror CommercialApplicationError {
   CommercialStateCorrupt
   CommercialCommandRejected(String)
@@ -20,7 +22,7 @@ pub suberror CommercialApplicationError {
   ClientPortalUnavailable
   ClientPortalStale
   ClientProjectionDenied
-} derive(Debug)
+}
 
 ///|
 pub struct CommercialApplicationService {
@@ -31,7 +33,7 @@ pub struct CommercialApplicationService {
 pub fn CommercialApplicationService::new(
   root : String,
 ) -> CommercialApplicationService {
-  { store: @store.AtomicStore::new(root, max_read_bytes=33554432) }
+  { store: @store.AtomicStore::new(root, max_read_bytes=33554432), }
 }
 
 ///|
@@ -64,14 +66,14 @@ async fn CommercialApplicationService::save(
   self : CommercialApplicationService,
   snapshot : @commerce_domain.CommercialSnapshot,
 ) -> Unit {
-  ignore(self.store.put_json(commercial_state_key(), snapshot.to_json()))
+  ignore(self.store.put_json(commercial_state_key(), Json(snapshot)))
 }
 
 ///|
 async fn CommercialApplicationService::audit(
   self : CommercialApplicationService,
   command : @commerce_domain.CommercialCommand,
-  revision : Int,
+  revision : Int32,
 ) -> Unit {
   self.audit_action(
     command.action,
@@ -89,7 +91,7 @@ async fn CommercialApplicationService::audit_action(
   command_id : String,
   evidence_digest : String,
   recorded_at : String,
-  revision : Int,
+  revision : Int32,
 ) -> Unit {
   let receipt : CommercialAuditReceipt = {
     contract: "mooncast.commercial-intake-audit-receipt.v1",
@@ -106,7 +108,7 @@ async fn CommercialApplicationService::audit_action(
   ignore(
     self.store.put_json(
       "commercial-audit-" + revision.to_string() + "-" + command_id + ".json",
-      receipt.to_json(),
+      Json(receipt),
     ),
   )
 }
@@ -137,5 +139,5 @@ pub async fn CommercialApplicationService::dashboard_json(
   self : CommercialApplicationService,
 ) -> String {
   let snapshot = self.load()
-  snapshot.to_json().stringify()
+  Json(snapshot).stringify()
 }

@@ -9,7 +9,7 @@ fn step(model : Model, msg : Msg) -> Model {
 }
 
 ///|
-fn fixture_project(id : String, revision : Int) -> ProjectProjection {
+fn fixture_project(id : String, revision : Int32) -> ProjectProjection {
   let artifact : ArtifactProjection = {
     artifact_id: id + "-brief",
     artifact_type: "brief",
@@ -183,7 +183,7 @@ fn fixture_replies(request : ProjectRequest, marker : Double) -> Array[Msg] {
     LoadedAnimaticWorkspace(
       request,
       Ok({
-        plans: [request.project_id.to_json()],
+        plans: [Json(request.project_id)],
         attempts: [],
         renders: [],
         approvals: [],
@@ -293,7 +293,7 @@ test "switching clears A evidence immediately and rejects all old subordinate su
   assert_eq(b.client_portals[0].project_id, "B")
   assert_eq(b.billing_entries[0].project_id, "B")
   assert_eq(b.asset_factory.map(p => p.total_spent_cny), Some(22.0))
-  assert_eq(b.animatic_workspace.map(p => p.plans[0]), Some("B".to_json()))
+  assert_eq(b.animatic_workspace.map(p => p.plans[0]), Some(Json("B")))
   assert_eq(b.postprocess_workspace.map(p => p.total_cost_cny), Some(22.0))
   assert_eq(b.analyzer_workspace.map(p => p.total_cost_cny), Some(22.0))
 }
@@ -527,7 +527,7 @@ test "command refresh starts a new generation without erasing local drafts" {
 ///|
 #warnings("-alert_unstable")
 fn rendered(html : @rabbita.Html) -> String {
-  @rabbita.render_to_string(@rabbita.static_cell(html))
+  render_test_dom(component_of_html(html))
 }
 
 ///|

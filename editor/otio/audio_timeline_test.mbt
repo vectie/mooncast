@@ -55,7 +55,7 @@ fn audio_map() -> @otio.MediaMap {
 }
 
 ///|
-fn audio_clip(start : Int, duration : Int) -> Json {
+fn audio_clip(start : Int32, duration : Int32) -> Json {
   modified(clip(start~, duration~), "media_reference", {
     "OTIO_SCHEMA": "ExternalReference.1",
     "target_url": "https://unfetched.invalid/music.wav",
@@ -64,7 +64,7 @@ fn audio_clip(start : Int, duration : Int) -> Json {
 }
 
 ///|
-fn audiovisual_input(audio_first? : Bool = false) -> String raise {
+fn audiovisual_input(audio_first~ : Bool = false) -> String raise {
   let value = @json.parse(
     timeline([gap(3), clip(), gap(21), clip(start=2410, v2=true)]),
   )
@@ -86,7 +86,7 @@ fn audiovisual_input(audio_first? : Bool = false) -> String raise {
     modified(
       root["tracks"],
       "children",
-      (if audio_first { [audio, tracks[0]] } else { [tracks[0], audio] }).to_json(),
+      Json(if audio_first { [audio, tracks[0]] } else { [tracks[0], audio] }),
     ),
   ).stringify()
 }
@@ -94,7 +94,7 @@ fn audiovisual_input(audio_first? : Bool = false) -> String raise {
 ///|
 fn audio_command(
   id : String,
-  revision : Int,
+  revision : Int32,
   operation : @domain.EditOperation,
 ) -> @domain.EditCommand {
   {

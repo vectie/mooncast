@@ -27,6 +27,7 @@ pub fn invalidation_for(CreativeArtifact) -> DependencyInvalidation
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum ArtifactKind {
   Brief
   RightsLedger
@@ -35,19 +36,21 @@ pub(all) enum ArtifactKind {
   ClaimsLedger
   Storyboard
   Animatic
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn ArtifactKind::to_string(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CreativeArtifact {
   reference : @project.VersionRef
   kind : ArtifactKind
   dependency_digests : Array[String]
-  duration_seconds : Int?
+  duration_seconds : Int32?
   expected_cost_cny : Double?
   rights_cleared : Bool
   content : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CreativeDecision {
   artifact : @project.VersionRef
   decision : String
@@ -55,16 +58,16 @@ pub(all) struct CreativeDecision {
   role : String
   decided_at : String
   note : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DependencyInvalidation {
   changed : @project.VersionRef
   invalidated_kinds : Array[ArtifactKind]
   from_gate : String
   reason : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 
 // Traits
-

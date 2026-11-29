@@ -1,5 +1,4 @@
 import {
-  "moonbitlang/async",
   "moonbitlang/async/fs",
   "moonbitlang/core/encoding/base64",
   "moonbitlang/core/encoding/utf8",
@@ -20,3 +19,11 @@ supported_targets = "native"
 import {
   "moonbitlang/core/env",
 } for "wbtest"
+
+import {
+  "moonbitlang/async",
+} for "wbtest"
+
+import {
+  "moonbitlang/async",
+} for "test"

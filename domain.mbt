@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum CampaignStage {
   Brief
   RightsCleared
@@ -7,15 +8,16 @@ pub(all) enum CampaignStage {
   HumanApproved
   Packaged
   Published
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DeliveryGate {
   rights_cleared : Bool
   safety_passed : Bool
   human_approved : Bool
   provenance_complete : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn delivery_ready(gate : DeliveryGate) -> Bool {

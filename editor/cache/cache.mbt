@@ -1,35 +1,39 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SegmentEntry {
   key : String
   plan_digest : String
   range : @plan.TickRange
   media_digest : String
-  size_bytes : Int
+  size_bytes : Int32
   last_used_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CacheIndex {
   contract : String
-  version : Int
+  version : Int32
   segments : Array[SegmentEntry]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DirtyRangePlan {
   contract : String
   requested : Array[@plan.TickRange]
   reusable : Array[@plan.TickRange]
   dirty : Array[@plan.TickRange]
   invalidated_segment_keys : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SegmentProjection {
   key : String
   range : @plan.TickRange
   plan : @plan.RenderPlan
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub struct PreviewCache {
@@ -66,7 +70,7 @@ pub async fn PreviewCache::save_index(
   self : PreviewCache,
   value : CacheIndex,
 ) -> Unit {
-  ignore(self.index_store.put_json("preview-cache.json", value.to_json()))
+  ignore(self.index_store.put_json("preview-cache.json", Json(value)))
 }
 
 ///|
@@ -78,8 +82,8 @@ fn overlaps(left : @plan.TickRange, right : @plan.TickRange) -> Bool {
 ///|
 fn slice_curve(
   points : Array[@domain.KeyframePoint],
-  offset : Int,
-  duration : Int,
+  offset : Int32,
+  duration : Int32,
   fallback : Double,
 ) -> Array[@domain.KeyframePoint] {
   if points.is_empty() {
@@ -94,7 +98,7 @@ fn slice_curve(
   ]
   for point in points {
     if point.tick > offset && point.tick < offset + duration {
-      result.push({ ..point, tick: point.tick - offset })
+      result.push({ ..point, tick: point.tick - offset, })
     }
   }
   result.push({
@@ -108,8 +112,8 @@ fn slice_curve(
 ///|
 fn slice_keyframes(
   clip : @plan.FrozenClip,
-  offset : Int,
-  duration : Int,
+  offset : Int32,
+  duration : Int32,
 ) -> @domain.KeyframeSet {
   let value = clip.keyframes
   let settings = clip.settings
@@ -155,12 +159,12 @@ fn slice_keyframes(
 ///|
 fn slice_clip(
   clip : @plan.FrozenClip,
-  start : Int,
-  end_tick : Int,
+  start : Int32,
+  end_tick : Int32,
 ) -> @plan.FrozenClip? {
   let clip_end = clip.start_tick + clip.duration_ticks
-  let left = Int::max(start, clip.start_tick)
-  let right = Int::min(end_tick, clip_end)
+  let left = Int32::max(start, clip.start_tick)
+  let right = Int32::min(end_tick, clip_end)
   if right <= left {
     return None
   }
@@ -182,13 +186,13 @@ pub fn segment_projections(
 ) -> Array[SegmentProjection] raise {
   let range_start = value.range.start_tick
   let range_end = range_start + value.range.duration_ticks
-  let boundaries : Array[Int] = [range_start, range_end]
+  let boundaries : Array[Int32] = [range_start, range_end]
   for track in value.tracks {
     if track.kind == "video" {
       for clip in track.clips {
         let start = clip.start_tick
         let end_tick = start + clip.duration_ticks
-        let inside_transition = (tick : Int) => {
+        let inside_transition = (tick : Int32) => {
           value.transitions.any(transition => {
             transition.kind != "cut" &&
             tick > transition.range.start_tick &&
@@ -208,9 +212,9 @@ pub fn segment_projections(
   }
   for transition in value.transitions {
     if transition.kind != "cut" {
-      boundaries.push(Int::max(range_start, transition.range.start_tick))
+      boundaries.push(Int32::max(range_start, transition.range.start_tick))
       boundaries.push(
-        Int::min(
+        Int32::min(
           range_end,
           transition.range.start_tick + transition.range.duration_ticks,
         ),
@@ -237,9 +241,9 @@ pub fn segment_projections(
         transition.range.start_tick + transition.range.duration_ticks <=
         end_tick
       })
-      let sliced = @plan.rehash({ ..value, range, tracks, transitions })
+      let sliced = @plan.rehash({ ..value, range, tracks, transitions, })
       let projection = @plan.cache_projection(sliced, range)
-      result.push({ key: projection.cache_key, range, plan: sliced })
+      result.push({ key: projection.cache_key, range, plan: sliced, })
     }
   }
   guard !result.is_empty() else {
@@ -323,8 +327,8 @@ pub async fn PreviewCache::invalidate(
 pub fn eviction_keys(
   index : CacheIndex,
   preserved : Array[String],
-  maximum_bytes : Int,
-  maximum_segments : Int,
+  maximum_bytes : Int32,
+  maximum_segments : Int32,
 ) -> Array[String] {
   let remaining = index.segments.copy()
   let evicted : Array[String] = []
@@ -351,8 +355,8 @@ pub fn eviction_keys(
 pub async fn PreviewCache::enforce_quota(
   self : PreviewCache,
   preserved : Array[String],
-  maximum_bytes : Int,
-  maximum_segments : Int,
+  maximum_bytes : Int32,
+  maximum_segments : Int32,
 ) -> Array[String] {
   let index = self.load_index()
   let keys = eviction_keys(index, preserved, maximum_bytes, maximum_segments)
@@ -362,10 +366,10 @@ pub async fn PreviewCache::enforce_quota(
 
 ///|
 fn report_digest(value : @plan.PreviewCacheReport) -> String {
-  let body = { ..value, report_digest: "" }
+  let body = { ..value, report_digest: "", }
   "sha256:" +
   @crypto.bytes_to_hex_string(
-    @crypto.sha256(@utf8.encode(body.to_json().stringify())),
+    @crypto.sha256(@utf8.encode(Json(body).stringify())),
   )
 }
 
@@ -377,10 +381,10 @@ pub fn cache_report(
   proxies : Array[@plan.ProxyReadiness],
   evicted : Array[String],
   invalidated : Array[String],
-  maximum_bytes : Int,
-  maximum_segments : Int,
-  current_bytes : Int,
-  current_segments : Int,
+  maximum_bytes : Int32,
+  maximum_segments : Int32,
+  current_bytes : Int32,
+  current_segments : Int32,
 ) -> @plan.PreviewCacheReport {
   let provisional : @plan.PreviewCacheReport = {
     contract: "mooncast.editor-preview-cache-report.v1",
@@ -393,8 +397,8 @@ pub fn cache_report(
     evicted_segment_keys: evicted,
     invalidated_segment_keys: invalidated,
     segment_keys,
-    quota: { maximum_bytes, maximum_segments, current_bytes, current_segments },
+    quota: { maximum_bytes, maximum_segments, current_bytes, current_segments, },
     report_digest: "",
   }
-  { ..provisional, report_digest: report_digest(provisional) }
+  { ..provisional, report_digest: report_digest(provisional), }
 }

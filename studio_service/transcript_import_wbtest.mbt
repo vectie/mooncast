@@ -126,11 +126,11 @@ async test "transcript files import persist trim and render real captioned MP4 w
     ignore(files.put_blob(filename, bytes))
     ignore(files.put_blob("captions.srt", @utf8.encode(sidecar.content)))
     ignore(files.put_json("edited-project.json", edited.snapshot.to_json()))
-    ignore(files.put_json("render-plan.json", plan.to_json()))
+    ignore(files.put_json("render-plan.json", Json(plan)))
     let output = files.prepare_owned_path("captioned.mp4")
     let invocation = @editor_render.compile(ffmpeg, plan, media, output)
     let rendered = @editor_render.execute(invocation)
-    ignore(files.put_json("render-receipt.json", rendered.to_json()))
+    ignore(files.put_json("render-receipt.json", Json(rendered)))
     assert_true(rendered.succeeded, msg="real FFmpeg render must succeed")
     assert_true(files.get_blob("captioned.mp4").unwrap().bytes.length() > 1000)
     let extracted = @process.run_capture({

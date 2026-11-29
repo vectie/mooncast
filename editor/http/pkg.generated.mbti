@@ -21,15 +21,15 @@ pub async fn cancel_job(@store.EditorRepository, String, String, String) -> @obs
 
 pub async fn complete_media_intake(@store.EditorRepository, @media.MediaRegistry, String, String, Bytes, String, String) -> @workspace.WorkspaceIntake
 
-pub async fn complete_media_intake_raw(@media.MediaRegistry, @media.IntakeRequest, Bytes, Int, String, String, String) -> @media.CompletedIntake
+pub async fn complete_media_intake_raw(@media.MediaRegistry, @media.IntakeRequest, Bytes, Int32, String, String, String) -> @media.CompletedIntake
 
 pub async fn create_project(@store.EditorRepository, @domain.EditorProject, String) -> @store.SnapshotRecord
 
-pub async fn describe_media(@media.MediaRegistry, String, Int, Int) -> @media.MediaByteDescriptor?
+pub async fn describe_media(@media.MediaRegistry, String, Int32, Int32) -> @media.MediaByteDescriptor?
 
 pub async fn dispatch_project_command(@store.EditorRepository, String, @domain.EditCommand, String) -> @store.SnapshotRecord
 
-pub async fn export_download(@store.EditorRepository, String, String, Int) -> @download.DownloadDescriptor
+pub async fn export_download(@store.EditorRepository, String, String, Int32) -> @download.DownloadDescriptor
 
 pub fn failure(String, String) -> HttpFailure
 
@@ -49,17 +49,17 @@ pub fn moonflow_candidate(@integration.MoonFlowCandidateRequest, @integration.Au
 
 pub async fn observe_job(@store.EditorRepository, String, String) -> @observation.JobObservation?
 
-pub async fn prepare_media_intake(@store.EditorRepository, String, Int, String, String, String, String, Int, String, Int, @domain.ProductionIdentity, @domain.RightsAttestation, @domain.MediaSourceAttestation, String, String) -> @workspace.WorkspaceIntake
+pub async fn prepare_media_intake(@store.EditorRepository, String, Int32, String, String, String, String, Int32, String, Int32, @domain.ProductionIdentity, @domain.RightsAttestation, @domain.MediaSourceAttestation, String, String) -> @workspace.WorkspaceIntake
 
-pub fn promote_master(String, Int, Int, @integration.MasterPromotionRequest, @integration.ExportReceipt, String, String, String) -> @integration.MasterPromotionReceipt raise
+pub fn promote_master(String, Int32, Int32, @integration.MasterPromotionRequest, @integration.ExportReceipt, String, String, String) -> @integration.MasterPromotionReceipt raise
 
-pub fn promote_master_bundle(String, Int, Int, @integration.MasterPromotionRequest, @integration.ExportReceipt, @integration.MasterProvenance, Array[@integration.ShotAttemptBinding], String?, String, Int, String, String, String, String) -> @integration.MasterPromotionBundle raise
+pub fn promote_master_bundle(String, Int32, Int32, @integration.MasterPromotionRequest, @integration.ExportReceipt, @integration.MasterProvenance, Array[@integration.ShotAttemptBinding], String?, String, Int32, String, String, String, String) -> @integration.MasterPromotionBundle raise
 
 pub async fn queue_job(@store.EditorRepository, String, String, String, String, String, String) -> @jobs.EditorJob
 
 pub async fn recover_job(@store.EditorRepository, String, String, String) -> @jobs.EditorJob?
 
-pub fn require_expected_revision(Int) -> Int raise
+pub fn require_expected_revision(Int32) -> Int32 raise
 
 pub fn require_id(String) -> String raise
 
@@ -79,35 +79,39 @@ pub async fn source_media(@store.EditorRepository, @media.MediaRegistry, String,
 
 pub async fn source_thumbnail(@store.EditorRepository, @media.MediaRegistry, String, String) -> @download.DownloadDescriptor
 
-pub fn[T : ToJson] success(T, Int?, Bool, Bool) -> HttpSuccess
+pub fn[T : @json.ToJson] success(T, Int32?, Bool, Bool) -> HttpSuccess
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct HttpErrorBody {
   code : String
   message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct HttpFailure {
   ok : Bool
   dirty : Bool
   saved : Bool
-  revision : Int?
+  revision : Int32?
   conflict : Bool
   error : HttpErrorBody
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct HttpSuccess {
   ok : Bool
   dirty : Bool
   saved : Bool
-  revision : Int?
+  revision : Int32?
   conflict : Bool
   error : HttpErrorBody?
-  data : Json
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  data : @json.Json
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RouteDescriptor {
   request_method : String
   path_template : String
@@ -115,9 +119,8 @@ pub(all) struct RouteDescriptor {
   body_contract : String
   response_contract : String
   authority : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 
 // Traits
-

@@ -9,30 +9,32 @@ import {
 pub async fn run_capture(CommandSpec) -> CommandResult
 
 // Errors
+#derive(@debug.Debug)
 pub suberror CommandError {
   InvalidExecutable
-  InvalidArgument(Int)
+  InvalidArgument(Int32)
   InvalidLimit
-} derive(@debug.Debug)
+}
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct CommandResult {
-  exit_code : Int?
+  exit_code : Int32?
   stdout : Bytes
   stderr : Bytes
   timed_out : Bool
   output_truncated : Bool
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct CommandSpec {
   executable : String
   arguments : Array[String]
   working_directory : String?
-  timeout_ms : Int
-  max_output_bytes : Int
-} derive(@debug.Debug)
+  timeout_ms : Int32
+  max_output_bytes : Int32
+}
 
 // Type aliases
 
 // Traits
-

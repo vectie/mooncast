@@ -1,17 +1,19 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AnalyticsObservation {
   contract : String
   observation_id : String
   project_id : String
   source : String
-  views : Int
+  views : Int32
   completion_rate : Double
   accepted_minutes : Double
   recorded_at : String
   digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct EconomicsProjection {
   contract : String
   project_id : String
@@ -24,15 +26,15 @@ pub(all) struct EconomicsProjection {
   founder_hours : Double
   refreshed_at : String
   digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub async fn ProjectRepository::record_analytics(
   self : ProjectRepository,
   project_id : String,
-  expected_revision : Int,
+  expected_revision : Int32,
   source : String,
-  views : Int,
+  views : Int32,
   completion_rate : Double,
   recorded_at : String,
 ) -> AnalyticsObservation {
@@ -66,14 +68,14 @@ pub async fn ProjectRepository::record_analytics(
   ignore(
     self.store.put_json(
       "analytics-" + project_id + "-" + observation.observation_id + ".json",
-      observation.to_json(),
+      Json(observation),
     ),
   )
   let invalidated = @kernel.invalidate_from_gate(snapshot, "G7")
   ignore(
     self.store.put_json(
       project_key(project_id),
-      { ..invalidated, revision: snapshot.revision + 1 }.to_json(),
+      Json({ ..invalidated, revision: snapshot.revision + 1, }),
     ),
   )
   observation
@@ -158,10 +160,7 @@ pub async fn ProjectRepository::refresh_economics(
     digest: content_digest(core),
   }
   ignore(
-    self.store.put_json(
-      "economics-" + project_id + ".json",
-      projection.to_json(),
-    ),
+    self.store.put_json("economics-" + project_id + ".json", Json(projection)),
   )
   projection
 }

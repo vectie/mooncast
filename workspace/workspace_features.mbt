@@ -235,8 +235,8 @@ pub fn new_workspace_comment(
   body : String,
   actor : String,
   created_at : String,
-  start_tick : Int?,
-  end_tick : Int?,
+  start_tick : Int32?,
+  end_tick : Int32?,
 ) -> WorkspaceComment raise WorkspaceError {
   guard !comment_id.is_blank() &&
     !project_id.is_blank() &&
@@ -385,7 +385,7 @@ pub fn prepare_workspace_dispatch(
   }
   let input_digest = "sha256:" +
     sha256_text(
-      input_refs.map(value => value.to_json().stringify()).join("\u{0000}"),
+      input_refs.map(value => Json(value).stringify()).join("\u{0000}"),
     )
   let idempotency_key = "workspace-dispatch-" +
     sha256_text(run.run_id + "\u{0000}" + node_id + "\u{0000}" + input_digest)[:24].to_owned()

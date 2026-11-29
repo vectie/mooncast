@@ -2,20 +2,22 @@
 package "vectie/mooncast/editor/audio_media"
 
 import {
+  "moonbitlang/core/json",
   "vectie/mooncast/editor/audio_edition",
   "vectie/mooncast/editor/caption_media",
 }
 
 // Values
-pub fn prepare(Json, Json, Int, String, String) -> Plan raise
+pub fn prepare(@json.Json, @json.Json, Int32, String, String) -> Plan raise
 
-pub fn verify_output(Plan, Json) -> @caption_media.Track raise
+pub fn verify_output(Plan, @json.Json) -> @caption_media.Track raise
 
-pub fn verify_rendition(Plan, Json) -> Unit raise
+pub fn verify_rendition(Plan, @json.Json) -> Unit raise
 
 // Errors
 
 // Types and methods
+#derive(@json.ToJson)
 pub(all) struct Plan {
   media : @caption_media.Media
   audio : @audio_edition.AudioTrack
@@ -25,8 +27,8 @@ pub(all) struct Plan {
   codec : String
   rendition_suffix : String
   is_default : Bool
-} derive(ToJson)
-pub fn Plan::to_json(Self) -> Json
+}
+pub fn Plan::to_json(Self) -> @json.Json
 
 // Type aliases
 

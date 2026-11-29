@@ -29,162 +29,222 @@ import {
 }
 
 // Values
-pub fn omit_null_fields(Json) -> Json
+pub fn omit_null_fields(@json.Json) -> @json.Json
 
 // Errors
+#derive(@debug.Debug)
 pub(all) suberror StudioError {
   NotFound(entity~ : String, id~ : String)
   Conflict(code~ : String, message~ : String)
   Invalid(code~ : String, message~ : String)
-} derive(@debug.Debug)
+}
 pub fn StudioError::code(Self) -> String
 pub fn StudioError::message(Self) -> String
-pub fn StudioError::status(Self) -> Int
+pub fn StudioError::status(Self) -> Int32
 
 // Types and methods
-type AnalyzerTaskRequest derive(@json.FromJson)
+#derive(@json.FromJson)
+type AnalyzerTaskRequest
 
-type AnimaticPlanRecordRequest derive(@json.FromJson)
+#derive(@json.FromJson)
+type AnimaticPlanRecordRequest
 
-type ApiErrorDetail derive(ToJson)
+#derive(@json.ToJson)
+type ApiErrorDetail
 
-type ApiErrorResponse derive(ToJson)
+#derive(@json.ToJson)
+type ApiErrorResponse
 
-type AssetBindingRequest derive(@json.FromJson)
+#derive(@json.FromJson)
+type AssetBindingRequest
 
-type AssetPlanRecordRequest derive(@json.FromJson)
+#derive(@json.FromJson)
+type AssetPlanRecordRequest
 
-type BillingCreateInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type BillingCreateInput
 
-type BillingProjection derive(ToJson)
+#derive(@json.ToJson)
+type BillingProjection
 
-type BillingTransitionInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type BillingTransitionInput
 
-type CanonicalClipPayload derive(ToJson)
+#derive(@json.ToJson)
+type CanonicalClipPayload
 
-type CanonicalCreateRequest derive(@json.FromJson)
+#derive(@json.FromJson)
+type CanonicalCreateRequest
 
-type CanonicalOutputPayload derive(ToJson)
+#derive(@json.ToJson)
+type CanonicalOutputPayload
 
-type CapacityBoardProjection derive(ToJson)
+#derive(@json.ToJson)
+type CapacityBoardProjection
 
-type ClientAnnotationInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type ClientAnnotationInput
 
-type ClientArtifactProjection derive(ToJson)
+#derive(@json.ToJson)
+type ClientArtifactProjection
 
-type ClientBindingProjection derive(ToJson)
+#derive(@json.ToJson)
+type ClientBindingProjection
 
-type ClientDecisionInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type ClientDecisionInput
 
-type ClientDeliveryProjection derive(ToJson)
+#derive(@json.ToJson)
+type ClientDeliveryProjection
 
-type ClientPortalControlInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type ClientPortalControlInput
 
-type ClientPortalCreateInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type ClientPortalCreateInput
 
-type ClientPortalCreateProjection derive(ToJson)
+#derive(@json.ToJson)
+type ClientPortalCreateProjection
 
-type ClientProjectEpisodeProjection derive(ToJson)
+#derive(@json.ToJson)
+type ClientProjectEpisodeProjection
 
-type ClientProjectProjection derive(ToJson)
+#derive(@json.ToJson)
+type ClientProjectProjection
 
-type ClientRevisionPolicyProjection derive(ToJson)
+#derive(@json.ToJson)
+type ClientRevisionPolicyProjection
 
-type ClientWorkspaceProjection derive(ToJson)
+#derive(@json.ToJson)
+type ClientWorkspaceProjection
 
-type CommercialDashboardProjection derive(ToJson)
+#derive(@json.ToJson)
+type CommercialDashboardProjection
 
-type ControlTowerActualsInput derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type ControlTowerActualsInput
 
-type ControlTowerAssignmentInput derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type ControlTowerAssignmentInput
 
-type ConversionProjection derive(ToJson)
+#derive(@json.ToJson)
+type ConversionProjection
 
-type ConversionResultProjection derive(ToJson)
+#derive(@json.ToJson)
+type ConversionResultProjection
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CreativeArtifactRequest {
-  expected_revision : Int
+  expected_revision : Int32
   command_id : String
   recorded_at : String
   evidence_digest : String
   artifact : @creative.CreativeArtifact
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CreativeDecisionRequest {
-  expected_revision : Int
+  expected_revision : Int32
   command_id : String
   recorded_at : String
   evidence_digest : String
   decision : @creative.CreativeDecision
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CreativeView {
   artifact : @creative.CreativeArtifact?
   history : Array[@creative.CreativeArtifact]
   decisions : Array[@creative.CreativeDecision]
-  project_revision : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  project_revision : Int32
+}
 
-type DeleteRequest derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeleteRequest
 
-type DeleteResponse derive(ToJson)
+#derive(@json.ToJson)
+type DeleteResponse
 
-type DeliveryAcceptanceInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeliveryAcceptanceInput
 
-type DeliveryAcceptanceProjection derive(ToJson)
+#derive(@json.ToJson)
+type DeliveryAcceptanceProjection
 
-type DeliveryActionInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeliveryActionInput
 
-type DeliveryArtifactProjection derive(ToJson)
+#derive(@json.ToJson)
+type DeliveryArtifactProjection
 
-type DeliveryBuildProjection derive(ToJson)
+#derive(@json.ToJson)
+type DeliveryBuildProjection
 
-type DeliveryBuildsProjection derive(ToJson)
+#derive(@json.ToJson)
+type DeliveryBuildsProjection
 
-type DeliveryCoverFrameProjection derive(ToJson)
+#derive(@json.ToJson)
+type DeliveryCoverFrameProjection
 
-type DeliveryCoverInput derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type DeliveryCoverInput
 
-type DeliveryCreateInput derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type DeliveryCreateInput
 
-type DeliveryCutInput derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type DeliveryCutInput
 
-type DeliveryMilestoneInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeliveryMilestoneInput
 
-type DeliveryPackageRecordInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeliveryPackageRecordInput
 
-type DeliveryProfileInput derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type DeliveryProfileInput
 
-type DeliveryVariantInput derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type DeliveryVariantInput
 
-type DeliveryVideoCaptionsProjection derive(ToJson)
+#derive(@json.ToJson)
+type DeliveryVideoCaptionsProjection
 
-type DeliveryVideoProjection derive(ToJson)
+#derive(@json.ToJson)
+type DeliveryVideoProjection
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EditorAddClipTemplate {
   track_id : String
   clip : @domain.Clip
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
-type EditorCatalogRecord derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type EditorCatalogRecord
 
-type EditorCommandEnvelope derive(@json.FromJson)
+#derive(@json.FromJson)
+type EditorCommandEnvelope
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EditorCreateRequest {
   project : @domain.EditorProject
   content_digest : String
   recorded_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EditorExportCreateRequest {
   export_request : @integration.ProductionExportRequest
   idempotency_key : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
-type EditorHandoffRequestInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type EditorHandoffRequestInput
 
-type EditorJobApiResponse derive(ToJson)
+#derive(@json.ToJson)
+type EditorJobApiResponse
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EditorJobView {
   job : @jobs.EditorJob
   render_plan : @render_plan.RenderPlan
@@ -194,26 +254,29 @@ pub(all) struct EditorJobView {
   export_request : @integration.ProductionExportRequest?
   media_url : String?
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EditorMasterPromotionEnvelope {
   request : @integration.MasterPromotionRequest
   production_source : @integration.ProductionSourceBinding
   master_id : String
   subtitle_ref : String
   promoted_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EditorMediaAnalysisView {
   analysis : @media.MediaAnalysis
   proxy : @render_plan.ProxyReadiness
   publication_authority : Bool
   provider_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EditorOpenView {
   project_id : String
-  revision : Int
+  revision : Int32
   snapshot : @domain.EditorProject
   command_log : Array[@domain.CommandLogRecord]
   media_bindings : Array[@domain.LocalMediaBinding]
@@ -223,23 +286,25 @@ pub(all) struct EditorOpenView {
   master_promotion : @integration.MasterPromotionReceipt?
   publication_authority : Bool
   provider_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EditorPrepareIntakeRequest {
-  expected_editor_revision : Int
+  expected_editor_revision : Int32
   idempotency_key : String
   role : String
   file_name : String
   mime_type : String
-  size_bytes : Int
+  size_bytes : Int32
   sha256 : String
-  duration_ticks : Int
+  duration_ticks : Int32
   identity : @domain.ProductionIdentity
   rights : @domain.RightsAttestation
   source : @domain.MediaSourceAttestation
   created_by : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EditorPreparedIntake {
   intake : @media.IntakeRequest
   intake_id : String
@@ -247,45 +312,51 @@ pub(all) struct EditorPreparedIntake {
   status : String
   publication_authority : Bool
   provider_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EditorPreviewCreateRequest {
-  expected_editor_revision : Int
+  expected_editor_revision : Int32
   idempotency_key : String
   quality : String
   job_id : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EditorProductionImportRequest {
   production : @integration.ProductionImport
   content_digest : String
   recorded_at : String
-  expected_editor_revision : Int?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  expected_editor_revision : Int32?
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EditorProjectSummary {
   project_id : String
-  revision : Int
+  revision : Int32
   timeline_id : String
-  duration_ticks : Int
+  duration_ticks : Int32
   updated_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EditorReviewCommentInput {
   comment_id : String
   kind : String
-  start_tick : Int
-  end_tick : Int
+  start_tick : Int32
+  end_tick : Int32
   text : String
-  revision_round : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  revision_round : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EditorReviewCommentRequest {
-  expected_revision : Int
+  expected_revision : Int32
   idempotency_key : String
   comment : EditorReviewCommentInput
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EditorTakeRecord {
   take_id : String
   project_id : String
@@ -303,28 +374,34 @@ pub(all) struct EditorTakeRecord {
   track_id : String
   track_kind : String
   add_clip_template : EditorAddClipTemplate?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
-type EpisodeAttributionInput derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type EpisodeAttributionInput
 
-type EpisodeAttributionRecord derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type EpisodeAttributionRecord
 
-type EventListResponse derive(ToJson)
+#derive(@json.ToJson)
+type EventListResponse
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GateCommandRequest {
-  expected_revision : Int
+  expected_revision : Int32
   command_id : String
   recorded_at : String
   evidence_digest : String
   gate : String
   actor : String
   role : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
-type GenerationAttemptInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type GenerationAttemptInput
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GovernanceView {
-  project_revision : Int
+  project_revision : Int32
   model_routing_plan : @governance.ModelRoutingPlan?
   model_routing_history : Array[@governance.ModelRoutingPlan]
   model_routing_decisions : Array[@governance.RoutingDecision]
@@ -340,122 +417,169 @@ pub(all) struct GovernanceView {
   publication_receipts : Array[@governance.PublicationObservation]
   performance_reviews : Array[@governance.PerformanceReview]
   governance_invalidations : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
-type HumanDecisionInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type HumanDecisionInput
 
-type LeadCreateInput derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type LeadCreateInput
 
-type LeadProjection derive(ToJson)
+#derive(@json.ToJson)
+type LeadProjection
 
-type LegacyAdvanceInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type LegacyAdvanceInput
 
-type LegacyColorSettings derive(@json.FromJson)
+#derive(@json.FromJson)
+type LegacyColorSettings
 
-type LegacyCreateRequest derive(@json.FromJson)
+#derive(@json.FromJson)
+type LegacyCreateRequest
 
-type LegacyCreativeDecisionInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type LegacyCreativeDecisionInput
 
-type LegacyCreativeRevisionInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type LegacyCreativeRevisionInput
 
-type LegacyEditorCommandEnvelope derive(@json.FromJson)
+#derive(@json.FromJson)
+type LegacyEditorCommandEnvelope
 
-type LegacyNestedClipPayload derive(@json.FromJson)
+#derive(@json.FromJson)
+type LegacyNestedClipPayload
 
-type LegacyNestedClipSettings derive(@json.FromJson)
+#derive(@json.FromJson)
+type LegacyNestedClipSettings
 
-type LegacyNestedOutput derive(@json.FromJson)
+#derive(@json.FromJson)
+type LegacyNestedOutput
 
-type LegacyNestedOutputPayload derive(@json.FromJson)
+#derive(@json.FromJson)
+type LegacyNestedOutputPayload
 
-type LegacyPreviewRequest derive(@json.FromJson)
+#derive(@json.FromJson)
+type LegacyPreviewRequest
 
-type LegacyPromotionRequest derive(@json.FromJson)
+#derive(@json.FromJson)
+type LegacyPromotionRequest
 
-type LegacyVisualSettings derive(@json.FromJson)
+#derive(@json.FromJson)
+type LegacyVisualSettings
 
-type MarginProjection derive(ToJson)
+#derive(@json.ToJson)
+type MarginProjection
 
-type MarginScenarioProjection derive(ToJson)
+#derive(@json.ToJson)
+type MarginScenarioProjection
 
-type MasterDecisionInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type MasterDecisionInput
 
-type MasterRecordInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type MasterRecordInput
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MediaRecord {
   contract : String
   media_id : String
   content_type : String
-  bytes : Int
+  bytes : Int32
   sha256 : String
   created_at : String
   source_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
-type MoonWikiImportRequest derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonWikiImportRequest
 
-type MoonflowAdapterExercise derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type MoonflowAdapterExercise
 
-type MoonflowAdapterRequest derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type MoonflowAdapterRequest
 
-type MoonflowAttemptRecord derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type MoonflowAttemptRecord
 
-type MoonflowInvokeEnvelope derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type MoonflowInvokeEnvelope
 
-type MoonflowOperationSpec derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type MoonflowOperationSpec
 
-type OutcomeHandoffPrepareInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type OutcomeHandoffPrepareInput
 
-type OutcomeHandoffPrepareProjection derive(ToJson)
+#derive(@json.ToJson)
+type OutcomeHandoffPrepareProjection
 
-type PerformanceEconomicsInput derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type PerformanceEconomicsInput
 
-type PerformanceMetricsInput derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type PerformanceMetricsInput
 
-type PerformanceReviewInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type PerformanceReviewInput
 
-type PortalsProjection derive(ToJson)
+#derive(@json.ToJson)
+type PortalsProjection
 
-type PostprocessTaskRequest derive(@json.FromJson)
+#derive(@json.FromJson)
+type PostprocessTaskRequest
 
-type ProductionBatchQcInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type ProductionBatchQcInput
 
-type ProductionBatchQcProjection derive(ToJson)
+#derive(@json.ToJson)
+type ProductionBatchQcProjection
 
-type ProductionQcReceipt derive(ToJson)
+#derive(@json.ToJson)
+type ProductionQcReceipt
 
-type ProductionRunPendingInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type ProductionRunPendingInput
 
-type ProductionRunPendingProjection derive(ToJson)
+#derive(@json.ToJson)
+type ProductionRunPendingProjection
 
-type ProductionShotOutputBinding derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type ProductionShotOutputBinding
 
-type ProductionShotRunReceipt derive(ToJson)
+#derive(@json.ToJson)
+type ProductionShotRunReceipt
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProjectCommandReceipt {
   command_id : String
   input_digest : String
   result_key : String
   result_digest : String
-  result_revision : Int
+  result_revision : Int32
   ok : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProjectCommandRequest {
-  expected_revision : Int
+  expected_revision : Int32
   command : @kernel.ProjectCommand
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProjectCommandResponse {
   project : ProjectRecord
   result : @kernel.CommandResult
   idempotent_replay : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
-type ProjectExperienceMetadata derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type ProjectExperienceMetadata
 
-type ProjectListResponse derive(ToJson)
+#derive(@json.ToJson)
+type ProjectListResponse
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProjectRecord {
   contract : String
   project_id : String
@@ -467,88 +591,114 @@ pub(all) struct ProjectRecord {
   snapshot : @kernel.ProjectSnapshot
   events : Array[@kernel.ProjectEvent]
   command_receipts : Array[ProjectCommandReceipt]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProjectSummary {
   project_id : String
   title : String
-  revision : Int
+  revision : Int32
   stage : String
   current_gate : String?
   next_gate : String?
   updated_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProviderAuthorizationRequest {
   job : @vectie/mooncast/execution.ProviderExecutionJob
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProviderCommandReceipt {
   command_id : String
   input_digest : String
   result_key : String
   result_digest : String
-  result_revision : Int
+  result_revision : Int32
   ok : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProviderCommandResponse {
   record : ProviderJobRecord
   result : @vectie/mooncast/execution.ProviderExecutionResult
   idempotent_replay : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
-type ProviderConfigResponse derive(ToJson)
+#derive(@json.ToJson)
+type ProviderConfigResponse
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProviderJobRecord {
   contract : String
   job : @vectie/mooncast/execution.ProviderExecutionJob
   events : Array[@vectie/mooncast/execution.ProviderExecutionEvent]
   command_receipts : Array[ProviderCommandReceipt]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
-type ProviderJobsProjection derive(ToJson)
+#derive(@json.ToJson)
+type ProviderJobsProjection
 
-type ProviderListResponse derive(ToJson)
+#derive(@json.ToJson)
+type ProviderListResponse
 
-type PublicationAuthorizationInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type PublicationAuthorizationInput
 
-type PublicationObservationInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type PublicationObservationInput
 
-type QcDecisionInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type QcDecisionInput
 
-type QcFindingInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type QcFindingInput
 
-type QuoteConversionInput derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type QuoteConversionInput
 
-type QuoteInput derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type QuoteInput
 
-type QuoteIntakePlan derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type QuoteIntakePlan
 
-type QuoteMilestoneInput derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type QuoteMilestoneInput
 
-type QuoteProjection derive(ToJson)
+#derive(@json.ToJson)
+type QuoteProjection
 
-type QuoteScheduleProjection derive(ToJson)
+#derive(@json.ToJson)
+type QuoteScheduleProjection
 
-type RepeatOrderInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type RepeatOrderInput
 
-type RepeatOrderResultProjection derive(ToJson)
+#derive(@json.ToJson)
+type RepeatOrderResultProjection
 
-type ReservationInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type ReservationInput
 
-type ReservationProjection derive(ToJson)
+#derive(@json.ToJson)
+type ReservationProjection
 
-type ReservationRescheduleInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type ReservationRescheduleInput
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ResolvedMedia {
   record : MediaRecord
   content : Bytes
-} derive(Eq, @debug.Debug)
+}
 
-type ResourceInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type ResourceInput
 
-type ResourceProjection derive(ToJson)
+#derive(@json.ToJson)
+type ResourceProjection
 
 pub struct RouteExtension {
   prefix : String
@@ -556,35 +706,45 @@ pub struct RouteExtension {
 }
 pub fn RouteExtension::new(String, async (@http.Request) -> @http.Response?) -> Self
 
-type RoutedActionProjection derive(ToJson)
+#derive(@json.ToJson)
+type RoutedActionProjection
 
-type RoutedActionRequest derive(@json.FromJson)
+#derive(@json.FromJson)
+type RoutedActionRequest
 
-type RoutedCreateRequest derive(@json.FromJson)
+#derive(@json.FromJson)
+type RoutedCreateRequest
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoutedExecutionRecord {
   contract : String
   project_id : String
   execution : @vectie/mooncast/execution.RoutedExecution
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
-type RoutedExecutionsProjection derive(ToJson)
+#derive(@json.ToJson)
+type RoutedExecutionsProjection
 
-type RoutedListResponse derive(ToJson)
+#derive(@json.ToJson)
+type RoutedListResponse
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RoutedPlanRequest {
-  expected_project_revision : Int
+  expected_project_revision : Int32
   execution_id : String
   actor_id : String
   binding_digest : String
   created_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
-type RoutingDecisionInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type RoutingDecisionInput
 
-type RoutingPlanRecordInput derive(@json.FromJson)
+#derive(@json.FromJson)
+type RoutingPlanRecordInput
 
-type SeedIntakeProjectRequest derive(@json.FromJson)
+#derive(@json.FromJson)
+type SeedIntakeProjectRequest
 
 pub struct StudioService {
   root : String
@@ -645,16 +805,16 @@ pub async fn StudioService::create_utility_concat(Self, UtilityConcatCreateReque
 pub async fn StudioService::create_workspace_run(Self, WorkspaceRunCreateRequest) -> @workspace.RunRecord
 pub async fn StudioService::create_workspace_share(Self, WorkspaceShareCreateRequest) -> @workspace.WorkspaceShare
 pub async fn StudioService::creative_view(Self, String, @creative.ArtifactKind) -> CreativeView
-pub async fn StudioService::creative_workspace_projection(Self, String, @creative.ArtifactKind) -> Json
+pub async fn StudioService::creative_workspace_projection(Self, String, @creative.ArtifactKind) -> @json.Json
 pub async fn StudioService::decide_commercial_quote(Self, String, String, HumanDecisionInput) -> QuoteProjection
 pub async fn StudioService::decide_workspace_human_gate(Self, String, String, WorkspaceHumanDecisionRequest) -> @workspace.RunRecord
-pub async fn StudioService::delete_project(Self, String, Int) -> Unit
-pub async fn StudioService::delete_workspace_asset(Self, String, Int, WorkspaceAssetDeleteRequest) -> @workspace.WorkspaceAssetEntry
+pub async fn StudioService::delete_project(Self, String, Int32) -> Unit
+pub async fn StudioService::delete_workspace_asset(Self, String, Int32, WorkspaceAssetDeleteRequest) -> @workspace.WorkspaceAssetEntry
 pub async fn StudioService::dispatch_application_http(Self, @http.Request) -> @http.Response?
 pub async fn StudioService::dispatch_editor_command(Self, String, @domain.EditCommand, String) -> EditorOpenView
 pub async fn StudioService::dispatch_http(Self, @http.Request) -> @http.Response
 pub async fn StudioService::editor_export_path_for_digest(Self, String, String) -> String
-pub async fn StudioService::episode_ledger(Self, String, String) -> Json
+pub async fn StudioService::episode_ledger(Self, String, String) -> @json.Json
 pub async fn StudioService::episode_ledger_page(Self, String, String, correction? : String) -> @http.Response
 pub async fn StudioService::expand_workspace_capsule_node(Self, String, String, String, WorkspaceCapsuleExpandRequest) -> @workspace.WorkspaceGraph
 pub async fn StudioService::fork_workspace_graph(Self, String, String, WorkspaceGraphForkRequest) -> @workspace.WorkspaceGraph
@@ -669,7 +829,7 @@ pub async fn StudioService::get_workspace_graph(Self, String, String) -> @worksp
 pub async fn StudioService::get_workspace_human_decision(Self, String, String) -> WorkspaceHumanDecisionEvidence
 pub async fn StudioService::get_workspace_native_output(Self, String, String) -> WorkspaceNativeOutput
 pub async fn StudioService::get_workspace_run(Self, String) -> @workspace.RunRecord
-pub async fn StudioService::governance_stage_projection(Self, String, String) -> Json
+pub async fn StudioService::governance_stage_projection(Self, String, String) -> @json.Json
 pub async fn StudioService::governance_view(Self, String) -> GovernanceView
 pub async fn StudioService::import_editor_from_canonical_project(Self, String) -> EditorOpenView
 pub async fn StudioService::import_editor_production(Self, EditorProductionImportRequest) -> EditorOpenView
@@ -679,10 +839,10 @@ pub async fn StudioService::list_projects(Self) -> Array[ProjectSummary]
 pub async fn StudioService::list_provider_jobs(Self) -> Array[ProviderJobRecord]
 pub async fn StudioService::list_routed_executions(Self, String) -> Array[RoutedExecutionRecord]
 pub async fn StudioService::list_workspace_artifacts(Self, project_id? : String) -> WorkspaceArtifactProjection
-pub async fn StudioService::list_workspace_asset_library(Self, String, String, String, String, Int, Int, Bool) -> WorkspaceAssetLibraryProjection
+pub async fn StudioService::list_workspace_asset_library(Self, String, String, String, String, Int32, Int32, Bool) -> WorkspaceAssetLibraryProjection
 pub async fn StudioService::list_workspace_graphs(Self, String) -> WorkspaceGraphListProjection
 pub async fn StudioService::list_workspace_proposals(Self, String) -> WorkspaceProposalProjection
-pub async fn StudioService::list_workspace_runs(Self, String, String, Int, Int) -> WorkspaceRunListProjection
+pub async fn StudioService::list_workspace_runs(Self, String, String, Int32, Int32) -> WorkspaceRunListProjection
 pub fn StudioService::new(String, provider_catalog? : @vectie/mooncast/application/execution.ProviderCatalog) -> Self
 pub async fn StudioService::plan_routed_execution(Self, String, RoutedPlanRequest) -> RoutedExecutionRecord
 pub async fn StudioService::prepare_editor_intake(Self, String, EditorPrepareIntakeRequest) -> EditorPreparedIntake
@@ -732,9 +892,9 @@ pub async fn StudioService::search_workspace(Self, String, String) -> WorkspaceS
 pub async fn StudioService::seed_initial_creative_drafts(Self, String, ProjectExperienceMetadata, String, moonwiki_intake? : @vectie/mooncast/production/intake.MoonWikiNeedsPacket) -> ProjectRecord
 pub async fn StudioService::start_workspace_graph_run(Self, String, String, WorkspaceGraphRunRequest) -> @workspace.RunRecord
 pub async fn StudioService::start_workspace_recipe(Self, String, WorkspaceRecipeRunRequest) -> @workspace.RunRecord
-pub async fn StudioService::studio_project_projection(Self, ProjectRecord) -> Json
-pub async fn StudioService::tag_workspace_asset(Self, String, Int, WorkspaceAssetTagsRequest) -> @workspace.WorkspaceAssetEntry
-pub async fn StudioService::upload_utility_concat_input(Self, String, Int, Bytes) -> UtilityConcatJob
+pub async fn StudioService::studio_project_projection(Self, ProjectRecord) -> @json.Json
+pub async fn StudioService::tag_workspace_asset(Self, String, Int32, WorkspaceAssetTagsRequest) -> @workspace.WorkspaceAssetEntry
+pub async fn StudioService::upload_utility_concat_input(Self, String, Int32, Bytes) -> UtilityConcatJob
 pub fn StudioService::validate_workspace_graph(Self, @workspace.WorkspaceGraph) -> @workspace.GraphValidation
 pub async fn StudioService::workspace_capsules(Self, String) -> WorkspaceCapsuleProjection
 pub fn StudioService::workspace_catalog(Self) -> WorkspaceCatalogProjection
@@ -744,32 +904,37 @@ pub async fn StudioService::workspace_review_page(Self, String, String) -> @http
 pub async fn StudioService::workspace_run_events(Self, String, String) -> WorkspaceRunEventProjection
 pub async fn StudioService::workspace_run_events_sse(Self, String, String) -> String
 
-type UtilityConcatAudioSignature derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type UtilityConcatAudioSignature
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UtilityConcatCreateRequest {
   contract : String
   job_id : String
   idempotency_key : String
   inputs : Array[UtilityConcatInputRequest]
   created_by : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UtilityConcatInput {
-  index : Int
+  index : Int32
   file_name : String
   mime_type : String
-  size_bytes : Int
+  size_bytes : Int32
   sha256 : String
   uploaded : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UtilityConcatInputRequest {
   file_name : String
   mime_type : String
-  size_bytes : Int
+  size_bytes : Int32
   sha256 : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UtilityConcatJob {
   contract : String
   job_id : String
@@ -777,10 +942,10 @@ pub(all) struct UtilityConcatJob {
   request_digest : String
   state : String
   inputs : Array[UtilityConcatInput]
-  uploaded_count : Int
-  expected_count : Int
+  uploaded_count : Int32
+  expected_count : Int32
   output_digest : String
-  output_size : Int
+  output_size : Int32
   media_url : String
   error : String
   created_by : String
@@ -788,20 +953,24 @@ pub(all) struct UtilityConcatJob {
   updated_at : String
   publication_authority : Bool
   provider_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
-type UtilityConcatProbe derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type UtilityConcatProbe
 
-type UtilityConcatProbeDocument derive(@json.FromJson)
+#derive(@json.FromJson)
+type UtilityConcatProbeDocument
 
-type UtilityConcatProbeFormat derive(@json.FromJson)
+#derive(@json.FromJson)
+type UtilityConcatProbeFormat
 
-type UtilityConcatProbeStream derive(@json.FromJson)
+#derive(@json.FromJson)
+type UtilityConcatProbeStream
 
-type UtilityConcatVideoSignature derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type UtilityConcatVideoSignature
 
-type VerifiedDeliveryCaptions
-
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceAgentAssistProjection {
   contract : String
   project_id : String
@@ -810,107 +979,122 @@ pub(all) struct WorkspaceAgentAssistProjection {
   proposal : @workspace.AgentGraphProposal?
   execute_authority : Bool
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceAgentAssistRequest {
   graph_id : String
   target_node_id : String
   instruction : String
   actor : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceArtifactBranchRequest {
   project_id : String
   source_artifact_id : String
-  source_version : Int
+  source_version : Int32
   artifact_id : String
   actor : String
   branched_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceArtifactCompareRequest {
   project_id : String
   artifact_ids : Array[String]
   baseline_artifact_id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceArtifactProjection {
   contract : String
   artifacts : Array[@workspace.WorkspaceArtifact]
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceArtifactPromoteRequest {
   project_id : String
   artifact_id : String
-  artifact_version : Int
+  artifact_version : Int32
   channel : String
   actor : String
   note : String
   promoted_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceAssetDeleteRequest {
   actor : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceAssetLibraryProjection {
   contract : String
   project_id : String
   entries : Array[@workspace.WorkspaceAssetEntry]
-  total : Int
-  offset : Int
-  limit : Int
+  total : Int32
+  offset : Int32
+  limit : Int32
   has_more : Bool
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceAssetTagsRequest {
   tags : Array[String]
   actor : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceBuiltinCapsulePublishRequest {
   publication_id : String
   project_id : String
   visibility : String
   actor : String
   published_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceCapsuleExpandRequest {
-  expected_revision : Int
+  expected_revision : Int32
   capsule_id : String
-  capsule_version : Int
+  capsule_version : Int32
   actor : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceCapsuleInstallRequest {
   graph_id : String
   title : String
   actor : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceCapsuleProjection {
   contract : String
   capsules : Array[@workspace.CreativeCapsule]
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceCapsulePublishRequest {
   publication_id : String
   capsule : @workspace.CreativeCapsule
   visibility : String
   actor : String
   published_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceCatalogProjection {
   contract : String
   definitions : Array[@workspace.NodeDefinition]
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceCommentCreateRequest {
   comment_id : String
   project_id : String
@@ -918,26 +1102,29 @@ pub(all) struct WorkspaceCommentCreateRequest {
   target_id : String
   body : String
   actor : String
-  start_tick : Int?
-  end_tick : Int?
+  start_tick : Int32?
+  end_tick : Int32?
   created_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceCommentDraftRequest {
   project_id : String
   target_kind : @workspace.WorkspaceTargetKind
   target_id : String
   body : String
   actor : String
-  start_tick : Int?
-  end_tick : Int?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  start_tick : Int32?
+  end_tick : Int32?
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceDispatchPrepareRequest {
   input_refs : Array[String]
   created_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceFeatureProjection {
   contract : String
   project_id : String
@@ -949,54 +1136,61 @@ pub(all) struct WorkspaceFeatureProjection {
   publications : Array[@workspace.CapsulePublication]
   dispatches : Array[@workspace.WorkspaceDispatch]
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceGraphDiffRequest {
   base : @workspace.WorkspaceGraph
   proposed : @workspace.WorkspaceGraph
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceGraphForkRequest {
   graph_id : String
   title : String
   created_by : String
   created_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceGraphHistoryProjection {
   contract : String
   graph_id : String
   revisions : Array[@workspace.WorkspaceGraph]
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceGraphListProjection {
   contract : String
   project_id : String
   graphs : Array[@workspace.WorkspaceGraph]
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceGraphRevisionRequest {
-  expected_revision : Int
+  expected_revision : Int32
   title : String
   nodes : Array[@workspace.WorkflowNode]
   edges : Array[@workspace.WorkflowEdge]
   output_node_ids : Array[String]
   actor : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceGraphRunRequest {
-  expected_revision : Int
+  expected_revision : Int32
   run_id : String
   created_by : String
   provider : String
   model : String
   policy_digest : String
-  maximum_retries : Int
+  maximum_retries : Int32
   requested_output_node_ids : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceHumanDecisionEvidence {
   contract : String
   run_id : String
@@ -1006,14 +1200,16 @@ pub(all) struct WorkspaceHumanDecisionEvidence {
   note : String
   recorded_at : String
   digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceHumanDecisionRequest {
   actor : String
   decision : String
   note : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceNativeOutput {
   contract : String
   run_id : String
@@ -1025,24 +1221,27 @@ pub(all) struct WorkspaceNativeOutput {
   actor : String
   created_at : String
   digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspacePlanRequest {
   graph : @workspace.WorkspaceGraph
   requested_output_node_ids : Array[String]
   context : @workspace.ExecutionContext
   frozen_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspacePresenceLeaseRequest {
   project_id : String
   actor_id : String
   display_name : String
   target_kind : @workspace.WorkspaceTargetKind
   target_id : String
-  lifetime_seconds : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  lifetime_seconds : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspacePresenceRequest {
   project_id : String
   actor_id : String
@@ -1051,38 +1250,44 @@ pub(all) struct WorkspacePresenceRequest {
   target_id : String
   lease_expires_at : String
   updated_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceProposalApplyByIdRequest {
   actor : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceProposalApplyRequest {
   base : @workspace.WorkspaceGraph
   proposal : @workspace.AgentGraphProposal
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceProposalProjection {
   contract : String
   project_id : String
   proposals : Array[@workspace.AgentGraphProposal]
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceProposalReviewProjection {
   contract : String
   proposal : @workspace.AgentGraphProposal
-  current_graph_revision : Int
+  current_graph_revision : Int32
   stale : Bool
   diff : @workspace.GraphDiff
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspacePublicInputValue {
   port_id : String
-  value : Json
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  value : @json.Json
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceRecipeRunRequest {
   project_id : String
   run_id : String
@@ -1091,80 +1296,90 @@ pub(all) struct WorkspaceRecipeRunRequest {
   provider : String
   model : String
   policy_digest : String
-  maximum_retries : Int
+  maximum_retries : Int32
   public_inputs : Array[WorkspacePublicInputValue]
   requested_output_node_ids : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceRunActionRequest {
   node_id : String
   actor : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceRunAdvanceProjection {
   contract : String
   run : @workspace.RunRecord
   executed_node_ids : Array[String]
   blockers : Array[WorkspaceRunBlocker]
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceRunAdvanceRequest {
   actor : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceRunBlocker {
   node_id : String
   execution_owner : String
   reason : String
   required_action : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceRunClaimRequest {
   worker_id : String
   execution_owner : String
   input_refs : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceRunCommand {
   command : String
   node_id : String
-  numerator : Int
-  denominator : Int
+  numerator : Int32
+  denominator : Int32
   output_digest : String
   output_ref : String
   error_code : String
   error_message : String
   recorded_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceRunCreateRequest {
   plan : @workspace.ExecutionPlan
   run_id : String
   created_by : String
   created_at : String
-  maximum_retries : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  maximum_retries : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceRunEventProjection {
   contract : String
   run_id : String
   events : Array[@workspace.WorkspaceRunEvent]
   last_event_id : String
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceRunListProjection {
   contract : String
   project_id : String
   runs : Array[@workspace.RunRecord]
-  total : Int
-  offset : Int
-  limit : Int
+  total : Int32
+  offset : Int32
+  limit : Int32
   has_more : Bool
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceRunTemplateRequest {
   promotion_id : String
   capsule_id : String
@@ -1172,30 +1387,34 @@ pub(all) struct WorkspaceRunTemplateRequest {
   summary : String
   actor : String
   promoted_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceSearchProjection {
   contract : String
   project_id : String
   query : String
   matches : Array[@workspace.WorkspaceSearchMatch]
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceSearchRequest {
   project_id : String
   query : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceSecureShareRequest {
   project_id : String
   target_kind : @workspace.WorkspaceTargetKind
   target_id : String
   mode : String
   created_by : String
-  lifetime_seconds : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  lifetime_seconds : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceShareAccessProjection {
   contract : String
   share_id : String
@@ -1205,8 +1424,9 @@ pub(all) struct WorkspaceShareAccessProjection {
   mode : String
   expires_at : String
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceShareCreateRequest {
   share_id : String
   project_id : String
@@ -1217,24 +1437,27 @@ pub(all) struct WorkspaceShareCreateRequest {
   expires_at : String
   created_by : String
   created_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceShareCreatedProjection {
   contract : String
   share : @workspace.WorkspaceShare
   access_path : String
   token : String
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceShareRevokeRequest {
   actor : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct WorkspaceUtilityArtifactRegisterRequest {
   actor : String
   recorded_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

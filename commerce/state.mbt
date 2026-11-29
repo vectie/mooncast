@@ -1,7 +1,8 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CommercialSnapshot {
   contract : String
-  revision : Int
+  revision : Int32
   leads : Array[QualifiedLead]
   lead_decisions : Array[LeadQualificationDecision]
   quotes : Array[ScopedQuote]
@@ -13,7 +14,7 @@ pub(all) struct CommercialSnapshot {
   portals : Array[ClientPortal]
   billing : Array[MilestoneBillingEntry]
   repeat_orders : Array[RepeatOrderProposal]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn empty_commercial_snapshot() -> CommercialSnapshot {
@@ -35,6 +36,7 @@ pub fn empty_commercial_snapshot() -> CommercialSnapshot {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CommercialEvent {
   contract : String
   event_id : String
@@ -52,16 +54,17 @@ pub(all) struct CommercialEvent {
   portal : ClientPortal?
   billing : MilestoneBillingEntry?
   repeat_order : RepeatOrderProposal?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CommercialCommand {
   contract : String
   command_id : String
   action : String
   recorded_at : String
   evidence_digest : String
-  expected_revision : Int
+  expected_revision : Int32
   snapshot : CommercialSnapshot
   lead : QualifiedLead?
   lead_decision : LeadQualificationDecision?
@@ -74,9 +77,10 @@ pub(all) struct CommercialCommand {
   portal : ClientPortal?
   billing : MilestoneBillingEntry?
   repeat_order : RepeatOrderProposal?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CommercialResult {
   contract : String
   command_id : String
@@ -87,4 +91,4 @@ pub(all) struct CommercialResult {
   external_effect_performed : Bool
   payment_effect_performed : Bool
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}

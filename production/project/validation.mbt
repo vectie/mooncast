@@ -11,7 +11,7 @@ pub fn valid_project_id(project_id : String) -> Bool {
   }
   for index, char in project_id {
     let valid = match char {
-      'a'..='z' | '0'..='9' | '-' => true
+      'a'..<='z' | '0'..<='9' | '-' => true
       _ => false
     }
     if !valid || (index == 0 && char == '-') {

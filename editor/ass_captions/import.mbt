@@ -1,17 +1,18 @@
 ///|
 /// Plain-caption import. The original ASS/SSA remains necessary for styling.
+#derive(Debug, ToJson)
 pub(all) struct Import {
   draft : @captions.CaptionDraft
   script_type : String
-  comment_events : Int
-  override_cues : Int
-  effect_cues : Int
+  comment_events : Int32
+  override_cues : Int32
+  effect_cues : Int32
   reordered : Bool
-  source_lines : Array[Int]
-} derive(Debug, ToJson)
+  source_lines : Array[Int32]
+}
 
 ///|
-fn decimal(text : String) -> Int raise {
+fn decimal(text : String) -> Int32 raise {
   guard !text.is_empty() && text.iter().all(c => c >= '0' && c <= '9') else {
     fail("expected an unsigned decimal integer")
   }
@@ -19,12 +20,12 @@ fn decimal(text : String) -> Int raise {
 }
 
 ///|
-fn timestamp(text : String) -> Int raise {
+fn timestamp(text : String) -> Int32 raise {
   let parts = text
     .trim()
-    .to_string()
+    .to_owned()
     .split(":")
-    .map(p => p.to_string())
+    .map(p => p.to_owned())
     .to_array()
   guard parts.length() == 3 &&
     parts[0].length() >= 1 &&
@@ -36,8 +37,8 @@ fn timestamp(text : String) -> Int raise {
   }
   let hours = decimal(parts[0])
   let minutes = decimal(parts[1])
-  let seconds = decimal(parts[2][:2].to_string())
-  let fraction = decimal(parts[2][3:].to_string())
+  let seconds = decimal(parts[2][:2].to_owned())
+  let fraction = decimal(parts[2][3:].to_owned())
   guard hours <= 2 && minutes < 60 && seconds < 60 else {
     fail("ASS timestamp is outside the supported two-hour clock")
   }
@@ -47,9 +48,9 @@ fn timestamp(text : String) -> Int raise {
 ///|
 // Split only metadata commas. A comma in the final Text field is literal.
 fn event_fields(text : String) -> Array[String] raise {
-  let parts = text.split(",").map(p => p.to_string()).to_array()
+  let parts = text.split(",").map(p => p.to_owned()).to_array()
   guard parts.length() >= 10 else { fail("Dialogue needs ten event fields") }
-  let result = parts[:9].map(p => p.trim().to_string())
+  let result = parts[:9].map(p => p.trim().to_owned())
   result.push(parts[9:].join(","))
   result
 }
@@ -61,7 +62,7 @@ fn event_fields(text : String) -> Array[String] raise {
 pub fn import_plain(
   bytes : Bytes,
   source_file : String,
-  duration_ms : Int,
+  duration_ms : Int32,
 ) -> Import raise {
   guard bytes.length() > 0 && bytes.length() <= 2097152 else {
     fail("ASS/SSA input must be 1 byte to 2 MiB")
@@ -78,10 +79,10 @@ pub fn import_plain(
   let mut comment_events = 0
   let mut override_cues = 0
   let mut effect_cues = 0
-  let entries : Array[(Int, @captions.Caption)] = []
+  let entries : Array[(Int32, @captions.Caption)] = []
   for i, raw in text.split("\n").to_array() {
     let raw = if i == 0 && raw.has_prefix("\u{feff}") { raw[1:] } else { raw }
-    let line = raw.trim().to_string()
+    let line = raw.trim().to_owned()
     if line.is_empty() || line.has_prefix(";") {
       continue
     }
@@ -103,9 +104,9 @@ pub fn import_plain(
       }
       continue
     }
-    let split = raw.split(":").map(p => p.to_string()).to_array()
+    let split = raw.split(":").map(p => p.to_owned()).to_array()
     guard split.length() >= 2 else { fail("expected an ASS key: value line") }
-    let directive = split[0].trim().to_string().to_lower()
+    let directive = split[0].trim().to_owned().to_lower()
     // ASS uses one separator space after the colon. Retain text field spaces.
     let value = split[1:].join(":")
     if section == "[script info]" {
@@ -113,7 +114,7 @@ pub fn import_plain(
         guard script_type.is_empty() && !seen_events else {
           fail("duplicate or late ScriptType")
         }
-        script_type = value.trim().to_string().to_lower()
+        script_type = value.trim().to_owned().to_lower()
         guard script_type == "v4.00+" || script_type == "v4.00" else {
           fail("supported ScriptType values are v4.00+ and v4.00")
         }
@@ -125,7 +126,7 @@ pub fn import_plain(
         }
       } else if directive == "wrapstyle" {
         guard !seen_events else { fail("WrapStyle must precede Events") }
-        wrap_style = decimal(value.trim().to_string())
+        wrap_style = decimal(value.trim().to_owned())
         guard wrap_style <= 3 else { fail("WrapStyle must be 0, 1, 2 or 3") }
       }
       continue
@@ -142,7 +143,7 @@ pub fn import_plain(
       }
       columns = value
         .split(",")
-        .map(p => p.trim().to_string().to_lower())
+        .map(p => p.trim().to_owned().to_lower())
         .to_array()
       let first = if script_type == "v4.00+" { "layer" } else { "marked" }
       let required = [

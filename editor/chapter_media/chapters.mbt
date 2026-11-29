@@ -1,12 +1,13 @@
 ///|
 /// A local, same-container remux plan. Only the listed streams are copied.
+#derive(ToJson)
 pub(all) struct MediaPlan {
   duration_ms : Double
-  stream_indices : Array[Int]
+  stream_indices : Array[Int32]
   stream_signatures : Array[String]
-  replaced_chapters : Int
-  replaced_chapter_data_streams : Int
-} derive(ToJson)
+  replaced_chapters : Int32
+  replaced_chapter_data_streams : Int32
+}
 
 ///|
 fn string_field(value : Json, key : String) -> String raise {
@@ -22,7 +23,7 @@ fn number_text(value : Json, key : String) -> String raise {
     fail("missing chapter field: " + key)
   }
   match item {
-    Number(n) => {
+    Number(n, ..) => {
       guard n >= 0.0 && n <= 9007199254740991.0 && n == n.to_int64().to_double() else {
         fail("chapter number must be an exact nonnegative integer")
       }
@@ -87,14 +88,14 @@ pub fn prepare(draft : @chapters.Draft, probe : Json) -> MediaPlan raise {
     fail("media must start at zero; shifted containers require a separate edit")
   }
   let chapters = chapter_entries(probe)
-  let indices : Array[Int] = []
+  let indices : Array[Int32] = []
   let signatures : Array[String] = []
   let mut videos = 0
   let mut chapter_data = 0
   for stream in streams {
     guard stream
       is {
-        "index": Number(index),
+        "index": Number(index, ..),
         "codec_type": String(kind),
         "codec_name": String(codec),
         ..
@@ -118,7 +119,8 @@ pub fn prepare(draft : @chapters.Draft, probe : Json) -> MediaPlan raise {
     }
     if kind == "video" {
       videos += 1
-      guard stream is { "disposition": { "attached_pic": Number(0), .. }, .. } else {
+      guard stream
+        is { "disposition": { "attached_pic": Number(0, ..), .. }, .. } else {
         fail("attached pictures are outside this media profile")
       }
     }
@@ -160,7 +162,7 @@ pub fn extract(draft : @chapters.Draft, probe : Json) -> @chapters.Draft raise {
   ignore(prepare(draft, probe))
   let chapters = chapter_entries(probe)
   guard !chapters.is_empty() else { fail("media has no embedded chapters") }
-  let metadata = StringBuilder::new()
+  let metadata = StringBuilder::StringBuilder()
   metadata.write_string(";FFMETADATA1\n")
   for chapter in chapters {
     guard chapter is { "tags": { "title": String(title), .. }, .. } else {

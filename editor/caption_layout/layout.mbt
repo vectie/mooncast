@@ -1,31 +1,37 @@
 ///|
 /// A stable link to the one-based cue number in the input draft.
+#derive(Debug, Eq, ToJson)
 pub(all) struct CueOrigin {
-  output_cue : Int
-  source_cue : Int
-  page : Int
-  page_count : Int
+  output_cue : Int32
+  source_cue : Int32
+  page : Int32
+  page_count : Int32
   estimated_timing : Bool
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct Layout {
   draft : @captions.CaptionDraft
   origins : Array[CueOrigin]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 priv struct Page {
   cue : @captions.Caption
-  source_cue : Int
-  page : Int
-  page_count : Int
+  source_cue : Int32
+  page : Int32
+  page_count : Int32
 }
 
 ///|
 /// Greedy, Unicode-scalar-count wrapping at ASCII spaces and existing newlines.
 /// Normalize those separators only. Never split a word or alter punctuation.
-fn wrap(text : String, width : Int, cue_number : Int) -> Array[String] raise {
+fn wrap(
+  text : String,
+  width : Int32,
+  cue_number : Int32,
+) -> Array[String] raise {
   let words = text
     .replace_all(old="\n", new=" ")
     .split(" ")
@@ -108,8 +114,8 @@ pub fn paginate(
     let texts : Array[String] = []
     for start = 0; start < lines.length(); start = start + profile.max_lines {
       texts.push(
-        lines[start:Int::min(start + profile.max_lines, lines.length())]
-        .to_array()
+        lines[start:Int32::min(start + profile.max_lines, lines.length())]
+        .to_owned()
         .join("\n"),
       )
     }

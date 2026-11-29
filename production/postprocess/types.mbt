@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PostprocessTask {
   contract : String
   reference : @project.VersionRef
   project_id : String
-  project_revision : Int
+  project_revision : Int32
   operation : String
   source_assets : Array[@project.Asset]
   prompt_digest : String
@@ -14,20 +15,21 @@ pub(all) struct PostprocessTask {
   target_locale : String?
   terminology_refs : Array[String]
   claims_ledger_digest : String?
-  target_width : Int?
-  target_height : Int?
+  target_width : Int32?
+  target_height : Int32?
   provider_adapter_id : String
   provider : String
   model : String
   permitted_data_class : String
   cost_ceiling_cny : Double
-  retry_limit : Int
+  retry_limit : Int32
   created_at : String
   provider_execution_authority : Bool
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PostprocessOutput {
   contract : String
   reference : @project.Asset
@@ -43,9 +45,10 @@ pub(all) struct PostprocessOutput {
   network_effect_performed : Bool
   publication_authority : Bool
   immutable : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PostprocessImportBinding {
   contract : String
   binding_id : String
@@ -58,9 +61,10 @@ pub(all) struct PostprocessImportBinding {
   human_confirmed : Bool
   publication_authority : Bool
   immutable : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PostprocessWorkspace {
   tasks : Array[PostprocessTask]
   outputs : Array[PostprocessOutput]
@@ -68,4 +72,4 @@ pub(all) struct PostprocessWorkspace {
   total_cost_cny : Double
   publication_authority : Bool
   provider_execution_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}

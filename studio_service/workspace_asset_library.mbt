@@ -1,5 +1,5 @@
 ///|
-fn workspace_asset_entry_key(artifact_id : String, version : Int) -> String {
+fn workspace_asset_entry_key(artifact_id : String, version : Int32) -> String {
   "workspace-asset-entry-" +
   sha256_text(artifact_id + "\u{0000}" + version.to_string()) +
   ".json"
@@ -26,7 +26,7 @@ fn workspace_artifact_kind_name(kind : @workspace.ArtifactKind) -> String {
 async fn StudioService::workspace_asset_entry(
   self : StudioService,
   artifact_id : String,
-  version : Int,
+  version : Int32,
 ) -> @workspace.WorkspaceAssetEntry {
   let value : @workspace.WorkspaceAssetEntry? = load_value(
     self.store,
@@ -95,8 +95,8 @@ pub async fn StudioService::list_workspace_asset_library(
   query : String,
   kind : String,
   tag : String,
-  offset : Int,
-  limit : Int,
+  offset : Int32,
+  limit : Int32,
   include_deleted : Bool,
 ) -> WorkspaceAssetLibraryProjection {
   guard valid_id(project_id) && offset >= 0 && limit >= 1 && limit <= 200 else {
@@ -172,7 +172,7 @@ pub async fn StudioService::list_workspace_asset_library(
 pub async fn StudioService::tag_workspace_asset(
   self : StudioService,
   artifact_id : String,
-  version : Int,
+  version : Int32,
   request : WorkspaceAssetTagsRequest,
 ) -> @workspace.WorkspaceAssetEntry {
   guard request.tags.length() <= 32 &&
@@ -196,7 +196,7 @@ pub async fn StudioService::tag_workspace_asset(
         tags.push(normalized)
       }
     }
-    let updated = { ..current, tags, updated_at: now_string() }
+    let updated = { ..current, tags, updated_at: now_string(), }
     save_value(
       self.store,
       workspace_asset_entry_key(artifact_id, version),
@@ -240,7 +240,7 @@ async fn StudioService::workspace_asset_is_referenced(
     let graph : @workspace.WorkspaceGraph? = load_value(self.store, key)
     if graph is Some(value) &&
       value.project_id == entry.artifact.project_id &&
-      value.to_json().stringify().contains(entry.artifact.artifact_id) {
+      Json(value).stringify().contains(entry.artifact.artifact_id) {
       return true
     }
   }
@@ -251,7 +251,7 @@ async fn StudioService::workspace_asset_is_referenced(
 pub async fn StudioService::delete_workspace_asset(
   self : StudioService,
   artifact_id : String,
-  version : Int,
+  version : Int32,
   request : WorkspaceAssetDeleteRequest,
 ) -> @workspace.WorkspaceAssetEntry {
   self.with_mutation_lock(() => {
@@ -262,7 +262,7 @@ pub async fn StudioService::delete_workspace_asset(
         message="asset is referenced by an active graph or share",
       )
     }
-    let updated = { ..current, deleted: true, updated_at: now_string() }
+    let updated = { ..current, deleted: true, updated_at: now_string(), }
     save_value(
       self.store,
       workspace_asset_entry_key(artifact_id, version),

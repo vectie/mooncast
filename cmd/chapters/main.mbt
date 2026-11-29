@@ -1,5 +1,5 @@
 ///|
-async fn read_local(path : String, limit : Int) -> String {
+async fn read_local(path : String, limit : Int32) -> String {
   guard !path.contains("://") && @fs.exists(path) && @fs.kind(path) is Regular else {
     fail("expected an existing local file: " + path)
   }
@@ -37,7 +37,7 @@ async fn main {
       guard args.length() == 5 else { fail(help) }
       let project = @domain.snapshot_from_json(read_local(args[2], 16777216))
       let result = @chapter_data.seed(project, args[3])
-      write_new(args[4], result.to_json().stringify(indent=2) + "\n")
+      write_new(args[4], Json(result).stringify(indent=2) + "\n")
       result
     }
     "preview" | "set" | "remove" | "export" | "import" =>
@@ -52,7 +52,7 @@ async fn main {
         )
       }
       let result = draft.import_ffmetadata(read_local(args[3], 2097152))
-      write_new(args[4], result.to_json().stringify(indent=2) + "\n")
+      write_new(args[4], Json(result).stringify(indent=2) + "\n")
       result
     }
     "set" => {
@@ -62,13 +62,13 @@ async fn main {
         start_tick: @string.parse_int(args[4]),
         title: args[5],
       })
-      write_new(args[6], result.to_json().stringify(indent=2) + "\n")
+      write_new(args[6], Json(result).stringify(indent=2) + "\n")
       result
     }
     "remove" => {
       guard args.length() == 5 else { fail(help) }
       let result = draft.remove(args[3])
-      write_new(args[4], result.to_json().stringify(indent=2) + "\n")
+      write_new(args[4], Json(result).stringify(indent=2) + "\n")
       result
     }
     "export" => {
@@ -80,7 +80,7 @@ async fn main {
       let outputs = [
         (prefix + ".chapters.vtt", draft.webvtt()),
         (prefix + ".ffmetadata", draft.ffmetadata()),
-        (prefix + ".chapters.json", draft.to_json().stringify(indent=2) + "\n"),
+        (prefix + ".chapters.json", Json(draft).stringify(indent=2) + "\n"),
       ]
       for (path, _) in outputs {
         guard !@fs.exists(path) else { fail("output already exists: " + path) }

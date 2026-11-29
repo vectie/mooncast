@@ -2,6 +2,7 @@
 package "vectie/mooncast/editor/caption_media"
 
 import {
+  "moonbitlang/core/json",
   "vectie/mooncast/editor/captions",
 }
 
@@ -10,47 +11,50 @@ pub fn appended_track_is_default(Media) -> Bool
 
 pub fn attach_arguments(Media, String, String, String, String, String) -> Array[String]
 
-pub fn extract_arguments(String, Int) -> Array[String]
+pub fn extract_arguments(String, Int32) -> Array[String]
 
-pub fn inspect_media(Json) -> Media raise
+pub fn inspect_media(@json.Json) -> Media raise
 
-pub fn prepare_replacement(Json, @captions.CaptionDraft, Int) -> ReplacementPlan raise
+pub fn prepare_replacement(@json.Json, @captions.CaptionDraft, Int32) -> ReplacementPlan raise
 
-pub fn select_track(Media, Int) -> Track raise
+pub fn select_track(Media, Int32) -> Track raise
 
 pub fn validate_attachment(Media, @captions.CaptionDraft, String, String) -> Unit raise
 
 pub fn verify_attachment(Media, Media, String, String) -> Track raise
 
-pub fn verify_replacement(ReplacementPlan, Json) -> Track raise
+pub fn verify_replacement(ReplacementPlan, @json.Json) -> Track raise
 
 // Errors
 
 // Types and methods
+#derive(@json.ToJson)
 pub(all) struct Media {
   suffix : String
-  duration_ms : Int
+  duration_ms : Int32
   tracks : Array[Track]
-  chapters : Array[Json]
-} derive(ToJson)
+  chapters : Array[@json.Json]
+}
 
+#derive(@json.ToJson)
 pub(all) struct ReplacementPlan {
   media : Media
   selected : Track
-  output_position : Int
+  output_position : Int32
   stream_dispositions : Array[Array[String]]
-} derive(ToJson)
-pub fn ReplacementPlan::to_json(Self) -> Json
+}
+pub fn ReplacementPlan::to_json(Self) -> @json.Json
 
+#derive(Eq, @json.ToJson)
 pub(all) struct Track {
-  index : Int
+  index : Int32
   kind : String
   codec : String
   language : String
   title : String
   is_default : Bool
   forced : Bool
-} derive(Eq, ToJson)
+}
 
 // Type aliases
 

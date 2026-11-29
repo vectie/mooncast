@@ -1,30 +1,34 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SourcePathBinding {
   digest : String
   path : String
   media_kind : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct ProxyTask {
   source_digest : String
   expected_profile : String
   invocation : @render_exec.ProxyInvocation
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct SegmentTask {
   segment_key : String
   range : @plan.TickRange
   output_path : String
   invocation : @render_exec.RenderInvocation
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct PreviewWorkOrder {
   contract : String
   project_id : String
-  project_revision : Int
+  project_revision : Int32
   plan_digest : String
   proxy_readiness : Array[@plan.ProxyReadiness]
   proxy_tasks : Array[ProxyTask]
@@ -35,9 +39,10 @@ pub(all) struct PreviewWorkOrder {
   concat : @render_exec.ConcatInvocation
   publication_authority : Bool
   provider_authority : Bool
-} derive(Debug)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct SegmentCommit {
   segment_key : String
   plan_digest : String
@@ -45,7 +50,7 @@ pub(all) struct SegmentCommit {
   media_digest : String
   bytes : Bytes
   completed_at : String
-} derive(Debug, Eq)
+}
 
 ///|
 fn source_path(
@@ -213,8 +218,8 @@ pub async fn commit_segment(
 pub async fn finalize_preview_cache(
   cache : @cache.PreviewCache,
   work : PreviewWorkOrder,
-  maximum_bytes : Int,
-  maximum_segments : Int,
+  maximum_bytes : Int32,
+  maximum_segments : Int32,
 ) -> @plan.PreviewCacheReport {
   let evicted = cache.enforce_quota(
     work.segment_keys,

@@ -21,9 +21,7 @@ test "transcript intake advertises formats and preserves rights metadata after s
   )
   assert_eq(selected.intake.role, "subtitle")
   assert_eq(selected.intake.owner, model.intake.owner)
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(media_intake_view(_ => @rabbita.none, selected)),
-  )
+  let html = media_intake_view(_ => @rabbita.none, selected).render_to_string()
   assert_true(html.contains(".json,.tsv"))
   assert_true(html.contains("Whisper JSON"))
   assert_true(html.contains("Audacity region-label"))

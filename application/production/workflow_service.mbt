@@ -1,47 +1,52 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProjectActionContext {
   command_id : String
-  expected_revision : Int
+  expected_revision : Int32
   recorded_at : String
   evidence_digest : String
   actor : String?
   role : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CreativeRevisionRequest {
   context : ProjectActionContext
   kind : @creative.ArtifactKind
   expected_artifact : @project.VersionRef
   content : String
   dependency_digests : Array[String]
-  duration_seconds : Int?
+  duration_seconds : Int32?
   expected_cost_cny : Double?
   rights_cleared : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CreativeDecisionRequest {
   context : ProjectActionContext
   kind : @creative.ArtifactKind
   expected_artifact : @project.VersionRef
   decision : String
   note : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GateAdvanceRequest {
   context : ProjectActionContext
   gate : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug)
 pub suberror ProductionWorkflowError {
   ProductionProjectNotFound(String)
   ProductionRevisionConflict(String)
   CreativeArtifactConflict(String)
   CreativeDecisionInvalid(String)
-} derive(Debug)
+}
 
 ///|
 fn blank_command(
@@ -82,7 +87,7 @@ fn blank_command(
 async fn ProjectRepository::exact_snapshot(
   self : ProjectRepository,
   project_id : String,
-  expected_revision : Int,
+  expected_revision : Int32,
 ) -> @kernel.ProjectSnapshot {
   let snapshot = match self.get(project_id) {
     None => raise ProductionProjectNotFound(project_id)
@@ -156,7 +161,7 @@ pub async fn ProjectRepository::revise_creative_artifact(
     request.dependency_digests.join("|"),
   )
   let artifact : @creative.CreativeArtifact = {
-    reference: { id: current.reference.id, version, digest },
+    reference: { id: current.reference.id, version, digest, },
     kind: request.kind,
     dependency_digests: request.dependency_digests,
     duration_seconds: request.duration_seconds,

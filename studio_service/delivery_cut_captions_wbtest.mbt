@@ -130,7 +130,7 @@ async fn assert_cut_caption_delivery(
       path: "/api/v2/projects/" + project_id + "/delivery-builds",
       query: None,
       headers: {},
-      body: @utf8.encode(invalid.to_json().stringify()),
+      body: @utf8.encode(Json(invalid).stringify()),
     })
     assert_true(rejected.status >= 400)
   }
@@ -139,7 +139,7 @@ async fn assert_cut_caption_delivery(
     path: "/api/v2/projects/" + project_id + "/delivery-builds",
     query: None,
     headers: {},
-    body: @utf8.encode(input.to_json().stringify()),
+    body: @utf8.encode(Json(input).stringify()),
   })
   assert_eq(created.status, 201)
   let response_json = @json.parse(@utf8.decode(created.body))
@@ -183,7 +183,7 @@ async fn assert_cut_caption_delivery(
   let metadata = files.get_json(complete.build_id + "-metadata.json").unwrap()
   assert_eq(
     json_member(metadata, "delivery_profile"),
-    Some(input.profile.to_json()),
+    Some(Json(input.profile)),
   )
   assert_eq(
     service.verified_delivery_captions(project_id).bytes,
@@ -200,7 +200,7 @@ async fn assert_cut_caption_delivery(
   ignore(
     evidence.put_json(
       "build.json",
-      service.delivery_application.load(complete.build_id).unwrap().to_json(),
+      Json(service.delivery_application.load(complete.build_id).unwrap()),
     ),
   )
 }

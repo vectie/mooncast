@@ -106,12 +106,34 @@ test "HTML escapes inputs and remains a scriptless relative portable printable s
 
 ///|
 test "empty and excessive selections fail before any work" {
-  assert_true((try? @review_sheet.uniform(0, 1, "Review")) is Err(_))
-  assert_true((try? @review_sheet.uniform(7200001, 1, "Review")) is Err(_))
-  assert_true((try? @review_sheet.uniform(1000, 0, "Review")) is Err(_))
-  assert_true((try? @review_sheet.uniform(1000, 121, "Review")) is Err(_))
-  assert_true((try? @review_sheet.uniform(1, 2, "Review")) is Err(_))
-  assert_true((try? @review_sheet.uniform(1000, 1, "\n")) is Err(_))
+  assert_true(
+    (Ok(@review_sheet.uniform(0, 1, "Review")) catch { error => Err(error) })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@review_sheet.uniform(7200001, 1, "Review")) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@review_sheet.uniform(1000, 0, "Review")) catch { error => Err(error) })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@review_sheet.uniform(1000, 121, "Review")) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@review_sheet.uniform(1, 2, "Review")) catch { error => Err(error) })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@review_sheet.uniform(1000, 1, "\n")) catch { error => Err(error) })
+    is Err(_),
+  )
   assert_eq(@review_sheet.uniform(1, 1, "Review").cards[0].requested_ms, 0)
   assert_eq(@review_sheet.uniform(7200000, 120, "Review").cards.length(), 120)
 }
@@ -119,25 +141,36 @@ test "empty and excessive selections fail before any work" {
 ///|
 test "mismatched durations and inexact chapter milliseconds reject rather than drift" {
   assert_true(
-    (try? @review_sheet.uniform(9000, 3, "Review", captions=captions()))
+    (Ok(@review_sheet.uniform(9000, 3, "Review", captions=captions())) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? @review_sheet.by_chapters(9000, chapters(), "Review")) is Err(_),
+    (Ok(@review_sheet.by_chapters(9000, chapters(), "Review")) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   let fractional = {
     ..chapters(),
     markers: [{ marker_id: "a", start_tick: 1, title: "Fraction", }],
   }
   assert_true(
-    (try? @review_sheet.by_chapters(10000, fractional, "Review")) is Err(_),
+    (Ok(@review_sheet.by_chapters(10000, fractional, "Review")) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   let outside = {
     ..chapters(),
     markers: [{ marker_id: "a", start_tick: 239976, title: "End", }],
   }
   assert_true(
-    (try? @review_sheet.by_chapters(9990, outside, "Review")) is Err(_),
+    (Ok(@review_sheet.by_chapters(9990, outside, "Review")) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   assert_eq(
     @review_sheet.uniform(10049, 1, "Review", captions=captions()).duration_ms,
@@ -166,7 +199,10 @@ test "bounded excerpts reject oversized repeated text and excessive chapters" {
     }),
   }
   assert_true(
-    (try? @review_sheet.uniform(10000, 1, "Review", captions=many)) is Err(_),
+    (Ok(@review_sheet.uniform(10000, 1, "Review", captions=many)) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   let many_chapters = {
     ..chapters(),
@@ -177,6 +213,9 @@ test "bounded excerpts reject oversized repeated text and excessive chapters" {
     }),
   }
   assert_true(
-    (try? @review_sheet.by_chapters(10000, many_chapters, "Review")) is Err(_),
+    (Ok(@review_sheet.by_chapters(10000, many_chapters, "Review")) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
 }

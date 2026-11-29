@@ -55,14 +55,18 @@ test "native trimmed caption wire flows into compiled transcript and event bridg
   let effects : Array[String] = []
   let restore_network = delivery_network_trap()
   defer restore_network()
-  let scheduler : &@cmd.Scheduler = DeliveryFixtureScheduler::{ effects, }
+  let (scheduler, close_host) = fixture_command_host(on_frame=() => {
+    effects.push("after-render")
+  })
+  defer close_host()
+  effects.clear()
   let emit = @cmd.Emit(message => {
     ready = step(ready, message)
     @rabbita.none
   })
   let (command, unchanged) = update(emit, SeekDeliveryCue(g, 0), ready)
   assert_eq(unchanged.delivery_transcript.seconds, 1.0)
-  scheduler.add(command)
+  fixture_run_command(scheduler, command)
   assert_eq(effects, ["after-render"])
   assert_eq(delivery_network_calls(), 0)
   assert_true(

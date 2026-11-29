@@ -1,4 +1,5 @@
 ///|
+#derive(Debug)
 pub(all) struct ExportWorkOrder {
   contract : String
   request_id : String
@@ -9,7 +10,7 @@ pub(all) struct ExportWorkOrder {
   expectation : @render_exec.OutputExpectation
   subtitle_sidecar : @render_exec.SubtitleSidecar
   publication_authority : Bool
-} derive(Debug)
+}
 
 ///|
 /// Freezes or resumes a complete export work order without invoking a provider.
@@ -25,7 +26,7 @@ pub async fn prepare_export(
   subtitle_mode : String,
   ai_label_mode : String,
   retain_sources : Bool,
-  maximum_attempts : Int,
+  maximum_attempts : Int32,
   now : String,
   ffmpeg : String,
   media : Array[@render_exec.ResolvedMedia],
@@ -132,7 +133,7 @@ pub async fn export_media(
   repository : @editor_store.EditorRepository,
   project_id : String,
   job_id : String,
-  size_bytes : Int,
+  size_bytes : Int32,
 ) -> @download.DownloadDescriptor {
   guard @jobs.load(repository, project_id, job_id) is Some(job) else {
     fail("editor export not found")

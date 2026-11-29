@@ -1,17 +1,19 @@
 ///|
+#derive(Eq, ToJson)
 pub(all) struct Chapter {
   title : String
-  start_ms : Int
-} derive(Eq, ToJson)
+  start_ms : Int32
+}
 
 ///|
+#derive(Eq, ToJson)
 pub(all) struct Plan {
   contract : String
   title : String
-  duration_ms : Int
+  duration_ms : Int32
   cues : Array[@captions.Caption]
   chapters : Array[Chapter]
-} derive(Eq, ToJson)
+}
 
 ///|
 /// A browser-oriented, local screening profile. It copies bytes, never transcodes.

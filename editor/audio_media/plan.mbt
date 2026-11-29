@@ -1,6 +1,7 @@
 ///|
 /// An explicitly selected, already synchronized soundtrack. The original media
 /// streams are preserved; only the imported soundtrack is encoded.
+#derive(ToJson)
 pub(all) struct Plan {
   media : @media.Media
   audio : @audio.AudioTrack
@@ -10,13 +11,13 @@ pub(all) struct Plan {
   codec : String
   rendition_suffix : String
   is_default : Bool
-} derive(ToJson)
+}
 
 ///|
 pub extend Plan with ToJson::{to_json}
 
 ///|
-fn dispositions(probe : Json, index : Int) -> Array[String] raise {
+fn dispositions(probe : Json, index : Int32) -> Array[String] raise {
   guard probe is { "streams": Array(streams), .. } else {
     fail("missing stream dispositions")
   }
@@ -49,7 +50,7 @@ fn dispositions(probe : Json, index : Int) -> Array[String] raise {
 pub fn prepare(
   media_probe : Json,
   audio_probe : Json,
-  index : Int,
+  index : Int32,
   language : String,
   title : String,
 ) -> Plan raise {

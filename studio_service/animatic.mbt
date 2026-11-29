@@ -1,7 +1,8 @@
 ///|
+#derive(FromJson)
 struct AnimaticPlanRecordRequest {
   plan : @animatic.AnimaticPlan
-} derive(FromJson)
+}
 
 ///|
 async fn StudioService::approved_rendered_animatic(
@@ -43,13 +44,13 @@ async fn StudioService::record_animatic_plan(
     ..input.plan,
     project_id,
     project_revision: canonical.snapshot.revision,
-    reference: { ..input.plan.reference, digest: "" },
+    reference: { ..input.plan.reference, digest: "", },
     process_authority: false,
     publication_authority: false,
   }
   let exact = {
     ..base,
-    reference: { ..base.reference, digest: @animatic.plan_digest(base) },
+    reference: { ..base.reference, digest: @animatic.plan_digest(base), },
   }
   self.animatic.record_plan(
     exact,
@@ -80,7 +81,7 @@ async fn StudioService::approve_rendered_animatic(
       message="rendered animatic no longer binds the current bible, script, and storyboard",
     )
   }
-  let content = approval.to_json().stringify()
+  let content = Json(approval).stringify()
   let next_version = current.reference.version + 1
   let artifact_digest = "sha256:" +
     sha256_text(
@@ -144,9 +145,9 @@ async fn StudioService::approve_rendered_animatic(
     )
   }
   Json::object({
-    "approval": approval.to_json(),
+    "approval": Json(approval),
     "project": self.studio_project_projection(decided.project),
-    "publication_authority": false.to_json(),
+    "publication_authority": Json(false),
   })
 }
 

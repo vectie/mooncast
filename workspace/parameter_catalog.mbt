@@ -1,6 +1,6 @@
 ///|
 fn parameter_option(value : String, label : String) -> ParameterOption {
-  { value, label }
+  { value, label, }
 }
 
 ///|
@@ -41,7 +41,7 @@ fn text_parameter(
   description : String,
   default_value : String,
   multiline : Bool,
-  advanced? : Bool = false,
+  advanced~ : Bool = false,
 ) -> ParameterDefinition {
   parameter_definition(
     parameter_id,
@@ -53,7 +53,7 @@ fn text_parameter(
     } else {
       TextFieldControl
     },
-    Some(default_value.to_json()),
+    Some(Json(default_value)),
     false,
     advanced,
     None,
@@ -68,12 +68,12 @@ fn integer_parameter(
   parameter_id : String,
   label : String,
   description : String,
-  default_value : Int,
+  default_value : Int32,
   minimum : Double,
   maximum : Double,
   step : Double,
-  slider? : Bool = false,
-  advanced? : Bool = false,
+  slider~ : Bool = false,
+  advanced~ : Bool = false,
 ) -> ParameterDefinition {
   parameter_definition(
     parameter_id,
@@ -85,7 +85,7 @@ fn integer_parameter(
     } else {
       NumberFieldControl
     },
-    Some(default_value.to_json()),
+    Some(Json(default_value)),
     false,
     advanced,
     Some(minimum),
@@ -101,7 +101,7 @@ fn boolean_parameter(
   label : String,
   description : String,
   default_value : Bool,
-  advanced? : Bool = false,
+  advanced~ : Bool = false,
 ) -> ParameterDefinition {
   parameter_definition(
     parameter_id,
@@ -109,7 +109,7 @@ fn boolean_parameter(
     description,
     BooleanValue,
     CheckboxControl,
-    Some(default_value.to_json()),
+    Some(Json(default_value)),
     false,
     advanced,
     None,
@@ -127,7 +127,7 @@ fn select_parameter(
   default_value : String,
   value_kind : ParameterValueKind,
   options : Array[ParameterOption],
-  advanced? : Bool = false,
+  advanced~ : Bool = false,
 ) -> ParameterDefinition {
   parameter_definition(
     parameter_id,
@@ -135,7 +135,7 @@ fn select_parameter(
     description,
     value_kind,
     SelectControl,
-    Some(default_value.to_json()),
+    Some(Json(default_value)),
     false,
     advanced,
     None,
@@ -171,7 +171,7 @@ fn provider_parameter() -> ParameterDefinition {
     "Optional provider override; an empty value uses governed routing.",
     ProviderValue,
     ProviderPickerControl,
-    Some("".to_json()),
+    Some(Json("")),
     false,
     true,
     None,
@@ -189,7 +189,7 @@ fn model_parameter() -> ParameterDefinition {
     "Optional model override within the selected provider route.",
     ModelValue,
     ModelPickerControl,
-    Some("".to_json()),
+    Some(Json("")),
     false,
     true,
     None,

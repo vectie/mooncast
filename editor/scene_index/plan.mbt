@@ -1,30 +1,33 @@
 ///|
+#derive(Eq, ToJson)
 pub(all) struct Candidate {
-  start_ms : Int
+  start_ms : Int32
   score : Double
   included : Bool
   reason : String
-} derive(Eq, ToJson)
+}
 
 ///|
+#derive(Eq, ToJson)
 pub(all) struct Scene {
-  number : Int
-  start_ms : Int
-  end_ms : Int
+  number : Int32
+  start_ms : Int32
+  end_ms : Int32
   title : String
-} derive(Eq, ToJson)
+}
 
 ///|
+#derive(ToJson)
 pub(all) struct Index {
   contract : String
   source_sha256 : String
-  threshold : Int
-  min_scene_ms : Int
-  duration_ms : Int
+  threshold : Int32
+  min_scene_ms : Int32
+  duration_ms : Int32
   candidates : Array[Candidate]
   scenes : Array[Scene]
   chapters : @chapters.Draft
-} derive(ToJson)
+}
 
 ///|
 /// Select cuts in chronological order with a minimum gap from the last kept
@@ -32,9 +35,9 @@ pub(all) struct Index {
 /// no-change or short input still produces a single opening scene.
 pub fn index(
   source_sha256 : String,
-  duration_ms : Int,
-  threshold : Int,
-  min_scene_ms : Int,
+  duration_ms : Int32,
+  threshold : Int32,
+  min_scene_ms : Int32,
   detections : Array[Detection],
 ) -> Index raise {
   validate_options(threshold, min_scene_ms)

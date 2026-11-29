@@ -3,8 +3,8 @@
 /// normalization, mixing, trimming or automatic track selection is performed.
 pub fn compile_audio_edition(
   source : String,
-  audio_index : Int,
-  channels : Int,
+  audio_index : Int32,
+  channels : Int32,
   language : String,
   metadata : String,
   output : String,

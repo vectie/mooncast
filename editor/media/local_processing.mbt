@@ -1,19 +1,21 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SubtitleParseResult {
   parser_version : String
   cues : Array[@domain.SubtitleCue]
   cue_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct VisualInspection {
   inspector_version : String
-  width : Int
-  height : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  width : Int32
+  height : Int32
+}
 
 ///|
-fn parse_timestamp(value : String) -> Int raise {
+fn parse_timestamp(value : String) -> Int32 raise {
   let normalized = value.trim().replace_all(old=",", new=".")
   guard normalized.split_once(".") is Some((clock, millis_text)) else {
     fail("subtitle timestamp requires milliseconds")
@@ -47,9 +49,9 @@ fn parse_timestamp(value : String) -> Int raise {
 ///|
 fn parse_cue(
   block : Array[String],
-  cue_number : Int,
-  duration_ticks : Int,
-  ticks_per_second : Int,
+  cue_number : Int32,
+  duration_ticks : Int32,
+  ticks_per_second : Int32,
 ) -> @domain.SubtitleCue? raise {
   let mut timing_index = -1
   for index, line in block {
@@ -104,8 +106,8 @@ fn parse_cue(
 pub fn parse_subtitles(
   bytes : Bytes,
   mime : String,
-  duration_ticks : Int,
-  ticks_per_second : Int,
+  duration_ticks : Int32,
+  ticks_per_second : Int32,
 ) -> SubtitleParseResult raise {
   guard bytes.length() > 0 && bytes.length() <= 2097152 else {
     fail("subtitle bytes exceed the bounded intake")
@@ -166,7 +168,7 @@ pub fn parse_subtitles(
   }
   let digest = "sha256:" +
     @crypto.bytes_to_hex_string(
-      @crypto.sha256(@utf8.encode(cues.to_json().stringify())),
+      @crypto.sha256(@utf8.encode(Json(cues).stringify())),
     )
   {
     parser_version: "mooncast-plain-subtitle-parser@1.0.0",
@@ -176,12 +178,12 @@ pub fn parse_subtitles(
 }
 
 ///|
-fn be16(bytes : Bytes, offset : Int) -> Int {
+fn be16(bytes : Bytes, offset : Int32) -> Int32 {
   (bytes[offset].to_int() << 8) | bytes[offset + 1].to_int()
 }
 
 ///|
-fn be32(bytes : Bytes, offset : Int) -> Int {
+fn be32(bytes : Bytes, offset : Int32) -> Int32 {
   (bytes[offset].to_int() << 24) |
   (bytes[offset + 1].to_int() << 16) |
   (bytes[offset + 2].to_int() << 8) |
@@ -189,7 +191,7 @@ fn be32(bytes : Bytes, offset : Int) -> Int {
 }
 
 ///|
-fn le24(bytes : Bytes, offset : Int) -> Int {
+fn le24(bytes : Bytes, offset : Int32) -> Int32 {
   bytes[offset].to_int() |
   (bytes[offset + 1].to_int() << 8) |
   (bytes[offset + 2].to_int() << 16)
@@ -308,8 +310,8 @@ pub fn binding_with_visual(
 ///|
 pub fn waveform_peaks(
   raw_pcm_s16le : Bytes,
-  count? : Int = 96,
-) -> Array[Int] raise {
+  count~ : Int32 = 96,
+) -> Array[Int32] raise {
   guard count > 0 && count <= 192 else {
     fail("waveform peak count is invalid")
   }
@@ -317,12 +319,12 @@ pub fn waveform_peaks(
   if samples == 0 {
     return []
   }
-  let peaks : Array[Int] = []
+  let peaks : Array[Int32] = []
   for bucket in 0..<count {
     let start = bucket * samples / count
-    let end = Int::max(start + 1, (bucket + 1) * samples / count)
+    let end = Int32::max(start + 1, (bucket + 1) * samples / count)
     let mut peak = 0
-    for index in start..<Int::min(end, samples) {
+    for index in start..<Int32::min(end, samples) {
       let unsigned = raw_pcm_s16le[index * 2].to_int() |
         (raw_pcm_s16le[index * 2 + 1].to_int() << 8)
       let signed = if unsigned >= 32768 { unsigned - 65536 } else { unsigned }
@@ -331,16 +333,16 @@ pub fn waveform_peaks(
         peak = magnitude
       }
     }
-    peaks.push(Int::min(1000, peak * 1000 / 32768))
+    peaks.push(Int32::min(1000, peak * 1000 / 32768))
   }
   peaks
 }
 
 ///|
-pub fn waveform_svg(peaks : Array[Int], digest : String) -> Bytes {
+pub fn waveform_svg(peaks : Array[Int32], digest : String) -> Bytes {
   let bars : Array[String] = []
   for index, peak in peaks {
-    let height = Int::max(1, peak * 60 / 1000)
+    let height = Int32::max(1, peak * 60 / 1000)
     let y = 32 - height / 2
     bars.push(
       "<rect x='" +

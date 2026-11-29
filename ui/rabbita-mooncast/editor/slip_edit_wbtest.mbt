@@ -15,15 +15,23 @@ test "slip controls bind selection revision and busy guard without optimistic mu
   let again = update(_ => @rabbita.none, SlipSelection(1), next).1
   assert_eq(again.request_sequence, 1)
   assert_true(again.error.contains("Wait"))
-  for model in [
-    { ..original, project_id: "other", }, { ..original, loading: true, },
-    { ..original, selected_clip_ids: [], },
-    { ..original, workspace: Some({ ..original.workspace.unwrap(), take_variants: None, }), },
-  ] {
+  for
+    model in [
+      { ..original, project_id: "other", },
+      { ..original, loading: true, },
+      { ..original, selected_clip_ids: [], },
+      {
+        ..original,
+        workspace: Some({ ..original.workspace.unwrap(), take_variants: None, }),
+      },
+    ] {
     assert_true(selected_slip_plan(model, 1) is Err(_))
-    assert_eq(update(_ => @rabbita.none, SlipSelection(1), model).1.request_sequence, 0)
+    assert_eq(
+      update(_ => @rabbita.none, SlipSelection(1), model).1.request_sequence,
+      0,
+    )
   }
-  let html = @rabbita.render_to_string(@rabbita.static_cell(slip_edit_controls(_ => @rabbita.none, original)))
+  let html = slip_edit_controls(_ => @rabbita.none, original).render_to_string()
   assert_true(html.contains("Slip −1f"))
   assert_true(html.contains("Slip +1f"))
   assert_false(html.contains("disabled"))

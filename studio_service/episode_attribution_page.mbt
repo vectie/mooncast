@@ -26,7 +26,7 @@ fn attribution_field(
   name : String,
   label : String,
   value : String,
-  hidden? : Bool = false,
+  hidden~ : Bool = false,
 ) -> String {
   let escape = workspace_html_escape
   "<label" +
@@ -221,11 +221,11 @@ fn attribution_form_decode(value : String) -> String raise {
       guard index + 2 < bytes.length() else { fail("Incomplete form escape") }
       let hex = @utf8.decode(bytes[index + 1:index + 3])
       for char in hex {
-        guard char is ('0'..='9' | 'a'..='f' | 'A'..='F') else {
+        guard char is ('0'..<='9' | 'a'..<='f' | 'A'..<='F') else {
           fail("Invalid form escape")
         }
       }
-      let number = @string.parse_int(hex, base=16)
+      let number = @string.parse_int(hex, radix=16)
       output.push(number.to_byte())
       continue index + 3
     }

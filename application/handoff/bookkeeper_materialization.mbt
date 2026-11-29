@@ -40,8 +40,8 @@ fn envelope_payload(
 ) -> Json {
   {
     "contract_version": "moonflow.pack-handoff.v1",
-    "source_request": request.to_json(),
-    "subject": subject.to_json(),
+    "source_request": Json(request),
+    "subject": Json(subject),
   }
 }
 
@@ -96,8 +96,8 @@ pub fn final_deliverable_bookkeeper_bundle(
   let payload : Json = {
     "contract_version": "moonbook.bookkeeper.v1",
     "source_contract": evidence.contract,
-    "source_record": evidence.record.to_json(),
-    "mooncast_evidence": evidence.to_json(),
+    "source_record": Json(evidence.record),
+    "mooncast_evidence": Json(evidence),
   }
   let reference = bookkeeper_reference(
     "mooncast-deliverable-" + evidence.record.record_id,
@@ -143,8 +143,8 @@ pub fn outcome_bookkeeper_bundle(
   let deliverable_payload : Json = {
     "contract_version": "moonbook.bookkeeper.v1",
     "source_contract": deliverable.contract,
-    "source_record": deliverable.record.to_json(),
-    "mooncast_evidence": deliverable.to_json(),
+    "source_record": Json(deliverable.record),
+    "mooncast_evidence": Json(deliverable),
   }
   let deliverable_reference = bookkeeper_reference(
     "mooncast-deliverable-" + deliverable.record.record_id,
@@ -154,10 +154,10 @@ pub fn outcome_bookkeeper_bundle(
   let payload : Json = {
     "contract_version": "moonbook.bookkeeper.three_gap.v1",
     "source_contract": outcome.contract,
-    "source_record": outcome.record.to_json(),
-    "mooncast_outcome": outcome.to_json(),
-    "handoff_request": request.to_json(),
-    "accepted_deliverable_ref": deliverable_reference.to_json(),
+    "source_record": Json(outcome.record),
+    "mooncast_outcome": Json(outcome),
+    "handoff_request": Json(request),
+    "accepted_deliverable_ref": Json(deliverable_reference),
   }
   let reference = bookkeeper_reference(
     "mooncast-outcome-" + outcome.record.record_id,

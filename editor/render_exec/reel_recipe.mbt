@@ -1,52 +1,58 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReelSource {
   id : String
   media : String
   transcript : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReelChoice {
   source_id : String
   selection : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReelCanvas {
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   fit : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ReelRecipe {
   contract : String
   canvas : ReelCanvas
   sources : Array[ReelSource]
   choices : Array[ReelChoice]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SourceExcerpt {
   source_id : String
-  source_index : Int
-  first_cue : Int
-  last_cue : Int
-  source_start_ms : Int
-  source_end_ms : Int
-  output_start_frame : Int
-  output_frames : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  source_index : Int32
+  first_cue : Int32
+  last_cue : Int32
+  source_start_ms : Int32
+  source_end_ms : Int32
+  output_start_frame : Int32
+  output_frames : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MultiSourceReel {
   contract : String
   canvas : ReelCanvas
   excerpts : Array[SourceExcerpt]
   cues : Array[@domain.SubtitleCue]
-  duration_frames : Int
+  duration_frames : Int32
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn recipe_keys(value : Json, expected : Array[String]) -> Unit raise {
@@ -107,13 +113,13 @@ pub fn validate_reel_recipe(recipe : ReelRecipe) -> Unit raise {
     recipe.choices.length() <= 100 else {
     fail("recipe requires 1..8 sources and 1..100 choices")
   }
-  let ids : Map[String, Bool] = {}
+  let ids : Map[String, Bool] = Map([])
   for source in recipe.sources {
     guard !source.id.is_empty() &&
       source.id.length() <= 64 &&
       source.id
       .iter()
-      .all(c => c is ('a'..='z' | 'A'..='Z' | '0'..='9' | '_' | '-')) &&
+      .all(c => c is ('a'..<='z' | 'A'..<='Z' | '0'..<='9' | '_' | '-')) &&
       !ids.contains(source.id) else {
       fail("source IDs must be unique ASCII identifiers")
     }

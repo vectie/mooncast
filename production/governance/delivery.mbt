@@ -1,15 +1,17 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct Master {
   reference : @project.VersionRef
-  duration_seconds : Int
+  duration_seconds : Int32
   video_digest : String
   audio_digest : String
   subtitle_digest : String
   provenance_digest : String
   ai_label : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MasterDecision {
   master : @project.VersionRef
   kind : String
@@ -17,27 +19,30 @@ pub(all) struct MasterDecision {
   actor : String
   role : String
   decided_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DeliveryPackage {
   reference : @project.VersionRef
   master : @project.VersionRef
   destination_ids : Array[String]
   manifest_digest : String
   rights_ledger_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DeliveryAcceptance {
   delivery_package : @project.VersionRef
   milestone : String
   decision : String
   actor : String
   decided_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PublicationAuthorization {
   delivery_package : @project.VersionRef
   destination_id : String
@@ -45,23 +50,25 @@ pub(all) struct PublicationAuthorization {
   actor : String
   decided_at : String
   external_effect_performed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PublicationObservation {
   delivery_package : @project.VersionRef
   destination_id : String
   receipt_digest : String
   observed_at : String
   external_effect_performed_by_host : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PerformanceReview {
   delivery_package : @project.VersionRef
   status : String
   evidence_digest : String
-  reach : Int
+  reach : Int32
   completion_rate : Double
   conversion_rate : Double
   revenue_cny : Double
@@ -70,7 +77,7 @@ pub(all) struct PerformanceReview {
   repeat_purchase_status : String
   actor : String
   reviewed_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn master_exact_approved(
@@ -182,7 +189,7 @@ pub fn performance_current(
 ///|
 pub fn master_record_valid(
   master : Master,
-  target_duration_seconds : Int,
+  target_duration_seconds : Int32,
 ) -> Bool {
   master.reference.id != "" &&
   master.reference.version >= 1 &&

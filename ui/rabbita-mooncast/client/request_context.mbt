@@ -1,15 +1,13 @@
 ///|
 fn annotation_context(value : ClientProjection) -> String {
-  [
+  Json([
     value.portal.portal_id,
     value.project.project_id,
     value.binding.master_sha256,
     value.binding.build_id,
     value.binding.build_digest,
     value.binding.delivery_digest,
-  ]
-  .to_json()
-  .stringify()
+  ]).stringify()
 }
 
 ///|

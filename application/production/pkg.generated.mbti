@@ -12,7 +12,7 @@ import {
 }
 
 // Values
-pub fn canonical_json_digest(Json) -> String
+pub fn canonical_json_digest(@json.Json) -> String
 
 pub fn creative_decision_request_from_json(StringView) -> CreativeDecisionRequest raise
 
@@ -22,7 +22,7 @@ pub fn derive_production_breakdown(@kernel.ProjectSnapshot) -> ProductionBreakdo
 
 pub fn deterministic_preview_cost(Double) -> Double?
 
-pub fn episode_production_graph(String, String, Int, Double) -> @project.ProjectGraph
+pub fn episode_production_graph(String, String, Int32, Double) -> @project.ProjectGraph
 
 pub fn master_assembly_request_from_json(StringView) -> MasterAssemblyRequest raise
 
@@ -43,6 +43,7 @@ pub fn preview_brief_from_json(StringView) -> PreviewBrief raise
 pub fn production_recorded_at() -> String
 
 // Errors
+#derive(@debug.Debug)
 pub suberror LongformApplicationError {
   LongformGateRequired(String)
   LongformRequestInvalid(String)
@@ -51,8 +52,9 @@ pub suberror LongformApplicationError {
   LongformCompositionFailed(String)
   LongformProbeFailed(String)
   LongformDeliveryNotReady(String)
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub suberror PreviewApplicationError {
   PreviewBriefInvalid(String)
   PreviewSafetyRejected
@@ -61,55 +63,61 @@ pub suberror PreviewApplicationError {
   PreviewProbeFailed(String)
   PreviewAssetNotFound(String)
   PreviewReviewInvalid(String)
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub suberror ProductionWorkflowError {
   ProductionProjectNotFound(String)
   ProductionRevisionConflict(String)
   CreativeArtifactConflict(String)
   CreativeDecisionInvalid(String)
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub suberror ProjectRepositoryError {
   ProjectExists(String)
   ProjectNotFound(String)
   ProjectCorrupt(String)
   ProjectRevisionConflict(String)
   ProjectCommandRejected(String)
-} derive(@debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct AnalyticsObservation {
   contract : String
   observation_id : String
   project_id : String
   source : String
-  views : Int
+  views : Int32
   completion_rate : Double
   accepted_minutes : Double
   recorded_at : String
   digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CreativeDecisionRequest {
   context : ProjectActionContext
   kind : @creative.ArtifactKind
   expected_artifact : @project.VersionRef
   decision : String
   note : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CreativeRevisionRequest {
   context : ProjectActionContext
   kind : @creative.ArtifactKind
   expected_artifact : @project.VersionRef
   content : String
   dependency_digests : Array[String]
-  duration_seconds : Int?
+  duration_seconds : Int32?
   expected_cost_cny : Double?
   rights_cleared : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EconomicsProjection {
   contract : String
   project_id : String
@@ -122,12 +130,13 @@ pub(all) struct EconomicsProjection {
   founder_hours : Double
   refreshed_at : String
   digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GateAdvanceRequest {
   context : ProjectActionContext
   gate : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 pub struct LegacyPreviewService {
   state : @store.AtomicStore
@@ -163,28 +172,31 @@ pub async fn LongformProductionService::prepare_delivery(Self, @kernel.ProjectSn
 pub async fn LongformProductionService::provenance(Self, String) -> MasterProvenance?
 pub async fn LongformProductionService::provenance_for_project(Self, String) -> MasterProvenance?
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MasterAssemblyRequest {
   contract : String
-  expected_project_revision : Int
+  expected_project_revision : Int32
   evidence_digest : String
   shot_media : Array[ShotMediaBinding]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MasterMedia {
   duration_seconds : Double
   format_name : String
   video_codec : String
-  width : Int?
-  height : Int?
+  width : Int32?
+  height : Int32?
   has_audio : Bool
   has_subtitles : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MasterProvenance {
   contract : String
   master_id : String
   project_id : String
-  project_revision : Int
+  project_revision : Int32
   master_key : String
   subtitle_key : String
   provenance_key : String
@@ -197,17 +209,19 @@ pub(all) struct MasterProvenance {
   created_at : String
   process_effect_performed : Bool
   publication_effect_performed : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MasterTimelineEntry {
-  order : Int
+  order : Int32
   shot_id : String
   source_key : String
   source_sha256 : String
-  duration_ms : Int
+  duration_ms : Int32
   subtitle : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct NewProductionRequest {
   project_id : String
   title : String
@@ -215,22 +229,24 @@ pub(all) struct NewProductionRequest {
   audience : String
   rights_owner : String
   rights_confirmed : Bool
-  target_duration_seconds : Int
+  target_duration_seconds : Int32
   maximum_budget_cny : Double
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PreparedDeliveryRecord {
   contract : String
   project_id : String
-  project_revision : Int
+  project_revision : Int32
   delivery_package : @governance.DeliveryPackage
   delivery_key : String
   package_digest : String
   prepared_at : String
   external_effect_performed : Bool
   publication_effect_performed : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PreviewAsset {
   contract : String
   asset_id : String
@@ -248,8 +264,9 @@ pub(all) struct PreviewAsset {
   safety_status : String
   explicit_ai_label : String
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PreviewAssetProjection {
   asset : PreviewAsset
   human_review : PreviewReview?
@@ -257,8 +274,9 @@ pub(all) struct PreviewAssetProjection {
   publication_status : String
   publication_eligible : Bool
   publication_adapter_invoked : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PreviewBrief {
   prompt : String
   duration_seconds : Double
@@ -266,28 +284,32 @@ pub(all) struct PreviewBrief {
   rights_confirmed : Bool
   brand_name : String
   audience : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PreviewCost {
   currency : String
   amount : Double
   maximum : Double
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PreviewMedia {
   format_name : String
   duration_seconds : Double
   video_codec : String
-  width : Int?
-  height : Int?
+  width : Int32?
+  height : Int32?
   has_audio : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PreviewRenderResult {
   asset : PreviewAsset
   created : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PreviewReview {
   contract : String
   review_id : String
@@ -298,34 +320,39 @@ pub(all) struct PreviewReview {
   target_sha256 : String
   reviewed_at : String
   external_effect_performed : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson)
 pub(all) struct ProbeDocument {
   streams : Array[ProbeStream]
   format : ProbeFormat
-} derive(@debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson)
 pub(all) struct ProbeFormat {
   format_name : String?
   duration : String?
-} derive(@debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson)
 pub(all) struct ProbeStream {
   codec_type : String
   codec_name : String?
-  width : Int?
-  height : Int?
-} derive(@debug.Debug, @json.FromJson)
+  width : Int32?
+  height : Int32?
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProductionBreakdown {
   project_id : String
-  episode_count : Int
-  scene_count : Int
-  shot_count : Int
-  duration_seconds : Int
+  episode_count : Int32
+  scene_count : Int32
+  shot_count : Int32
+  duration_seconds : Int32
   digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProductionRuntimeReadiness {
   contract : String
   moonbit_native : Bool
@@ -334,16 +361,17 @@ pub(all) struct ProductionRuntimeReadiness {
   font_configured : Bool
   automatic_download_performed : Bool
   ready : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProjectActionContext {
   command_id : String
-  expected_revision : Int
+  expected_revision : Int32
   recorded_at : String
   evidence_digest : String
   actor : String?
   role : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 pub struct ProjectRepository {
   store : @store.AtomicStore
@@ -366,40 +394,41 @@ pub async fn ProjectRepository::list(Self) -> Array[@kernel.ProjectSnapshot]
 pub fn ProjectRepository::new(String) -> Self
 pub async fn ProjectRepository::observe_publication_receipt(Self, String, ProjectActionContext, @governance.PublicationObservation) -> @kernel.CommandResult
 pub async fn ProjectRepository::readiness(Self, String, GateAdvanceRequest) -> @kernel.CommandResult
-pub async fn ProjectRepository::record_analytics(Self, String, Int, String, Int, Double, String) -> AnalyticsObservation
+pub async fn ProjectRepository::record_analytics(Self, String, Int32, String, Int32, Double, String) -> AnalyticsObservation
 pub async fn ProjectRepository::record_performance_review(Self, String, ProjectActionContext, @governance.PerformanceReview) -> @kernel.CommandResult
 pub async fn ProjectRepository::record_qualification(Self, String, ProjectActionContext, @governance.ClientQualification) -> @kernel.CommandResult
 pub async fn ProjectRepository::record_repository_event(Self, String, String, String, String) -> ProjectRepositoryEvent
 pub async fn ProjectRepository::record_shot_qc_finding(Self, String, ProjectActionContext, @governance.QcFinding) -> @kernel.CommandResult
-pub async fn ProjectRepository::recover_temporary_files(Self) -> Int
+pub async fn ProjectRepository::recover_temporary_files(Self) -> Int32
 pub async fn ProjectRepository::refresh_economics(Self, String, Double, Double, Double, Double, String) -> EconomicsProjection
 pub async fn ProjectRepository::register_master(Self, String, ProjectActionContext, @governance.Master) -> @kernel.CommandResult
-pub async fn ProjectRepository::replace(Self, @kernel.ProjectSnapshot, Int, String, String) -> @kernel.ProjectSnapshot
+pub async fn ProjectRepository::replace(Self, @kernel.ProjectSnapshot, Int32, String, String) -> @kernel.ProjectSnapshot
 pub async fn ProjectRepository::revise_creative_artifact(Self, String, CreativeRevisionRequest) -> @kernel.CommandResult
 pub async fn ProjectRepository::revise_delivery_package(Self, String, ProjectActionContext, @governance.DeliveryPackage) -> @kernel.CommandResult
 pub async fn ProjectRepository::revise_model_routing_plan(Self, String, ProjectActionContext, @governance.ModelRoutingPlan) -> @kernel.CommandResult
 pub async fn ProjectRepository::synchronize_canonical(Self, @kernel.ProjectSnapshot, String, String) -> @kernel.ProjectSnapshot
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProjectRepositoryEvent {
   contract : String
   project_id : String
-  revision : Int
+  revision : Int32
   kind : String
   evidence_digest : String
   recorded_at : String
   domain_events : Array[@kernel.ProjectEvent]
   external_effect_performed : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ShotMediaBinding {
   shot_id : String
   source_key : String
   source_sha256 : String
-  duration_ms : Int
+  duration_ms : Int32
   subtitle : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 
 // Traits
-

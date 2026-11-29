@@ -15,7 +15,7 @@ async test "workspace coordinator walks native nodes and pauses at human gates" 
         title: "Brief",
         x: 0,
         y: 0,
-        parameters: [{ key: "text", value: "Make a launch film".to_json() }],
+        parameters: [{ key: "text", value: Json("Make a launch film"), }],
         collapsed: false,
       },
       {
@@ -73,7 +73,7 @@ async test "workspace coordinator walks native nodes and pauses at human gates" 
     },
   )
   assert_eq(run.state, @workspace.Queued)
-  let first = service.advance_workspace_run(run.run_id, { actor: "operator" })
+  let first = service.advance_workspace_run(run.run_id, { actor: "operator", })
   assert_eq(first.executed_node_ids, ["brief"])
   assert_eq(first.blockers.length(), 1)
   assert_eq(first.blockers[0].execution_owner, "human")
@@ -135,7 +135,7 @@ async test "workspace assistant proposes creative parameter iterations" {
     .iter()
     .find_first(node => node.node_id == "generate")
     .unwrap().parameters.any(parameter => {
-      parameter.key == "aspect_ratio" && parameter.value == "9:16".to_json()
+      parameter.key == "aspect_ratio" && parameter.value == Json("9:16")
     }),
   )
   assert_false(assisted.execute_authority)

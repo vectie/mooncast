@@ -49,13 +49,13 @@ pub fn instantiate_capsule(@workspace.CreativeCapsule, String, String, String, S
 
 pub fn manifest() -> @pack.MoonPackManifest
 
-pub fn move_graph_node(@workspace.WorkspaceGraph, String, Int, Int) -> @workspace.WorkspaceGraph raise @workspace.WorkspaceError
+pub fn move_graph_node(@workspace.WorkspaceGraph, String, Int32, Int32) -> @workspace.WorkspaceGraph raise @workspace.WorkspaceError
 
-pub fn new_run(@workspace.ExecutionPlan, String, String, String, maximum_retries? : Int) -> @workspace.RunRecord
+pub fn new_run(@workspace.ExecutionPlan, String, String, String, maximum_retries? : Int32) -> @workspace.RunRecord
 
-pub fn new_workspace_artifact(String, Int, String, @workspace.ArtifactKind, String, String, String, Array[String], String, String, String, String, String, String, Json, String, String, Array[String], Double, Double, String) -> @workspace.WorkspaceArtifact raise @workspace.WorkspaceError
+pub fn new_workspace_artifact(String, Int32, String, @workspace.ArtifactKind, String, String, String, Array[String], String, String, String, String, String, String, @json.Json, String, String, Array[String], Double, Double, String) -> @workspace.WorkspaceArtifact raise @workspace.WorkspaceError
 
-pub fn new_workspace_comment(String, String, @workspace.WorkspaceTargetKind, String, String, String, String, Int?, Int?) -> @workspace.WorkspaceComment raise @workspace.WorkspaceError
+pub fn new_workspace_comment(String, String, @workspace.WorkspaceTargetKind, String, String, String, String, Int32?, Int32?) -> @workspace.WorkspaceComment raise @workspace.WorkspaceError
 
 pub fn next_production_gate(Array[GateReceipt]) -> ProductionGate?
 
@@ -94,6 +94,7 @@ pub fn workspace_sse(@workspace.WorkspaceRunEvent) -> String
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum CampaignStage {
   Brief
   RightsCleared
@@ -102,22 +103,25 @@ pub(all) enum CampaignStage {
   HumanApproved
   Packaged
   Published
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryGate {
   rights_cleared : Bool
   safety_passed : Bool
   human_approved : Bool
   provenance_complete : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct GateReceipt {
   gate : ProductionGate
   actor : String
   evidence_digest : String
   decided_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum ProductionGate {
   G0Brief
   G1RightsBible
@@ -127,20 +131,22 @@ pub(all) enum ProductionGate {
   G5Master
   G6ClientAcceptance
   G7Delivery
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProductionProjectSummary {
   project_id : String
   stage : ProductionStage
-  target_duration_seconds : Int
-  episode_count : Int
-  scene_count : Int
-  shot_count : Int
+  target_duration_seconds : Int32
+  episode_count : Int32
+  scene_count : Int32
+  shot_count : Int32
   budget_cny : Double
   spent_cny : Double
   gate_receipts : Array[GateReceipt]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ProductionReadiness {
   brief_complete : Bool
   rights_cleared : Bool
@@ -156,8 +162,9 @@ pub(all) struct ProductionReadiness {
   editorial_approved : Bool
   client_accepted : Bool
   delivery_planned : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum ProductionStage {
   Draft
   BriefReady
@@ -169,7 +176,7 @@ pub(all) enum ProductionStage {
   ClientAccepted
   DeliveryAuthorized
   Delivered
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 pub using @workspace {type AgentGraphProposal}

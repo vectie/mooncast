@@ -14,7 +14,7 @@ pub struct Router {
 
 ///|
 pub fn Router::new() -> Router {
-  { routes: [] }
+  { routes: [], }
 }
 
 ///|
@@ -24,7 +24,7 @@ pub fn Router::add(
   path : String,
   handler : (Request) -> Response,
 ) -> Unit {
-  self.routes.push({ request_method, path, handler })
+  self.routes.push({ request_method, path, handler, })
 }
 
 ///|

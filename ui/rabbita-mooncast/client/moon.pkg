@@ -6,13 +6,18 @@ import {
   "moonbit-community/rabbita/http",
   "moonbit-community/rabbita/sub",
   "moonbit-community/rabbita/url",
-  "moonbitlang/core/json",
   "moonbitlang/core/string",
   "vectie/mooncast-rabbita/shared" @api,
 }
 
 supported_targets = "js"
 
-options(
-  "is-main": true,
-)
+pkgtype(kind: "executable")
+
+import {
+  "moonbitlang/core/json",
+} for "wbtest"
+
+import {
+  "moonbit-community/rabbita/js",
+} for "wbtest"

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RouteDescriptor {
   request_method : String
   path_template : String
@@ -6,34 +7,37 @@ pub(all) struct RouteDescriptor {
   body_contract : String
   response_contract : String
   authority : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct HttpErrorBody {
   code : String
   message : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct HttpFailure {
   ok : Bool
   dirty : Bool
   saved : Bool
-  revision : Int?
+  revision : Int32?
   conflict : Bool
   error : HttpErrorBody
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct HttpSuccess {
   ok : Bool
   dirty : Bool
   saved : Bool
-  revision : Int?
+  revision : Int32?
   conflict : Bool
   error : HttpErrorBody?
   data : Json
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn failure(code : String, message : String) -> HttpFailure {
@@ -43,14 +47,14 @@ pub fn failure(code : String, message : String) -> HttpFailure {
     saved: false,
     revision: None,
     conflict: code == "revision_conflict",
-    error: { code, message },
+    error: { code, message, },
   }
 }
 
 ///|
 pub fn[T : ToJson] success(
   value : T,
-  revision : Int?,
+  revision : Int32?,
   dirty : Bool,
   saved : Bool,
 ) -> HttpSuccess {
@@ -102,7 +106,7 @@ pub fn require_relative_path(value : String) -> String raise {
 }
 
 ///|
-pub fn require_expected_revision(value : Int) -> Int raise {
+pub fn require_expected_revision(value : Int32) -> Int32 raise {
   guard value >= 0 else { fail("expected revision must be non-negative") }
   value
 }
@@ -482,7 +486,7 @@ pub async fn export_download(
   repository : @editor_store.EditorRepository,
   project_id : String,
   job_id : String,
-  size_bytes : Int,
+  size_bytes : Int32,
 ) -> @download.DownloadDescriptor {
   @export.export_media(
     repository,
@@ -515,7 +519,7 @@ pub async fn complete_media_intake_raw(
   registry : @media.MediaRegistry,
   request : @media.IntakeRequest,
   bytes : Bytes,
-  ticks_per_second : Int,
+  ticks_per_second : Int32,
   intake_id : String,
   media_ref_id : String,
   receipt_digest : String,
@@ -529,14 +533,14 @@ pub async fn complete_media_intake_raw(
 pub async fn prepare_media_intake(
   repository : @editor_store.EditorRepository,
   project_id : String,
-  expected_revision : Int,
+  expected_revision : Int32,
   idempotency_key : String,
   role : String,
   file_name : String,
   mime_type : String,
-  size_bytes : Int,
+  size_bytes : Int32,
   sha256 : String,
-  duration_ticks : Int,
+  duration_ticks : Int32,
   identity : @domain.ProductionIdentity,
   rights : @domain.RightsAttestation,
   source : @domain.MediaSourceAttestation,
@@ -602,8 +606,8 @@ pub async fn import_production(
 pub async fn describe_media(
   registry : @media.MediaRegistry,
   digest : String,
-  start : Int,
-  length : Int,
+  start : Int32,
+  length : Int32,
 ) -> @media.MediaByteDescriptor? {
   registry.describe_range(digest, start, length)
 }
@@ -673,8 +677,8 @@ pub async fn recover_job(
 ///|
 pub fn promote_master(
   project_id : String,
-  current_project_revision : Int,
-  editor_revision : Int,
+  current_project_revision : Int32,
+  editor_revision : Int32,
   request : @integration.MasterPromotionRequest,
   export_receipt : @integration.ExportReceipt,
   master_id : String,
@@ -690,15 +694,15 @@ pub fn promote_master(
 ///|
 pub fn promote_master_bundle(
   project_id : String,
-  current_project_revision : Int,
-  editor_revision : Int,
+  current_project_revision : Int32,
+  editor_revision : Int32,
   request : @integration.MasterPromotionRequest,
   export_receipt : @integration.ExportReceipt,
   master : @integration.MasterProvenance,
   shot_attempt_digests : Array[@integration.ShotAttemptBinding],
   supersedes_master_digest : String?,
   command_id : String,
-  master_version : Int,
+  master_version : Int32,
   master_digest : String,
   audio_digest : String,
   subtitle_digest : String,

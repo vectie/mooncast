@@ -1,52 +1,58 @@
 ///|
+#derive(FromJson)
 struct UtilityConcatProbeStream {
   codec_type : String
   codec_name : String
   profile : String?
   codec_tag_string : String?
-  width : Int?
-  height : Int?
+  width : Int32?
+  height : Int32?
   pix_fmt : String?
-  level : Int?
+  level : Int32?
   sample_rate : String?
-  channels : Int?
-} derive(FromJson)
+  channels : Int32?
+}
 
 ///|
+#derive(FromJson)
 struct UtilityConcatProbeFormat {
   duration : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct UtilityConcatProbeDocument {
   streams : Array[UtilityConcatProbeStream]
   format : UtilityConcatProbeFormat
-} derive(FromJson)
+}
 
 ///|
+#derive(Debug, Eq)
 struct UtilityConcatVideoSignature {
   codec_name : String
   profile : String
   codec_tag_string : String
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   pix_fmt : String
-  level : Int
-} derive(Debug, Eq)
+  level : Int32
+}
 
 ///|
+#derive(Debug, Eq)
 struct UtilityConcatAudioSignature {
   codec_name : String
-  sample_rate : Int
-  channels : Int
-} derive(Debug, Eq)
+  sample_rate : Int32
+  channels : Int32
+}
 
 ///|
+#derive(Debug, Eq)
 struct UtilityConcatProbe {
   video : UtilityConcatVideoSignature
   audio : UtilityConcatAudioSignature?
   duration_seconds : Double
-} derive(Debug, Eq)
+}
 
 ///|
 fn utility_concat_job_key(job_id : String) -> String {
@@ -54,7 +60,7 @@ fn utility_concat_job_key(job_id : String) -> String {
 }
 
 ///|
-fn utility_concat_input_key(job_id : String, index : Int) -> String {
+fn utility_concat_input_key(job_id : String, index : Int32) -> String {
   "utility-concat-" +
   sha256_text(job_id) +
   "-input-" +
@@ -73,7 +79,10 @@ fn utility_concat_output_key(job_id : String) -> String {
 }
 
 ///|
-fn utility_concat_normalized_input_key(job_id : String, index : Int) -> String {
+fn utility_concat_normalized_input_key(
+  job_id : String,
+  index : Int32,
+) -> String {
   "utility-concat-" +
   sha256_text(job_id) +
   "-normalized-" +
@@ -136,7 +145,7 @@ pub async fn StudioService::create_utility_concat(
   validate_utility_concat_request(request)
   self.with_mutation_lock(() => {
     let key = utility_concat_job_key(request.job_id)
-    let request_digest = "sha256:" + sha256_text(request.to_json().stringify())
+    let request_digest = "sha256:" + sha256_text(Json(request).stringify())
     let existing : UtilityConcatJob? = load_value(self.store, key)
     match existing {
       Some(value) => {
@@ -203,7 +212,7 @@ pub async fn StudioService::get_utility_concat(
 pub async fn StudioService::upload_utility_concat_input(
   self : StudioService,
   job_id : String,
-  index : Int,
+  index : Int32,
   bytes : Bytes,
 ) -> UtilityConcatJob {
   self.with_mutation_lock(() => {
@@ -241,7 +250,7 @@ pub async fn StudioService::upload_utility_concat_input(
     }
     ignore(self.editor_render_files.put_blob(input_key, bytes))
     let inputs = job.inputs.copy()
-    inputs[index] = { ..expected, uploaded: true }
+    inputs[index] = { ..expected, uploaded: true, }
     let uploaded_count = inputs.filter(input => input.uploaded).length()
     let updated = {
       ..job,
@@ -318,7 +327,7 @@ async fn probe_utility_concat_input(path : String) -> UtilityConcatProbe {
         guard sample_rate > 0 && channels > 0 else {
           fail("utility concat input audio metadata is invalid")
         }
-        Some({ codec_name: audio.codec_name, sample_rate, channels })
+        Some({ codec_name: audio.codec_name, sample_rate, channels, })
       }
     },
     duration_seconds: duration,
@@ -388,7 +397,7 @@ fn utility_concat_process_failure(
 async fn StudioService::normalize_utility_concat_audio(
   self : StudioService,
   job_id : String,
-  index : Int,
+  index : Int32,
   source_path : String,
   probe : UtilityConcatProbe,
 ) -> String {

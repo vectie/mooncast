@@ -102,7 +102,7 @@ async test "multimodal asset factory binds immutable approved versions before sh
   }
   let base : @factory.AssetFactoryPlan = {
     contract: "mooncast.asset-factory-plan.v1",
-    plan: { id: "factory-plan", version: 1, digest: "" },
+    plan: { id: "factory-plan", version: 1, digest: "", },
     project_id: graph.project_id,
     project_revision: 7,
     specs: [
@@ -120,7 +120,7 @@ async test "multimodal asset factory binds immutable approved versions before sh
   }
   let plan = {
     ..base,
-    plan: { ..base.plan, digest: @factory.plan_digest(base) },
+    plan: { ..base.plan, digest: @factory.plan_digest(base), },
   }
   ignore(service.record_plan(plan, graph, 7))
   ignore(

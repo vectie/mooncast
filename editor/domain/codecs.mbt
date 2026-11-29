@@ -41,7 +41,7 @@ pub fn command_from_json(input : StringView) -> EditCommand raise {
 
 ///|
 pub fn command_log_to_json(log : Array[CommandLogRecord]) -> String {
-  log.to_json().stringify()
+  Json(log).stringify()
 }
 
 ///|

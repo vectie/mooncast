@@ -9,8 +9,8 @@ fn[T] rejects(body : () -> T raise) -> Unit raise {
 
 ///|
 fn audio(
-  index : Int,
-  channels : Int,
+  index : Int32,
+  channels : Int32,
   duration : String,
   start : String,
 ) -> Json {

@@ -1,60 +1,66 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SnapshotRecord {
   contract : String
-  schema_version : Int
+  schema_version : Int32
   project_id : String
-  stored_revision : Int
+  stored_revision : Int32
   base_snapshot : @domain.EditorProject
   current_snapshot : @domain.EditorProject
   command_log : Array[@domain.CommandLogRecord]
   content_digest : String
   backup_ref : BackupRef?
   metadata : StoreMetadata
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BackupRef {
   digest : String
   path : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct StoreMetadata {
   migration_receipts : Array[String]
   recovery : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MigrationReceipt {
   contract : String
-  schema_version : Int
-  from_version : Int
-  to_version : Int
+  schema_version : Int32
+  from_version : Int32
+  to_version : Int32
   steps : Array[String]
   input_digest : String
   output_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RecoveryReceipt {
   contract : String
-  schema_version : Int
+  schema_version : Int32
   project_id : String
   code : String
   source_key : String
   quarantine_key : String
-  recovered_revision : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  recovered_revision : Int32
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct EventRecord {
   contract : String
-  schema_version : Int
+  schema_version : Int32
   project_id : String
-  sequence : Int
+  sequence : Int32
   command : @domain.EditCommand
   command_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub struct EditorRepository {
@@ -90,7 +96,7 @@ fn snapshot_key(project_id : String) -> String {
 }
 
 ///|
-fn event_key(project_id : String, sequence : Int) -> String {
+fn event_key(project_id : String, sequence : Int32) -> String {
   "event-" + project_id + "-" + sequence.to_string() + ".json"
 }
 
@@ -119,11 +125,9 @@ pub async fn EditorRepository::save_session(
     command_log: session.command_log,
     content_digest,
     backup_ref: None,
-    metadata: { migration_receipts: [], recovery: [] },
+    metadata: { migration_receipts: [], recovery: [], },
   }
-  ignore(
-    self.snapshots.put_json(snapshot_key(record.project_id), record.to_json()),
-  )
+  ignore(self.snapshots.put_json(snapshot_key(record.project_id), Json(record)))
   if session.command_log.last() is Some(entry) {
     let persisted : EventRecord = {
       contract: "mooncast.editor-command-log-record.v1",
@@ -136,7 +140,7 @@ pub async fn EditorRepository::save_session(
     ignore(
       self.events.put_json(
         event_key(record.project_id, persisted.sequence),
-        persisted.to_json(),
+        Json(persisted),
       ),
     )
   }
@@ -397,8 +401,8 @@ pub async fn EditorRepository::backup(
     digest
   }
   let key = "backup-" + hex + ".json"
-  ignore(self.backups.put_json(key, record.to_json()))
-  { digest: hex, path: "backups/" + hex + ".json" }
+  ignore(self.backups.put_json(key, Json(record)))
+  { digest: hex, path: "backups/" + hex + ".json", }
 }
 
 ///|
@@ -454,7 +458,7 @@ pub async fn EditorRepository::recover(
             stored_revision: replayed.snapshot.revision,
             metadata: { ..record.metadata, recovery, },
           }
-          ignore(self.snapshots.put_json(key, repaired.to_json()))
+          ignore(self.snapshots.put_json(key, Json(repaired)))
           receipts.push({
             contract: "mooncast.editor-recovery-receipt.v1",
             schema_version: 1,
@@ -486,7 +490,7 @@ pub fn migrate_document(value : Json) -> (Json, MigrationReceipt) raise {
   let mut from_version = 1
   let steps : Array[String] = []
   let migrated = fields.copy()
-  if fields.get("contract") == Some("mooncast.editor-project.v0".to_json()) {
+  if fields.get("contract") == Some(Json("mooncast.editor-project.v0")) {
     from_version = 0
     guard fields.get("timeline") is Some(Object(timeline)) else {
       fail("legacy timeline is required")
@@ -498,11 +502,11 @@ pub fn migrate_document(value : Json) -> (Json, MigrationReceipt) raise {
     ignore(next_timeline.remove("fps"))
     next_timeline["timebase"] = Json::object({ "ticks_per_second": fps })
     migrated["timeline"] = Json::object(next_timeline)
-    migrated["contract"] = "mooncast.editor-project.v1".to_json()
+    migrated["contract"] = Json("mooncast.editor-project.v1")
     ignore(migrated.remove("schema_version"))
     steps.push("v0_to_v1")
   } else {
-    guard fields.get("contract") == Some("mooncast.editor-project.v1".to_json()) else {
+    guard fields.get("contract") == Some(Json("mooncast.editor-project.v1")) else {
       fail("unknown editor schema version")
     }
   }

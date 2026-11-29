@@ -3,8 +3,7 @@ fn audition_model() -> Model raise {
   let base = roll_ui_model()
   let timeline = timeline(base).unwrap()
   let source = timeline.tracks[0]
-  let audio = ["voice", "music", "sfx"].mapi((i, id) => {
-    ..source,
+  let audio : Array[@api.Track] = ["voice", "music", "sfx"].mapi((i, id) => {
     track_id: id,
     kind: "audio",
     label: Some(id),
@@ -86,8 +85,8 @@ test "solo switches actual program media audibility live and restores saved gain
     clips(original).map(clip => clip.to_json()),
   )
   assert_eq(
-    tracks(full).map(track => track.mix.map(mix => mix.to_json())),
-    tracks(original).map(track => track.mix.map(mix => mix.to_json())),
+    tracks(full).map(track => track.mix.map(mix => Json(mix))),
+    tracks(original).map(track => track.mix.map(mix => Json(mix))),
   )
   assert_eq(full.request_sequence, original.request_sequence)
   assert_eq(full.undo_stack.length(), 0)
@@ -147,22 +146,16 @@ test "removed solo track and project change restore the full mix and do not reta
 ///|
 test "audition controls appear in program monitor and identify muted track and rendered preview boundary" {
   let model = toggle_track_solo(audition_model(), "voice")
-  let html = @rabbita.render_to_string(
-    @rabbita.static_cell(monitor_panel(_ => @rabbita.none, model)),
-  )
+  let html = monitor_panel(_ => @rabbita.none, model).render_to_string()
   assert_true(html.contains("Audio audition"))
   assert_true(html.contains("Solo music"))
   assert_true(html.contains("Solo sfx (track muted)"))
   assert_true(html.contains("Listening to voice"))
   assert_true(html.contains("Restore full mix"))
-  let render = @rabbita.render_to_string(
-    @rabbita.static_cell(
-      audio_audition_view(_ => @rabbita.none, {
-        ..model,
-        program_surface: AuthoritativePreview,
-      }),
-    ),
-  )
+  let render = audio_audition_view(_ => @rabbita.none, {
+    ..model,
+    program_surface: AuthoritativePreview,
+  }).render_to_string()
   assert_true(render.contains("disabled"))
   assert_true(render.contains("Full mix"))
 }

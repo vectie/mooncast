@@ -1,22 +1,24 @@
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct CueReview {
-  cue : Int
-  start_ms : Int
-  end_ms : Int
-  characters : Int
-  line_count : Int
-  longest_line : Int
-  chars_per_second_milli : Int
+  cue : Int32
+  start_ms : Int32
+  end_ms : Int32
+  characters : Int32
+  line_count : Int32
+  longest_line : Int32
+  chars_per_second_milli : Int32
   issues : Array[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson)
 pub(all) struct Review {
   profile : Profile
-  cue_count : Int
-  flagged_cues : Int
+  cue_count : Int32
+  flagged_cues : Int32
   cues : Array[CueReview]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// Mechanical editorial feedback only. Thresholds never approve delivery.
@@ -36,7 +38,7 @@ pub fn review(
       .split("\n")
       .map(line => line.to_owned().char_length())
       .to_array()
-    let longest = lengths.fold(init=0, (a, b) => Int::max(a, b))
+    let longest = lengths.fold(init=0, (a, b) => Int32::max(a, b))
     let characters = cue.text.replace_all(old="\n", new=" ").char_length()
     let duration = cue.end_ms - cue.start_ms
     let issues : Array[String] = []
@@ -57,7 +59,7 @@ pub fn review(
       (i + 1 < draft.cues.length() && draft.cues[i + 1].start_ms < cue.end_ms) {
       issues.push("overlap")
     }
-    previous_end = Int::max(previous_end, cue.end_ms)
+    previous_end = Int32::max(previous_end, cue.end_ms)
     if !issues.is_empty() {
       flagged += 1
     }
@@ -95,7 +97,7 @@ pub fn tsv(draft : @captions.CaptionDraft, profile : Profile) -> String raise {
       cue.longest_line.to_string(),
       cue.chars_per_second_milli.to_string(),
       cue.issues.join(","),
-      "json:" + draft.cues[i].text.to_json().stringify(),
+      "json:" + Json(draft.cues[i].text).stringify(),
     ].join("\t")
   })
   .join("\n") +

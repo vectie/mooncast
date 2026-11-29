@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PreviewBrief {
   prompt : String
   duration_seconds : Double
@@ -6,26 +7,29 @@ pub(all) struct PreviewBrief {
   rights_confirmed : Bool
   brand_name : String
   audience : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PreviewMedia {
   format_name : String
   duration_seconds : Double
   video_codec : String
-  width : Int?
-  height : Int?
+  width : Int32?
+  height : Int32?
   has_audio : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PreviewCost {
   currency : String
   amount : Double
   maximum : Double
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PreviewAsset {
   contract : String
   asset_id : String
@@ -43,9 +47,10 @@ pub(all) struct PreviewAsset {
   safety_status : String
   explicit_ai_label : String
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PreviewReview {
   contract : String
   review_id : String
@@ -56,15 +61,17 @@ pub(all) struct PreviewReview {
   target_sha256 : String
   reviewed_at : String
   external_effect_performed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PreviewRenderResult {
   asset : PreviewAsset
   created : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PreviewAssetProjection {
   asset : PreviewAsset
   human_review : PreviewReview?
@@ -72,9 +79,10 @@ pub(all) struct PreviewAssetProjection {
   publication_status : String
   publication_eligible : Bool
   publication_adapter_invoked : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug)
 pub suberror PreviewApplicationError {
   PreviewBriefInvalid(String)
   PreviewSafetyRejected
@@ -83,7 +91,7 @@ pub suberror PreviewApplicationError {
   PreviewProbeFailed(String)
   PreviewAssetNotFound(String)
   PreviewReviewInvalid(String)
-} derive(Debug)
+}
 
 ///|
 pub struct LegacyPreviewService {
@@ -127,7 +135,7 @@ fn preview_now() -> String {
 fn bounded_text(
   value : String,
   field : String,
-  maximum : Int,
+  maximum : Int32,
 ) -> String raise PreviewApplicationError {
   let normalized = value.trim().to_owned()
   if normalized == "" ||
@@ -184,7 +192,7 @@ pub fn deterministic_preview_cost(duration_seconds : Double) -> Double? {
 
 ///|
 fn preview_request_digest(brief : PreviewBrief) -> String {
-  preview_digest(brief.to_json().stringify())
+  preview_digest(Json(brief).stringify())
 }
 
 ///|
@@ -317,7 +325,7 @@ pub async fn LegacyPreviewService::review(
   ignore(
     self.state.put_json(
       "preview-review-" + asset_id + "-" + review.review_id + ".json",
-      review.to_json(),
+      Json(review),
     ),
   )
   review
@@ -348,24 +356,27 @@ pub async fn LegacyPreviewService::reviews(
 }
 
 ///|
+#derive(Debug, FromJson)
 pub(all) struct ProbeStream {
   codec_type : String
   codec_name : String?
-  width : Int?
-  height : Int?
-} derive(Debug, FromJson)
+  width : Int32?
+  height : Int32?
+}
 
 ///|
+#derive(Debug, FromJson)
 pub(all) struct ProbeFormat {
   format_name : String?
   duration : String?
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 pub(all) struct ProbeDocument {
   streams : Array[ProbeStream]
   format : ProbeFormat
-} derive(Debug, FromJson)
+}
 
 ///|
 async fn LegacyPreviewService::probe(
@@ -437,7 +448,7 @@ pub async fn LegacyPreviewService::render(
   let asset_id = request_sha256[:20].to_owned()
   match
     (self.get_asset(asset_id), self.media.get_blob(preview_video_key(asset_id))) {
-    (Some(asset), Some(_)) => return { asset, created: false }
+    (Some(asset), Some(_)) => return { asset, created: false, }
     _ => ()
   }
   let video_key = preview_video_key(asset_id)
@@ -522,11 +533,12 @@ pub async fn LegacyPreviewService::render(
     explicit_ai_label: "AI GENERATED visible in every frame",
     publication_authority: false,
   }
-  ignore(self.state.put_json(preview_record_key(asset_id), asset.to_json()))
-  { asset, created: true }
+  ignore(self.state.put_json(preview_record_key(asset_id), Json(asset)))
+  { asset, created: true, }
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProductionRuntimeReadiness {
   contract : String
   moonbit_native : Bool
@@ -535,7 +547,7 @@ pub(all) struct ProductionRuntimeReadiness {
   font_configured : Bool
   automatic_download_performed : Bool
   ready : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn LegacyPreviewService::runtime_readiness(

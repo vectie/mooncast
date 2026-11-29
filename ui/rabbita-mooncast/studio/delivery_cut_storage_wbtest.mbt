@@ -34,11 +34,10 @@ test "cut field limits and worst-case escaped drafts remain bounded and round tr
     )
   }
   let escaped = Array::make(512, "\u{0001}").join("")
-  let row = delivery_cut_drafts(model).cuts[0]
+  let _row = delivery_cut_drafts(model).cuts[0]
   let draft = {
     master_sha256: "sha256:master-file",
     cuts: Array::makei(12, i => {
-      ..row,
       key: i + 1,
       selected: false,
       cut_id: escaped,

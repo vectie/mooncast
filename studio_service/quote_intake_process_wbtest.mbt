@@ -57,7 +57,7 @@ async test "quote intake separate processes resume persisted failure with one id
         "quote_intake_process_wbtest.mbt:0-1",
         root,
         quote.quote_id,
-        request.to_json().stringify(),
+        Json(request).stringify(),
         mode,
       ],
       working_directory: None,

@@ -16,11 +16,12 @@ pub fn recover_after_restart(EditorJob, String) -> EditorJob
 
 pub async fn save(@store.EditorRepository, EditorJob) -> Unit
 
-pub fn verify_preview_authority(PreviewAuthority, String, String, Int, String, Int, String, String) -> Unit raise
+pub fn verify_preview_authority(PreviewAuthority, String, String, Int32, String, Int32, String, String) -> Unit raise
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EditorJob {
   contract : String
   job_id : String
@@ -31,41 +32,43 @@ pub(all) struct EditorJob {
   request_digest : String
   output_digest : String
   output_ref : String
-  progress_numerator : Int
-  progress_denominator : Int
-  retry_count : Int
-  maximum_retries : Int
+  progress_numerator : Int32
+  progress_denominator : Int32
+  retry_count : Int32
+  maximum_retries : Int32
   attempts : Array[JobAttempt]
   created_at : String
   updated_at : String
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn EditorJob::cancel(Self, String) -> Self raise
 pub fn EditorJob::fail(Self, String, String, String) -> Self raise
-pub fn EditorJob::progress(Self, Int, Int, String) -> Self raise
+pub fn EditorJob::progress(Self, Int32, Int32, String) -> Self raise
 pub fn EditorJob::queued(String, String, String, String, String, String) -> Self
 pub fn EditorJob::retry(Self, String) -> Self raise
 pub fn EditorJob::start(Self, String) -> Self raise
 pub fn EditorJob::succeed(Self, String, String, String) -> Self raise
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JobAttempt {
-  attempt : Int
+  attempt : Int32
   started_at : String
   finished_at : String
   state : String
   error_code : String
   error_message : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PreviewAuthority {
   contract : String
-  schema_version : Int
+  schema_version : Int32
   project_id : String
   job_id : String
   session_id : String
-  project_revision : Int
+  project_revision : Int32
   timeline_id : String
-  timeline_revision : Int
+  timeline_revision : Int32
   request : PreviewRequest
   request_digest : String
   plan_digest : String
@@ -77,38 +80,40 @@ pub(all) struct PreviewAuthority {
   publication_authority : Bool
   provider_authority : Bool
   anchor_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PreviewRange {
-  start_tick : Int
-  duration_ticks : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  start_tick : Int32
+  duration_ticks : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PreviewRequest {
   session_id : String
   project_id : String
-  project_revision : Int
+  project_revision : Int32
   timeline_id : String
-  timeline_revision : Int
+  timeline_revision : Int32
   quality : String
   plan_digest : String
   spec_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReviewPreviewSpec {
   contract : String
   requested_range : PreviewRange
   render_duration_seconds : Double
-  width : Int
-  height : Int
-  fps : Int
+  width : Int32
+  height : Int32
+  fps : Int32
   video_codec : String
   audio_codec : String
   profile : String
   autoplay : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 
 // Traits
-

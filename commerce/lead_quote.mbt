@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct QualifiedLead {
   contract : String
   lead : @project.VersionRef
@@ -11,9 +12,10 @@ pub(all) struct QualifiedLead {
   measurable_acceptance : Array[String]
   repeat_hypothesis : String
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct LeadQualificationDecision {
   contract : String
   lead : @project.VersionRef
@@ -23,9 +25,10 @@ pub(all) struct LeadQualificationDecision {
   note : String
   decided_at : String
   digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MarginForecast {
   contract : String
   quoted_revenue_cny : Double
@@ -38,33 +41,36 @@ pub(all) struct MarginForecast {
   contribution_margin_rate : Double
   founder_hours : Double
   digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct QuoteMilestone {
   kind : String
   amount_cny : Double
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct QuotedProject {
   project_id : String
   title : String
   objective : String
   audience : String
   rights_owner : String
-  target_duration_seconds : Int
+  target_duration_seconds : Int32
   production_budget_cny : Double
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ScopedQuote {
   contract : String
   quote : @project.VersionRef
   source_lead : @project.VersionRef
   project : QuotedProject
   deliverables : Array[String]
-  revision_rounds : Int
+  revision_rounds : Int32
   provider_overage_policy : String
   milestones : Array[QuoteMilestone]
   rights_restrictions : Array[String]
@@ -74,9 +80,10 @@ pub(all) struct ScopedQuote {
   delivery_date : String
   forecast : MarginForecast
   status : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct QuoteDecision {
   contract : String
   quote : @project.VersionRef
@@ -87,9 +94,10 @@ pub(all) struct QuoteDecision {
   note : String
   decided_at : String
   digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct QuoteConversion {
   contract : String
   quote : @project.VersionRef
@@ -101,7 +109,7 @@ pub(all) struct QuoteConversion {
   digest : String
   payment_effect_performed : Bool
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn lead_is_qualified(

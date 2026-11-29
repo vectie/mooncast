@@ -1,7 +1,7 @@
 ///|
 fn media_fixture_video(
   id : String,
-  captions? : Bool = true,
+  captions~ : Bool = true,
 ) -> DeliveryVideoProjection {
   let base = "/api/v2/projects/caption-cut-project/delivery-builds/build-one/media/" +
     id

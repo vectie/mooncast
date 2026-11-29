@@ -1,10 +1,12 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ClientBrand {
   name : String
   accent : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ClientAnnotation {
   contract : String
   annotation_id : String
@@ -16,9 +18,10 @@ pub(all) struct ClientAnnotation {
   author : String
   created_at : String
   digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ClientDecisionReceipt {
   contract : String
   portal_id : String
@@ -26,12 +29,13 @@ pub(all) struct ClientDecisionReceipt {
   master_sha256 : String
   build_digest : String
   governance_receipt_digest : String
-  project_revision : Int
+  project_revision : Int32
   decided_at : String
   digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ClientPortal {
   contract : String
   portal_id : String
@@ -45,7 +49,7 @@ pub(all) struct ClientPortal {
   scopes : Array[String]
   expires_at : String
   status : String
-  revision : Int
+  revision : Int32
   annotations : Array[ClientAnnotation]
   decisions : Array[ClientDecisionReceipt]
   created_by : String
@@ -53,18 +57,20 @@ pub(all) struct ClientPortal {
   created_at : String
   updated_at : String
   record_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BillingHistoryEntry {
   state : String
   actor : String
   actor_role : String
   reference : String
   recorded_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MilestoneBillingEntry {
   contract : String
   billing_id : String
@@ -79,12 +85,13 @@ pub(all) struct MilestoneBillingEntry {
   paid_at : String?
   waived_at : String?
   history : Array[BillingHistoryEntry]
-  revision : Int
+  revision : Int32
   record_digest : String
   payment_effect_performed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RepeatOrderProposal {
   contract : String
   proposal_id : String
@@ -100,7 +107,7 @@ pub(all) struct RepeatOrderProposal {
   publication_authority_carried : Bool
   created_at : String
   digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn portal_current(
@@ -198,7 +205,7 @@ pub fn transition_billing(
     return None
   }
   let history = entry.history.copy()
-  history.push({ state, actor, actor_role, reference, recorded_at })
+  history.push({ state, actor, actor_role, reference, recorded_at, })
   Some({
     ..entry,
     state,

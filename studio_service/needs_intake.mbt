@@ -1,16 +1,18 @@
 ///|
+#derive(FromJson)
 struct MoonWikiImportRequest {
   packet : @intake.MoonWikiNeedsPacket
   imported_at : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct SeedIntakeProjectRequest {
-  packet_version : Int
+  packet_version : Int32
   expected_provenance_digest : String
   project_id : String
   recorded_at : String
-} derive(FromJson)
+}
 
 ///|
 async fn StudioService::seed_project_from_intake(
@@ -69,9 +71,9 @@ async fn StudioService::seed_project_from_intake(
   })
   Json::object({
     "project": self.studio_project_projection(seeded),
-    "binding": binding.to_json(),
-    "publication_authority": false.to_json(),
-    "provider_execution_authority": false.to_json(),
+    "binding": Json(binding),
+    "publication_authority": Json(false),
+    "provider_execution_authority": Json(false),
   })
 }
 

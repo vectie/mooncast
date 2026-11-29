@@ -23,7 +23,7 @@ pub struct StudioService {
 ///|
 pub fn StudioService::new(
   root : String,
-  provider_catalog? : @execution_app.ProviderCatalog = {
+  provider_catalog~ : @execution_app.ProviderCatalog = {
     contract: "mooncast.provider-catalog.v1",
     adapters: [],
     authority_actors: ["studio-operator", "creative-director"],
@@ -117,7 +117,7 @@ fn valid_id(value : String) -> Bool {
   }
   for char in value {
     match char {
-      'a'..='z' | 'A'..='Z' | '0'..='9' | '-' | '_' | '.' => ()
+      'a'..<='z' | 'A'..<='Z' | '0'..<='9' | '-' | '_' | '.' => ()
       _ => return false
     }
   }
@@ -326,7 +326,7 @@ async fn StudioService::create_project_with_initialization(
     ignore(
       self.production_repository.synchronize_canonical(
         snapshot,
-        "sha256:" + sha256_text(snapshot.to_json().stringify()),
+        "sha256:" + sha256_text(Json(snapshot).stringify()),
         recorded_at,
       ),
     )
@@ -338,7 +338,7 @@ async fn StudioService::create_project_with_initialization(
 pub async fn StudioService::delete_project(
   self : StudioService,
   project_id : String,
-  expected_revision : Int,
+  expected_revision : Int32,
 ) -> Unit {
   self.with_mutation_lock(() => {
     let record = match self.load_project_record(project_id) {
@@ -442,7 +442,7 @@ pub async fn StudioService::apply_project_command(
             message="stored command result is missing",
           )
         }
-        guard sha256_text(result.to_json().stringify()) == receipt.result_digest else {
+        guard sha256_text(Json(result).stringify()) == receipt.result_digest else {
           raise Invalid(
             code="command_receipt_integrity_failed",
             message="stored command result is missing or corrupt",
@@ -460,7 +460,7 @@ pub async fn StudioService::apply_project_command(
     let command = { ..request.command, snapshot: record.snapshot, }
     let result = @kernel.handle(command)
     let result_key = project_result_key(project_id, command.command_id)
-    let result_digest = sha256_text(result.to_json().stringify())
+    let result_digest = sha256_text(Json(result).stringify())
     save_value(self.store, result_key, result)
     let events = record.events
     for event in result.emitted_events {
@@ -759,7 +759,7 @@ pub async fn StudioService::authorize_provider_job(
 fn provider_input_digest(
   command : @execution.ProviderExecutionCommand,
 ) -> String {
-  sha256_text(command.to_json().stringify())
+  sha256_text(Json(command).stringify())
 }
 
 ///|
@@ -789,7 +789,7 @@ pub async fn StudioService::apply_provider_command(
             message="stored provider result is missing",
           )
         }
-        guard sha256_text(result.to_json().stringify()) == receipt.result_digest else {
+        guard sha256_text(Json(result).stringify()) == receipt.result_digest else {
           raise Invalid(
             code="provider_receipt_integrity_failed",
             message="stored provider result is missing or corrupt",
@@ -807,7 +807,7 @@ pub async fn StudioService::apply_provider_command(
     let command = { ..supplied, job: record.job, }
     let result = @execution.reduce_provider_command(command)
     let result_key = provider_result_key(job_id, command.command_id)
-    let result_digest = sha256_text(result.to_json().stringify())
+    let result_digest = sha256_text(Json(result).stringify())
     save_value(self.store, result_key, result)
     let events = record.events
     for event in result.events {

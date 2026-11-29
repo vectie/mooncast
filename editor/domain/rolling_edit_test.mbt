@@ -174,7 +174,10 @@ test "rolling rejects stale revisions and a failed second trim leaves the sessio
   let session = @domain.EditorSession::new(roll_source_project())
   let command = roll_command()
   assert_true(
-    (try? session.dispatch({ ..command, expected_revision: 6, })) is Err(_),
+    (Ok(session.dispatch({ ..command, expected_revision: 6, })) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   let broken = {
     ..command,
@@ -193,7 +196,9 @@ test "rolling rejects stale revisions and a failed second trim leaves the sessio
       },
     ]),
   }
-  assert_true((try? session.dispatch(broken)) is Err(_))
+  assert_true(
+    (Ok(session.dispatch(broken)) catch { error => Err(error) }) is Err(_),
+  )
   assert_eq(session.snapshot.revision, 7)
   assert_eq(session.snapshot.timeline.tracks[0].clips[0].source_out_tick, 3000)
   assert_eq(session.command_log.length(), 0)

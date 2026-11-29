@@ -1,23 +1,25 @@
 ///|
+#derive(Eq, ToJson)
 pub(all) struct Section {
   marker_id : String?
   title : String
-  start_ms : Int
-  end_ms : Int
-  cue_numbers : Array[Int]
-  continuing_cue_numbers : Array[Int]
-} derive(Eq, ToJson)
+  start_ms : Int32
+  end_ms : Int32
+  cue_numbers : Array[Int32]
+  continuing_cue_numbers : Array[Int32]
+}
 
 ///|
+#derive(Eq, ToJson)
 pub(all) struct Transcript {
   title : String
   captions : @captions.CaptionDraft
   chapters : @chapters.Draft
   sections : Array[Section]
-} derive(Eq, ToJson)
+}
 
 ///|
-fn milliseconds(ticks : Int, rate : Int) -> Int raise {
+fn milliseconds(ticks : Int32, rate : Int32) -> Int32 raise {
   let scaled = ticks.to_int64() * 1000L
   guard scaled % rate.to_int64() == 0L else {
     fail("chapter boundaries must be exact whole milliseconds")
@@ -101,13 +103,13 @@ fn escape_html(text : String) -> String {
 }
 
 ///|
-fn pad(value : Int, width : Int) -> String {
+fn pad(value : Int32, width : Int32) -> String {
   let text = value.to_string()
   "0".repeat(width - text.length()) + text
 }
 
 ///|
-fn time(ms : Int) -> String {
+fn time(ms : Int32) -> String {
   pad(ms / 3600000, 2) +
   ":" +
   pad(ms / 60000 % 60, 2) +
@@ -120,7 +122,7 @@ fn time(ms : Int) -> String {
 ///|
 /// Plain text retains every original cue's words and line breaks exactly once.
 pub fn Transcript::plain_text(self : Transcript) -> String {
-  let out = StringBuilder::new()
+  let out = StringBuilder()
   out.write_string(
     self.title +
     "\n\nLocal transcript; review against the intended media. No acceptance or delivery status is inferred.\n",
@@ -162,7 +164,7 @@ pub fn Transcript::plain_text(self : Transcript) -> String {
 ///|
 /// Standalone semantic HTML, without scripts, remote assets or media requests.
 pub fn Transcript::html(self : Transcript) -> String {
-  let out = StringBuilder::new()
+  let out = StringBuilder()
   out.write_string(
     "<!doctype html>\n<html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>" +
     escape_html(self.title) +

@@ -2,12 +2,13 @@
 /// Explicitly bind an OTIO URL token to media already present in a project.
 /// The token is never opened or resolved as a path. source_start_frame is the
 /// OTIO source coordinate of the first frame in that existing media file.
+#derive(Eq, ToJson, @json.FromJson)
 pub(all) struct MediaBinding {
   target_url : String
   media_ref_id : String
   template_clip_id : String
-  source_start_frame : Int
-} derive(Eq, ToJson, @json.FromJson)
+  source_start_frame : Int32
+}
 
 ///|
 pub extend MediaBinding with Eq::{equal, not_equal}
@@ -19,12 +20,13 @@ pub extend MediaBinding with ToJson::{to_json}
 pub extend MediaBinding with @json.FromJson::{from_json}
 
 ///|
+#derive(Eq, ToJson, @json.FromJson)
 pub(all) struct MediaMap {
   contract : String
-  fps : Int
+  fps : Int32
   draft_timeline_id : String
   bindings : Array[MediaBinding]
-} derive(Eq, ToJson, @json.FromJson)
+}
 
 ///|
 pub extend MediaMap with Eq::{equal, not_equal}
@@ -36,17 +38,18 @@ pub extend MediaMap with ToJson::{to_json}
 pub extend MediaMap with @json.FromJson::{from_json}
 
 ///|
+#derive(Eq, ToJson)
 pub(all) struct TimelineItem {
   track_kind : String
   kind : String
   name : String
   target_url : String
-  source_start_frame : Int
-  duration_frames : Int
-  start_frame : Int
-  available_start_frame : Int?
-  available_duration_frames : Int?
-} derive(Eq, ToJson)
+  source_start_frame : Int32
+  duration_frames : Int32
+  start_frame : Int32
+  available_start_frame : Int32?
+  available_duration_frames : Int32?
+}
 
 ///|
 pub extend TimelineItem with Eq::{equal, not_equal}
@@ -55,16 +58,17 @@ pub extend TimelineItem with Eq::{equal, not_equal}
 pub extend TimelineItem with ToJson::{to_json}
 
 ///|
+#derive(Eq, ToJson)
 pub(all) struct TimelineCatalog {
   contract : String
   name : String
-  fps : Int
-  global_start_frame : Int?
-  duration_frames : Int
-  video_duration_frames : Int
-  audio_duration_frames : Int?
+  fps : Int32
+  global_start_frame : Int32?
+  duration_frames : Int32
+  video_duration_frames : Int32
+  audio_duration_frames : Int32?
   items : Array[TimelineItem]
-} derive(Eq, ToJson)
+}
 
 ///|
 pub extend TimelineCatalog with Eq::{equal, not_equal}
@@ -73,6 +77,7 @@ pub extend TimelineCatalog with Eq::{equal, not_equal}
 pub extend TimelineCatalog with ToJson::{to_json}
 
 ///|
+#derive(ToJson)
 pub(all) struct ImportedTimeline {
   project : @domain.EditorProject
   catalog : TimelineCatalog
@@ -80,21 +85,22 @@ pub(all) struct ImportedTimeline {
   audio_preview : Array[AudioCutPreview]
   edl_mapping : @edl.ReelMap
   normalized_edl : String
-} derive(ToJson)
+}
 
 ///|
 pub extend ImportedTimeline with ToJson::{to_json}
 
 ///|
+#derive(Eq, ToJson)
 pub(all) struct AudioCutPreview {
   clip_id : String
   media_ref_id : String
-  source_in_frame : Int
-  source_out_frame : Int
-  start_frame : Int
-  end_frame : Int
-  gap_before_frames : Int
-} derive(Eq, ToJson)
+  source_in_frame : Int32
+  source_out_frame : Int32
+  start_frame : Int32
+  end_frame : Int32
+  gap_before_frames : Int32
+}
 
 ///|
 pub extend AudioCutPreview with ToJson::{to_json}

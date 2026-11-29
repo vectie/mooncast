@@ -27,7 +27,7 @@ fn recompute_run(record : RunRecord, now : String) -> RunRecord {
   for index, node in nodes {
     if node.state == Blocked &&
       dependencies_complete({ ..record, nodes, }, node.node_id) {
-      nodes[index] = { ..node, state: Ready }
+      nodes[index] = { ..node, state: Ready, }
     }
   }
   let state = if nodes.any(node => node.state == Failed) {
@@ -45,7 +45,7 @@ fn recompute_run(record : RunRecord, now : String) -> RunRecord {
   } else {
     Queued
   }
-  { ..record, nodes, state, updated_at: now }
+  { ..record, nodes, state, updated_at: now, }
 }
 
 ///|
@@ -54,7 +54,7 @@ pub fn new_run(
   run_id : String,
   created_by : String,
   created_at : String,
-  maximum_retries? : Int = 2,
+  maximum_retries~ : Int32 = 2,
 ) -> RunRecord {
   let nodes = plan.nodes.map(node => {
     let state = if node.cache_hit {
@@ -98,7 +98,7 @@ pub fn new_run(
 fn node_run_index(
   record : RunRecord,
   node_id : String,
-) -> Int raise WorkspaceError {
+) -> Int32 raise WorkspaceError {
   for index, node in record.nodes {
     if node.node_id == node_id {
       return index
@@ -144,8 +144,8 @@ pub fn RunRecord::start_node(
 pub fn RunRecord::progress_node(
   self : RunRecord,
   node_id : String,
-  numerator : Int,
-  denominator : Int,
+  numerator : Int32,
+  denominator : Int32,
   now : String,
 ) -> RunRecord raise WorkspaceError {
   let index = node_run_index(self, node_id)
@@ -222,7 +222,7 @@ pub fn RunRecord::fail_node(
     error_message,
   }
   let nodes = self.nodes.copy()
-  nodes[index] = { ..node, state: Failed, attempts }
+  nodes[index] = { ..node, state: Failed, attempts, }
   recompute_run({ ..self, nodes, }, now)
 }
 
@@ -255,7 +255,7 @@ pub fn RunRecord::retry_node(
 pub fn RunRecord::cancel(self : RunRecord, now : String) -> RunRecord {
   let nodes = self.nodes.map(node => {
     if node.state == Blocked || node.state == Ready || node.state == Running {
-      { ..node, state: Cancelled }
+      { ..node, state: Cancelled, }
     } else {
       node
     }
@@ -291,7 +291,7 @@ pub fn recover_run_after_restart(record : RunRecord, now : String) -> RunRecord 
         attempts,
       }
     } else {
-      { ..node, state: Failed, attempts }
+      { ..node, state: Failed, attempts, }
     }
   })
   recompute_run({ ..record, nodes, }, now)

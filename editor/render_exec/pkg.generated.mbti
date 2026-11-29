@@ -12,21 +12,21 @@ import {
 // Values
 pub fn compile(String, @render_plan.RenderPlan, Array[ResolvedMedia], String) -> RenderInvocation raise
 
-pub fn compile_audio_attachment(String, String, Array[Int], Array[Array[String]], String, String, Bool, String) -> @process.CommandSpec
+pub fn compile_audio_attachment(String, String, Array[Int32], Array[Array[String]], String, String, Bool, String) -> @process.CommandSpec
 
-pub fn compile_audio_edition(String, Int, Int, String, String, String) -> @process.CommandSpec
+pub fn compile_audio_edition(String, Int32, Int32, String, String, String) -> @process.CommandSpec
 
-pub fn compile_audio_loudness(String, Int, Int, Int, Array[Double], String?) -> @process.CommandSpec raise
+pub fn compile_audio_loudness(String, Int32, Int32, Int32, Array[Double], String?) -> @process.CommandSpec raise
 
-pub fn compile_audio_rendition(String, Int, Int, String, String) -> @process.CommandSpec
+pub fn compile_audio_rendition(String, Int32, Int32, String, String) -> @process.CommandSpec
 
-pub fn compile_caption_replacement(Array[Int], Int, String, Array[Array[String]], String, String, String) -> @process.CommandSpec
+pub fn compile_caption_replacement(Array[Int32], Int32, String, Array[Array[String]], String, String, String) -> @process.CommandSpec
 
-pub fn compile_concat(String, Array[String], String, String, Int) -> ConcatInvocation raise
+pub fn compile_concat(String, Array[String], String, String, Int32) -> ConcatInvocation raise
 
 pub fn compile_proxy(String, String, String, String, String) -> ProxyInvocation
 
-pub fn compile_review_frame(String, Int, Int, String) -> @process.CommandSpec
+pub fn compile_review_frame(String, Int32, Int32, String) -> @process.CommandSpec
 
 pub fn compile_review_probe(String) -> @process.CommandSpec
 
@@ -46,15 +46,15 @@ pub async fn execute_concat(ConcatInvocation) -> RenderReceipt
 
 pub async fn execute_proxy(ProxyInvocation) -> RenderReceipt
 
-pub async fn inspect_render_output(String, String, String, Int, OutputExpectation) -> OutputInspection
+pub async fn inspect_render_output(String, String, String, Int32, OutputExpectation) -> OutputInspection
 
 pub fn multi_source_reel(ReelRecipe, Array[Array[@domain.SubtitleCue]]) -> MultiSourceReel raise
 
 pub fn parse_reel_recipe(String) -> ReelRecipe raise
 
-pub async fn probe_reel_source(String) -> Json
+pub async fn probe_reel_source(String) -> @json.Json
 
-pub async fn reel_tool_versions() -> Json
+pub async fn reel_tool_versions() -> @json.Json
 
 pub async fn render_multi_source_reel(MultiSourceReel, Array[String], Array[Bool], String, String, String) -> RenderReceipt
 
@@ -69,14 +69,16 @@ pub fn validate_reel_recipe(ReelRecipe) -> Unit raise
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct AnalysisInvocation {
   contract : String
   kind : String
   source_digest : String
   output_path : String
   command : @process.CommandSpec
-} derive(@debug.Debug)
+}
 
+#derive(@debug.Debug)
 pub(all) struct ConcatInvocation {
   contract : String
   segment_paths : Array[String]
@@ -84,41 +86,44 @@ pub(all) struct ConcatInvocation {
   output_path : String
   manifest_text : String
   command : @process.CommandSpec
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MultiSourceReel {
   contract : String
   canvas : ReelCanvas
   excerpts : Array[SourceExcerpt]
   cues : Array[@domain.SubtitleCue]
-  duration_frames : Int
+  duration_frames : Int32
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn MultiSourceReel::srt(Self) -> String
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct OutputExpectation {
   project_id : String
   plan_digest : String
   duration_seconds : Double
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   fps : @domain.FrameRate
   container : String
   video_codec : String
   audio_codec : String
   audio_required : Bool
   subtitle_required : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct OutputInspection {
   contract : String
   project_id : String
   plan_digest : String
   output_digest : String
-  output_size : Int
+  output_size : Int32
   duration_seconds : Double
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   frame_rate : String
   format_name : String
   video_codec : String
@@ -127,14 +132,18 @@ pub(all) struct OutputInspection {
   passed : Bool
   checks : Array[String]
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
-type OutputProbeDocument derive(@json.FromJson)
+#derive(@json.FromJson)
+type OutputProbeDocument
 
-type OutputProbeFormat derive(@json.FromJson)
+#derive(@json.FromJson)
+type OutputProbeFormat
 
-type OutputProbeStream derive(@json.FromJson)
+#derive(@json.FromJson)
+type OutputProbeStream
 
+#derive(@debug.Debug)
 pub(all) struct ProxyInvocation {
   contract : String
   source_digest : String
@@ -142,92 +151,104 @@ pub(all) struct ProxyInvocation {
   output_path : String
   profile : String
   command : @process.CommandSpec
-} derive(@debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReelCanvas {
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   fit : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReelChoice {
   source_id : String
   selection : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReelExcerpt {
-  first_cue : Int
-  last_cue : Int
-  source_start_ms : Int
-  source_end_ms : Int
-  output_start_ms : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  first_cue : Int32
+  last_cue : Int32
+  source_start_ms : Int32
+  source_end_ms : Int32
+  output_start_ms : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReelRecipe {
   contract : String
   canvas : ReelCanvas
   sources : Array[ReelSource]
   choices : Array[ReelChoice]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReelSource {
   id : String
   media : String
   transcript : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RenderEncoding {
   container : String
   video_codec : String
   audio_codec : String
   pixel_format : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RenderInvocation {
   contract : String
   executable : String
   arguments : Array[String]
   plan_digest : String
   output_path : String
-  timeout_ms : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  timeout_ms : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RenderReceipt {
   contract : String
   plan_digest : String
   output_path : String
-  exit_code : Int
+  exit_code : Int32
   stderr_tail : String
   timed_out : Bool
   output_truncated : Bool
   succeeded : Bool
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ResolvedMedia {
   digest : String
   path : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SidecarCue {
-  start_tick : Int
-  end_tick : Int
+  start_tick : Int32
+  end_tick : Int32
   text : String
   source_clip_id : String
   evidence_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SourceExcerpt {
   source_id : String
-  source_index : Int
-  first_cue : Int
-  last_cue : Int
-  source_start_ms : Int
-  source_end_ms : Int
-  output_start_frame : Int
-  output_frames : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  source_index : Int32
+  first_cue : Int32
+  last_cue : Int32
+  source_start_ms : Int32
+  source_end_ms : Int32
+  output_start_frame : Int32
+  output_frames : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct SubtitleSidecar {
   contract : String
   project_id : String
@@ -235,18 +256,19 @@ pub(all) struct SubtitleSidecar {
   plan_digest : String
   format : String
   content : String
-  cue_count : Int
+  cue_count : Int32
   digest : String
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TranscriptReel {
   contract : String
   excerpts : Array[ReelExcerpt]
   cues : Array[@domain.SubtitleCue]
-  duration_ms : Int
+  duration_ms : Int32
   publication_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn TranscriptReel::srt(Self) -> String
 
 // Type aliases

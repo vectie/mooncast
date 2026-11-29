@@ -1,18 +1,19 @@
 ///|
 /// A replacement keeps the original stream position, labels and dispositions.
 /// Stream positions here exclude regenerated MP4 chapter-navigation data.
+#derive(ToJson)
 pub(all) struct ReplacementPlan {
   media : Media
   selected : Track
-  output_position : Int
+  output_position : Int32
   stream_dispositions : Array[Array[String]]
-} derive(ToJson)
+}
 
 ///|
 pub extend ReplacementPlan with ToJson::{to_json}
 
 ///|
-fn stream_dispositions(probe : Json, index : Int) -> Array[String] raise {
+fn stream_dispositions(probe : Json, index : Int32) -> Array[String] raise {
   guard probe is { "streams": Array(streams), .. } else {
     fail("missing stream dispositions")
   }
@@ -44,7 +45,7 @@ fn stream_dispositions(probe : Json, index : Int) -> Array[String] raise {
 pub fn prepare_replacement(
   probe : Json,
   draft : @captions.CaptionDraft,
-  stream_index : Int,
+  stream_index : Int32,
 ) -> ReplacementPlan raise {
   let media = inspect_media(probe)
   let selected = select_track(media, stream_index)

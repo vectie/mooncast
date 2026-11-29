@@ -1,16 +1,17 @@
 ///|
 /// Durable projection event emitted after an accepted edit command.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct EditorEvent {
   contract : String
   event_id : String
   command_id : String
   project_id : String
   timeline_id : String
-  before_revision : Int
-  after_revision : Int
+  before_revision : Int32
+  after_revision : Int32
   actor : CommandActor
   operation_kind : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn operation_kind(value : EditOperation) -> String {

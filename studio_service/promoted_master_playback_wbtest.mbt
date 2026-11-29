@@ -165,9 +165,9 @@ async test "prebuild playback verifies exact promotion and retained MP4 GET HEAD
   }
   assert_eq(digest, sha256)
   let (path, query) = @host_http.split_target(url)
-  for method in [@host_http.Get, Head] {
+  for http_method in [@host_http.Get, Head] {
     let full = service.dispatch_http({
-      request_method: method,
+      request_method: http_method,
       path,
       query,
       headers: {},
@@ -176,7 +176,7 @@ async test "prebuild playback verifies exact promotion and retained MP4 GET HEAD
     assert_eq(full.status, 200)
     assert_eq(full.headers.get("Content-Type"), Some("video/mp4"))
     let range = service.dispatch_http({
-      request_method: method,
+      request_method: http_method,
       path,
       query,
       headers: { "range": "bytes=8-39" },
@@ -189,7 +189,7 @@ async test "prebuild playback verifies exact promotion and retained MP4 GET HEAD
     )
     // dispatch_http handles semantic response bodies; the actual native socket
     // strips HEAD bodies. Socket verification checks wire-level emptiness.
-    if method == @host_http.Get {
+    if http_method == @host_http.Get {
       assert_eq(full.body, media.bytes)
       assert_eq(range.body, media.bytes[8:40].to_owned())
     }

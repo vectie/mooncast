@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RenderRun {
   contract : String
   job : @jobs.EditorJob
   receipt : @render_exec.RenderReceipt
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Executes one already-authorized local render attempt and durably records its state.
@@ -37,7 +38,7 @@ pub async fn run_render(
     )
   }
   @jobs.save(repository, terminal)
-  { contract: "mooncast.editor-render-run.v1", job: terminal, receipt }
+  { contract: "mooncast.editor-render-run.v1", job: terminal, receipt, }
 }
 
 ///|
@@ -70,7 +71,7 @@ pub async fn run_proxy(
     )
   }
   @jobs.save(repository, terminal)
-  { contract: "mooncast.editor-render-run.v1", job: terminal, receipt }
+  { contract: "mooncast.editor-render-run.v1", job: terminal, receipt, }
 }
 
 ///|
@@ -84,7 +85,7 @@ pub async fn run_verified_render(
   started_at : String,
   finished_at : String,
   output_digest : String,
-  output_size : Int,
+  output_size : Int32,
   output_ref : String,
 ) -> (RenderRun, @render_exec.OutputInspection?) {
   let running = queued.start(started_at)
@@ -102,7 +103,7 @@ pub async fn run_verified_render(
     )
     @jobs.save(repository, failed)
     return (
-      { contract: "mooncast.editor-render-run.v1", job: failed, receipt },
+      { contract: "mooncast.editor-render-run.v1", job: failed, receipt, },
       None,
     )
   }
@@ -117,7 +118,7 @@ pub async fn run_verified_render(
   let succeeded = running.succeed(output_digest, output_ref, finished_at)
   @jobs.save(repository, succeeded)
   (
-    { contract: "mooncast.editor-render-run.v1", job: succeeded, receipt },
+    { contract: "mooncast.editor-render-run.v1", job: succeeded, receipt, },
     Some(inspection),
   )
 }
@@ -182,7 +183,7 @@ pub async fn run_concat(
     )
   }
   @jobs.save(repository, terminal)
-  { contract: "mooncast.editor-render-run.v1", job: terminal, receipt }
+  { contract: "mooncast.editor-render-run.v1", job: terminal, receipt, }
 }
 
 ///|
@@ -216,8 +217,8 @@ pub async fn complete_source_analysis(
   probed : @media.MediaAnalysis,
   thumbnail_bytes : Bytes?,
   thumbnail_mime : String?,
-  thumbnail_width : Int?,
-  thumbnail_height : Int?,
+  thumbnail_width : Int32?,
+  thumbnail_height : Int32?,
   waveform_pcm : Bytes?,
   created_at : String,
 ) -> @media.MediaAnalysis {

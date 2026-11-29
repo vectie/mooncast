@@ -3,9 +3,9 @@
 /// numbers; all file paths remain separate process arguments.
 pub fn compile_audio_loudness(
   source : String,
-  index : Int,
-  target_lufs : Int,
-  ceiling_dbtp : Int,
+  index : Int32,
+  target_lufs : Int32,
+  ceiling_dbtp : Int32,
   measured : Array[Double],
   output : String?,
 ) -> @process.CommandSpec raise {

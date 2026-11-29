@@ -1,18 +1,20 @@
 ///|
+#derive(FromJson)
 priv struct Binding {
   media_ref_id : String
   format : String
   file : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct CaptionMap {
   contract : String
   bindings : Array[Binding]
-} derive(FromJson)
+}
 
 ///|
-async fn read_local(path : String, limit : Int) -> Bytes {
+async fn read_local(path : String, limit : Int32) -> Bytes {
   guard !path.contains("://") && @fs.exists(path) && @fs.kind(path) is Regular else {
     fail("expected an existing local file: " + path)
   }
@@ -108,13 +110,13 @@ async fn main {
       "source_map": args[3],
       "source_map_sha256": digest(map_bytes),
       "transcripts": receipts,
-      "result": result.to_json(),
+      "result": Json(result),
       "publication_authority": false,
     }
     let outputs = [
       (".srt", srt),
       (".vtt", vtt),
-      (".draft.json", result.draft.to_json().stringify(indent=2) + "\n"),
+      (".draft.json", Json(result.draft).stringify(indent=2) + "\n"),
       (".conform.json", report.stringify(indent=2) + "\n"),
     ]
     for (suffix, _) in outputs {

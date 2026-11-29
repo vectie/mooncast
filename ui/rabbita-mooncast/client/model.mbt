@@ -1,6 +1,7 @@
 ///|
 /// The portal has an explicit lifecycle so expired, revoked, completed, and
 /// unavailable links cannot be mistaken for an active review session.
+#derive(Eq)
 enum PortalAvailability {
   Loading
   Active
@@ -8,7 +9,7 @@ enum PortalAvailability {
   Revoked
   Closed(String)
   Unavailable
-} derive(Eq)
+}
 
 ///|
 struct AnnotationDraft {
@@ -18,11 +19,12 @@ struct AnnotationDraft {
 }
 
 ///|
+#derive(Eq)
 priv struct ClientOperation {
-  portal_generation : Int
-  operation_id : Int
+  portal_generation : Int32
+  operation_id : Int32
   context : String
-} derive(Eq)
+}
 
 ///|
 struct DecisionDraft {
@@ -40,12 +42,12 @@ struct Model {
   projection : ClientProjection?
   availability : PortalAvailability
   busy : Bool
-  portal_generation : Int
-  projection_generation : Int
-  operation_sequence : Int
+  portal_generation : Int32
+  projection_generation : Int32
+  operation_sequence : Int32
   pending_annotation : ClientOperation?
   pending_decision : ClientOperation?
-  annotation_version : Int
+  annotation_version : Int32
   annotation_drafts : Map[String, AnnotationDraft]
   playhead_seconds : Double
   annotation : AnnotationDraft
@@ -58,14 +60,14 @@ struct Model {
 enum Msg {
   UrlChanged(@url.Url)
   Reload
-  ProjectionLoaded(Int, Int, Result[ClientProjection, Error])
+  ProjectionLoaded(Int32, Int32, Result[ClientProjection, Error])
   MediaTimeChanged(Double)
   CaptureTimecode
   AnnotationTimecodeChanged(String)
   AnnotationAuthorChanged(String)
   AnnotationBodyChanged(String)
   SubmitAnnotation
-  AnnotationSaved(ClientOperation, Int, Result[ClientAnnotation, Error])
+  AnnotationSaved(ClientOperation, Int32, Result[ClientAnnotation, Error])
   DecisionActorChanged(String)
   DecisionNoteChanged(String)
   SelectDecision(String)
@@ -90,7 +92,7 @@ fn token_from_url(url : @url.Url?) -> String {
 }
 
 ///|
-fn pad_two(value : Int) -> String {
+fn pad_two(value : Int32) -> String {
   if value < 10 {
     "0\{value}"
   } else {
@@ -99,7 +101,7 @@ fn pad_two(value : Int) -> String {
 }
 
 ///|
-fn pad_three(value : Int) -> String {
+fn pad_three(value : Int32) -> String {
   if value < 10 {
     "00\{value}"
   } else if value < 100 {
@@ -138,15 +140,15 @@ fn format_local_datetime(value : String) -> String {
 }
 
 ///|
-fn decimal_bytes(value : Int, unit : Int, suffix : String) -> String {
+fn decimal_bytes(value : Int32, unit : Int32, suffix : String) -> String {
   let whole = value / unit
   let tenths = value % unit * 10 / unit
   "\{whole}.\{tenths} \{suffix}"
 }
 
 ///|
-fn human_bytes(value : Int) -> String {
-  let bytes = Int::max(0, value)
+fn human_bytes(value : Int32) -> String {
+  let bytes = Int32::max(0, value)
   if bytes < 1024 {
     "\{bytes} B"
   } else if bytes < 1024 * 1024 {
@@ -238,7 +240,7 @@ fn parse_timecode(value : String) -> Double? {
 
 ///|
 fn error_body(code : String, message : String) -> @api.ApiErrorBody {
-  { code, message }
+  { code, message, }
 }
 
 ///|

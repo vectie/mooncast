@@ -1,8 +1,9 @@
 ///|
+#derive(ToJson, FromJson)
 struct ControlTowerActualsInput {
   command_id : String
-  expected_project_revision : Int
-  expected_actuals_version : Int?
+  expected_project_revision : Int32
+  expected_actuals_version : Int32?
   expected_actuals_digest : String?
   provider_cost_confirmed_cny : Double?
   labor_cost_cny : Double?
@@ -17,13 +18,14 @@ struct ControlTowerActualsInput {
   actor_role : String
   observed_at : String
   human_confirmed : Bool
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct ControlTowerAssignmentInput {
   command_id : String
   expected_exception_digest : String
-  expected_assignment_version : Int?
+  expected_assignment_version : Int32?
   expected_assignment_digest : String?
   owner : String
   owner_role : String
@@ -33,7 +35,7 @@ struct ControlTowerAssignmentInput {
   assigned_by_role : String
   assigned_at : String
   human_confirmed : Bool
-} derive(ToJson, FromJson)
+}
 
 ///|
 priv struct ProjectCommercialBinding {
@@ -419,7 +421,7 @@ async fn StudioService::record_control_tower_actuals_unlocked(
     observed_at: input.observed_at,
     digest: "",
   }
-  let record = { ..core, digest: tower_digest(core.to_json().stringify()), }
+  let record = { ..core, digest: tower_digest(Json(core).stringify()), }
   save_value(self.store, control_tower_actuals_key(project_id), record)
   record
 }
@@ -525,7 +527,7 @@ async fn StudioService::assign_control_tower_exception(
     external_effect_authorized: false,
     digest: "",
   }
-  let assignment = { ..core, digest: tower_digest(core.to_json().stringify()), }
+  let assignment = { ..core, digest: tower_digest(Json(core).stringify()), }
   save_value(self.store, control_tower_assignment_key(exception_id), assignment)
   assignment
 }
@@ -595,7 +597,7 @@ async fn StudioService::bind_exception_assignment(
 fn project_revision_rounds(
   commercial : @commerce.CommercialSnapshot,
   project_id : String,
-  included : Int?,
+  included : Int32?,
 ) -> @control_tower.RevisionBurden {
   let used = commercial.portals
     .filter(portal => portal.project_id == project_id)
@@ -871,7 +873,7 @@ async fn StudioService::build_project_control(
     missing_evidence: missing,
     digest: "",
   }
-  ({ ..core, digest: tower_digest(core.to_json().stringify()), }, exceptions)
+  ({ ..core, digest: tower_digest(Json(core).stringify()), }, exceptions)
 }
 
 ///|
@@ -965,7 +967,7 @@ fn portfolio_totals(
 ///|
 pub async fn StudioService::production_control_tower(
   self : StudioService,
-  as_of_date? : String = control_tower_today(),
+  as_of_date~ : String = control_tower_today(),
 ) -> @control_tower.ControlTower {
   guard @control_tower.iso_date_ordinal(as_of_date) is Some(_) else {
     raise Invalid(
@@ -1031,11 +1033,11 @@ pub async fn StudioService::production_control_tower(
     external_effect_authorized: false,
     digest: "",
   }
-  { ..core, digest: tower_digest(core.to_json().stringify()), }
+  { ..core, digest: tower_digest(Json(core).stringify()), }
 }
 
 ///|
-fn zero_pad(value : Int, width : Int) -> String {
+fn zero_pad(value : Int32, width : Int32) -> String {
   let text = value.to_string()
   if text.length() >= width {
     text

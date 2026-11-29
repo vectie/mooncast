@@ -157,7 +157,7 @@ async test "cover preview HTTP serves exact completed images before acceptance a
   ignore(
     inputs.put_json("route-verification.json", {
       "fixture": "SYNTHETIC ONLY",
-      "build": projection.to_json(),
+      "build": Json(projection),
       "preview_and_download_bytes_match": true,
       "no_acceptance_required": true,
       "tamper_and_foreign_rejected": true,

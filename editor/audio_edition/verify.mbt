@@ -4,7 +4,7 @@ fn integer_text(value : Json, key : String) -> String raise {
     fail("missing chapter number: " + key)
   }
   match item {
-    Number(n) => {
+    Number(n, ..) => {
       guard n >= 0.0 && n <= 9007199254740991.0 && n == n.to_int64().to_double() else {
         fail("chapter number is not an exact nonnegative integer")
       }
@@ -68,7 +68,7 @@ pub fn verify_output(
       fail("output contains an unexpected non-audio stream")
     }
   }
-  let metadata = StringBuilder::new()
+  let metadata = StringBuilder::StringBuilder()
   metadata.write_string(";FFMETADATA1\n")
   for chapter in chapters {
     guard chapter is { "tags": { "title": String(title), .. }, .. } else {

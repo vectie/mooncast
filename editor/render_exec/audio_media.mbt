@@ -3,8 +3,8 @@
 /// the application verify actual selected duration before creating a new master.
 pub fn compile_audio_rendition(
   source : String,
-  index : Int,
-  channels : Int,
+  index : Int32,
+  channels : Int32,
   codec : String,
   output : String,
 ) -> @process.CommandSpec {
@@ -52,7 +52,7 @@ pub fn compile_audio_rendition(
 pub fn compile_audio_attachment(
   source : String,
   rendition : String,
-  indices : Array[Int],
+  indices : Array[Int32],
   dispositions : Array[Array[String]],
   language : String,
   title : String,

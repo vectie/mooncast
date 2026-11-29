@@ -1,29 +1,34 @@
 ///|
+#derive(ToJson)
 struct ProviderJobsProjection {
   jobs : Array[@execution.ProviderExecutionJob]
   publication_authority : Bool
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct PortalsProjection {
   portals : Array[@commerce.ClientPortal]
   publication_authority : Bool
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct BillingProjection {
   entries : Array[@commerce.MilestoneBillingEntry]
   payment_effect_performed : Bool
-} derive(ToJson)
+}
 
 ///|
+#derive(FromJson)
 struct RoutedActionRequest {
   expected_execution_revision : Int32
   expected_execution_digest : String?
   actor_id : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct RoutedCreateRequest {
   expected_project_revision : Int32
   expected_routing_plan_version : Int32
@@ -31,69 +36,78 @@ struct RoutedCreateRequest {
   actor_id : String
   network_authority : Bool
   publication_authority : Bool
-} derive(FromJson)
+}
 
 ///|
+#derive(ToJson)
 struct RoutedExecutionsProjection {
   executions : Array[Json]
   publication_authority : Bool
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct RoutedActionProjection {
   execution : Json
   job : Json
   publication_authority : Bool
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct ClientProjectEpisodeProjection {
   episode_id : String
   title : String
   scene_count : Int32
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct ClientProjectProjection {
   project_id : String
   title : String
   objective : String
   target_duration_seconds : Int32
   episodes : Array[ClientProjectEpisodeProjection]
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct ClientBindingProjection {
   master_sha256 : String
   delivery_digest : String
   build_id : String
   build_digest : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct ClientRevisionPolicyProjection {
   maximum : Int32
   used : Int32
   remaining : Int32
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct ClientArtifactProjection {
   name : String
   kind : String
   size_bytes : Int32
   sha256 : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct ClientDeliveryProjection {
   accepted : Bool
   download_url : String?
   archive_name : String
   artifacts : Array[ClientArtifactProjection]
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct ClientWorkspaceProjection {
   contract : String
   portal : @commerce.ClientPortal
@@ -107,18 +121,20 @@ struct ClientWorkspaceProjection {
   review_master_url : String
   provider_data_included : Bool
   publication_authority : Bool
-} derive(ToJson)
+}
 
 ///|
+#derive(FromJson)
 struct ClientAnnotationInput {
   expected_master_sha256 : String
   expected_build_digest : String
   timecode_seconds : Double
   author : String
   body : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct ClientDecisionInput {
   expected_master_sha256 : String
   expected_build_digest : String
@@ -126,9 +142,10 @@ struct ClientDecisionInput {
   actor : String
   decision : String
   note : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct EditorHandoffRequestInput {
   candidate_id : String?
   candidate_version : String?
@@ -137,9 +154,10 @@ struct EditorHandoffRequestInput {
   intake_authority_ref : @handoff.RecordRef
   episode_id : String
   submitted_at : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct ClientPortalCreateInput {
   expected_project_revision : Int32
   expected_master_sha256 : String
@@ -153,27 +171,30 @@ struct ClientPortalCreateInput {
   human_confirmed : Bool
   actor : String
   actor_role : String
-} derive(FromJson)
+}
 
 ///|
+#derive(ToJson)
 struct ClientPortalCreateProjection {
   portal : @commerce.ClientPortal
   client_url : String
   raw_token_returned_once : Bool
   external_effect_performed : Bool
   publication_authority : Bool
-} derive(ToJson)
+}
 
 ///|
+#derive(FromJson)
 struct ClientPortalControlInput {
   expected_portal_revision : Int32
   expected_portal_digest : String
   human_confirmed : Bool
   actor : String
   actor_role : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct BillingCreateInput {
   expected_project_revision : Int32
   kind : String
@@ -185,9 +206,10 @@ struct BillingCreateInput {
   human_confirmed : Bool
   actor : String
   actor_role : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct BillingTransitionInput {
   expected_billing_revision : Int32
   expected_billing_digest : String
@@ -196,35 +218,39 @@ struct BillingTransitionInput {
   actor : String
   actor_role : String
   reference : String
-} derive(FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct DeliveryVariantInput {
   variant_id : String
   orientation : String
   width : Int32
   height : Int32
   policy : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct DeliveryCutInput {
   cut_id : String
   channel : String
   source_variant : String
   in_seconds : Double
   out_seconds : Double
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct DeliveryCoverInput {
   cover_id : String
   source_variant : String
   timestamp_seconds : Double
   format : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct DeliveryProfileInput {
   contract : String
   version : Int32
@@ -235,25 +261,28 @@ struct DeliveryProfileInput {
   include_subtitles : Bool
   include_metadata : Bool
   include_provenance_rights_ai_manifest : Bool
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct DeliveryCreateInput {
   expected_project_revision : Int32
   expected_master_sha256 : String
   expected_delivery_version : Int32
   expected_delivery_digest : String
   profile : DeliveryProfileInput
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct DeliveryActionInput {
   expected_build_revision : Int32
   expected_record_digest : String
   actor : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct DeliveryAcceptanceInput {
   expected_project_revision : Int32
   expected_build_digest : String
@@ -263,9 +292,10 @@ struct DeliveryAcceptanceInput {
   actor_role : String
   decision : String
   note : String
-} derive(FromJson)
+}
 
 ///|
+#derive(ToJson)
 struct DeliveryArtifactProjection {
   artifact_id : String
   kind : String
@@ -273,9 +303,10 @@ struct DeliveryArtifactProjection {
   media_type : String
   size_bytes : Int32
   sha256 : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct DeliveryBuildProjection {
   contract : String
   build_id : String
@@ -302,21 +333,23 @@ struct DeliveryBuildProjection {
   updated_at : String
   publication_authority : Bool
   record_digest : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct DeliveryAcceptanceProjection {
   project : Json
   build : DeliveryBuildProjection
   acceptance : @execution.DeliveryBuildAcceptance
   publication_authority : Bool
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct DeliveryBuildsProjection {
   builds : Array[DeliveryBuildProjection]
   publication_authority : Bool
-} derive(ToJson)
+}
 
 ///|
 async fn StudioService::client_binding(
@@ -1164,7 +1197,7 @@ async fn StudioService::create_delivery_from_ui(
       variant.width,
       variant.height,
       subtitle_mode,
-      "sha256:" + sha256_text(variant.to_json().stringify()),
+      "sha256:" + sha256_text(Json(variant).stringify()),
     )
     outputs.push({
       ..output,
@@ -1182,7 +1215,7 @@ async fn StudioService::create_delivery_from_ui(
       variant.map(variant => variant.width).unwrap_or(1920),
       variant.map(variant => variant.height).unwrap_or(1080),
       subtitle_mode,
-      "sha256:" + sha256_text(cut.to_json().stringify()),
+      "sha256:" + sha256_text(Json(cut).stringify()),
     )
     outputs.push({
       ..output,
@@ -1204,7 +1237,7 @@ async fn StudioService::create_delivery_from_ui(
       width: 1280,
       height: 720,
       subtitle_mode: "none",
-      metadata_digest: "sha256:" + sha256_text(cover.to_json().stringify()),
+      metadata_digest: "sha256:" + sha256_text(Json(cover).stringify()),
       source_output_id: Some(cover.source_variant),
       orientation: None,
       framing_policy: Some("scale"),
@@ -1240,12 +1273,11 @@ async fn StudioService::create_delivery_from_ui(
   }
   let caption_identity = match captions {
     Some(selected) =>
-      selected.metadata.stringify() +
-      caption_output_mappings.to_json().stringify()
+      selected.metadata.stringify() + Json(caption_output_mappings).stringify()
     None => ""
   }
   let profile_digest = "sha256:" +
-    sha256_text(input.profile.to_json().stringify() + caption_identity)
+    sha256_text(Json(input.profile).stringify() + caption_identity)
   let profile : @execution.DeliveryBuildProfile = {
     contract: "mooncast.delivery-build-profile.v1",
     profile_version: input.profile.version,
@@ -1288,40 +1320,42 @@ async fn StudioService::create_delivery_from_ui(
     },
     project_metadata: Some(
       Json::object({
-        "project_id": project_id.to_json(),
-        "title": canonical.snapshot.graph.title.to_json(),
-        "target_duration_seconds": canonical.snapshot.graph.target_duration_seconds.to_json(),
-        "profile_digest": profile_digest.to_json(),
-        "delivery_profile": input.profile.to_json(),
+        "project_id": Json(project_id),
+        "title": Json(canonical.snapshot.graph.title),
+        "target_duration_seconds": Json(
+          canonical.snapshot.graph.target_duration_seconds,
+        ),
+        "profile_digest": Json(profile_digest),
+        "delivery_profile": Json(input.profile),
       }),
     ),
     provenance_manifest: Some(
       Json::object({
-        "master_digest": master.video_digest.to_json(),
-        "master_provenance_digest": master.provenance_digest.to_json(),
-        "delivery_manifest_digest": delivery.manifest_digest.to_json(),
+        "master_digest": Json(master.video_digest),
+        "master_provenance_digest": Json(master.provenance_digest),
+        "delivery_manifest_digest": Json(delivery.manifest_digest),
         "caption_selection": captions
         .map(selected => selected.metadata)
         .unwrap_or(Json::null()),
-        "caption_output_mappings": caption_output_mappings.to_json(),
+        "caption_output_mappings": Json(caption_output_mappings),
       }),
     ),
     rights_ledger: Some(
       Json::object({
-        "rights_ledger_digest": delivery.rights_ledger_digest.to_json(),
-        "source_asset_digests": canonical.snapshot.graph.assets
-        .map(asset => asset.digest)
-        .to_json(),
+        "rights_ledger_digest": Json(delivery.rights_ledger_digest),
+        "source_asset_digests": Json(
+          canonical.snapshot.graph.assets.map(asset => asset.digest),
+        ),
       }),
     ),
     acceptance_receipt: Some(
       Json::object({
-        "contract": "mooncast.delivery-acceptance-receipt-template.v1".to_json(),
-        "project_id": project_id.to_json(),
-        "master_sha256": master.video_digest.to_json(),
-        "delivery_digest": delivery.reference.digest.to_json(),
-        "state": "awaiting-named-client-acceptance".to_json(),
-        "publication_authority": false.to_json(),
+        "contract": Json("mooncast.delivery-acceptance-receipt-template.v1"),
+        "project_id": Json(project_id),
+        "master_sha256": Json(master.video_digest),
+        "delivery_digest": Json(delivery.reference.digest),
+        "state": Json("awaiting-named-client-acceptance"),
+        "publication_authority": Json(false),
       }),
     ),
     ai_label: Some(master.ai_label),
@@ -1458,51 +1492,49 @@ fn routed_job_projection(job : @execution.ProviderExecutionJob) -> Json {
   for attempt in job.attempt_history {
     attempts.push(
       Json::object({
-        "ordinal": ordinal.to_json(),
-        "attempt_id": attempt.attempt_id.to_json(),
-        "phase": attempt.phase.to_json(),
-        "state": attempt.state.to_json(),
-        "started_at": attempt.start_timestamp.to_json(),
-        "ended_at": attempt.end_timestamp.to_json(),
+        "ordinal": Json(ordinal),
+        "attempt_id": Json(attempt.attempt_id),
+        "phase": Json(attempt.phase),
+        "state": Json(attempt.state),
+        "started_at": Json(attempt.start_timestamp),
+        "ended_at": Json(attempt.end_timestamp),
         "normalized_error": match attempt.error_code {
           Some(code) =>
             Json::object({
-              "code": code.to_json(),
-              "message": attempt.error_message.unwrap_or("").to_json(),
+              "code": Json(code),
+              "message": Json(attempt.error_message.unwrap_or("")),
             })
           None => Json::null()
         },
-        "phase_digest": attempt.phase_digest.to_json(),
-        "usage_cost_receipt_digest": attempt.usage_cost_receipt_digest.to_json(),
-        "attachment_receipt_digest": attempt.attachment_receipt_digest.to_json(),
+        "phase_digest": Json(attempt.phase_digest),
+        "usage_cost_receipt_digest": Json(attempt.usage_cost_receipt_digest),
+        "attachment_receipt_digest": Json(attempt.attachment_receipt_digest),
       }),
     )
     ordinal = ordinal + 1
   }
   Json::object({
-    "job_id": job.job_id.to_json(),
-    "state": job.state.to_json(),
-    "revision": job.revision.to_json(),
-    "attempt_count": job.attempt_count.to_json(),
-    "maximum_attempts": job.max_attempts.to_json(),
-    "spent_cny": job.spent_cny.to_json(),
-    "artifact_digests": job.artifacts
-    .map(item => item.artifact_digest)
-    .to_json(),
-    "attempt_history": attempts.to_json(),
+    "job_id": Json(job.job_id),
+    "state": Json(job.state),
+    "revision": Json(job.revision),
+    "attempt_count": Json(job.attempt_count),
+    "maximum_attempts": Json(job.max_attempts),
+    "spent_cny": Json(job.spent_cny),
+    "artifact_digests": Json(job.artifacts.map(item => item.artifact_digest)),
+    "attempt_history": Json(attempts),
     "last_error": match job.last_error_code {
       Some(code) =>
         Json::object({
-          "code": code.to_json(),
-          "message": job.last_error_message.unwrap_or("").to_json(),
+          "code": Json(code),
+          "message": Json(job.last_error_message.unwrap_or("")),
         })
       None => Json::null()
     },
     "project_ingest": match job.project_ingest_digest {
-      Some(digest) => Json::object({ "digest": digest.to_json() })
+      Some(digest) => Json::object({ "digest": Json(digest) })
       None => Json::null()
     },
-    "publication_authority": false.to_json(),
+    "publication_authority": Json(false),
   })
 }
 
@@ -1532,15 +1564,15 @@ async fn StudioService::routed_execution_projection(
           )
         shots.push(
           Json::object({
-            "shot_id": binding.shot_id.to_json(),
-            "route_id": binding.route_id.to_json(),
-            "route_digest": route_digest.to_json(),
-            "job_id": binding.job_id.to_json(),
-            "adapter_id": job.plan.adapter_id.to_json(),
-            "provider": job.plan.provider.to_json(),
-            "model": job.plan.model.to_json(),
-            "maximum_attempts": job.max_attempts.to_json(),
-            "cost_ceiling_cny": binding.cost_ceiling_cny.to_json(),
+            "shot_id": Json(binding.shot_id),
+            "route_id": Json(binding.route_id),
+            "route_digest": Json(route_digest),
+            "job_id": Json(binding.job_id),
+            "adapter_id": Json(job.plan.adapter_id),
+            "provider": Json(job.plan.provider),
+            "model": Json(job.plan.model),
+            "maximum_attempts": Json(job.max_attempts),
+            "cost_ceiling_cny": Json(binding.cost_ceiling_cny),
           }),
         )
         jobs[binding.shot_id] = routed_job_projection(job)
@@ -1548,47 +1580,47 @@ async fn StudioService::routed_execution_projection(
       None => {
         shots.push(
           Json::object({
-            "shot_id": binding.shot_id.to_json(),
-            "route_id": binding.route_id.to_json(),
-            "route_digest": execution.binding_digest.to_json(),
-            "job_id": binding.job_id.to_json(),
-            "adapter_id": "unresolved".to_json(),
-            "provider": "unresolved".to_json(),
-            "model": "unresolved".to_json(),
-            "maximum_attempts": (0).to_json(),
-            "cost_ceiling_cny": binding.cost_ceiling_cny.to_json(),
+            "shot_id": Json(binding.shot_id),
+            "route_id": Json(binding.route_id),
+            "route_digest": Json(execution.binding_digest),
+            "job_id": Json(binding.job_id),
+            "adapter_id": Json("unresolved"),
+            "provider": Json("unresolved"),
+            "model": Json("unresolved"),
+            "maximum_attempts": Json(0),
+            "cost_ceiling_cny": Json(binding.cost_ceiling_cny),
           }),
         )
         jobs[binding.shot_id] = Json::object({
-          "job_id": binding.job_id.to_json(),
-          "state": "missing".to_json(),
-          "attempt_count": (0).to_json(),
+          "job_id": Json(binding.job_id),
+          "state": Json("missing"),
+          "attempt_count": Json(0),
           "attempt_history": Json::array([]),
           "artifact_digests": Json::array([]),
-          "publication_authority": false.to_json(),
+          "publication_authority": Json(false),
         })
       }
     }
   }
   Json::object({
-    "contract": execution.contract.to_json(),
-    "execution_id": execution.execution_id.to_json(),
-    "project_id": execution.project_id.to_json(),
-    "project_revision_anchor": execution.project_revision_anchor.to_json(),
-    "routing_plan_version": execution.routing_plan.version.to_json(),
-    "routing_plan_digest": execution.routing_plan.digest.to_json(),
-    "binding_digest": execution.binding_digest.to_json(),
-    "aggregate_cost_ceiling_cny": execution.aggregate_cost_ceiling_cny.to_json(),
-    "currency": execution.currency.to_json(),
-    "actor_id": execution.actor_id.to_json(),
-    "state": execution.state.to_json(),
-    "revision": execution.revision.to_json(),
-    "shots": shots.to_json(),
+    "contract": Json(execution.contract),
+    "execution_id": Json(execution.execution_id),
+    "project_id": Json(execution.project_id),
+    "project_revision_anchor": Json(execution.project_revision_anchor),
+    "routing_plan_version": Json(execution.routing_plan.version),
+    "routing_plan_digest": Json(execution.routing_plan.digest),
+    "binding_digest": Json(execution.binding_digest),
+    "aggregate_cost_ceiling_cny": Json(execution.aggregate_cost_ceiling_cny),
+    "currency": Json(execution.currency),
+    "actor_id": Json(execution.actor_id),
+    "state": Json(execution.state),
+    "revision": Json(execution.revision),
+    "shots": Json(shots),
     "job_state": Json::object(jobs),
-    "created_at": execution.created_at.to_json(),
-    "updated_at": execution.updated_at.to_json(),
-    "publication_authority": false.to_json(),
-    "record_digest": execution.record_digest.to_json(),
+    "created_at": Json(execution.created_at),
+    "updated_at": Json(execution.updated_at),
+    "publication_authority": Json(false),
+    "record_digest": Json(execution.record_digest),
   })
 }
 

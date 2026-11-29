@@ -98,7 +98,10 @@ test "seed selected track preserves exact editorial boundaries and source identi
   assert_eq(draft.markers.length(), 3)
   assert_eq(draft.markers[0].start_tick, 1000)
   assert_eq(draft.markers[2].marker_id, "a-repeat")
-  assert_true((try? @chapters.seed(source, "missing")) is Err(_))
+  assert_true(
+    (Ok(@chapters.seed(source, "missing")) catch { error => Err(error) })
+    is Err(_),
+  )
 }
 
 ///|
@@ -144,6 +147,9 @@ test "seed rejects ambiguous coincident markers empty tracks and overflowing dur
       ..source,
       timeline: { ..source.timeline, tracks: [selected], },
     }
-    assert_true((try? @chapters.seed(invalid, "video")) is Err(_))
+    assert_true(
+      (Ok(@chapters.seed(invalid, "video")) catch { error => Err(error) })
+      is Err(_),
+    )
   }
 }

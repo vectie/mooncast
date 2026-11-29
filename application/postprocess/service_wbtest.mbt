@@ -92,7 +92,7 @@ async test "lip sync translation and upscale produce immutable importable output
     }
     let base : @postprocess_domain.PostprocessTask = {
       contract: "mooncast.postprocess-task.v1",
-      reference: { id: "post-task", version: index + 1, digest: "" },
+      reference: { id: "post-task", version: index + 1, digest: "", },
       project_id: graph.project_id,
       project_revision: 8,
       operation,

@@ -37,7 +37,7 @@ fn schema(fields : Map[String, Json], expected : String) -> Unit raise {
 }
 
 ///|
-fn number(value : Json, label : String) -> Int raise {
+fn number(value : Json, label : String) -> Int32 raise {
   guard value is Number(_) &&
     exact_integer(value.stringify()) is Some(n) &&
     n >= 0L &&
@@ -48,7 +48,7 @@ fn number(value : Json, label : String) -> Int raise {
 }
 
 ///|
-fn time(value : Json, fps : Int) -> Int raise {
+fn time(value : Json, fps : Int32) -> Int32 raise {
   let fields = object(value, "time", ["OTIO_SCHEMA", "value", "rate"])
   schema(fields, "RationalTime.1")
   if number(required(fields, "rate"), "rate") != fps {
@@ -58,7 +58,7 @@ fn time(value : Json, fps : Int) -> Int raise {
 }
 
 ///|
-fn range(value : Json, fps : Int) -> (Int, Int) raise {
+fn range(value : Json, fps : Int32) -> (Int32, Int32) raise {
   let fields = object(value, "range", ["OTIO_SCHEMA", "start_time", "duration"])
   schema(fields, "TimeRange.1")
   let start = time(required(fields, "start_time"), fps)
@@ -126,7 +126,7 @@ fn item_fields(
 }
 
 ///|
-fn reference(value : Json, fps : Int) -> (String, Int?, Int?) raise {
+fn reference(value : Json, fps : Int32) -> (String, Int32?, Int32?) raise {
   let fields = object(value, "external reference", [
     "OTIO_SCHEMA", "name", "metadata", "target_url", "available_range", "available_image_bounds",
   ])
@@ -152,7 +152,7 @@ fn reference(value : Json, fps : Int) -> (String, Int?, Int?) raise {
 /// Inspect a bounded cuts-only OTIO file without opening any referenced media.
 /// Items retain track order and within-track order, including leading/internal gaps.
 /// One Video and optionally one Audio track share the same explicit frame clock.
-pub fn catalog_timeline(input : String, fps : Int) -> TimelineCatalog raise {
+pub fn catalog_timeline(input : String, fps : Int32) -> TimelineCatalog raise {
   if fps < 1 || fps > 60 || @utf8.encode(input).length() > 4194304 {
     fail("OTIO requires integer 1–60 fps and at most 4 MiB UTF-8 JSON")
   }
@@ -211,7 +211,7 @@ pub fn catalog_timeline(input : String, fps : Int) -> TimelineCatalog raise {
     fps,
     global_start_frame,
     duration_frames: match audio_duration {
-      Some(duration) => Int::max(video_duration_frames, duration)
+      Some(duration) => Int32::max(video_duration_frames, duration)
       None => video_duration_frames
     },
     video_duration_frames,
@@ -223,9 +223,9 @@ pub fn catalog_timeline(input : String, fps : Int) -> TimelineCatalog raise {
 ///|
 fn catalog_track(
   value : Json,
-  fps : Int,
+  fps : Int32,
   track_kind : String,
-) -> (Array[TimelineItem], Int) raise {
+) -> (Array[TimelineItem], Int32) raise {
   let track = item_fields(value, ["children", "kind"])
   schema(track, "Track.1")
   common(track, true)

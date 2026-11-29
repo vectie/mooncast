@@ -3,7 +3,7 @@
 /// probed, copied or rendered. Transcript bytes provide the actual edit times.
 async fn export_recipe_edl(
   recipe_path : String,
-  fps : Int,
+  fps : Int32,
   rounding : String,
   prefix : String,
 ) -> Unit {
@@ -46,9 +46,9 @@ async fn export_recipe_edl(
   let report : Json = {
     "contract": "mooncast.transcript-edl-handoff.v1",
     "input_recipe_sha256": digest(recipe_bytes),
-    "recipe": normalized.to_json(),
-    "transcripts": identities.to_json(),
-    "plan": plan.to_json(),
+    "recipe": Json(normalized),
+    "transcripts": Json(identities),
+    "plan": Json(plan),
     "edl_sha256": digest(edl),
     "source_timecode_policy": "zero-based file time; conform media to the selected integer fps before using this EDL",
     "media_validation": "media locators only; files, duration, frame rate and playback are not verified",
@@ -64,7 +64,7 @@ async fn export_recipe_edl(
     fail("invalid local output prefix")
   }
   let output_parent = @fs.realpath(parent_path(prefix))
-  let name = prefix.split("/").last().unwrap().to_string()
+  let name = prefix.split("/").last().unwrap().to_owned()
   guard !name.is_empty() && name != "." && name != ".." else {
     fail("invalid output filename")
   }

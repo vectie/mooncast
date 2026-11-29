@@ -148,7 +148,7 @@ test "carry active titles at cuts through different clocks reordering and repeti
   let p = project()
   let before = p.to_json().stringify()
   let input = sources()
-  let drafts_before = input.map(s => s.draft.to_json().stringify())
+  let drafts_before = input.map(s => Json(s.draft).stringify())
   let result = @chapter_conform.conform(p, input)
   assert_eq(result.draft.markers.map(m => m.start_tick), [
     0, 500, 2000, 2500, 3500, 4000, 4500,
@@ -179,12 +179,12 @@ test "carry active titles at cuts through different clocks reordering and repeti
   assert_eq(result.draft.project_id, "project.demo")
   assert_eq(result.draft.timeline_id, "timeline.cut")
   assert_true(
-    @chapters.read_draft(result.draft.to_json().stringify()) == result.draft,
+    @chapters.read_draft(Json(result.draft).stringify()) == result.draft,
   )
   assert_true(result.draft.webvtt().contains("Details &amp; &lt;care&gt;"))
   assert_true(result.draft.ffmetadata().contains("START=4500\nEND=6000"))
   assert_eq(p.to_json().stringify(), before)
-  assert_eq(input.map(s => s.draft.to_json().stringify()), drafts_before)
+  assert_eq(input.map(s => Json(s.draft).stringify()), drafts_before)
 }
 
 ///|
@@ -577,7 +577,7 @@ test "total output duration bound holds even with legal individual sources" {
     @chapter_conform.conform(with_clips(p, clips), [source]) |> ignore
   })
   assert_eq(
-    @chapter_conform.conform(with_clips(p, clips[:720].to_array()), [source]).draft.duration_ticks,
+    @chapter_conform.conform(with_clips(p, clips[:720].to_owned()), [source]).draft.duration_ticks,
     7200000,
   )
 }

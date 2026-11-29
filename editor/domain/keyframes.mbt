@@ -18,7 +18,7 @@ fn ease(name : String, t : Double) -> Double {
 /// Samples a curve without depending on playback or UI state.
 pub fn sample_curve(
   points : Array[KeyframePoint],
-  tick : Int,
+  tick : Int32,
   fallback : Double,
 ) -> Double {
   if points.length() == 0 {
@@ -44,6 +44,7 @@ pub fn sample_curve(
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SampledClipState {
   opacity : Double
   scale : Double
@@ -55,10 +56,10 @@ pub(all) struct SampledClipState {
   gamma : Double
   volume_db : Double
   pan : Double
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
-pub fn sample_clip(clip : Clip, relative_tick : Int) -> SampledClipState {
+pub fn sample_clip(clip : Clip, relative_tick : Int32) -> SampledClipState {
   {
     opacity: sample_curve(
       clip.keyframes.opacity,
@@ -112,7 +113,7 @@ pub fn sample_clip(clip : Clip, relative_tick : Int) -> SampledClipState {
 ///|
 fn partition_curve(
   points : Array[KeyframePoint],
-  offset : Int,
+  offset : Int32,
 ) -> (Array[KeyframePoint], Array[KeyframePoint]) {
   let left : Array[KeyframePoint] = []
   let right : Array[KeyframePoint] = []
@@ -121,7 +122,7 @@ fn partition_curve(
       left.push(point)
     }
     if point.tick >= offset {
-      right.push({ ..point, tick: point.tick - offset })
+      right.push({ ..point, tick: point.tick - offset, })
     }
   }
   (left, right)
@@ -130,7 +131,7 @@ fn partition_curve(
 ///|
 pub fn split_keyframes(
   value : KeyframeSet,
-  offset : Int,
+  offset : Int32,
 ) -> (KeyframeSet, KeyframeSet) {
   let (lo, ro) = partition_curve(value.opacity, offset)
   let (ls, rs) = partition_curve(value.scale, offset)

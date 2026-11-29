@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ProviderAdapterConfig {
   adapter_id : String
   capability : String
@@ -7,31 +8,33 @@ pub(all) struct ProviderAdapterConfig {
   model : String
   api_style : String
   secret_refs : Map[String, String]
-  timeout_seconds : Int
-  max_response_bytes : Int
+  timeout_seconds : Int32
+  max_response_bytes : Int32
   default_parameters : Json
   commercial_use : String
   network_authority : Bool
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ProviderCatalog {
   contract : String
   adapters : Array[ProviderAdapterConfig]
   authority_actors : Array[String]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProviderAdapterReadiness {
   adapter_id : String
   configured : Bool
   endpoint_https : Bool
-  secret_reference_count : Int
+  secret_reference_count : Int32
   secrets_available : Bool
   commercial_use_recorded : Bool
   ready : Bool
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn env_name(reference : String) -> String? {

@@ -12,30 +12,33 @@ import {
 // Values
 
 // Errors
+#derive(@debug.Debug)
 pub suberror PostprocessApplicationError {
   PostprocessInvalid(String)
   PostprocessConflict(String)
-} derive(@debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PostprocessBindRequest {
   output_asset_id : String
-  output_asset_version : Int
+  output_asset_version : Int32
   destination_kind : String
   destination_id : String
   editor_media_digest : String?
   actor : String
   bound_at : String
   human_confirmed : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PostprocessRunRequest {
-  expected_task_version : Int
+  expected_task_version : Int32
   expected_task_digest : String
   actor : String
   human_confirmed : Bool
   network_authority : Bool
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 pub struct PostprocessService {
   store : @store.AtomicStore
@@ -52,4 +55,3 @@ pub async fn PostprocessService::workspace(Self, String) -> @vectie/mooncast/pro
 // Type aliases
 
 // Traits
-

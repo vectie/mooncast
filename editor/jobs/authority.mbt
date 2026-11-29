@@ -1,25 +1,27 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PreviewRequest {
   session_id : String
   project_id : String
-  project_revision : Int
+  project_revision : Int32
   timeline_id : String
-  timeline_revision : Int
+  timeline_revision : Int32
   quality : String
   plan_digest : String
   spec_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PreviewAuthority {
   contract : String
-  schema_version : Int
+  schema_version : Int32
   project_id : String
   job_id : String
   session_id : String
-  project_revision : Int
+  project_revision : Int32
   timeline_id : String
-  timeline_revision : Int
+  timeline_revision : Int32
   request : PreviewRequest
   request_digest : String
   plan_digest : String
@@ -31,7 +33,7 @@ pub(all) struct PreviewAuthority {
   publication_authority : Bool
   provider_authority : Bool
   anchor_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn preview_authority(
@@ -75,9 +77,9 @@ pub fn verify_preview_authority(
   value : PreviewAuthority,
   project_id : String,
   job_id : String,
-  project_revision : Int,
+  project_revision : Int32,
   timeline_id : String,
-  timeline_revision : Int,
+  timeline_revision : Int32,
   snapshot_digest : String,
   command_prefix_digest : String,
 ) -> Unit raise {

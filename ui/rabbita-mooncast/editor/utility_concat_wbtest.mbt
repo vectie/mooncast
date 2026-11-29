@@ -24,7 +24,7 @@ fn utility_concat_job_for_resume_test(
 
 ///|
 fn utility_concat_job_input_for_resume_test(
-  index : Int,
+  index : Int32,
   uploaded : Bool,
 ) -> UtilityConcatJobInput {
   {

@@ -7,47 +7,14 @@ extern "js" fn delivery_network_trap() -> () -> Unit =
   #| }
 
 ///|
-extern "js" fn delivery_network_calls() -> Int =
+extern "js" fn delivery_network_calls() -> Int32 =
   #| () => globalThis.__deliveryNetworkCalls
 
 ///|
-struct DeliveryFixtureScheduler {
-  effects : Array[String]
-}
 
 ///|
-impl @cmd.Scheduler for DeliveryFixtureScheduler with fn run_effect(
-  self,
-  kind,
-  action,
-) {
-  self.effects.push(
-    match kind {
-      AfterRender => "after-render"
-      Immediately => "immediately"
-    },
-  )
-  action(self)
-}
 
 ///|
-impl @cmd.Scheduler for DeliveryFixtureScheduler with fn queue_message(
-  _self,
-  _id,
-  send,
-) {
-  send()
-}
-
-///|
-impl @cmd.Scheduler for DeliveryFixtureScheduler with fn drain_message(_self) {
-  ()
-}
-
-///|
-impl @cmd.Scheduler for DeliveryFixtureScheduler with fn hooks(_self) {
-  { url_request: None, url_changed: None, }
-}
 
 ///|
 extern "js" fn delivery_dom_fixture_bind(id : String) -> Unit =

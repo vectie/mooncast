@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 pub(all) struct ByteRange {
-  start : Int
-  end_inclusive : Int
-} derive(Debug, Eq)
+  start : Int32
+  end_inclusive : Int32
+}
 
 ///|
 /// Split a request target once; fragments are never part of an HTTP target.
@@ -84,7 +85,7 @@ pub fn etag(bytes : Bytes) -> String {
 }
 
 ///|
-pub fn parse_range(value : String, size : Int) -> ByteRange? {
+pub fn parse_range(value : String, size : Int32) -> ByteRange? {
   guard size > 0 && value.has_prefix("bytes=") else { return None }
   let spec = value[6:].to_owned()
   guard !spec.contains(",") else { return None }
@@ -96,7 +97,7 @@ pub fn parse_range(value : String, size : Int) -> ByteRange? {
     let suffix = @string.parse_int(right) catch { _ => return None }
     guard suffix > 0 else { return None }
     let start = if suffix >= size { 0 } else { size - suffix }
-    return Some({ start, end_inclusive: size - 1 })
+    return Some({ start, end_inclusive: size - 1, })
   }
   let start = @string.parse_int(left) catch { _ => return None }
   guard start >= 0 && start < size else { return None }
@@ -109,7 +110,7 @@ pub fn parse_range(value : String, size : Int) -> ByteRange? {
   }
   guard end_inclusive >= start else { return None }
   let bounded_end = if end_inclusive < size { end_inclusive } else { size - 1 }
-  Some({ start, end_inclusive: bounded_end })
+  Some({ start, end_inclusive: bounded_end, })
 }
 
 ///|

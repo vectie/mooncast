@@ -1,7 +1,8 @@
 ///|
+#derive(FromJson)
 struct AnalyzerTaskRequest {
   task : @automated_qc.AnalyzerTask
-} derive(FromJson)
+}
 
 ///|
 async fn StudioService::record_analyzer_task(
@@ -25,13 +26,13 @@ async fn StudioService::record_analyzer_task(
     ..input.task,
     project_id,
     project_revision: canonical.snapshot.revision,
-    reference: { ..input.task.reference, digest: "" },
+    reference: { ..input.task.reference, digest: "", },
     provider_execution_authority: false,
     publication_authority: false,
   }
   let exact = {
     ..base,
-    reference: { ..base.reference, digest: @automated_qc.task_digest(base) },
+    reference: { ..base.reference, digest: @automated_qc.task_digest(base), },
   }
   self.automated_qc.record_task(exact)
 }

@@ -1,5 +1,5 @@
 ///|
-fn next_graph_revision(graph : WorkspaceGraph) -> Int {
+fn next_graph_revision(graph : WorkspaceGraph) -> Int32 {
   graph.revision + 1
 }
 
@@ -14,21 +14,21 @@ pub fn add_graph_node(
   }
   let nodes = graph.nodes.copy()
   nodes.push(node)
-  { ..graph, revision: next_graph_revision(graph), nodes }
+  { ..graph, revision: next_graph_revision(graph), nodes, }
 }
 
 ///|
 pub fn move_graph_node(
   graph : WorkspaceGraph,
   node_id : String,
-  x : Int,
-  y : Int,
+  x : Int32,
+  y : Int32,
 ) -> WorkspaceGraph raise WorkspaceError {
   let nodes = graph.nodes.copy()
   for index, node in nodes {
     if node.node_id == node_id {
-      nodes[index] = { ..node, x, y }
-      return { ..graph, revision: next_graph_revision(graph), nodes }
+      nodes[index] = { ..node, x, y, }
+      return { ..graph, revision: next_graph_revision(graph), nodes, }
     }
   }
   raise UnknownNode(node_id)
@@ -51,7 +51,7 @@ pub fn set_graph_node_parameter(
       })
       parameters.push(parameter)
       nodes[index] = { ..node, parameters, }
-      return { ..graph, revision: next_graph_revision(graph), nodes }
+      return { ..graph, revision: next_graph_revision(graph), nodes, }
     }
   }
   raise UnknownNode(node_id)
@@ -93,7 +93,7 @@ pub fn connect_graph_nodes(
   }
   let edges = graph.edges.copy()
   edges.push(edge)
-  let candidate = { ..graph, revision: next_graph_revision(graph), edges }
+  let candidate = { ..graph, revision: next_graph_revision(graph), edges, }
   let order = topological_order(candidate)
   guard order.length() == candidate.nodes.length() else {
     raise InvalidTransition("workspace edge would create a cycle")
@@ -149,5 +149,5 @@ pub fn fork_graph(
     !created_by.is_blank() else {
     raise InvalidTransition("fork requires a new graph id, title, and actor")
   }
-  { ..graph, graph_id, revision: 1, title, created_by, created_at }
+  { ..graph, graph_id, revision: 1, title, created_by, created_at, }
 }

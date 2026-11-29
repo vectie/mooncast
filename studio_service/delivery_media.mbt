@@ -1,12 +1,14 @@
 ///|
+#derive(ToJson)
 struct DeliveryVideoCaptionsProjection {
   name : String
   sha256 : String
   preview_url : String
   download_url : String
-} derive(ToJson)
+}
 
 ///|
+#derive(ToJson)
 struct DeliveryVideoProjection {
   output_id : String
   kind : String
@@ -14,14 +16,14 @@ struct DeliveryVideoProjection {
   orientation : String?
   in_seconds : Double?
   out_seconds : Double?
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   name : String
   sha256 : String
   preview_url : String
   download_url : String
   captions : DeliveryVideoCaptionsProjection?
-} derive(ToJson)
+}
 
 ///|
 fn delivery_videos(

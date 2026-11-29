@@ -73,7 +73,15 @@ async fn send_response(
   }
   headers["X-Content-Type-Options"] = "nosniff"
   try {
-    conn.send_response(response.status, response.reason, extra_headers=headers)
+    let http_headers : Map[@async_http.CaseInsensitiveString, String] = Map([])
+    for name, value in headers {
+      http_headers[@async_http.CaseInsensitiveString(name)] = value
+    }
+    conn.send_response(
+      response.status,
+      response.reason,
+      extra_headers=http_headers,
+    )
     if !head_only && !response.body.is_empty() {
       conn.write(response.body)
     }
@@ -206,6 +214,10 @@ async fn handle_request(
   release_root : String,
   rabbita_root : String,
 ) -> Unit {
+  let request_headers : Map[String, String] = Map([])
+  for name, value in request.headers {
+    request_headers[name.to_string().to_lower()] = value
+  }
   let (raw_path, query) = @host_http.split_target(request.path)
   let path = direct_mount_path(raw_path)
   let http_method = request_method(request.meth)
@@ -215,12 +227,7 @@ async fn handle_request(
     !path.has_prefix("/media/") &&
     path != "/health" {
     serve_static(
-      raw_path,
-      request.headers,
-      release_root,
-      rabbita_root,
-      conn,
-      head_only,
+      raw_path, request_headers, release_root, rabbita_root, conn, head_only,
     )
     return
   }
@@ -248,7 +255,7 @@ async fn handle_request(
     request_method: http_method,
     path,
     query,
-    headers: request.headers,
+    headers: request_headers,
     body,
   }
   let response = if path == "/health" || path == "/api/runtime" {

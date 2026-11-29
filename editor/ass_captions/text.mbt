@@ -1,7 +1,7 @@
 ///|
 // Preserve visible text, flatten override/comment blocks, decode ASS escapes.
 // Drawing mode is refused rather than misreading vector commands as dialogue.
-fn plain_text(text : String, default_wrap : Int) -> (String, Bool) raise {
+fn plain_text(text : String, default_wrap : Int32) -> (String, Bool) raise {
   let chars = text.iter().to_array()
   let out = StringBuilder()
   let mut wrap = default_wrap
@@ -21,7 +21,7 @@ fn plain_text(text : String, default_wrap : Int) -> (String, Bool) raise {
       }
       guard end < chars.length() else { fail("unclosed ASS override block") }
       for token in block.to_string().split("\\").drop(1) {
-        let tag = token.trim().to_string()
+        let tag = token.trim().to_owned()
         if tag.has_prefix("p") &&
           !tag.has_prefix("pos") &&
           !tag.has_prefix("pbo") {
@@ -35,7 +35,7 @@ fn plain_text(text : String, default_wrap : Int) -> (String, Bool) raise {
           guard tag == "q0" || tag == "q1" || tag == "q2" || tag == "q3" else {
             fail("unsupported ASS wrap override")
           }
-          wrap = decimal(tag[1:].to_string())
+          wrap = decimal(tag[1:].to_owned())
         }
         if tag.has_prefix("r") {
           wrap = default_wrap

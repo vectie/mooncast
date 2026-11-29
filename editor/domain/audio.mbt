@@ -1,16 +1,17 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct SampledBusState {
   bus_id : String
   gain_db : Double
   pan : Double
   muted : Bool
   solo : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn sample_automation(
   points : Array[AutomationPoint],
-  tick : Int,
+  tick : Int32,
   fallback : Double,
 ) -> Double {
   let curve = points.map(point => KeyframePoint::{
@@ -22,7 +23,7 @@ fn sample_automation(
 }
 
 ///|
-pub fn AudioBus::sample(self : AudioBus, tick : Int) -> SampledBusState {
+pub fn AudioBus::sample(self : AudioBus, tick : Int32) -> SampledBusState {
   {
     bus_id: self.bus_id,
     gain_db: sample_automation(self.automation.gain_db, tick, self.gain_db),
@@ -34,7 +35,7 @@ pub fn AudioBus::sample(self : AudioBus, tick : Int) -> SampledBusState {
 
 ///|
 /// Maps a clip-local timeline tick to its source tick using the enabled speed ramp.
-pub fn Clip::source_tick_at(self : Clip, relative_tick : Int) -> Int {
+pub fn Clip::source_tick_at(self : Clip, relative_tick : Int32) -> Int32 {
   let mut points : Array[SpeedPoint] = []
   for effect in self.effects {
     if effect.enabled && effect.kind == "speed-ramp" {

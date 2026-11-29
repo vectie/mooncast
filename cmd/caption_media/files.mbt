@@ -49,7 +49,7 @@ async fn new_folder(path : String) -> String {
     !path.iter().any(c => c < ' ') else {
     fail("choose a new local output folder")
   }
-  let parts = path.split("/").map(p => p.to_string()).to_array()
+  let parts = path.split("/").map(p => p.to_owned()).to_array()
   let name = parts.pop().unwrap()
   guard !name.is_empty() && name != "." && name != ".." else {
     fail("invalid output folder")

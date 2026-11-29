@@ -99,13 +99,13 @@ pub async fn CommercialApplicationService::reschedule_reservation(
   })
   reservations.push(updated)
   let revision = snapshot.revision + 1
-  self.save({ ..snapshot, revision, reservations })
+  self.save({ ..snapshot, revision, reservations, })
   self.audit_action(
     "capacity.rescheduled",
     @runtime.new_id(prefix="capacity-reschedule"),
     "sha256:" +
     @crypto.bytes_to_hex_string(
-      @crypto.sha256(@utf8.encode(updated.to_json().stringify())),
+      @crypto.sha256(@utf8.encode(Json(updated).stringify())),
     ),
     @runtime.wall_clock_ms().to_string(),
     revision,
@@ -117,7 +117,7 @@ pub async fn CommercialApplicationService::reschedule_reservation(
 pub async fn CommercialApplicationService::control_portal(
   self : CommercialApplicationService,
   portal_id : String,
-  expected_revision : Int,
+  expected_revision : Int32,
   action : String,
   actor : String,
   observed_at : String,
@@ -145,7 +145,7 @@ pub async fn CommercialApplicationService::control_portal(
   let portals = snapshot.portals.filter(item => item.portal_id != portal_id)
   portals.push(portal)
   let revision = snapshot.revision + 1
-  self.save({ ..snapshot, revision, portals })
+  self.save({ ..snapshot, revision, portals, })
   self.audit_action(
     "portal." + action,
     @runtime.new_id(prefix="portal-control"),

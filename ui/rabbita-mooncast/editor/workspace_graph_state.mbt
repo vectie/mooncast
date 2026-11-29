@@ -56,7 +56,7 @@ fn workspace_definition(
 ///|
 fn decode_workspace_catalog(
   response : Json,
-) -> (Array[WorkspaceDefinitionSummary], Int) {
+) -> (Array[WorkspaceDefinitionSummary], Int32) {
   let envelope : WorkspaceCatalogRawPayload = @json.from_json(response) catch {
     _ => return ([], -1)
   }
@@ -160,7 +160,7 @@ fn replace_workspace_graph(
   model : Model,
   graph : WorkspaceGraphSummary,
 ) -> Model {
-  { ..model, workspace_graph: Some(graph), workspace_graph_dirty: true }
+  { ..model, workspace_graph: Some(graph), workspace_graph_dirty: true, }
 }
 
 ///|
@@ -202,7 +202,7 @@ fn workspace_graph_add_node(
     }),
     collapsed: false,
   }
-  let updated = { ..graph, nodes: graph.nodes + [node] }
+  let updated = { ..graph, nodes: graph.nodes + [node], }
   {
     ..replace_workspace_graph(prepared, updated),
     selected_workspace_node: node_id,
@@ -232,11 +232,11 @@ fn workspace_graph_add_asset_node(
   }
   let artifact = entry.artifact
   let parameters : Array[WorkspaceNodeParameterSummary] = [
-    { key: "artifact-id", value: artifact.artifact_id.to_json() },
-    { key: "artifact-version", value: artifact.version.to_string().to_json() },
-    { key: "artifact-digest", value: artifact.digest.to_json() },
-    { key: "artifact-uri", value: artifact.uri.to_json() },
-    { key: "artifact-kind", value: artifact.kind.to_json() },
+    { key: "artifact-id", value: Json(artifact.artifact_id), },
+    { key: "artifact-version", value: Json(artifact.version.to_string()), },
+    { key: "artifact-digest", value: Json(artifact.digest), },
+    { key: "artifact-uri", value: Json(artifact.uri), },
+    { key: "artifact-kind", value: Json(artifact.kind), },
   ]
   {
     ..replace_workspace_graph(
@@ -262,14 +262,14 @@ fn workspace_graph_bind_public_input(model : Model) -> Model {
     return model
   }
   let key = "public-input:brief"
-  let value = model.workspace_public_input.to_json()
+  let value = Json(model.workspace_public_input)
   if node.parameters.any(parameter => {
       parameter.key == key && parameter.value == value
     }) {
     return model
   }
   let parameters = node.parameters.filter(parameter => parameter.key != key)
-  parameters.push({ key, value })
+  parameters.push({ key, value, })
   let prepared = begin_workspace_graph_edit(model)
   replace_workspace_graph(
     prepared,
@@ -382,7 +382,7 @@ fn workspace_graph_paste_selection(model : Model) -> Model {
   let pasted_ids : Array[String] = []
   for index, source in model.workspace_clipboard_nodes {
     let node_id = workspace_graph_unique_id(
-      { ..graph, nodes: nodes.copy(), edges: edges.copy() },
+      { ..graph, nodes: nodes.copy(), edges: edges.copy(), },
       "node",
     )
     nodes.push({
@@ -410,7 +410,7 @@ fn workspace_graph_paste_selection(model : Model) -> Model {
       edges.push({
         ..source_edge,
         edge_id: workspace_graph_unique_id(
-          { ..graph, nodes: nodes.copy(), edges: edges.copy() },
+          { ..graph, nodes: nodes.copy(), edges: edges.copy(), },
           "edge",
         ),
         source_node_id: pasted_ids[source_index],
@@ -420,7 +420,7 @@ fn workspace_graph_paste_selection(model : Model) -> Model {
   }
   let prepared = begin_workspace_graph_edit(model)
   {
-    ..replace_workspace_graph(prepared, { ..graph, nodes, edges }),
+    ..replace_workspace_graph(prepared, { ..graph, nodes, edges, }),
     selected_workspace_node: pasted_ids[0],
     selected_workspace_node_ids: pasted_ids,
     status: "Pasted {pasted_ids.length()} node(s) with internal connections.",
@@ -432,7 +432,7 @@ fn workspace_graph_paste_selection(model : Model) -> Model {
 fn workspace_graph_group_selection(model : Model) -> Model {
   guard model.workspace_graph is Some(graph) &&
     model.selected_workspace_node_ids.length() >= 2 else {
-    return { ..model, error: "Select at least two nodes to create a group." }
+    return { ..model, error: "Select at least two nodes to create a group.", }
   }
   let group_id = workspace_graph_unique_id(graph, "group")
   let nodes = graph.nodes.map(node => {
@@ -442,7 +442,7 @@ fn workspace_graph_group_selection(model : Model) -> Model {
     let parameters = node.parameters.filter(parameter => {
       parameter.key != "workspace:group"
     })
-    parameters.push({ key: "workspace:group", value: group_id.to_json() })
+    parameters.push({ key: "workspace:group", value: Json(group_id), })
     { ..node, parameters, }
   })
   let prepared = begin_workspace_graph_edit(model)
@@ -461,9 +461,9 @@ fn workspace_graph_toggle_mode(model : Model, key : String) -> Model {
   }
   let parameters = node.parameters.filter(parameter => parameter.key != key)
   let enabled = !node.parameters.any(parameter => {
-    parameter.key == key && parameter.value == true.to_json()
+    parameter.key == key && parameter.value == Json(true)
   })
-  parameters.push({ key, value: enabled.to_json() })
+  parameters.push({ key, value: Json(enabled), })
   let prepared = begin_workspace_graph_edit(model)
   {
     ..replace_workspace_graph(
@@ -480,7 +480,7 @@ fn workspace_graph_auto_layout(model : Model) -> Model {
   guard model.workspace_graph is Some(graph) else { return model }
   let nodes : Array[WorkspaceGraphNodeSummary] = []
   for index, node in graph.nodes {
-    nodes.push({ ..node, x: 48 + index % 4 * 280, y: 96 + index / 4 * 190 })
+    nodes.push({ ..node, x: 48 + index % 4 * 280, y: 96 + index / 4 * 190, })
   }
   let prepared = begin_workspace_graph_edit(model)
   {
@@ -509,7 +509,10 @@ fn workspace_graph_duplicate_selected(model : Model) -> Model {
     y: source.y + 40,
   }
   {
-    ..replace_workspace_graph(prepared, { ..graph, nodes: graph.nodes + [copy] }),
+    ..replace_workspace_graph(prepared, {
+      ..graph,
+      nodes: graph.nodes + [copy],
+    }),
     selected_workspace_node: node_id,
     status: "Duplicated node without copying incoming authority or outputs.",
     error: "",
@@ -525,7 +528,7 @@ fn workspace_graph_toggle_collapsed(model : Model) -> Model {
   let prepared = begin_workspace_graph_edit(model)
   replace_workspace_graph(
     prepared,
-    workspace_graph_with_node(graph, { ..node, collapsed: !node.collapsed }),
+    workspace_graph_with_node(graph, { ..node, collapsed: !node.collapsed, }),
   )
 }
 
@@ -535,17 +538,17 @@ fn workspace_graph_set_parameter(model : Model) -> Model {
   guard !key.is_blank() &&
     model.workspace_graph is Some(graph) &&
     workspace_graph_node(model, model.selected_workspace_node) is Some(node) else {
-    return { ..model, error: "Choose a node and enter a parameter key." }
+    return { ..model, error: "Choose a node and enter a parameter key.", }
   }
   let value : Json = match model.workspace_parameter_type {
     "boolean" =>
-      (model.workspace_parameter_value.trim().to_lower() == "true").to_json()
-    "number" => parse_number(model.workspace_parameter_value, 0.0).to_json()
+      Json(model.workspace_parameter_value.trim().to_lower() == "true")
+    "number" => Json(parse_number(model.workspace_parameter_value, 0.0))
     "json" =>
       @json.parse(model.workspace_parameter_value) catch {
-        _ => return { ..model, error: "Parameter JSON is invalid." }
+        _ => return { ..model, error: "Parameter JSON is invalid.", }
       }
-    _ => model.workspace_parameter_value.to_json()
+    _ => Json(model.workspace_parameter_value)
   }
   {
     ..workspace_graph_write_parameter(model, graph, node, key, value),
@@ -563,7 +566,7 @@ fn workspace_graph_write_parameter(
   value : Json,
 ) -> Model {
   let parameters = node.parameters.filter(parameter => parameter.key != key)
-  parameters.push({ key, value })
+  parameters.push({ key, value, })
   parameters.sort_by((left, right) => left.key.compare(right.key))
   let prepared = begin_workspace_graph_edit(model)
   {
@@ -641,9 +644,8 @@ fn workspace_declared_parameter_value(
   raw : String,
 ) -> Result[Json, String] {
   let parsed : Json = match definition.value_kind {
-    TextValue | AssetReferenceValue | ProviderValue | ModelValue =>
-      raw.to_json()
-    BooleanValue => (raw.trim().to_lower() == "true").to_json()
+    TextValue | AssetReferenceValue | ProviderValue | ModelValue => Json(raw)
+    BooleanValue => Json(raw.trim().to_lower() == "true")
     IntegerValue | NumberValue | JsonValue =>
       @json.parse(raw) catch {
         _ => return Err("Enter valid " + definition.label.to_lower() + ".")
@@ -692,10 +694,10 @@ fn workspace_graph_set_declared_parameter(
   guard model.workspace_graph is Some(graph) &&
     workspace_graph_node(model, node_id) is Some(node) &&
     workspace_declared_parameter(model, node, key) is Some(definition) else {
-    return { ..model, error: "The declared parameter is unavailable." }
+    return { ..model, error: "The declared parameter is unavailable.", }
   }
   match workspace_declared_parameter_value(definition, raw) {
-    Err(message) => { ..model, error: message }
+    Err(message) => { ..model, error: message, }
     Ok(value) => workspace_graph_write_parameter(model, graph, node, key, value)
   }
 }
@@ -710,14 +712,14 @@ fn workspace_graph_toggle_declared_boolean(
     workspace_graph_node(model, node_id) is Some(node) &&
     workspace_declared_parameter(model, node, key) is Some(definition) &&
     definition.value_kind == BooleanValue else {
-    return { ..model, error: "The boolean parameter is unavailable." }
+    return { ..model, error: "The boolean parameter is unavailable.", }
   }
   workspace_graph_write_parameter(
     model,
     graph,
     node,
     key,
-    (!workspace_parameter_boolean(node, definition)).to_json(),
+    Json(!workspace_parameter_boolean(node, definition)),
   )
 }
 
@@ -745,8 +747,8 @@ fn workspace_graph_delete_parameter(model : Model, key : String) -> Model {
 fn workspace_graph_move_node(
   model : Model,
   node_id : String,
-  x : Int,
-  y : Int,
+  x : Int32,
+  y : Int32,
 ) -> Model {
   guard model.workspace_graph is Some(graph) &&
     workspace_graph_node(model, node_id) is Some(node) else {
@@ -756,8 +758,8 @@ fn workspace_graph_move_node(
     model,
     workspace_graph_with_node(graph, {
       ..node,
-      x: Int::max(0, x),
-      y: Int::max(0, y),
+      x: Int32::max(0, x),
+      y: Int32::max(0, y),
     }),
   )
 }
@@ -798,7 +800,7 @@ fn workspace_graph_connect(
   }
   let prepared = begin_workspace_graph_edit(model)
   {
-    ..replace_workspace_graph(prepared, { ..graph, edges: edges + [edge] }),
+    ..replace_workspace_graph(prepared, { ..graph, edges: edges + [edge], }),
     selected_workspace_edge: edge_id,
   }
 }

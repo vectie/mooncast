@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson)
 struct DeliveryCoverFrameProjection {
   cover_id : String
   source_variant : String
@@ -7,7 +8,7 @@ struct DeliveryCoverFrameProjection {
   name : String
   sha256 : String
   preview_url : String
-} derive(ToJson)
+}
 
 ///|
 fn delivery_cover_frames(

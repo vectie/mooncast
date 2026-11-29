@@ -2,7 +2,7 @@
 /// Move all cues equally. No cue is clipped or dropped if a boundary is exceeded.
 pub fn CaptionDraft::shift(
   self : CaptionDraft,
-  delta_ms : Int,
+  delta_ms : Int32,
 ) -> CaptionDraft raise {
   self.validate()
   guard delta_ms >= -7200000 && delta_ms <= 7200000 else {
@@ -27,10 +27,10 @@ pub fn CaptionDraft::shift(
 /// retain the same linear mapping. This does not detect spoken words.
 pub fn CaptionDraft::sync(
   self : CaptionDraft,
-  source_first_ms : Int,
-  target_first_ms : Int,
-  source_last_ms : Int,
-  target_last_ms : Int,
+  source_first_ms : Int32,
+  target_first_ms : Int32,
+  source_last_ms : Int32,
+  target_last_ms : Int32,
 ) -> CaptionDraft raise {
   self.validate()
   guard source_first_ms >= 0 &&
@@ -45,7 +45,7 @@ pub fn CaptionDraft::sync(
   }
   let source_span = (source_last_ms - source_first_ms).to_int64()
   let target_span = (target_last_ms - target_first_ms).to_int64()
-  fn map_time(value : Int) -> Int raise {
+  fn map_time(value : Int32) -> Int32 raise {
     let numerator = target_first_ms.to_int64() * source_span +
       (value - source_first_ms).to_int64() * target_span
     guard numerator >= 0L &&

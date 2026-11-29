@@ -19,13 +19,15 @@ pub fn verify_manifest(CollectionManifest, Bytes) -> @domain.EditorProject raise
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CollectedFile {
   source_uri : String
   uri : String
   sha256 : String
-  size_bytes : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  size_bytes : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CollectionManifest {
   contract : String
   source_binding : String
@@ -34,22 +36,24 @@ pub(all) struct CollectionManifest {
   files : Array[CollectedFile]
   members : Array[Member]
   total_size_bytes : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@json.ToJson)
 pub(all) struct CollectionPlan {
   source_binding : String
   project : @domain.EditorProject
   files : Array[CollectedFile]
   members : Array[Member]
   total_size_bytes : Int64
-} derive(ToJson)
+}
 pub fn CollectionPlan::manifest(Self, Bytes) -> CollectionManifest raise
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct Member {
   media_ref_id : String
   source_uri : String
   uri : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

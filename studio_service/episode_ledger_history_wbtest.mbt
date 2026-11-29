@@ -35,7 +35,6 @@ async test "episode ledger isolates episode shots and retains failed revised sou
     episodes: [
       episode,
       {
-        ..episode,
         episode_id: "episode-b",
         order: 2,
         title: "Synthetic B",
@@ -113,14 +112,14 @@ async test "episode ledger isolates episode shots and retains failed revised sou
   assert_eq(ledger_list(first, "shots").length(), 1)
   assert_eq(
     json_member(first_shot, "latest_attempt_qc_passed"),
-    Some(true.to_json()),
+    Some(Json(true)),
   )
   assert_eq(
     json_member(first_shot, "source_bindings_current"),
-    Some(true.to_json()),
+    Some(Json(true)),
   )
   assert_false(
-    ledger_list(first, "shots").to_json().stringify().contains("attempt-b"),
+    Json(ledger_list(first, "shots")).stringify().contains("attempt-b"),
   )
   let revised = {
     ..with_history,
@@ -155,11 +154,11 @@ async test "episode ledger isolates episode shots and retains failed revised sou
   assert_eq(ledger_list(revised_shot, "qc_findings").length(), 5)
   assert_eq(
     json_member(revised_shot, "latest_attempt_qc_passed"),
-    Some(false.to_json()),
+    Some(Json(false)),
   )
   assert_eq(
     json_member(revised_shot, "source_bindings_current"),
-    Some(false.to_json()),
+    Some(Json(false)),
   )
   save_value(service.store, project_key(record.project_id), {
     ..revised,
@@ -171,9 +170,9 @@ async test "episode ledger isolates episode shots and retains failed revised sou
   let missing = service.episode_ledger(record.project_id, "episode-a")
   assert_eq(
     ledger_list(ledger_list(missing, "shots")[0], "missing_source_asset_ids"),
-    ["source-a".to_json()],
+    [Json("source-a")],
   )
-  assert_eq(json_member(missing, "master_available"), Some(false.to_json()))
+  assert_eq(json_member(missing, "master_available"), Some(Json(false)))
 }
 
 ///|
@@ -207,7 +206,7 @@ async test "episode ledger excludes foreign commercial evidence and exposes cont
   ignore(
     service.commerce_application.store.put_json(
       "commercial-snapshot.json",
-      { ..commercial, billing: [foreign], }.to_json(),
+      Json({ ..commercial, billing: [foreign], }),
     ),
   )
   let actuals : @control_tower.OperatingActuals = {
@@ -235,15 +234,11 @@ async test "episode ledger excludes foreign commercial evidence and exposes cont
     own.project_id,
     own.snapshot.graph.episodes[0].episode_id,
   )
-  assert_eq(
-    json_member(ledger, "payment_evidence_recorded"),
-    Some(false.to_json()),
-  )
+  assert_eq(json_member(ledger, "payment_evidence_recorded"), Some(Json(false)))
   assert_eq(json_member(ledger, "actual_provider_cost_cny"), Some(Json::null()))
   assert_false(ledger.stringify().contains("98765"))
   assert_true(
-    ledger_list(ledger, "blockers")
-    .to_json()
+    Json(ledger_list(ledger, "blockers"))
     .stringify()
     .contains("another project"),
   )
@@ -260,7 +255,7 @@ async test "episode ledger excludes foreign commercial evidence and exposes cont
   ignore(
     service.commerce_application.store.put_json(
       "commercial-snapshot.json",
-      changed.to_json(),
+      Json(changed),
     ),
   )
   let ambiguous = service.episode_ledger(
@@ -269,8 +264,7 @@ async test "episode ledger excludes foreign commercial evidence and exposes cont
   )
   assert_eq(json_member(ambiguous, "quote_evidence"), Some(Json::null()))
   assert_true(
-    ledger_list(ambiguous, "blockers")
-    .to_json()
+    Json(ledger_list(ambiguous, "blockers"))
     .stringify()
     .contains("unambiguously"),
   )

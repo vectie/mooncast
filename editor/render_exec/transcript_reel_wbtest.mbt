@@ -46,6 +46,11 @@ test "reel intentional repetition gets new caption positions" {
 ///|
 test "reel invalid selections are rejected" {
   for selection in ["", "0", "4", "3-1", "1-2-3"] {
-    assert_true((try? transcript_reel(example_cues(), selection)) is Err(_))
+    assert_true(
+      (Ok(transcript_reel(example_cues(), selection)) catch {
+        error => Err(error)
+      })
+      is Err(_),
+    )
   }
 }

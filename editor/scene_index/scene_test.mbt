@@ -75,7 +75,7 @@ test "editable chapter draft round trips into screening and exported sidecars" {
   let result = @scene_index.index(hash(), 8000, 10, 1000, [
     { start_ms: 2000, score: 50.0, },
   ])
-  let reopened = @chapters.read_draft(result.chapters.to_json().stringify())
+  let reopened = @chapters.read_draft(Json(result.chapters).stringify())
   let edited = reopened.put({
     marker_id: "scene-2",
     start_tick: 2200,
@@ -115,39 +115,90 @@ test "reject malformed incomplete unordered out of range and invalid score metad
       "frame:0 pts:1000 pts_time:1\nlavfi.scd.score=101\n", "frame:0 pts:1000 pts_time:1\nlavfi.scd.score=NaN\n",
       "anything else\n",
     ] {
-    assert_true((try? @scene_index.parse_detections(text, 8000)) is Err(_))
+    assert_true(
+      (Ok(@scene_index.parse_detections(text, 8000)) catch {
+        error => Err(error)
+      })
+      is Err(_),
+    )
   }
 }
 
 ///|
 test "validate thresholds ranges binding and source profile" {
-  assert_true((try? @scene_index.index("bad", 8000, 10, 500, [])) is Err(_))
-  assert_true((try? @scene_index.index(hash(), 0, 10, 500, [])) is Err(_))
-  assert_true((try? @scene_index.index(hash(), 1800001, 10, 500, [])) is Err(_))
-  assert_true((try? @scene_index.index(hash(), 8000, 0, 500, [])) is Err(_))
-  assert_true((try? @scene_index.index(hash(), 8000, 101, 500, [])) is Err(_))
-  assert_true((try? @scene_index.index(hash(), 8000, 10, 99, [])) is Err(_))
-  assert_true((try? @scene_index.index(hash(), 8000, 10, 60001, [])) is Err(_))
   assert_true(
-    (try? @scene_index.index(hash(), 8000, 10, 500, [
-      { start_ms: -1, score: 20.0, },
-    ]))
+    (Ok(@scene_index.index("bad", 8000, 10, 500, [])) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? @scene_index.index(hash(), 8000, 10, 500, [
-      { start_ms: 2000, score: 9.0, },
-    ]))
+    (Ok(@scene_index.index(hash(), 0, 10, 500, [])) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@scene_index.index(hash(), 1800001, 10, 500, [])) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@scene_index.index(hash(), 8000, 0, 500, [])) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@scene_index.index(hash(), 8000, 101, 500, [])) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@scene_index.index(hash(), 8000, 10, 99, [])) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@scene_index.index(hash(), 8000, 10, 60001, [])) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(
+      @scene_index.index(hash(), 8000, 10, 500, [{ start_ms: -1, score: 20.0, }]),
+    ) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(
+      @scene_index.index(hash(), 8000, 10, 500, [
+        { start_ms: 2000, score: 9.0, },
+      ]),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_eq(@scene_index.inspect_probe(probe()).duration_ms, 8000)
-  assert_true((try? @scene_index.inspect_probe({})) is Err(_))
+  assert_true(
+    (Ok(@scene_index.inspect_probe({})) catch { error => Err(error) }) is Err(_),
+  )
   let too_many = Array::makei(1000, i => @scene_index.Detection::{
     start_ms: (i + 1) * 100,
     score: 20.0,
   })
   assert_true(
-    (try? @scene_index.index(hash(), 101000, 10, 100, too_many)) is Err(_),
+    (Ok(@scene_index.index(hash(), 101000, 10, 100, too_many)) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
 }
 
@@ -163,7 +214,9 @@ test "analysis command is bounded exact stream argv no shell or audio changes" {
   assert_true(command.arguments.any(a => a.contains("settb=expr=1/1000")))
   assert_eq(command.timeout_ms, 300000)
   assert_true(
-    (try? @scene_index.command("https://example.org/video.mp4", 0, 10))
+    (Ok(@scene_index.command("https://example.org/video.mp4", 0, 10)) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }
@@ -181,7 +234,10 @@ test "source probe rejects shifted oversized HDR and long media" {
     let changed = text.replace_all(old=before, new=after)
     assert_true(changed != text)
     assert_true(
-      (try? @scene_index.inspect_probe(@json.parse(changed))) is Err(_),
+      (Ok(@scene_index.inspect_probe(@json.parse(changed))) catch {
+        error => Err(error)
+      })
+      is Err(_),
     )
   }
 }

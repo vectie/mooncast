@@ -1,10 +1,11 @@
 ///|
+#derive(Debug)
 suberror JsonKeyScanError {
   JsonKeyScanError(String)
-} derive(Debug)
+}
 
 ///|
-fn skip_json_space(text : String, start : Int) -> Int {
+fn skip_json_space(text : String, start : Int32) -> Int32 {
   for cursor = start; cursor < text.length(); cursor = cursor + 1 {
     let unit = text[cursor]
     if unit != ' ' && unit != '\n' && unit != '\r' && unit != '\t' {
@@ -15,7 +16,10 @@ fn skip_json_space(text : String, start : Int) -> Int {
 }
 
 ///|
-fn json_string_end(text : String, start : Int) -> Int raise JsonKeyScanError {
+fn json_string_end(
+  text : String,
+  start : Int32,
+) -> Int32 raise JsonKeyScanError {
   guard start < text.length() && text[start] == '"' else {
     raise JsonKeyScanError("expected JSON string")
   }
@@ -36,8 +40,8 @@ fn json_string_end(text : String, start : Int) -> Int raise JsonKeyScanError {
 ///|
 fn decoded_json_key(
   text : String,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
 ) -> String raise JsonKeyScanError {
   let value = @json.parse(text[start:end]) catch {
     _ => raise JsonKeyScanError("invalid JSON object key")
@@ -51,9 +55,9 @@ fn decoded_json_key(
 ///|
 fn scan_json_value(
   text : String,
-  start : Int,
+  start : Int32,
   duplicates : Array[String],
-) -> Int raise JsonKeyScanError {
+) -> Int32 raise JsonKeyScanError {
   let cursor = skip_json_space(text, start)
   guard cursor < text.length() else {
     raise JsonKeyScanError("unexpected end of JSON value")
@@ -83,9 +87,9 @@ fn scan_json_value(
 ///|
 fn scan_json_object(
   text : String,
-  start : Int,
+  start : Int32,
   duplicates : Array[String],
-) -> Int raise JsonKeyScanError {
+) -> Int32 raise JsonKeyScanError {
   let seen : Map[String, Unit] = Map([])
   let mut cursor = skip_json_space(text, start + 1)
   if cursor < text.length() && text[cursor] == '}' {
@@ -126,9 +130,9 @@ fn scan_json_object(
 ///|
 fn scan_json_array(
   text : String,
-  start : Int,
+  start : Int32,
   duplicates : Array[String],
-) -> Int raise JsonKeyScanError {
+) -> Int32 raise JsonKeyScanError {
   let mut cursor = skip_json_space(text, start + 1)
   if cursor < text.length() && text[cursor] == ']' {
     return cursor + 1

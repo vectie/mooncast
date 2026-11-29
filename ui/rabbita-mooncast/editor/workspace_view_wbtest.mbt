@@ -189,13 +189,13 @@ test "declared controls initialize defaults and persist typed values" {
         "variant_count",
         IntegerValue,
         SliderControl,
-        (4).to_json(),
+        Json(4),
       ),
       test_workspace_parameter(
         "fast_start",
         BooleanValue,
         CheckboxControl,
-        true.to_json(),
+        Json(true),
       ),
     ],
   }
@@ -223,7 +223,7 @@ test "declared controls initialize defaults and persist typed values" {
   assert_eq(node.parameters.length(), 2)
   assert_true(
     node.parameters.any(parameter => {
-      parameter.key == "variant_count" && parameter.value == (4).to_json()
+      parameter.key == "variant_count" && parameter.value == Json(4)
     }),
   )
   let changed = workspace_graph_set_declared_parameter(
@@ -236,7 +236,7 @@ test "declared controls initialize defaults and persist typed values" {
   assert_eq(changed.workspace_graph_undo.length(), 2)
   assert_true(
     workspace_graph_node(changed, changed.selected_workspace_node).unwrap().parameters.any(parameter => {
-        parameter.key == "variant_count" && parameter.value == (6).to_json()
+        parameter.key == "variant_count" && parameter.value == Json(6)
       },
     ),
   )
@@ -247,7 +247,7 @@ test "declared controls initialize defaults and persist typed values" {
   )
   assert_true(
     workspace_graph_node(toggled, toggled.selected_workspace_node).unwrap().parameters.any(parameter => {
-        parameter.key == "fast_start" && parameter.value == false.to_json()
+        parameter.key == "fast_start" && parameter.value == Json(false)
       },
     ),
   )
@@ -270,19 +270,16 @@ test "parameter metadata decodes omitted optional bounds" {
   )
   let parameter : WorkspaceParameterDefinition = @json.from_json(value)
   assert_eq(parameter.parameter_id, "brief")
-  assert_eq(parameter.default_value, Some("".to_json()))
+  assert_eq(parameter.default_value, Some(Json("")))
   assert_eq(parameter.minimum, None)
 }
 
 ///|
 test "catalog decoding preserves valid contributed definitions" {
   let definition = test_workspace_definition("test.valid", false)
-  let values : Array[Json] = [
-    definition.to_json(),
-    "future-definition".to_json(),
-  ]
+  let values : Array[Json] = [Json(definition), Json("future-definition")]
   let response = Json::object({
-    "contract": "mooncast.workspace-catalog.v1".to_json(),
+    "contract": Json("mooncast.workspace-catalog.v1"),
     "definitions": Json::array(values),
   })
   let (definitions, rejected) = decode_workspace_catalog(response)
@@ -425,24 +422,24 @@ test "asset nodes bind the exact immutable artifact version" {
   assert_eq(node.title, "clip-47 v3")
   assert_true(
     node.parameters.any(parameter => {
-      parameter.key == "artifact-id" && parameter.value == "clip-47".to_json()
+      parameter.key == "artifact-id" && parameter.value == Json("clip-47")
     }),
   )
   assert_true(
     node.parameters.any(parameter => {
-      parameter.key == "artifact-version" && parameter.value == "3".to_json()
+      parameter.key == "artifact-version" && parameter.value == Json("3")
     }),
   )
   assert_true(
     node.parameters.any(parameter => {
       parameter.key == "artifact-digest" &&
-      parameter.value == "sha256:exact".to_json()
+      parameter.value == Json("sha256:exact")
     }),
   )
   assert_true(
     node.parameters.any(parameter => {
       parameter.key == "artifact-uri" &&
-      parameter.value == "/api/assets/clip-47/3".to_json()
+      parameter.value == Json("/api/assets/clip-47/3")
     }),
   )
 }

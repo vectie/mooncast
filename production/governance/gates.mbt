@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum Gate {
   G0
   G1
@@ -8,7 +9,7 @@ pub(all) enum Gate {
   G5
   G6
   G7
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn Gate::to_string(self : Gate) -> String {
@@ -45,16 +46,18 @@ pub fn gate_sequence() -> Array[Gate] {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct GateReceipt {
   gate : Gate
   actor : String
   role : String
   evidence_digest : String
-  snapshot_revision : Int
+  snapshot_revision : Int32
   decided_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AuthorityBoundary {
   external_effect_performed : Bool
   filesystem_authorized : Bool
@@ -62,7 +65,7 @@ pub(all) struct AuthorityBoundary {
   secret_access_authorized : Bool
   payment_authorized : Bool
   publication_performed : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn no_external_authority() -> AuthorityBoundary {
@@ -78,6 +81,7 @@ pub fn no_external_authority() -> AuthorityBoundary {
 
 ///|
 /// Evidence that the production has a payable, repeatable customer scenario.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ClientQualification {
   reference : @project.VersionRef
   customer_id : String
@@ -87,7 +91,7 @@ pub(all) struct ClientQualification {
   payment_path : String
   repeat_purchase_hypothesis : String
   accepted : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn qualification_valid(qualification : ClientQualification) -> Bool {

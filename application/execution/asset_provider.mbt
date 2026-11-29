@@ -1,12 +1,13 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct AssetProviderRequest {
   contract : String
   request_id : String
   project_id : String
-  project_revision : Int
+  project_revision : Int32
   asset_id : String
-  asset_version : Int
-  variant : Int
+  asset_version : Int32
+  variant : Int32
   kind : String
   capability : String
   intent_ref : String
@@ -19,10 +20,10 @@ pub(all) struct AssetProviderRequest {
   model : String
   permitted_data_class : String
   cost_ceiling_cny : Double
-  retry_limit : Int
+  retry_limit : Int32
   parameters : Json
   publication_authority : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub async fn ProviderExecutionService::authorize_asset_from_catalog(
@@ -58,11 +59,7 @@ pub async fn ProviderExecutionService::authorize_asset_from_catalog(
     raise AdapterUnavailable(request.adapter_id + ":" + request.capability)
   }
   let plan = config
-    .request_plan(
-      request.request_id,
-      request.to_json(),
-      request.cost_ceiling_cny,
-    )
+    .request_plan(request.request_id, Json(request), request.cost_ceiling_cny)
     .unwrap_or_else(() => {
       raise InvalidPlan("provider catalog could not materialize asset request")
     })

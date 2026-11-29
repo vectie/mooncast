@@ -1,17 +1,19 @@
 ///|
+#derive(FromJson)
 priv struct Binding {
   media_ref_id : String
   file : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 priv struct ChapterMap {
   contract : String
   bindings : Array[Binding]
-} derive(FromJson)
+}
 
 ///|
-async fn read_local(path : String, limit : Int) -> Bytes {
+async fn read_local(path : String, limit : Int32) -> Bytes {
   guard !path.is_empty() &&
     !path.contains("://") &&
     @fs.exists(path) &&
@@ -34,7 +36,7 @@ fn digest(bytes : Bytes) -> String {
 
 ///|
 fn parent_path(path : String) -> String {
-  let parts = path.split("/").map(p => p.to_string()).to_array()
+  let parts = path.split("/").map(p => p.to_owned()).to_array()
   if parts.length() <= 1 {
     return "."
   }
@@ -111,11 +113,11 @@ async fn main {
     "source_map": @fs.realpath(args[3]),
     "source_map_sha256": digest(map_bytes),
     "source_chapters": receipts,
-    "result": result.to_json(),
+    "result": Json(result),
     "media_validation": "metadata only; source binding is operator selected, media is not opened or verified",
   }
   let outputs = [
-    (".chapters.json", result.draft.to_json().stringify(indent=2) + "\n"),
+    (".chapters.json", Json(result.draft).stringify(indent=2) + "\n"),
     (".chapters.vtt", vtt),
     (".ffmetadata", metadata),
     (".conform.json", report.stringify(indent=2) + "\n"),
@@ -133,7 +135,7 @@ async fn main {
       fail("invalid local output prefix")
     }
     let output_parent = @fs.realpath(parent_path(prefix))
-    let name = prefix.split("/").last().unwrap().to_string()
+    let name = prefix.split("/").last().unwrap().to_owned()
     guard !name.is_empty() && name != "." && name != ".." else {
       fail("invalid output filename")
     }

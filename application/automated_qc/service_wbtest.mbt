@@ -19,13 +19,13 @@ fn analyzer_adapter() -> @execution_app.ProviderAdapterConfig {
 ///|
 fn analyzer_task(
   analyzer : String,
-  version : Int,
+  version : Int32,
   mode : String,
 ) -> @qc_domain.AnalyzerTask {
   let semantic = mode == "external-semantic"
   let base : @qc_domain.AnalyzerTask = {
     contract: "mooncast.qc-analyzer-task.v1",
-    reference: { id: "qc-" + analyzer, version, digest: "" },
+    reference: { id: "qc-" + analyzer, version, digest: "", },
     project_id: "qc-project",
     project_revision: 4,
     shot_id: "shot-1",
@@ -74,7 +74,7 @@ fn analyzer_task(
   }
   {
     ..base,
-    reference: { ..base.reference, digest: @qc_domain.task_digest(base) },
+    reference: { ..base.reference, digest: @qc_domain.task_digest(base), },
   }
 }
 

@@ -84,7 +84,7 @@ test "row sorting does not reorder output cues" {
 ///|
 test "semantic binding tolerates JSON formatting but catches any source change" {
   let draft = example()
-  let formatted = @captions.read_draft(draft.to_json().stringify(indent=4))
+  let formatted = @captions.read_draft(Json(draft).stringify(indent=4))
   assert_eq(@review.binding(draft), @review.binding(formatted))
   let sheet = @review.export_sheet(draft)
   assert_true(rejected({ ..draft, source_file: "different.srt", }, sheet))

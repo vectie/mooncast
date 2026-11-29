@@ -263,10 +263,10 @@ async fn assert_real_cover_outputs(
     inputs.put_json("cover-verification.json", {
       "fixture": "SYNTHETIC ONLY",
       "build_id": id,
-      "cover_artifacts": covers.to_json(),
-      "cover_specs": request.profile.outputs
-      .filter(output => output.kind == "cover-frame")
-      .to_json(),
+      "cover_artifacts": Json(covers),
+      "cover_specs": Json(
+        request.profile.outputs.filter(output => output.kind == "cover-frame"),
+      ),
       "real_png_jpg": true,
       "independent_timestamp_extraction_equal": true,
       "zip_member_bytes_equal": true,

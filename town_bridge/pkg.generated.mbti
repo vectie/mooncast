@@ -16,6 +16,7 @@ pub fn project_creative_brief(TownPackCandidate, CreativeBrief, String) -> PackT
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CreativeBrief {
   campaign_id : String
   objective : String
@@ -23,8 +24,10 @@ pub(all) struct CreativeBrief {
   channels : Array[String]
   deliverables : Array[String]
   rights_constraints : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn CreativeBrief::to_json(Self) -> @json.Json
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PackTownProjection {
   contract_id : String
   pack_id : String
@@ -32,8 +35,10 @@ pub(all) struct PackTownProjection {
   version : String
   generated_at : String
   subjects : Array[PackTownSubject]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn PackTownProjection::to_json(Self) -> @json.Json
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PackTownSubject {
   subject_ref : String
   schema_id : String
@@ -47,9 +52,10 @@ pub(all) struct PackTownSubject {
   run_refs : Array[String]
   evidence_refs : Array[String]
   operation_ids : Array[String]
-  domain_payload : Json
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  domain_payload : @json.Json
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct TownPackCandidate {
   contract_id : String
   candidate_ref : String
@@ -62,8 +68,9 @@ pub(all) struct TownPackCandidate {
   rationale : String
   claim_ceiling : String
   evidence_refs : Array[String]
-  domain_payload : Json
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  domain_payload : @json.Json
+}
+pub fn TownPackCandidate::to_json(Self) -> @json.Json
 
 // Type aliases
 

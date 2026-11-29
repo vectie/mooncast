@@ -1,37 +1,41 @@
 ///|
+#derive(Debug, Eq)
 pub(all) enum JsonMethod {
   Get
   Post
   Put
   Patch
   Delete
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct JsonRequest {
   request_method : JsonMethod
   url : String
   headers : Map[String, String]
   body : Json?
-  timeout_ms : Int
-  max_response_bytes : Int
-} derive(Debug)
+  timeout_ms : Int32
+  max_response_bytes : Int32
+}
 
 ///|
+#derive(Debug)
 pub(all) struct JsonResponse {
-  status : Int
+  status : Int32
   headers : Map[String, String]
   body : Json
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub suberror TransportError {
   HttpsRequired
   InvalidUrl
   InvalidLimit
-  ResponseTooLarge(Int)
+  ResponseTooLarge(Int32)
   InvalidJsonResponse
-} derive(Debug)
+}
 
 ///|
 fn split_https_url(url : String) -> (String, String) raise TransportError {
@@ -64,7 +68,7 @@ fn decimal_port(value : StringView) -> Bool {
   }
   for char in value {
     match char {
-      '0'..='9' => ()
+      '0'..<='9' => ()
       _ => return false
     }
   }
@@ -121,7 +125,7 @@ fn valid_headers(headers : Map[String, String]) -> Bool {
 }
 
 ///|
-async fn read_bounded(reader : @http.Client, limit : Int) -> Bytes {
+async fn read_bounded(reader : @http.Client, limit : Int32) -> Bytes {
   let output : Array[Byte] = []
   for ;; {
     let remaining = limit - output.length()
@@ -171,7 +175,7 @@ pub async fn send_json(request : JsonRequest) -> JsonResponse {
         Delete => @http.Delete
       },
       path,
-      extra_headers=headers,
+      extra_headers=http_header_map(headers),
     )
     match request.body {
       None => ()
@@ -182,7 +186,11 @@ pub async fn send_json(request : JsonRequest) -> JsonResponse {
     let json = @json.parse(@utf8.decode(bytes)) catch {
       _ => raise InvalidJsonResponse
     }
-    { status: response.code, headers: response.headers, body: json }
+    {
+      status: response.code,
+      headers: portable_header_map(response.headers),
+      body: json,
+    }
   })
 }
 
@@ -213,7 +221,7 @@ pub async fn send_loopback_json(request : JsonRequest) -> JsonResponse {
         Delete => @http.Delete
       },
       path,
-      extra_headers=headers,
+      extra_headers=http_header_map(headers),
     )
     match request.body {
       None => ()
@@ -224,6 +232,10 @@ pub async fn send_loopback_json(request : JsonRequest) -> JsonResponse {
     let json = @json.parse(@utf8.decode(bytes)) catch {
       _ => raise InvalidJsonResponse
     }
-    { status: response.code, headers: response.headers, body: json }
+    {
+      status: response.code,
+      headers: portable_header_map(response.headers),
+      body: json,
+    }
   })
 }

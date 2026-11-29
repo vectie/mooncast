@@ -1,6 +1,6 @@
 ///|
-fn clock(ms : Int, separator : String) -> String {
-  fn pad(value : Int, width : Int) -> String {
+fn clock(ms : Int32, separator : String) -> String {
+  fn pad(value : Int32, width : Int32) -> String {
     let mut text = value.to_string()
     while text.length() < width {
       text = "0" + text

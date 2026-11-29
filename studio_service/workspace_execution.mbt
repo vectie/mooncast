@@ -228,9 +228,9 @@ async fn StudioService::execute_workspace_native_node(
       "\u{0000}" +
       semantics +
       "\u{0000}" +
-      node.parameters.to_json().stringify() +
+      Json(node.parameters).stringify() +
       "\u{0000}" +
-      input_refs.to_json().stringify(),
+      Json(input_refs).stringify(),
     )
   let output_ref = "/api/workspace/runs/" +
     run.run_id +
@@ -266,9 +266,9 @@ async fn StudioService::execute_workspace_native_node(
       output_digest: digest,
       output_ref,
       provider_receipt: {
-        "executor": "mooncast-native".to_json(),
-        "semantics": semantics.to_json(),
-        "actor": actor.to_json(),
+        "executor": Json("mooncast-native"),
+        "semantics": Json(semantics),
+        "actor": Json(actor),
       },
       error_code: "",
       error_message: "",
@@ -292,7 +292,7 @@ async fn StudioService::execute_workspace_native_node(
       "",
       "mooncast-native",
       run.plan.model,
-      output.to_json(),
+      Json(output),
       "inherited",
       "not-required",
       [semantics],

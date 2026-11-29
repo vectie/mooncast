@@ -1,11 +1,12 @@
 ///|
+#derive(ToJson, FromJson)
 struct ProjectExperienceMetadata {
   objective : String
   audience : String
   channels : Array[String]
   rights_owner : String
   rights_confirmed : Bool
-} derive(ToJson, FromJson)
+}
 
 ///|
 /// Normalize HTTP projections to the shape MoonBit's derived `FromJson`
@@ -53,7 +54,7 @@ fn append_initial_draft(
   kind : @creative.ArtifactKind,
   dependency_digests : Array[String],
   content : Json,
-  duration_seconds : Int?,
+  duration_seconds : Int32?,
   expected_cost_cny : Double?,
   rights_cleared : Bool,
 ) -> @creative.CreativeArtifact {
@@ -94,15 +95,15 @@ fn initial_creative_drafts(
   let intake_context = match (moonwiki_intake, intake_validation) {
     (Some(packet), Some(validation)) =>
       Json::object({
-        "contract": packet.contract.to_json(),
-        "packet_id": packet.packet_id.to_json(),
-        "packet_version": packet.packet_version.to_json(),
-        "provenance_digest": validation.provenance_digest.to_json(),
-        "evidence_refs": packet.evidence_refs.to_json(),
-        "client_need": packet.client_need.to_json(),
-        "contract_boundary": packet.contract_boundary.to_json(),
-        "constraints": packet.constraints.to_json(),
-        "creative_strategy": packet.creative_strategy.to_json(),
+        "contract": Json(packet.contract),
+        "packet_id": Json(packet.packet_id),
+        "packet_version": Json(packet.packet_version),
+        "provenance_digest": Json(validation.provenance_digest),
+        "evidence_refs": Json(packet.evidence_refs),
+        "client_need": Json(packet.client_need),
+        "contract_boundary": Json(packet.contract_boundary),
+        "constraints": Json(packet.constraints),
+        "creative_strategy": Json(packet.creative_strategy),
       })
     _ => Json::null()
   }
@@ -112,16 +113,16 @@ fn initial_creative_drafts(
     @creative.Brief,
     [],
     Json::object({
-      "objective": metadata.objective.to_json(),
-      "audience": metadata.audience.to_json(),
-      "channels": metadata.channels.to_json(),
+      "objective": Json(metadata.objective),
+      "audience": Json(metadata.audience),
+      "channels": Json(metadata.channels),
       "moonwiki_intent_ref": moonwiki_intake
-      .map(packet => packet.intent_refs.brief.to_json())
+      .map(packet => Json(packet.intent_refs.brief))
       .unwrap_or(Json::null()),
       "approved_needs_intake": intake_context,
-      "acceptance": [
+      "acceptance": Json([
         "Approved 3-8 minute master", "Rights and provenance package", "Client milestone decision",
-      ].to_json(),
+      ]),
     }),
     None,
     None,
@@ -133,22 +134,24 @@ fn initial_creative_drafts(
     @creative.RightsLedger,
     [brief.reference.digest],
     Json::object({
-      "owner": metadata.rights_owner.to_json(),
-      "confirmed": metadata.rights_confirmed.to_json(),
-      "records": [
+      "owner": Json(metadata.rights_owner),
+      "confirmed": Json(metadata.rights_confirmed),
+      "records": Json([
         Json::object({
-          "record_id": (project_id + "-rights-001").to_json(),
-          "subject": "Project source material and commissioned production".to_json(),
-          "basis": "Named owner confirmation required".to_json(),
-          "territory": "contract-defined".to_json(),
-          "channels": metadata.channels.to_json(),
-          "status": (if metadata.rights_confirmed {
-            "cleared"
-          } else {
-            "pending"
-          }).to_json(),
+          "record_id": Json(project_id + "-rights-001"),
+          "subject": Json("Project source material and commissioned production"),
+          "basis": Json("Named owner confirmation required"),
+          "territory": Json("contract-defined"),
+          "channels": Json(metadata.channels),
+          "status": Json(
+            if metadata.rights_confirmed {
+              "cleared"
+            } else {
+              "pending"
+            },
+          ),
         }),
-      ].to_json(),
+      ]),
     }),
     None,
     None,
@@ -160,20 +163,22 @@ fn initial_creative_drafts(
     @creative.IpBible,
     [rights.reference.digest],
     Json::object({
-      "world": (graph.title + " production world").to_json(),
+      "world": Json(graph.title + " production world"),
       "characters": Json::array([]),
-      "style": "Define the reusable visual, camera, color, voice, and motion system.".to_json(),
-      "environment_rules": [
+      "style": Json(
+        "Define the reusable visual, camera, color, voice, and motion system.",
+      ),
+      "environment_rules": Json([
         "Preserve approved character and location identity across shots",
-      ].to_json(),
-      "negative_constraints": [
+      ]),
+      "negative_constraints": Json([
         "No unlicensed likeness, voice, music, font, or trademark",
-      ].to_json(),
+      ]),
       "moonwiki_intent_ref": moonwiki_intake
-      .map(packet => packet.intent_refs.bible.to_json())
+      .map(packet => Json(packet.intent_refs.bible))
       .unwrap_or(Json::null()),
       "intake_provenance_digest": intake_validation
-      .map(value => value.provenance_digest.to_json())
+      .map(value => Json(value.provenance_digest))
       .unwrap_or(Json::null()),
     }),
     None,
@@ -188,16 +193,16 @@ fn initial_creative_drafts(
       })
       script_scenes.push(
         Json::object({
-          "scene_id": scene.scene_id.to_json(),
-          "heading": scene.title.to_json(),
-          "summary": ("Develop " +
-          scene.title +
-          " against the approved objective.").to_json(),
-          "duration_seconds": duration.to_json(),
+          "scene_id": Json(scene.scene_id),
+          "heading": Json(scene.title),
+          "summary": Json(
+            "Develop " + scene.title + " against the approved objective.",
+          ),
+          "duration_seconds": Json(duration),
           "characters": Json::array([]),
           "props": Json::array([]),
-          "locations": scene.shots.map(shot => shot.location_id).to_json(),
-          "transition_out": "cut".to_json(),
+          "locations": Json(scene.shots.map(shot => shot.location_id)),
+          "transition_out": Json("cut"),
           "audio_cues": Json::array([]),
         }),
       )
@@ -209,15 +214,15 @@ fn initial_creative_drafts(
     @creative.Script,
     [bible.reference.digest],
     Json::object({
-      "bible_digest": bible.reference.digest.to_json(),
+      "bible_digest": Json(bible.reference.digest),
       "moonwiki_intent_ref": moonwiki_intake
-      .map(packet => packet.intent_refs.script.to_json())
+      .map(packet => Json(packet.intent_refs.script))
       .unwrap_or(Json::null()),
       "intake_provenance_digest": intake_validation
-      .map(value => value.provenance_digest.to_json())
+      .map(value => Json(value.provenance_digest))
       .unwrap_or(Json::null()),
-      "text": metadata.objective.to_json(),
-      "scenes": script_scenes.to_json(),
+      "text": Json(metadata.objective),
+      "scenes": Json(script_scenes),
     }),
     Some(graph.target_duration_seconds),
     None,
@@ -229,7 +234,7 @@ fn initial_creative_drafts(
     @creative.ClaimsLedger,
     [script.reference.digest],
     Json::object({
-      "script_digest": script.reference.digest.to_json(),
+      "script_digest": Json(script.reference.digest),
       "claims": Json::array([]),
     }),
     None,
@@ -241,22 +246,22 @@ fn initial_creative_drafts(
     for scene in episode.scenes {
       board_scenes.push(
         Json::object({
-          "scene_id": scene.scene_id.to_json(),
-          "shots": scene.shots
-          .map(shot => {
-            Json::object({
-              "shot_id": shot.shot_id.to_json(),
-              "description": (graph.title + " — " + scene.title).to_json(),
-              "duration_seconds": (shot.duration_ms.to_double() / 1000.0).to_json(),
-              "framing": "medium".to_json(),
-              "characters": shot.character_ids.to_json(),
-              "props": Json::array([]),
-              "location": shot.location_id.to_json(),
-              "transition": "cut".to_json(),
-              "audio_cues": Json::array([]),
-            })
-          })
-          .to_json(),
+          "scene_id": Json(scene.scene_id),
+          "shots": Json(
+            scene.shots.map(shot => {
+              Json::object({
+                "shot_id": Json(shot.shot_id),
+                "description": Json(graph.title + " — " + scene.title),
+                "duration_seconds": Json(shot.duration_ms.to_double() / 1000.0),
+                "framing": Json("medium"),
+                "characters": Json(shot.character_ids),
+                "props": Json::array([]),
+                "location": Json(shot.location_id),
+                "transition": Json("cut"),
+                "audio_cues": Json::array([]),
+              })
+            }),
+          ),
         }),
       )
     }
@@ -267,9 +272,9 @@ fn initial_creative_drafts(
     @creative.Storyboard,
     [script.reference.digest, claims.reference.digest],
     Json::object({
-      "script_digest": script.reference.digest.to_json(),
-      "claims_digest": claims.reference.digest.to_json(),
-      "scenes": board_scenes.to_json(),
+      "script_digest": Json(script.reference.digest),
+      "claims_digest": Json(claims.reference.digest),
+      "scenes": Json(board_scenes),
     }),
     Some(graph.target_duration_seconds),
     None,
@@ -282,10 +287,12 @@ fn initial_creative_drafts(
       @creative.Animatic,
       [storyboard.reference.digest],
       Json::object({
-        "storyboard_digest": storyboard.reference.digest.to_json(),
-        "expected_duration_seconds": graph.target_duration_seconds.to_json(),
-        "expected_cost_cny": 0.0.to_json(),
-        "timing_notes": "Approve the timed animatic before expensive provider generation.".to_json(),
+        "storyboard_digest": Json(storyboard.reference.digest),
+        "expected_duration_seconds": Json(graph.target_duration_seconds),
+        "expected_cost_cny": Json(0.0),
+        "timing_notes": Json(
+          "Approve the timed animatic before expensive provider generation.",
+        ),
       }),
       Some(graph.target_duration_seconds),
       Some(0.0),
@@ -398,21 +405,24 @@ fn creative_decision_json(
   decision : @creative.CreativeDecision,
 ) -> Json {
   Json::object({
-    "decision_id": ("decision-" +
-    sha256_text(decision.to_json().stringify())[:20].to_owned()).to_json(),
-    "artifact_type": artifact.kind.to_string().to_json(),
-    "artifact_version": artifact.reference.version.to_json(),
-    "artifact_digest": artifact.reference.digest.to_json(),
-    "decision": (if decision.decision == "approved" {
-      "approve"
-    } else {
-      decision.decision
-    }).to_json(),
-    "actor": decision.actor.to_json(),
-    "actor_role": decision.role.to_json(),
-    "decided_at": decision.decided_at.to_json(),
-    "note": decision.note.to_json(),
-    "digest": ("sha256:" + sha256_text(decision.to_json().stringify())).to_json(),
+    "decision_id": Json(
+      "decision-" + sha256_text(Json(decision).stringify())[:20].to_owned(),
+    ),
+    "artifact_type": Json(artifact.kind.to_string()),
+    "artifact_version": Json(artifact.reference.version),
+    "artifact_digest": Json(artifact.reference.digest),
+    "decision": Json(
+      if decision.decision == "approved" {
+        "approve"
+      } else {
+        decision.decision
+      },
+    ),
+    "actor": Json(decision.actor),
+    "actor_role": Json(decision.role),
+    "decided_at": Json(decision.decided_at),
+    "note": Json(decision.note),
+    "digest": Json("sha256:" + sha256_text(Json(decision).stringify())),
   })
 }
 
@@ -433,24 +443,26 @@ fn creative_artifact_json(
         Some(decisions[decisions.length() - 1])
       }
       let content = @json.parse(artifact.content) catch {
-        _ => artifact.content.to_json()
+        _ => Json(artifact.content)
       }
       Json::object({
-        "artifact_id": artifact.reference.id.to_json(),
-        "artifact_type": kind.to_string().to_json(),
-        "version": artifact.reference.version.to_json(),
-        "digest": artifact.reference.digest.to_json(),
+        "artifact_id": Json(artifact.reference.id),
+        "artifact_type": Json(kind.to_string()),
+        "version": Json(artifact.reference.version),
+        "digest": Json(artifact.reference.digest),
         "status": match latest {
           Some(value) =>
-            (if value.decision == "approved" {
-              "approved"
-            } else {
-              value.decision
-            }).to_json()
-          None => "draft".to_json()
+            Json(
+              if value.decision == "approved" {
+                "approved"
+              } else {
+                value.decision
+              },
+            )
+          None => Json("draft")
         },
         "content": content,
-        "created_at": "".to_json(),
+        "created_at": Json(""),
         "supersedes_digest": Json::null(),
         "latest_decision": match latest {
           Some(value) => creative_decision_json(artifact, value)
@@ -479,14 +491,14 @@ fn gates_json(snapshot : @kernel.ProjectSnapshot) -> Json {
     let receipts = snapshot.gate_receipts.filter(item => item.gate == gate)
     let readiness = @kernel.gate_readiness(snapshot, gate)
     values[id] = Json::object({
-      "name": names.get(id).unwrap_or(id).to_json(),
-      "status": (if receipts.is_empty() { "pending" } else { "passed" }).to_json(),
-      "ready": readiness.ready.to_json(),
-      "reasons": readiness.reasons.to_json(),
+      "name": Json(names.get(id).unwrap_or(id)),
+      "status": Json(if receipts.is_empty() { "pending" } else { "passed" }),
+      "ready": Json(readiness.ready),
+      "reasons": Json(readiness.reasons),
       "receipt": if receipts.is_empty() {
         Json::null()
       } else {
-        receipts[receipts.length() - 1].to_json()
+        Json(receipts[receipts.length() - 1])
       },
     })
   }
@@ -495,24 +507,24 @@ fn gates_json(snapshot : @kernel.ProjectSnapshot) -> Json {
 
 ///|
 fn episodes_json(graph : @project.ProjectGraph) -> Json {
-  graph.episodes
-  .map(episode => {
-    Json::object({
-      "id": episode.episode_id.to_json(),
-      "title": episode.title.to_json(),
-      "scenes": episode.scenes
-      .map(scene => {
-        Json::object({
-          "id": scene.scene_id.to_json(),
-          "title": scene.title.to_json(),
-          "summary": scene.title.to_json(),
-          "shot_ids": scene.shots.map(shot => shot.shot_id).to_json(),
-        })
+  Json(
+    graph.episodes.map(episode => {
+      Json::object({
+        "id": Json(episode.episode_id),
+        "title": Json(episode.title),
+        "scenes": Json(
+          episode.scenes.map(scene => {
+            Json::object({
+              "id": Json(scene.scene_id),
+              "title": Json(scene.title),
+              "summary": Json(scene.title),
+              "shot_ids": Json(scene.shots.map(shot => shot.shot_id)),
+            })
+          }),
+        ),
       })
-      .to_json(),
-    })
-  })
-  .to_json()
+    }),
+  )
 }
 
 ///|
@@ -531,53 +543,57 @@ fn shots_json(snapshot : @kernel.ProjectSnapshot) -> Json {
         }
         shots.push(
           Json::object({
-            "id": shot.shot_id.to_json(),
-            "episode_id": episode.episode_id.to_json(),
-            "scene_id": scene.scene_id.to_json(),
-            "order": shot.order.to_json(),
-            "duration_seconds": (shot.duration_ms.to_double() / 1000.0).to_json(),
-            "prompt": (snapshot.graph.title + " — " + scene.title).to_json(),
-            "subtitle": "".to_json(),
-            "framing": "medium".to_json(),
-            "location": shot.location_id.to_json(),
+            "id": Json(shot.shot_id),
+            "episode_id": Json(episode.episode_id),
+            "scene_id": Json(scene.scene_id),
+            "order": Json(shot.order),
+            "duration_seconds": Json(shot.duration_ms.to_double() / 1000.0),
+            "prompt": Json(snapshot.graph.title + " — " + scene.title),
+            "subtitle": Json(""),
+            "framing": Json("medium"),
+            "location": Json(shot.location_id),
             "status": match latest {
               Some(value) =>
-                (if value.status == "succeeded" {
-                  "generated"
-                } else {
-                  value.status
-                }).to_json()
-              None => "planned".to_json()
+                Json(
+                  if value.status == "succeeded" {
+                    "generated"
+                  } else {
+                    value.status
+                  },
+                )
+              None => Json("planned")
             },
             "asset_id": match latest {
-              Some(item) => item.output_digest.to_json()
+              Some(item) => Json(item.output_digest)
               None => Json::null()
             },
             "provider_attempt_id": match latest {
-              Some(item) => item.attempt.id.to_json()
+              Some(item) => Json(item.attempt.id)
               None => Json::null()
             },
             "qc": Json::object({
-              "status": (if @governance.shot_passes_qc(
-                  shot.shot_id,
-                  snapshot.generation_attempts,
-                  snapshot.qc_findings,
-                  snapshot.qc_decisions,
-                ) {
-                "passed"
-              } else {
-                "pending"
-              }).to_json(),
-              "findings": snapshot.qc_findings
-              .filter(item => item.shot_id == shot.shot_id)
-              .to_json(),
+              "status": Json(
+                if @governance.shot_passes_qc(
+                    shot.shot_id,
+                    snapshot.generation_attempts,
+                    snapshot.qc_findings,
+                    snapshot.qc_decisions,
+                  ) {
+                  "passed"
+                } else {
+                  "pending"
+                },
+              ),
+              "findings": Json(
+                snapshot.qc_findings.filter(item => item.shot_id == shot.shot_id),
+              ),
             }),
           }),
         )
       }
     }
   }
-  shots.to_json()
+  Json(shots)
 }
 
 ///|
@@ -586,35 +602,37 @@ fn routing_json(plan : @governance.ModelRoutingPlan?) -> Json {
     None => Json::null()
     Some(value) =>
       Json::object({
-        "version": value.reference.version.to_json(),
-        "digest": value.reference.digest.to_json(),
+        "version": Json(value.reference.version),
+        "digest": Json(value.reference.digest),
         "content": Json::object({
-          "routes": value.routes
-          .map(route => {
-            Json::object({
-              "route_id": route.route_id.to_json(),
-              "capability": "video".to_json(),
-              "asset_class": route.asset_kind.to_json(),
-              "asset_ids": route.shot_ids.to_json(),
-              "provider": route.provider.to_json(),
-              "model": route.model.to_json(),
-              "model_version": route.model_version.to_json(),
-              "permitted_data_class": route.permitted_data_class.to_json(),
-              "fallback": route.fallback_route_ids.to_json(),
-              "retry_policy": Json::object({
-                "maximum_attempts": route.retry_limit.to_json(),
-                "backoff_seconds": (1).to_json(),
-                "retryable_failures": ["timeout", "provider-unavailable"].to_json(),
-              }),
-              "unit_estimate_cny": route.cost_ceiling_cny.to_json(),
-              "cost_ceiling_cny": route.cost_ceiling_cny.to_json(),
-            })
-          })
-          .to_json(),
-          "estimated_total_cny": value.routes
-          .fold(init=0.0, (total, route) => total + route.cost_ceiling_cny)
-          .to_json(),
-          "total_ceiling_cny": value.total_cost_ceiling_cny.to_json(),
+          "routes": Json(
+            value.routes.map(route => {
+              Json::object({
+                "route_id": Json(route.route_id),
+                "capability": Json("video"),
+                "asset_class": Json(route.asset_kind),
+                "asset_ids": Json(route.shot_ids),
+                "provider": Json(route.provider),
+                "model": Json(route.model),
+                "model_version": Json(route.model_version),
+                "permitted_data_class": Json(route.permitted_data_class),
+                "fallback": Json(route.fallback_route_ids),
+                "retry_policy": Json::object({
+                  "maximum_attempts": Json(route.retry_limit),
+                  "backoff_seconds": Json(1),
+                  "retryable_failures": Json(["timeout", "provider-unavailable"]),
+                }),
+                "unit_estimate_cny": Json(route.cost_ceiling_cny),
+                "cost_ceiling_cny": Json(route.cost_ceiling_cny),
+              })
+            }),
+          ),
+          "estimated_total_cny": Json(
+            value.routes.fold(init=0.0, (total, route) => {
+              total + route.cost_ceiling_cny
+            }),
+          ),
+          "total_ceiling_cny": Json(value.total_cost_ceiling_cny),
         }),
       })
   }
@@ -634,44 +652,47 @@ fn routing_decisions_json(snapshot : @kernel.ProjectSnapshot) -> Json {
   if producer is None && finance is None {
     return Json::array([])
   }
-  [
+  Json([
     Json::object({
-      "plan_version": plan.reference.version.to_json(),
-      "plan_digest": plan.reference.digest.to_json(),
-      "status": (if producer.map(item => item.decision) == Some("approved") &&
-        finance.map(item => item.decision) == Some("approved") {
-        "approved"
-      } else {
-        "pending"
-      }).to_json(),
-      "producer": producer.to_json(),
-      "finance": finance.to_json(),
-      "digest": ("sha256:" + sha256_text(exact.to_json().stringify())).to_json(),
+      "plan_version": Json(plan.reference.version),
+      "plan_digest": Json(plan.reference.digest),
+      "status": Json(
+        if producer.map(item => item.decision) == Some("approved") &&
+          finance.map(item => item.decision) == Some("approved") {
+          "approved"
+        } else {
+          "pending"
+        },
+      ),
+      "producer": Json(producer),
+      "finance": Json(finance),
+      "digest": Json("sha256:" + sha256_text(Json(exact).stringify())),
     }),
-  ].to_json()
+  ])
 }
 
 ///|
 fn grouped_attempts_json(snapshot : @kernel.ProjectSnapshot) -> Json {
   let values : Map[String, Json] = Map([])
   for shot in @project.flattened_shots(snapshot.graph) {
-    values[shot.shot_id] = snapshot.generation_attempts
+    values[shot.shot_id] = Json(
+      snapshot.generation_attempts
       .filter(item => item.shot_id == shot.shot_id)
       .map(item => {
         Json::object({
-          "attempt_id": item.attempt.id.to_json(),
-          "version": item.attempt.version.to_json(),
-          "digest": item.attempt.digest.to_json(),
-          "shot_id": item.shot_id.to_json(),
-          "route_id": item.route_id.to_json(),
-          "output_digest": item.output_digest.to_json(),
-          "asset_id": item.output_digest.to_json(),
-          "status": item.status.to_json(),
-          "cost_cny": item.cost_cny.to_json(),
-          "duration_seconds": (item.duration_ms.to_double() / 1000.0).to_json(),
+          "attempt_id": Json(item.attempt.id),
+          "version": Json(item.attempt.version),
+          "digest": Json(item.attempt.digest),
+          "shot_id": Json(item.shot_id),
+          "route_id": Json(item.route_id),
+          "output_digest": Json(item.output_digest),
+          "asset_id": Json(item.output_digest),
+          "status": Json(item.status),
+          "cost_cny": Json(item.cost_cny),
+          "duration_seconds": Json(item.duration_ms.to_double() / 1000.0),
         })
-      })
-      .to_json()
+      }),
+    )
   }
   Json::object(values)
 }
@@ -680,25 +701,26 @@ fn grouped_attempts_json(snapshot : @kernel.ProjectSnapshot) -> Json {
 fn grouped_findings_json(snapshot : @kernel.ProjectSnapshot) -> Json {
   let values : Map[String, Json] = Map([])
   for shot in @project.flattened_shots(snapshot.graph) {
-    values[shot.shot_id] = snapshot.qc_findings
+    values[shot.shot_id] = Json(
+      snapshot.qc_findings
       .filter(item => item.shot_id == shot.shot_id)
       .map(item => {
         Json::object({
-          "finding_id": item.finding.id.to_json(),
-          "version": item.finding.version.to_json(),
-          "digest": item.finding.digest.to_json(),
-          "shot_id": item.shot_id.to_json(),
-          "attempt_digest": item.attempt_digest.to_json(),
-          "dimension": qc_dimension_name(item.dimension).to_json(),
-          "status": item.status.to_json(),
-          "severity": item.status.to_json(),
-          "evidence_digest": item.evidence_digest.to_json(),
-          "message": item.note.to_json(),
-          "note": item.note.to_json(),
-          "recorded_at": "".to_json(),
+          "finding_id": Json(item.finding.id),
+          "version": Json(item.finding.version),
+          "digest": Json(item.finding.digest),
+          "shot_id": Json(item.shot_id),
+          "attempt_digest": Json(item.attempt_digest),
+          "dimension": Json(qc_dimension_name(item.dimension)),
+          "status": Json(item.status),
+          "severity": Json(item.status),
+          "evidence_digest": Json(item.evidence_digest),
+          "message": Json(item.note),
+          "note": Json(item.note),
+          "recorded_at": Json(""),
         })
-      })
-      .to_json()
+      }),
+    )
   }
   Json::object(values)
 }
@@ -727,26 +749,30 @@ fn grouped_qc_decisions_json(snapshot : @kernel.ProjectSnapshot) -> Json {
         let finding = findings[0]
         decisions.push(
           Json::object({
-            "decision_id": ("qc-decision-" +
-            sha256_text(decision.to_json().stringify())[:20].to_owned()).to_json(),
-            "finding_digest": finding.finding.digest.to_json(),
-            "shot_id": shot.shot_id.to_json(),
-            "attempt_digest": finding.attempt_digest.to_json(),
-            "dimension": qc_dimension_name(finding.dimension).to_json(),
-            "decision": (if decision.decision == "approved" {
-              "pass"
-            } else {
-              decision.decision
-            }).to_json(),
-            "actor": decision.actor.to_json(),
-            "actor_role": decision.role.to_json(),
-            "decided_at": decision.decided_at.to_json(),
-            "digest": ("sha256:" + sha256_text(decision.to_json().stringify())).to_json(),
+            "decision_id": Json(
+              "qc-decision-" +
+              sha256_text(Json(decision).stringify())[:20].to_owned(),
+            ),
+            "finding_digest": Json(finding.finding.digest),
+            "shot_id": Json(shot.shot_id),
+            "attempt_digest": Json(finding.attempt_digest),
+            "dimension": Json(qc_dimension_name(finding.dimension)),
+            "decision": Json(
+              if decision.decision == "approved" {
+                "pass"
+              } else {
+                decision.decision
+              },
+            ),
+            "actor": Json(decision.actor),
+            "actor_role": Json(decision.role),
+            "decided_at": Json(decision.decided_at),
+            "digest": Json("sha256:" + sha256_text(Json(decision).stringify())),
           }),
         )
       }
     }
-    values[shot.shot_id] = decisions.to_json()
+    values[shot.shot_id] = Json(decisions)
   }
   Json::object(values)
 }
@@ -757,20 +783,20 @@ fn master_json(master : @governance.Master?) -> Json {
     None => Json::null()
     Some(value) =>
       Json::object({
-        "master_id": value.reference.id.to_json(),
-        "version": value.reference.version.to_json(),
-        "digest": value.reference.digest.to_json(),
-        "sha256": value.video_digest.to_json(),
-        "audio_digest": value.audio_digest.to_json(),
-        "subtitle_digest": value.subtitle_digest.to_json(),
-        "provenance_digest": value.provenance_digest.to_json(),
-        "ai_label": value.ai_label.to_json(),
+        "master_id": Json(value.reference.id),
+        "version": Json(value.reference.version),
+        "digest": Json(value.reference.digest),
+        "sha256": Json(value.video_digest),
+        "audio_digest": Json(value.audio_digest),
+        "subtitle_digest": Json(value.subtitle_digest),
+        "provenance_digest": Json(value.provenance_digest),
+        "ai_label": Json(value.ai_label),
         "media": Json::object({
-          "duration_seconds": value.duration_seconds.to_json(),
+          "duration_seconds": Json(value.duration_seconds),
         }),
         "promotion": Json::object({
-          "source": "editor-production-export".to_json(),
-          "digest": value.reference.digest.to_json(),
+          "source": Json("editor-production-export"),
+          "digest": Json(value.reference.digest),
         }),
       })
   }
@@ -782,15 +808,15 @@ fn delivery_json(delivery : @governance.DeliveryPackage?) -> Json {
     None => Json::null()
     Some(value) =>
       Json::object({
-        "version": value.reference.version.to_json(),
-        "digest": value.reference.digest.to_json(),
+        "version": Json(value.reference.version),
+        "digest": Json(value.reference.digest),
         "content": Json::object({
-          "master_digest": value.master.digest.to_json(),
-          "formats": ["mp4", "srt", "provenance-json", "rights-json"].to_json(),
-          "destinations": value.destination_ids.to_json(),
-          "provenance_included": true.to_json(),
-          "manifest_digest": value.manifest_digest.to_json(),
-          "rights_ledger_digest": value.rights_ledger_digest.to_json(),
+          "master_digest": Json(value.master.digest),
+          "formats": Json(["mp4", "srt", "provenance-json", "rights-json"]),
+          "destinations": Json(value.destination_ids),
+          "provenance_included": Json(true),
+          "manifest_digest": Json(value.manifest_digest),
+          "rights_ledger_digest": Json(value.rights_ledger_digest),
         }),
       })
   }
@@ -815,15 +841,16 @@ pub async fn StudioService::studio_project_projection(
       @creative.Storyboard,
       @creative.Animatic,
     ] {
-    creative_history[kind.to_string()] = snapshot.creative_artifacts
+    creative_history[kind.to_string()] = Json(
+      snapshot.creative_artifacts
       .filter(item => item.kind == kind)
       .map(item => {
         creative_artifact_json(
           { ..snapshot, creative_artifacts: [item], },
           kind,
         )
-      })
-      .to_json()
+      }),
+    )
   }
   let decisions : Array[Json] = []
   for decision in snapshot.creative_decisions {
@@ -836,13 +863,13 @@ pub async fn StudioService::studio_project_projection(
   }
   let delivery_acceptances : Array[Json] = snapshot.delivery_acceptances.map(item => {
     Json::object({
-      "milestone": "delivery-package".to_json(),
-      "delivery_version": item.delivery_package.version.to_json(),
-      "delivery_digest": item.delivery_package.digest.to_json(),
-      "decision": item.decision.to_json(),
-      "actor": item.actor.to_json(),
-      "decided_at": item.decided_at.to_json(),
-      "digest": ("sha256:" + sha256_text(item.to_json().stringify())).to_json(),
+      "milestone": Json("delivery-package"),
+      "delivery_version": Json(item.delivery_package.version),
+      "delivery_digest": Json(item.delivery_package.digest),
+      "decision": Json(item.decision),
+      "actor": Json(item.actor),
+      "decided_at": Json(item.decided_at),
+      "digest": Json("sha256:" + sha256_text(Json(item).stringify())),
     })
   })
   for build in self.delivery_application.list(record.project_id) {
@@ -850,15 +877,15 @@ pub async fn StudioService::studio_project_projection(
       Some(item) =>
         delivery_acceptances.push(
           Json::object({
-            "milestone": "delivery-build".to_json(),
-            "delivery_version": build.delivery_version.to_json(),
-            "delivery_digest": build.delivery_digest.to_json(),
-            "master_digest": build.master_sha256.to_json(),
-            "delivery_build_digest": build.build_digest.to_json(),
-            "decision": item.acceptance.decision.to_json(),
-            "actor": item.acceptance.actor.to_json(),
-            "decided_at": item.acceptance.decided_at.to_json(),
-            "digest": item.acceptance.receipt_digest.to_json(),
+            "milestone": Json("delivery-build"),
+            "delivery_version": Json(build.delivery_version),
+            "delivery_digest": Json(build.delivery_digest),
+            "master_digest": Json(build.master_sha256),
+            "delivery_build_digest": Json(build.build_digest),
+            "decision": Json(item.acceptance.decision),
+            "actor": Json(item.acceptance.actor),
+            "decided_at": Json(item.acceptance.decided_at),
+            "digest": Json(item.acceptance.receipt_digest),
           }),
         )
       None => ()
@@ -872,19 +899,19 @@ pub async fn StudioService::studio_project_projection(
     )
   }
   let project = Json::object({
-    "contract": "mooncast.production-project.v2".to_json(),
-    "id": record.project_id.to_json(),
-    "title": snapshot.graph.title.to_json(),
-    "objective": experience.objective.to_json(),
-    "audience": experience.audience.to_json(),
-    "channels": experience.channels.to_json(),
-    "target_duration_seconds": snapshot.graph.target_duration_seconds.to_json(),
-    "created_at": record.created_at.to_json(),
-    "updated_at": record.updated_at.to_json(),
-    "revision": snapshot.revision.to_json(),
-    "stage": production.stage.to_json(),
+    "contract": Json("mooncast.production-project.v2"),
+    "id": Json(record.project_id),
+    "title": Json(snapshot.graph.title),
+    "objective": Json(experience.objective),
+    "audience": Json(experience.audience),
+    "channels": Json(experience.channels),
+    "target_duration_seconds": Json(snapshot.graph.target_duration_seconds),
+    "created_at": Json(record.created_at),
+    "updated_at": Json(record.updated_at),
+    "revision": Json(snapshot.revision),
+    "stage": Json(production.stage),
     "current_gate": match production.current_gate {
-      Some(value) => value.to_json()
+      Some(value) => Json(value)
       None => Json::null()
     },
     "gates": gates_json(snapshot),
@@ -896,43 +923,46 @@ pub async fn StudioService::studio_project_projection(
     "storyboard": creative_artifact_json(snapshot, @creative.Storyboard),
     "animatic": creative_artifact_json(snapshot, @creative.Animatic),
     "creative_history": Json::object(creative_history),
-    "creative_decisions": decisions.to_json(),
+    "creative_decisions": Json(decisions),
     "client_revision_rounds": Json::object({
-      "used": (0).to_json(),
-      "maximum": (2).to_json(),
+      "used": Json(0),
+      "maximum": Json(2),
     }),
     "episodes": episodes_json(snapshot.graph),
     "shots": shots_json(snapshot),
     "provider_route": Json::object({
-      "id": "governed-routing-plan".to_json(),
-      "provider": "configured-per-route".to_json(),
-      "model": "configured-per-route".to_json(),
+      "id": Json("governed-routing-plan"),
+      "provider": Json("configured-per-route"),
+      "model": Json("configured-per-route"),
       "fallbacks": Json::array([]),
-      "authorized": (snapshot.routing_plan is Some(_)).to_json(),
+      "authorized": Json(snapshot.routing_plan is Some(_)),
     }),
     "budget": Json::object({
-      "currency": "CNY".to_json(),
-      "maximum": snapshot.graph.maximum_budget_cny.to_json(),
-      "reserved": snapshot.routing_plan
-      .map(item => item.total_cost_ceiling_cny)
-      .unwrap_or(0.0)
-      .to_json(),
-      "spent": snapshot.generation_attempts
-      .fold(init=0.0, (total, item) => total + item.cost_cny)
-      .to_json(),
+      "currency": Json("CNY"),
+      "maximum": Json(snapshot.graph.maximum_budget_cny),
+      "reserved": Json(
+        snapshot.routing_plan
+        .map(item => item.total_cost_ceiling_cny)
+        .unwrap_or(0.0),
+      ),
+      "spent": Json(
+        snapshot.generation_attempts.fold(init=0.0, (total, item) => {
+          total + item.cost_cny
+        }),
+      ),
     }),
-    "assets": snapshot.graph.assets
-    .map(item => {
-      Json::object({
-        "asset_id": item.asset_id.to_json(),
-        "sha256": item.digest.to_json(),
-        "provider": "registered-asset".to_json(),
-        "model": "unknown".to_json(),
-        "rights": item.rights_record_id.to_json(),
-        "labels": Json::array([]),
-      })
-    })
-    .to_json(),
+    "assets": Json(
+      snapshot.graph.assets.map(item => {
+        Json::object({
+          "asset_id": Json(item.asset_id),
+          "sha256": Json(item.digest),
+          "provider": Json("registered-asset"),
+          "model": Json("unknown"),
+          "rights": Json(item.rights_record_id),
+          "labels": Json::array([]),
+        })
+      }),
+    ),
     "model_routing_plan": routing_json(snapshot.routing_plan),
     "model_routing_history": Json::array([]),
     "model_routing_decisions": routing_decisions_json(snapshot),
@@ -942,36 +972,38 @@ pub async fn StudioService::studio_project_projection(
     "master": master_json(snapshot.master),
     "master_lineage": match snapshot.master {
       Some(value) =>
-        [
+        Json([
           Json::object({
-            "source": "editor-production-export".to_json(),
-            "master_digest": value.video_digest.to_json(),
+            "source": Json("editor-production-export"),
+            "master_digest": Json(value.video_digest),
           }),
-        ].to_json()
+        ])
       None => Json::array([])
     },
-    "master_decisions": snapshot.master_decisions
-    .map(item => {
-      Json::object({
-        "kind": item.kind.to_json(),
-        "decision": (if item.decision == "approved" {
-          "approve"
-        } else {
-          item.decision
-        }).to_json(),
-        "master_digest": item.master.digest.to_json(),
-        "actor": item.actor.to_json(),
-        "actor_role": item.role.to_json(),
-        "decided_at": item.decided_at.to_json(),
-        "digest": ("sha256:" + sha256_text(item.to_json().stringify())).to_json(),
-      })
-    })
-    .to_json(),
+    "master_decisions": Json(
+      snapshot.master_decisions.map(item => {
+        Json::object({
+          "kind": Json(item.kind),
+          "decision": Json(
+            if item.decision == "approved" {
+              "approve"
+            } else {
+              item.decision
+            },
+          ),
+          "master_digest": Json(item.master.digest),
+          "actor": Json(item.actor),
+          "actor_role": Json(item.role),
+          "decided_at": Json(item.decided_at),
+          "digest": Json("sha256:" + sha256_text(Json(item).stringify())),
+        })
+      }),
+    ),
     "delivery_package": delivery_json(snapshot.delivery_package),
-    "delivery_milestone_acceptances": delivery_acceptances.to_json(),
-    "publication_authorizations": snapshot.publication_authorizations.to_json(),
-    "publication_receipts": snapshot.publication_observations.to_json(),
-    "performance_reviews": snapshot.performance_reviews.to_json(),
+    "delivery_milestone_acceptances": Json(delivery_acceptances),
+    "publication_authorizations": Json(snapshot.publication_authorizations),
+    "publication_receipts": Json(snapshot.publication_observations),
+    "performance_reviews": Json(snapshot.performance_reviews),
     "outcome_handoff": self.outcome_handoff_projection(record.project_id),
     "governance_invalidations": Json::array([]),
     "reviews": Json::object({
@@ -981,30 +1013,31 @@ pub async fn StudioService::studio_project_projection(
     }),
     "delivery": Json::null(),
     "economics": Json::object({
-      "provider_cost_cny": latest_performance
-      .map(item => item.provider_cost_cny)
-      .unwrap_or(
-        snapshot.generation_attempts.fold(init=0.0, (total, item) => {
-          total + item.cost_cny
-        }),
-      )
-      .to_json(),
-      "recognized_revenue_cny": latest_performance
-      .map(item => item.revenue_cny)
-      .unwrap_or(0.0)
-      .to_json(),
-      "gross_margin_cny": latest_performance
-      .map(item => item.revenue_cny - item.provider_cost_cny)
-      .unwrap_or(0.0)
-      .to_json(),
-      "founder_hours": latest_performance
-      .map(item => item.founder_hours)
-      .unwrap_or(0.0)
-      .to_json(),
-      "repeat_purchase_status": latest_performance
-      .map(item => item.repeat_purchase_status)
-      .unwrap_or("unreviewed")
-      .to_json(),
+      "provider_cost_cny": Json(
+        latest_performance
+        .map(item => item.provider_cost_cny)
+        .unwrap_or(
+          snapshot.generation_attempts.fold(init=0.0, (total, item) => {
+            total + item.cost_cny
+          }),
+        ),
+      ),
+      "recognized_revenue_cny": Json(
+        latest_performance.map(item => item.revenue_cny).unwrap_or(0.0),
+      ),
+      "gross_margin_cny": Json(
+        latest_performance
+        .map(item => item.revenue_cny - item.provider_cost_cny)
+        .unwrap_or(0.0),
+      ),
+      "founder_hours": Json(
+        latest_performance.map(item => item.founder_hours).unwrap_or(0.0),
+      ),
+      "repeat_purchase_status": Json(
+        latest_performance
+        .map(item => item.repeat_purchase_status)
+        .unwrap_or("unreviewed"),
+      ),
     }),
   })
   omit_null_fields(project)
@@ -1034,8 +1067,8 @@ pub async fn StudioService::creative_workspace_projection(
   }
   Json::object({
     "artifact": creative_artifact_json(snapshot, kind),
-    "history": history.to_json(),
-    "decisions": decisions.to_json(),
-    "project_revision": snapshot.revision.to_json(),
+    "history": Json(history),
+    "decisions": Json(decisions),
+    "project_revision": Json(snapshot.revision),
   })
 }

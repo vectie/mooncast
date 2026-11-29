@@ -2,7 +2,7 @@
 fn ledger_text(
   value : Json,
   key : String,
-  fallback? : String = "Unknown",
+  fallback~ : String = "Unknown",
 ) -> String {
   match json_member(value, key) {
     Some(String(text)) => text
@@ -37,7 +37,7 @@ pub async fn StudioService::episode_ledger_page(
   self : StudioService,
   project_id : String,
   episode_id : String,
-  correction? : String = "",
+  correction~ : String = "",
 ) -> @host_http.Response {
   let ledger = self.episode_ledger(project_id, episode_id)
   let escape = workspace_html_escape
@@ -68,7 +68,7 @@ pub async fn StudioService::episode_ledger_page(
       "<li><strong>" +
       escape(ledger_text(gate, "gate")) +
       "</strong><span>" +
-      (if json_member(gate, "current_ready") == Some(true.to_json()) {
+      (if json_member(gate, "current_ready") == Some(Json(true)) {
         "Current evidence ready"
       } else {
         "Evidence needs attention"
@@ -86,7 +86,7 @@ pub async fn StudioService::episode_ledger_page(
       "<li><strong>" +
       escape(ledger_text(identity, "shot_id")) +
       "</strong><span>" +
-      (if json_member(shot, "latest_attempt_qc_passed") == Some(true.to_json()) {
+      (if json_member(shot, "latest_attempt_qc_passed") == Some(Json(true)) {
         "Latest attempt QC recorded"
       } else {
         "Latest attempt needs output or QC"
@@ -112,7 +112,7 @@ pub async fn StudioService::episode_ledger_page(
       "</strong><span>" +
       escape(ledger_text(build, "state")) +
       " · " +
-      (if json_member(item, "current_for_episode") == Some(true.to_json()) {
+      (if json_member(item, "current_for_episode") == Some(Json(true)) {
         "Bound to this current episode"
       } else {
         "Historical or unverified for this episode"
@@ -179,7 +179,7 @@ pub async fn StudioService::episode_ledger_page(
     "</section><section><h2>Quote, capacity and actual costs</h2><p>Commercial totals belong to the whole project. Explicit episode attribution is recorded separately below. A forecast is not actual cost. Missing actuals stay unknown; no margin is inferred.</p><dl>" +
     costs +
     "</dl><p>Actuals match the current project revision: " +
-    (if json_member(ledger, "actuals_current_revision") == Some(true.to_json()) {
+    (if json_member(ledger, "actuals_current_revision") == Some(Json(true)) {
       "Yes"
     } else {
       "No current record; any displayed values are last reported evidence"

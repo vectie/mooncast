@@ -87,7 +87,7 @@ fn decode_delivery_cover_draft(
   if draft.covers.length() > 8 || draft.master_sha256.length() > 512 {
     return Err("Saved cover draft exceeds its bounds.")
   }
-  let keys : Array[Int] = []
+  let keys : Array[Int32] = []
   for cover in draft.covers {
     if cover.key < 1 ||
       cover.key > 1000000 ||

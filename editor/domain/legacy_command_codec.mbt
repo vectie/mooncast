@@ -1,182 +1,208 @@
 ///|
+#derive(ToJson, FromJson)
 struct AddPayload {
   track_id : String
   clip : Clip
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct MovePayload {
   clip_id : String
   track_id : String
-  start_tick : Int
-} derive(ToJson, FromJson)
+  start_tick : Int32
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct TrimPayload {
   clip_id : String
-  source_in_tick : Int
-  source_out_tick : Int
-  start_tick : Int?
-} derive(ToJson, FromJson)
+  source_in_tick : Int32
+  source_out_tick : Int32
+  start_tick : Int32?
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct SplitPayload {
   clip_id : String
-  split_tick : Int
+  split_tick : Int32
   left_clip_id : String
   right_clip_id : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct ClipIdPayload {
   clip_id : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct RippleInsertPayload {
   track_id : String
   clip : Clip
   before_clip_id : String?
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct RippleMovePayload {
   clip_id : String
   track_id : String
   before_clip_id : String?
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct GroupRippleMovePayload {
   clip_ids : Array[String]
   track_id : String
   before_clip_id : String?
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct GroupMovePayload {
   moves : Array[MoveSpec]
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct GroupDeletePayload {
   clip_ids : Array[String]
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct GroupTrimPayload {
   trims : Array[TrimSpec]
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct ConfigureClipPayload {
   clip_id : String
   settings : ClipSettings
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct ConfigureTrackPayload {
   track_id : String
   mix : TrackMix
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct ConfigureOutputPayload {
   output : OutputSettings
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct KeyframesPayload {
   clip_id : String
   keyframes : KeyframeSet
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct TransitionPayload {
   transition : Transition
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct TransitionIdPayload {
   transition_id : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct EffectPayload {
   clip_id : String
   effects : Array[Effect]
   effect_stack_digest : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct AudioRoutePayload {
   clip_id : String
   bus_id : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct AudioBusPayload {
   bus : AudioBus
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct DeliveryAudioPayload {
   delivery_audio : DeliveryAudio
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct ControlPayload {
   target_command_id : String?
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn legacy_payload(operation : EditOperation) -> Json {
   match operation {
-    Add(track_id~, clip~) => AddPayload::{ track_id, clip }.to_json()
+    Add(track_id~, clip~) => Json(AddPayload::{ track_id, clip, })
     Move(clip_id~, track_id~, start_tick~) =>
-      MovePayload::{ clip_id, track_id, start_tick }.to_json()
+      Json(MovePayload::{ clip_id, track_id, start_tick, })
     Trim(clip_id~, source_in_tick~, source_out_tick~, start_tick~) =>
-      TrimPayload::{ clip_id, source_in_tick, source_out_tick, start_tick }.to_json()
+      Json(TrimPayload::{
+        clip_id,
+        source_in_tick,
+        source_out_tick,
+        start_tick,
+      })
     Split(clip_id~, split_tick~, left_clip_id~, right_clip_id~) =>
-      SplitPayload::{ clip_id, split_tick, left_clip_id, right_clip_id }.to_json()
+      Json(SplitPayload::{ clip_id, split_tick, left_clip_id, right_clip_id, })
     Delete(clip_id~) | RippleDelete(clip_id~) =>
-      ClipIdPayload::{ clip_id, }.to_json()
+      Json(ClipIdPayload::{ clip_id, })
     RippleInsert(track_id~, clip~, before_clip_id~) =>
-      RippleInsertPayload::{ track_id, clip, before_clip_id }.to_json()
+      Json(RippleInsertPayload::{ track_id, clip, before_clip_id, })
     RippleMove(clip_id~, track_id~, before_clip_id~) =>
-      RippleMovePayload::{ clip_id, track_id, before_clip_id }.to_json()
+      Json(RippleMovePayload::{ clip_id, track_id, before_clip_id, })
     RippleTrim(clip_id~, source_in_tick~, source_out_tick~) =>
-      TrimPayload::{
+      Json(TrimPayload::{
         clip_id,
         source_in_tick,
         source_out_tick,
         start_tick: None,
-      }.to_json()
-    GroupMove(moves) => GroupMovePayload::{ moves, }.to_json()
+      })
+    GroupMove(moves) => Json(GroupMovePayload::{ moves, })
     GroupRippleMove(clip_ids~, track_id~, before_clip_id~) =>
-      GroupRippleMovePayload::{ clip_ids, track_id, before_clip_id }.to_json()
-    GroupDelete(clip_ids) => GroupDeletePayload::{ clip_ids, }.to_json()
-    GroupTrim(trims) => GroupTrimPayload::{ trims, }.to_json()
+      Json(GroupRippleMovePayload::{ clip_ids, track_id, before_clip_id, })
+    GroupDelete(clip_ids) => Json(GroupDeletePayload::{ clip_ids, })
+    GroupTrim(trims) => Json(GroupTrimPayload::{ trims, })
     ConfigureClip(clip_id~, settings~) =>
-      ConfigureClipPayload::{ clip_id, settings }.to_json()
+      Json(ConfigureClipPayload::{ clip_id, settings, })
     ConfigureTrack(track_id~, mix~) =>
-      ConfigureTrackPayload::{ track_id, mix }.to_json()
-    ConfigureOutput(output) => ConfigureOutputPayload::{ output, }.to_json()
+      Json(ConfigureTrackPayload::{ track_id, mix, })
+    ConfigureOutput(output) => Json(ConfigureOutputPayload::{ output, })
     SetKeyframes(clip_id~, keyframes~) =>
-      KeyframesPayload::{ clip_id, keyframes }.to_json()
-    ConfigureTransition(transition) =>
-      TransitionPayload::{ transition, }.to_json()
+      Json(KeyframesPayload::{ clip_id, keyframes, })
+    ConfigureTransition(transition) => Json(TransitionPayload::{ transition, })
     RemoveTransition(transition_id) =>
-      TransitionIdPayload::{ transition_id, }.to_json()
+      Json(TransitionIdPayload::{ transition_id, })
     ConfigureEffectStack(clip_id~, effects~, effect_stack_digest~) =>
-      EffectPayload::{ clip_id, effects, effect_stack_digest }.to_json()
+      Json(EffectPayload::{ clip_id, effects, effect_stack_digest, })
     ConfigureAudioRoute(clip_id~, bus_id~) =>
-      AudioRoutePayload::{ clip_id, bus_id }.to_json()
-    ConfigureAudioBus(bus) => AudioBusPayload::{ bus, }.to_json()
+      Json(AudioRoutePayload::{ clip_id, bus_id, })
+    ConfigureAudioBus(bus) => Json(AudioBusPayload::{ bus, })
     ConfigureDeliveryAudio(delivery_audio) =>
-      DeliveryAudioPayload::{ delivery_audio, }.to_json()
+      Json(DeliveryAudioPayload::{ delivery_audio, })
     Undo(target_command_id~) | Redo(target_command_id~) =>
-      ControlPayload::{ target_command_id, }.to_json()
+      Json(ControlPayload::{ target_command_id, })
   }
 }
 
@@ -350,7 +376,7 @@ pub fn legacy_command_from_json(value : Json) -> EditCommand raise {
     fail("unsupported editor command contract")
   }
   let command_id : String = required_field(object, "command_id")
-  let expected_revision : Int = required_field(object, "expected_revision")
+  let expected_revision : Int32 = required_field(object, "expected_revision")
   let actor : CommandActor = required_field(object, "actor")
   let kind : String = required_field(object, "type")
   guard object.get("payload") is Some(payload) else {

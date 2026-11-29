@@ -1,5 +1,5 @@
 ///|
-async fn read_local(path : String, limit : Int) -> Bytes {
+async fn read_local(path : String, limit : Int32) -> Bytes {
   guard !path.contains("://") && @fs.kind(path, follow_symlink=false) is Regular else {
     fail("expected a local regular file: " + path)
   }
@@ -26,7 +26,7 @@ async fn source_path(root : String, uri : String) -> String {
   let mut path = root
   let parts = uri.split("/").to_array()
   for i, part in parts {
-    path = path + "/" + part.to_string()
+    path = path + "/" + part.to_owned()
     let kind = @fs.kind(path, follow_symlink=false)
     let expected_kind = if i == parts.length() - 1 {
       @fs.Regular
@@ -50,7 +50,7 @@ async fn inspect_file(
   root : String,
   uri : String,
   sha256 : String,
-  size_bytes : Int,
+  size_bytes : Int32,
   destination : String?,
 ) -> Unit {
   let path = source_path(root, uri)
@@ -96,7 +96,7 @@ async fn require_new_directory(path : String) -> String {
     !path.iter().any(c => c < ' ') else {
     fail("destination must be a fresh local directory path")
   }
-  let parts = path.split("/").map(p => p.to_string()).to_array()
+  let parts = path.split("/").map(p => p.to_owned()).to_array()
   let name = parts.pop().unwrap()
   guard !name.is_empty() && name != "." && name != ".." else {
     fail("destination must name a new directory")

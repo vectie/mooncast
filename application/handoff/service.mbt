@@ -9,7 +9,7 @@ pub struct OutboundHandoffService {
 
 ///|
 pub fn OutboundHandoffService::new(root : String) -> OutboundHandoffService {
-  { outbox: ImmutableRecordStore::new(root) }
+  { outbox: ImmutableRecordStore::new(root), }
 }
 
 ///|
@@ -78,7 +78,7 @@ pub async fn OutboundHandoffService::record_final_deliverable_evidence(
     "final-deliverable-evidence",
     value.record.record_id,
     value.record.record_id + "-" + value.record.record_version,
-    value.to_json(),
+    Json(value),
   )
 }
 
@@ -94,7 +94,7 @@ pub async fn OutboundHandoffService::record_production_outcome_evidence(
     "production-outcome-evidence",
     value.record.record_id,
     value.record.record_id + "-" + value.record.record_version,
-    value.to_json(),
+    Json(value),
   )
 }
 
@@ -107,20 +107,20 @@ pub async fn OutboundHandoffService::prepare_request(
     raise ImmutableRecordConflict("invalid-external-handoff-request")
   }
   let bundle = self.materialize_bookkeeper_bundle(value)
-  let bundle_digest = canonical_record_digest(value.to_json())
+  let bundle_digest = canonical_record_digest(Json(value))
   ignore(
     self.outbox.put(
       "bookkeeper-ingress-bundle",
       value.record.record_id,
       "bk-" + bundle_digest[7:31].to_owned(),
-      bundle.to_json(),
+      Json(bundle),
     ),
   )
   self.outbox.put(
     "external-handoff-request",
     value.record.record_id,
     value.record.record_id + "-" + value.record.record_version,
-    value.to_json(),
+    Json(value),
   )
 }
 
@@ -136,7 +136,7 @@ pub async fn OutboundHandoffService::record_receipt_reference(
     "external-handoff-receipt-reference",
     value.record.record_id,
     value.record.record_id + "-" + value.record.record_version,
-    value.to_json(),
+    Json(value),
   )
 }
 

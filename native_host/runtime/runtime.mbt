@@ -18,10 +18,10 @@ pub fn SecretRef::from_env(env_name : String) -> SecretRef? {
   guard !env_name.is_empty() else { return None }
   for index, char in env_name {
     let valid = match char {
-      'A'..='Z' | '0'..='9' | '_' => true
+      'A'..<='Z' | '0'..<='9' | '_' => true
       _ => false
     }
-    if !valid || (index == 0 && char is ('0'..='9')) {
+    if !valid || (index == 0 && char is ('0'..<='9')) {
       return None
     }
   }
@@ -47,7 +47,7 @@ pub fn wall_clock_ms() -> Int64 {
 /// Generate a non-semantic identifier from the OS CSPRNG. No model, process,
 /// hostname, or secret is incorporated into the identifier.
 #warnings("-alert_internal")
-pub fn new_id(prefix? : String = "mc") -> String raise {
+pub fn new_id(prefix~ : String = "mc") -> String raise {
   let random = @tls.rand_bytes(16)
   prefix +
   "_" +

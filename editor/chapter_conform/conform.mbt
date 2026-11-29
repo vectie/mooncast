@@ -27,7 +27,7 @@ pub fn conform(
   guard !sources.is_empty() && sources.length() <= 64 else {
     fail("chapter conform needs 1–64 source bindings")
   }
-  let bindings : Map[String, SourceChapters] = {}
+  let bindings : Map[String, SourceChapters] = Map([])
   for source in sources {
     guard !source.media_ref_id.is_blank() &&
       !bindings.contains(source.media_ref_id) &&
@@ -59,7 +59,7 @@ pub fn conform(
   }
   let markers : Array[@chapters.Marker] = []
   let origins : Array[ChapterOrigin] = []
-  let ids : Map[String, Bool] = {}
+  let ids : Map[String, Bool] = Map([])
   let mut previous_end = 0L
   for clip in clips {
     guard !clip.clip_id.is_blank() && !ids.contains(clip.clip_id) else {

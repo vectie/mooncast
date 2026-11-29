@@ -59,7 +59,7 @@ pub fn apply_provider_event(
           value.error_message.unwrap_or("provider attempt failed")
         }),
       }
-    "execution-cancel-requested" => { ..job, state: "cancel_requested" }
+    "execution-cancel-requested" => { ..job, state: "cancel_requested", }
     "execution-cancelled" =>
       {
         ..job,
@@ -67,10 +67,10 @@ pub fn apply_provider_event(
         attempt_history: append_attempt(job, event.attempt),
       }
     "execution-ingested" =>
-      { ..job, project_ingest_digest: event.project_ingest_digest }
+      { ..job, project_ingest_digest: event.project_ingest_digest, }
     _ => job
   }
-  { ..updated, revision: updated.revision + 1 }
+  { ..updated, revision: updated.revision + 1, }
 }
 
 ///|
