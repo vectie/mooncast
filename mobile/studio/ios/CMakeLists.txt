@@ -12,8 +12,11 @@ target_compile_options(loppia_app PRIVATE -I"${LOPPIA_ROOT}/native/ios/moonbit_c
 target_compile_options(Mooncast PRIVATE -fobjc-arc)
 target_link_libraries(Mooncast PRIVATE loppia_raster "-framework UIKit" "-framework WebKit")
 set_target_properties(Mooncast PROPERTIES
+    CXX_STANDARD 17
     OBJCXX_STANDARD 17
+    OBJCXX_STANDARD_REQUIRED ON
     MACOSX_BUNDLE_GUI_IDENTIFIER dev.vectie.mooncast
     MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in"
     XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER dev.vectie.mooncast
+    XCODE_ATTRIBUTE_CLANG_CXX_LANGUAGE_STANDARD "c++17"
     XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2")
