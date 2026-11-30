@@ -52,14 +52,17 @@ test "native trimmed caption wire flows into compiled transcript and event bridg
   let cleanup = delivery_player_dom_watch(id, notify)
   defer cleanup()
   cut_player_dom_fixture_event("timeupdate", 1.0)
-  let effects : Array[String] = []
+  let frame_times : Array[Json] = []
   let restore_network = delivery_network_trap()
   defer restore_network()
   let (scheduler, close_host) = fixture_command_host(on_frame=() => {
-    effects.push("after-render")
+    let state = @json.parse(cut_player_dom_fixture_status()) catch {
+      _ => Json::null()
+    }
+    frame_times.push(state)
   })
   defer close_host()
-  effects.clear()
+  frame_times.clear()
   let emit = @cmd.Emit(message => {
     ready = step(ready, message)
     @rabbita.none
@@ -67,7 +70,7 @@ test "native trimmed caption wire flows into compiled transcript and event bridg
   let (command, unchanged) = update(emit, SeekDeliveryCue(g, 0), ready)
   assert_eq(unchanged.delivery_transcript.seconds, 1.0)
   fixture_run_command(scheduler, command)
-  assert_eq(effects, ["after-render"])
+  assert_true(frame_times[0] is { "time": Number(1, ..), .. })
   assert_eq(delivery_network_calls(), 0)
   assert_true(
     @json.parse(cut_player_dom_fixture_status())

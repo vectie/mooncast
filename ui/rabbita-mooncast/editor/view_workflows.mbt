@@ -251,7 +251,12 @@ fn production_handoff_view(
         @html.nothing
       },
       if state.download_url != "" {
-        @html.a(href=state.download_url, escape=true, target=@html.Blank, "Download")
+        @html.a(
+          href=state.download_url,
+          escape=true,
+          target=@html.Blank,
+          "Download",
+        )
       } else {
         @html.small(
           "No verified export loaded for " +

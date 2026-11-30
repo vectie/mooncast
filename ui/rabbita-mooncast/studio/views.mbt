@@ -2257,7 +2257,8 @@ fn render_delivery_build(
         "Accept exact build",
       ),
       match build.download_url {
-        Some(url) => a(class="primary-link", href=url, escape=true, "Download package")
+        Some(url) =>
+          a(class="primary-link", href=url, escape=true, "Download package")
         None => @html.nothing
       },
     ]),

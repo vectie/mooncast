@@ -191,7 +191,7 @@ extern "js" fn association_dom_fixture(enable : Bool) -> Unit =
   #| }
 
 ///|
-test "actual open HTTP callbacks remain scoped through B then A with reversed replies" {
+async fn check_project_open_http() -> Unit {
   install_catalog_http_fixture()
   association_dom_fixture(true)
   defer restore_catalog_http_fixture()
@@ -199,7 +199,12 @@ test "actual open HTTP callbacks remain scoped through B then A with reversed re
   let (scheduler, close_host) = fixture_command_host()
   defer close_host()
   let cell = Ref(association_model())
+  let active = Ref(true)
+  defer {
+    active.val = false
+  }
   fn dispatch(message : Msg) -> @rabbita.Cmd {
+    guard active.val else { return @rabbita.none }
     let (command, next) = update(dispatch, message, cell.val)
     cell.val = next
     fixture_run_command(scheduler, command)
@@ -265,13 +270,18 @@ test "legacy response cannot hide another project in its canonical snapshot" {
 }
 
 ///|
-test "actual export readback ignores duplicate old receipts after changing the resume key" {
+async fn check_export_readback_http() -> Unit {
   install_catalog_http_fixture()
   defer restore_catalog_http_fixture()
   let (scheduler, close_host) = fixture_command_host()
   defer close_host()
   let cell = Ref(association_model())
+  let active = Ref(true)
+  defer {
+    active.val = false
+  }
   fn dispatch(message : Msg) -> @rabbita.Cmd {
+    guard active.val else { return @rabbita.none }
     let (command, next) = update(dispatch, message, cell.val)
     cell.val = next
     fixture_run_command(scheduler, command)

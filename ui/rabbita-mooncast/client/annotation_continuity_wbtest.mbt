@@ -401,17 +401,18 @@ extern "js" fn install_annotation_http_fixture() -> Unit =
   #|   globalThis.__castAnnotationFixture = { oldFetch: globalThis.fetch, requests: [], callbacks: [] };
   #|   globalThis.fetch = (url, options) => {
   #|     const state = globalThis.__castAnnotationFixture;
-  #|     state.requests.push({url, method: options.method, body: options.body ? JSON.parse(options.body) : null});
+  #|     state.requests.push({url: new URL(url, location.href).pathname, method: options.method, body: options.body ? JSON.parse(new TextDecoder().decode(options.body)) : null});
   #|     const pending = { success: null, failure: null };
   #|     state.callbacks.push(pending);
-  #|     const chain = { then(fn) { pending.success = fn; return chain; }, catch(fn) { pending.failure = fn; return chain; } };
-  #|     return chain;
+  #|     return { then(success, failure) { Object.assign(pending, {success, failure}); } };
   #|   };
   #| }
 
 ///|
 extern "js" fn annotation_fixture_reply(index : Int32, body : String) -> Unit =
-  #| (index, body) => { globalThis.__castAnnotationFixture.callbacks[index].success({text() { return {then(fn) { fn(body); }}; }}); }
+  #| (index, body) => {
+  #|   globalThis.__castAnnotationFixture.callbacks[index].success(new Response(body));
+  #| }
 
 ///|
 extern "js" fn annotation_fixture_requests() -> String = "() => JSON.stringify(globalThis.__castAnnotationFixture.requests)"
@@ -420,7 +421,7 @@ extern "js" fn annotation_fixture_requests() -> String = "() => JSON.stringify(g
 extern "js" fn restore_annotation_http_fixture() -> Unit = "() => { globalThis.fetch = globalThis.__castAnnotationFixture.oldFetch; delete globalThis.__castAnnotationFixture; }"
 
 ///|
-test "actual annotation HTTP command submits A once and delayed completion preserves B" {
+async test "actual annotation HTTP command submits A once and delayed completion preserves B" {
   install_annotation_http_fixture()
   defer restore_annotation_http_fixture()
   let (scheduler, close_host) = fixture_command_host()
@@ -435,6 +436,7 @@ test "actual annotation HTTP command submits A once and delayed completion prese
   ignore(dispatch(SubmitAnnotation))
   ignore(dispatch(SubmitAnnotation))
   ignore(dispatch(AnnotationBodyChanged("note B")))
+  @async.sleep(1)
   let requests = @json.parse(annotation_fixture_requests())
   assert_eq(requests, [
     {
@@ -462,7 +464,9 @@ test "actual annotation HTTP command submits A once and delayed completion prese
     "digest": "annotation-digest",
   }
   annotation_fixture_reply(0, receipt.stringify())
+  @async.sleep(1)
   annotation_fixture_reply(0, receipt.stringify())
+  @async.sleep(1)
   assert_eq(cell.val.annotation.body, "note B")
   assert_eq(cell.val.projection.unwrap().annotations.length(), 1)
   assert_false(cell.val.busy)

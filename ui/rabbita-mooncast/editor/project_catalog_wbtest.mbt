@@ -132,16 +132,15 @@ extern "js" fn install_catalog_http_fixture() -> Unit =
   #|   globalThis.__castCatalogFixture = { oldFetch: globalThis.fetch, requests: [], callbacks: [] };
   #|   globalThis.fetch = (url, options) => {
   #|     const state = globalThis.__castCatalogFixture;
-  #|     state.requests.push({url, method: options.method});
+  #|     state.requests.push({url: new URL(url, location.href).pathname, method: options.method});
   #|     const pending = { success: null, failure: null };
   #|     state.callbacks.push(pending);
-  #|     const chain = { then(fn) { pending.success = fn; return chain; }, catch(fn) { pending.failure = fn; return chain; } };
-  #|     return chain;
+  #|     return { then(success, failure) { Object.assign(pending, {success, failure}); } };
   #|   };
   #| }
 
 ///|
-extern "js" fn catalog_fixture_reply(
+extern "js" fn resolve_catalog_fixture_request(
   index : Int32,
   body : String,
   fail : Bool,
@@ -149,8 +148,21 @@ extern "js" fn catalog_fixture_reply(
   #| (index, body, fail) => {
   #|   const pending = globalThis.__castCatalogFixture.callbacks[index];
   #|   if (fail) pending.failure(new Error('offline fixture'));
-  #|   else pending.success({text() { return {then(fn) { fn(body); }}; }});
+  #|   else pending.success(new Response(body));
   #| }
+
+///|
+async fn catalog_fixture_reply(
+  index : Int32,
+  body : String,
+  fail : Bool,
+) -> Unit {
+  @async.sleep(1)
+  resolve_catalog_fixture_request(index, body, fail)
+  @async.sleep(1)
+  fixture_command_flush()
+  @async.sleep(1)
+}
 
 ///|
 extern "js" fn catalog_fixture_requests() -> String = "() => JSON.stringify(globalThis.__castCatalogFixture.requests)"
@@ -159,13 +171,18 @@ extern "js" fn catalog_fixture_requests() -> String = "() => JSON.stringify(glob
 extern "js" fn restore_catalog_http_fixture() -> Unit = "() => { globalThis.fetch = globalThis.__castCatalogFixture.oldFetch; delete globalThis.__castCatalogFixture; }"
 
 ///|
-test "actual catalog Retry remains read only through success empty malformed and stale responses" {
+async fn check_catalog_retry_http() -> Unit {
   install_catalog_http_fixture()
   defer restore_catalog_http_fixture()
   let (scheduler, close_host) = fixture_command_host()
   defer close_host()
   let cell = Ref(initial_model())
+  let active = Ref(true)
+  defer {
+    active.val = false
+  }
   fn dispatch(message : Msg) -> @rabbita.Cmd {
+    guard active.val else { return @rabbita.none }
     let (command, next) = update(dispatch, message, cell.val)
     cell.val = next
     fixture_run_command(scheduler, command)
@@ -194,6 +211,7 @@ test "actual catalog Retry remains read only through success empty malformed and
     assert_eq(item, { "url": "/api/editor/projects", "method": "GET" })
   }
   ignore(dispatch(OpenProject))
+  @async.sleep(1)
   guard @json.parse(catalog_fixture_requests()) is Array(opened) else {
     fail("Missing explicit open log")
   }
@@ -226,13 +244,18 @@ test "recovered real project uses its existing explicit open path" {
 }
 
 ///|
-test "documented initial bootstrap still initializes the project-free creative workspace once" {
+async fn check_initial_bootstrap_http() -> Unit {
   install_catalog_http_fixture()
   defer restore_catalog_http_fixture()
   let (scheduler, close_host) = fixture_command_host()
   defer close_host()
   let cell = Ref(initial_model())
+  let active = Ref(true)
+  defer {
+    active.val = false
+  }
   fn dispatch(message : Msg) -> @rabbita.Cmd {
+    guard active.val else { return @rabbita.none }
     let (command, next) = update(dispatch, message, cell.val)
     cell.val = next
     fixture_run_command(scheduler, command)
@@ -248,6 +271,14 @@ test "documented initial bootstrap still initializes the project-free creative w
   }
   assert_eq(items.length(), 8)
   assert_eq(items.filter(item => item is { "method": "POST", .. }).length(), 1)
+}
+
+///|
+async test "editor HTTP command fixtures preserve catalog, project and export context" {
+  check_catalog_retry_http()
+  check_initial_bootstrap_http()
+  check_project_open_http()
+  check_export_readback_http()
 }
 
 ///|
