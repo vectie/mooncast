@@ -1046,24 +1046,11 @@ fn editor_subscriptions(
     model.workspace is Some(_) {
     subscriptions.push(@sub.every(250, dispatch(RefreshProgramMedia)))
   }
-  if model.timeline_drag is Some(_) {
-    subscriptions.push(
-      @sub.on_mouse_move(mouse => dispatch(TimelinePointerMoved(mouse))),
-    )
-  }
-  if model.workspace_canvas_drag is Some(_) {
-    subscriptions.push(
-      @sub.on_mouse_move(mouse => dispatch(WorkspaceCanvasPointerMoved(mouse))),
-    )
-  }
   if !model.workspace_run_id.is_blank() &&
     !model.workspace_run_state.contains("SucceededRun") &&
     !model.workspace_run_state.contains("FailedRun") &&
     !model.workspace_run_state.contains("CancelledRun") {
     subscriptions.push(@sub.every(1000, dispatch(PollWorkspaceRun)))
-  }
-  if !model.selected_workspace_node.is_blank() {
-    subscriptions.push(@sub.every(30000, dispatch(RenewWorkspacePresence)))
   }
   if !model.selected_workspace_node.is_blank() {
     subscriptions.push(@sub.every(30000, dispatch(RenewWorkspacePresence)))

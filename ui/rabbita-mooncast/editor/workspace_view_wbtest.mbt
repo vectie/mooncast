@@ -579,3 +579,61 @@ test "installable capsule versions load for subgraph expansion" {
   assert_eq(loaded.workspace_capsules[1].capsule_id, "promoted-cut")
   assert_eq(loaded.workspace_capsules[1].version, 4)
 }
+
+///|
+test "touch drag previews in graph coordinates and commits only on release" {
+  let definition = test_workspace_definition("test.touch-move", false)
+  let graph : WorkspaceGraphSummary = {
+    contract: "mooncast.workspace-graph.v1",
+    graph_id: "touch-test",
+    project_id: "test-project",
+    revision: 1,
+    title: "Touch test",
+    nodes: [],
+    edges: [],
+    output_node_ids: [],
+    created_by: "operator",
+    created_at: "created",
+  }
+  let added = workspace_graph_add_node(
+    {
+      ..initial_model(),
+      workspace_graph: Some(graph),
+      workspace_catalog: [definition],
+    },
+    definition,
+  )
+  let model = {
+    ..added,
+    workspace_canvas_zoom: 0.5,
+    workspace_graph_dirty: false,
+    workspace_graph_undo: [],
+  }
+  let id = model.selected_workspace_node
+  let origin = workspace_node_position(model, id)
+  fn mouse_at(x : Double, y : Double) -> @common.Mouse {
+    @common.Mouse::new(screen={ x, y, }, client={ x, y, }, offset={ x, y, })
+  }
+  fn reduce(msg : Msg, current : Model) -> Model {
+    update(_ => @rabbita.none, msg, current).1
+  }
+  let pressed = reduce(
+    WorkspaceCanvasPointerDown(id, mouse_at(10.0, 20.0)),
+    model,
+  )
+  assert_false(pressed.workspace_graph_dirty)
+  assert_false(
+    reduce(WorkspaceCanvasPointerReleased, pressed).workspace_graph_dirty,
+  )
+  let moved = reduce(WorkspaceCanvasPointerMoved(mouse_at(35.0, 30.0)), pressed)
+  assert_eq(workspace_canvas_position(moved, id).x, origin.x + 50)
+  assert_eq(workspace_canvas_position(moved, id).y, origin.y + 20)
+  assert_eq(workspace_node_position(moved, id).x, origin.x)
+  let cancelled = reduce(EditPointerCancelled, moved)
+  assert_eq(workspace_canvas_position(cancelled, id).x, origin.x)
+  assert_false(cancelled.workspace_graph_dirty)
+  let saved = reduce(WorkspaceCanvasPointerReleased, moved)
+  assert_eq(workspace_node_position(saved, id).x, origin.x + 50)
+  assert_true(saved.workspace_graph_dirty)
+  assert_eq(saved.workspace_graph_undo.length(), 1)
+}

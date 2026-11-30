@@ -246,6 +246,7 @@ struct WorkspaceCanvasDrag {
   origin_client_y : Int32
   origin_x : Int32
   origin_y : Int32
+  preview : WorkspaceNodePosition
 }
 
 ///|

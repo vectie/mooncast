@@ -32,9 +32,14 @@ fn clip_lane_item(
       (if dragging { " is-dragging" } else { "" }),
     style=["left: \{left}px", "width: \{width}px"],
     title="\{clip.clip_id} · \{timecode(model, preview_start)} · \{timecode(model, preview_duration)} · drag body to move, edges to trim",
-    on_mousedown=mouse => {
-      dispatch(TimelinePointerDown(clip.clip_id, width.to_int(), mouse))
-    },
+    attrs=@html.Attrs::build().on_pointerdown(event => {
+      if capture_edit_pointer(event, false) {
+        let mouse = editor_pointer(event, offset_x=pointer_local_x(event))
+        dispatch(TimelinePointerDown(clip.clip_id, width.to_int(), mouse))
+      } else {
+        @rabbita.none
+      }
+    }),
   ) <| [
     @html.span(class="trim-handle trim-start", @html.nothing),
     @html.strong(take.map(value => value.variant).unwrap_or(clip.clip_id)),

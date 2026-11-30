@@ -1,13 +1,35 @@
 ///|
 fn view(dispatch : @rabbita.Emit[Msg], model : Model) -> @rabbita.Html {
   @html.div(
-    on_mouseup=mouse => {
-      ignore(mouse)
-      @cmd.batch([
-        dispatch(TimelinePointerReleased),
-        dispatch(WorkspaceCanvasPointerReleased),
-      ])
-    },
+    attrs=@html.Attrs::build()
+      .on_pointermove(event => {
+        if !is_primary_pointer(event) {
+          @rabbita.none
+        } else if model.timeline_drag is Some(_) {
+          dispatch(TimelinePointerMoved(editor_pointer(event)))
+        } else if model.workspace_canvas_drag is Some(_) {
+          dispatch(WorkspaceCanvasPointerMoved(editor_pointer(event)))
+        } else {
+          @rabbita.none
+        }
+      })
+      .on_pointerup(event => {
+        if is_primary_pointer(event) {
+          @cmd.batch([
+            dispatch(TimelinePointerReleased),
+            dispatch(WorkspaceCanvasPointerReleased),
+          ])
+        } else {
+          @rabbita.none
+        }
+      })
+      .on_pointercancel(event => {
+        if is_primary_pointer(event) {
+          dispatch(EditPointerCancelled)
+        } else {
+          @rabbita.none
+        }
+      }),
   ) <| [
     @html.main_(class="mooncast-editor") <| [
       project_header(dispatch, model),

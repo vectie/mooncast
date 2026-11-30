@@ -151,6 +151,7 @@ enum Msg {
   TimelinePointerDown(String, Int32, @common.Mouse)
   TimelinePointerMoved(@common.Mouse)
   TimelinePointerReleased
+  EditPointerCancelled
   TimelineScrolled(@common.Scroll)
   ZoomIn
   ZoomOut

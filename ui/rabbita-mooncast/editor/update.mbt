@@ -787,11 +787,10 @@ fn update_project(
       }
     WorkspaceCanvasPointerDown(node_id, mouse) => {
       let position = workspace_node_position(model, node_id)
-      let prepared = begin_workspace_graph_edit(model)
       (
         @rabbita.none,
         {
-          ..prepared,
+          ..model,
           selected_workspace_node: node_id,
           workspace_canvas_drag: Some({
             node_id,
@@ -799,6 +798,7 @@ fn update_project(
             origin_client_y: mouse.client_pos().y.to_int(),
             origin_x: position.x,
             origin_y: position.y,
+            preview: position,
           }),
         },
       )
@@ -807,27 +807,43 @@ fn update_project(
       match model.workspace_canvas_drag {
         None => (@rabbita.none, model)
         Some(drag) => {
-          let x = Int32::max(
-            0,
-            drag.origin_x + mouse.client_pos().x.to_int() - drag.origin_client_x,
+          let zoom = model.workspace_canvas_zoom
+          let dx = (mouse.client_pos().x - drag.origin_client_x.to_double()) /
+            zoom
+          let dy = (mouse.client_pos().y - drag.origin_client_y.to_double()) /
+            zoom
+          let preview = WorkspaceNodePosition::{
+            x: Int32::max(0, drag.origin_x + dx.round().to_int()),
+            y: Int32::max(0, drag.origin_y + dy.round().to_int()),
+          }
+          (
+            @rabbita.none,
+            { ..model, workspace_canvas_drag: Some({ ..drag, preview, }), },
           )
-          let y = Int32::max(
-            0,
-            drag.origin_y + mouse.client_pos().y.to_int() - drag.origin_client_y,
-          )
-          (@rabbita.none, workspace_graph_move_node(model, drag.node_id, x, y))
         }
       }
     WorkspaceCanvasPointerReleased => {
-      let activity = match model.workspace_canvas_drag {
-        Some(drag) =>
-          model.workspace_activity + ["Moved " + drag.node_id + " on canvas"]
-        None => model.workspace_activity
+      let next = { ..model, workspace_canvas_drag: None, }
+      match model.workspace_canvas_drag {
+        Some(drag) if drag.preview.x != drag.origin_x ||
+          drag.preview.y != drag.origin_y => {
+          let updated = workspace_graph_move_node(
+            begin_workspace_graph_edit(next),
+            drag.node_id,
+            drag.preview.x,
+            drag.preview.y,
+          )
+          (
+            @rabbita.none,
+            {
+              ..updated,
+              workspace_activity: updated.workspace_activity +
+              ["Moved " + drag.node_id + " on canvas"],
+            },
+          )
+        }
+        _ => (@rabbita.none, next)
       }
-      (
-        @rabbita.none,
-        { ..model, workspace_canvas_drag: None, workspace_activity: activity, },
-      )
     }
     WorkspaceNodeNudged(node_id, delta_x, delta_y) => {
       let position = workspace_node_position(model, node_id)
@@ -3206,6 +3222,11 @@ fn update_project(
           }
         }
       }
+    EditPointerCancelled =>
+      (
+        @rabbita.none,
+        { ..model, timeline_drag: None, workspace_canvas_drag: None, },
+      )
     TimelineScrolled(scroll) =>
       (
         @rabbita.none,

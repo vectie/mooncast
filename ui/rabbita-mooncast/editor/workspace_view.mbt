@@ -690,6 +690,17 @@ fn workspace_recipe_rail(
 }
 
 ///|
+fn workspace_canvas_position(
+  model : Model,
+  node_id : String,
+) -> WorkspaceNodePosition {
+  match model.workspace_canvas_drag {
+    Some(drag) if drag.node_id == node_id => drag.preview
+    _ => workspace_node_position(model, node_id)
+  }
+}
+
+///|
 fn workspace_node_card(
   dispatch : @rabbita.Emit[Msg],
   model : Model,
@@ -703,7 +714,7 @@ fn workspace_node_card(
   } else {
     ""
   }
-  let position = workspace_node_position(model, node.node_id)
+  let position = workspace_canvas_position(model, node.node_id)
   let connecting = if model.workspace_connect_from == node.node_id {
     " is-connecting"
   } else {
@@ -715,9 +726,15 @@ fn workspace_node_card(
       selection_class +
       (if node.collapsed { " is-collapsed" } else { "" }),
     style=["left: \{position.x}px", "top: \{position.y}px"],
-    on_mousedown=mouse => {
-      dispatch(WorkspaceCanvasPointerDown(node.node_id, mouse))
-    },
+    attrs=@html.Attrs::build().on_pointerdown(event => {
+      if capture_edit_pointer(event, true) {
+        dispatch(
+          WorkspaceCanvasPointerDown(node.node_id, editor_pointer(event)),
+        )
+      } else {
+        @rabbita.none
+      }
+    }),
   ) <| [
     @html.span(class="node-state", state),
     @html.button(
@@ -793,8 +810,8 @@ fn workspace_edge_view(
   edge : WorkspaceGraphEdgeSummary,
   extra : Bool,
 ) -> @rabbita.Html {
-  let source = workspace_node_position(model, edge.source_node_id)
-  let target = workspace_node_position(model, edge.target_node_id)
+  let source = workspace_canvas_position(model, edge.source_node_id)
+  let target = workspace_canvas_position(model, edge.target_node_id)
   let left = source.x + 190
   let top = source.y + 62
   let width = Int32::max(24, target.x - left)
