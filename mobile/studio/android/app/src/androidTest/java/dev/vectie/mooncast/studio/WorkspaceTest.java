@@ -1,14 +1,18 @@
 package dev.vectie.mooncast.studio;
 
+import android.accessibilityservice.AccessibilityService;
 import android.app.Activity;
 import android.app.Instrumentation;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.view.InputDevice;
+import android.view.MotionEvent;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 public final class WorkspaceTest extends Instrumentation {
@@ -39,28 +43,33 @@ public final class WorkspaceTest extends Instrumentation {
       assertFits("Studio");
 
       String id = "android-fixture-" + System.currentTimeMillis();
+      String title = "Android test episode " + id;
+      evaluate("document.querySelector('[aria-label=' + JSON.stringify('Create a governed project') + ']').click()");
       await("Studio creation form", "!!document.querySelector('.create-project input')");
       field(".create-project", "Project id", id);
-      field(".create-project", "Title", "Android test episode");
+      field(".create-project", "Title", title);
       field(".create-project", "Payable objective", "Produce a synthetic test episode.");
       field(".create-project", "Audience", "Mooncast test operators");
       field(".create-project", "Channels", "review-only");
       field(".create-project", "Rights owner", "Synthetic fixture owner");
       button("Rights remain pending");
       button("Create governed project");
-      await("loaded Studio project", "document.querySelector('.workspace-context').textContent.includes('Android test episode')");
+      await("loaded Studio project", "document.querySelector('.workspace-context').textContent.includes("
+          + JSONObject.quote(title) + ")");
 
-      evaluate("document.querySelector('[aria-label=\"Open Mooncast cut editor\"]').click()");
+      tap("[aria-label=\"Open Mooncast cut editor\"]");
       await("Cut Editor", "!!document.querySelector('.mooncast-editor')");
-      if (evaluate("!!document.querySelector('.editor-first-use button')").equals("true")) {
-        button("Create creative workspace");
-      } else {
-        evaluate("[...document.querySelectorAll('.project-controls button')]"
-            + ".find(button => /^(Open selected|Reload) project$/.test(button.textContent.trim()))?.click()");
+      String openEditor = "[...document.querySelectorAll('.project-controls button,.editor-first-use button')]"
+          + ".find(button => !button.disabled && /^(?:(?:Open selected|Reload) project|Create creative workspace)$/"
+          + ".test(button.textContent.trim()))";
+      await("Editor project action", "!!(" + openEditor + ")");
+      boolean projectFree = evaluate("!!document.querySelector('.editor-first-use')").equals("true");
+      evaluate(openEditor + ".click()");
+      if (!projectFree) {
+        await("timeline", "!!document.querySelector('.timeline-scroll')");
+        assertFits("Timeline");
+        button("Graph");
       }
-      await("timeline", "!!document.querySelector('.timeline-scroll')");
-      assertFits("Timeline");
-      button("Graph");
       await("Graph", "!!document.querySelector('.workspace-canvas')");
       assertFits("Graph");
       button("Review");
@@ -69,8 +78,11 @@ public final class WorkspaceTest extends Instrumentation {
       button("Player");
       await("Player", "!!document.querySelector('.standalone-player input[type=file]')");
       assertFits("Player");
-      evaluate("document.querySelector('.project-controls a').click()");
+      tap(".project-controls a");
       await("return to Studio", "!!document.querySelector('.studio-shell')");
+      check(getUiAutomation().performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK),
+          "Android Back could not be invoked.");
+      await("Android Back to the Editor", "!!document.querySelector('.mooncast-editor')");
 
       String invite = args.getString("review");
       if (invite != null) {
@@ -91,6 +103,8 @@ public final class WorkspaceTest extends Instrumentation {
       }
       result.putString("stream", "\nMOONCAST WORKSPACE PASS. Studio ready in " + studioReady
           + " ms after Connect. Project creation, workspace links, editor lenses and phone widths passed."
+          + (projectFree ? " Project-free Graph passed." : " Existing-project timeline passed.")
+          + " Android Back passed."
           + (invite == null ? "" : " Client Review media and annotation persistence passed.") + "\n");
       finish(Activity.RESULT_OK, result);
     } catch (Exception | AssertionError error) {
@@ -133,6 +147,34 @@ public final class WorkspaceTest extends Instrumentation {
     AtomicReference<Boolean> visible = new AtomicReference<>();
     runOnMainSync(() -> visible.set(app.surfaceVisible() && app.browser().isShown()));
     check(visible.get(), surface + " is hidden by the native shell.");
+  }
+
+  private void tap(String selector) throws Exception {
+    var point = new JSONArray(evaluate("""
+        (() => {
+          const item = document.querySelector(%s);
+          item.scrollIntoView({block: 'center', inline: 'center'});
+          const rect = item.getBoundingClientRect();
+          return [
+            (rect.left + rect.width / 2) * devicePixelRatio,
+            (rect.top + rect.height / 2) * devicePixelRatio
+          ];
+        })()
+        """.formatted(JSONObject.quote(selector))));
+    int[] position = new int[2];
+    runOnMainSync(() -> app.browser().getLocationOnScreen(position));
+    float x = position[0] + (float) point.getDouble(0);
+    float y = position[1] + (float) point.getDouble(1);
+    long started = SystemClock.uptimeMillis();
+    for (int action : new int[]{MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
+      MotionEvent event = MotionEvent.obtain(started, SystemClock.uptimeMillis(), action, x, y, 0);
+      event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+      try {
+        check(getUiAutomation().injectInputEvent(event, true), "Could not tap " + selector);
+      } finally {
+        event.recycle();
+      }
+    }
   }
 
   private void await(String description, String condition) throws InterruptedException {
