@@ -173,6 +173,7 @@ fn render_header(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Html {
       a(
         class="secondary-link icon-action",
         href="/apps/mooncast/editor/player",
+        escape=true,
         "Player",
       ),
       button(
@@ -201,7 +202,8 @@ fn render_header(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Html {
       ),
       a(
         class="secondary-link icon-action",
-        href="/editor",
+        href="/apps/mooncast/editor",
+        escape=true,
         title="Open cut editor",
         attrs=@html.Attrs::build().aria_label("Open Mooncast cut editor"),
         [studio_action_icon("edit"), span(class="action-label", "Edit")],

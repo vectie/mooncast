@@ -15,7 +15,7 @@ fn project_header(
       @html.strong("Mooncast"),
     ],
     @html.nav(class="project-controls") <| [
-      @html.a(href="/apps/mooncast/studio", "Studio"),
+      @html.a(href="/apps/mooncast/studio", escape=true, "Studio"),
       @html.button(
         type_="button",
         class=if model.workspace_lens == GraphLens { "is-active" } else { "" },

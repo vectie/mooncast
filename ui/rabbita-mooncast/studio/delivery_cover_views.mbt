@@ -167,6 +167,7 @@ fn render_delivery_cover_gallery(
         article(class="delivery-cover-frame", [
           a(
             href=cover.preview_url,
+            escape=true,
             @html.img(
               class="delivery-cover-image",
               src=cover.preview_url,
@@ -186,6 +187,7 @@ fn render_delivery_cover_gallery(
           a(
             class="primary-link",
             href=cover.preview_url + "/download",
+            escape=true,
             "Download " + cover.cover_id + "." + cover.format,
           ),
           @html.details([

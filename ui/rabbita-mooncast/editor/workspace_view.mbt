@@ -1577,6 +1577,7 @@ fn workspace_inspector(
               } else {
                 @html.a(
                   href=attempt.output_ref,
+                  escape=true,
                   target=@html.Blank,
                   "Open output",
                 )
@@ -1746,6 +1747,7 @@ fn workspace_inspector(
       } else {
         @html.a(
           href=model.workspace_share_url,
+          escape=true,
           target=@html.Blank,
           rel="noreferrer",
           "Open latest secure review link",

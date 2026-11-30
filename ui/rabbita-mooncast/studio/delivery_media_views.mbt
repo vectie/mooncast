@@ -76,6 +76,7 @@ fn render_delivery_media(
             a(
               class="primary-link",
               href=video.download_url,
+              escape=true,
               "Download " + video.output_id + ".mp4",
             ),
             match video.captions {
@@ -83,6 +84,7 @@ fn render_delivery_media(
                 a(
                   class="primary-link",
                   href=captions.download_url,
+                  escape=true,
                   "Download matching SRT",
                 )
               None => span("No SRT sidecar in this build")

@@ -133,6 +133,7 @@ fn render_delivery_cuts(
               ),
               a(
                 class="primary-link",
+                escape=true,
                 href="/api/v2/projects/\{project.id}/delivery-captions/cut/\{cut.start_ms}/\{cut.end_ms}/view",
                 "Preview " + cut.cut_id + " captions and download SRT",
               ),

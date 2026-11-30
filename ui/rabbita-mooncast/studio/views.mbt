@@ -1151,6 +1151,7 @@ fn render_overview(
                 div([small(episode.id), h3(episode.title)]),
                 a(
                   class="primary-link",
+                  escape=true,
                   href="/api/v2/projects/" +
                     project.id +
                     "/episodes/" +
@@ -1912,11 +1913,13 @@ fn render_storyboard_animatic(
                 a(
                   class="secondary",
                   href=base + "/sheet",
+                  escape=true,
                   "Download storyboard sheet",
                 ),
                 a(
                   class="secondary",
                   href=base + "/video",
+                  escape=true,
                   "Download timed animatic",
                 ),
               ]),
@@ -2254,7 +2257,7 @@ fn render_delivery_build(
         "Accept exact build",
       ),
       match build.download_url {
-        Some(url) => a(class="primary-link", href=url, "Download package")
+        Some(url) => a(class="primary-link", href=url, escape=true, "Download package")
         None => @html.nothing
       },
     ]),
@@ -2324,6 +2327,7 @@ fn render_delivery(
           a(
             class="primary-link",
             href="/api/v2/projects/" + project.id + "/delivery-captions/view",
+            escape=true,
             "Preview selected captions and download SRT",
           ),
           match project.master {
@@ -2422,7 +2426,7 @@ fn render_client_operations(
           div(class="one-time-url", [
             strong("Copy this URL now"),
             code(url),
-            a(class="primary-link", href=url, "Open Client Review"),
+            a(class="primary-link", href=url, escape=true, "Open Client Review"),
           ])
         None => @html.nothing
       },
@@ -3548,7 +3552,7 @@ fn render_keyed_surface(
 ///|
 fn render_app(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Html {
   div(class="mooncast-studio", [
-    a(class="skip-link", href="#studio-main", "Skip to workspace"),
+    a(class="skip-link", href="#studio-main", escape=true, "Skip to workspace"),
     render_header(dispatch, model),
     div(class="studio-shell", [
       render_project_rail(dispatch, model),

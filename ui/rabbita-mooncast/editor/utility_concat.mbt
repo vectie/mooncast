@@ -216,6 +216,7 @@ fn utility_concat_view(
         @html.a(
           class="primary",
           href=state.media_url,
+          escape=true,
           download="mooncast-" + state.job_id + ".mp4",
           "Download combined video",
         )
