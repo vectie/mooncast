@@ -1,0 +1,19 @@
+cmake_minimum_required(VERSION 3.22)
+project(mooncast_studio_ios LANGUAGES C CXX OBJCXX)
+
+set(LOPPIA_ROOT "$ENV{LOPPIA_ROOT}" CACHE PATH "Loppia checkout")
+add_subdirectory("${LOPPIA_ROOT}/native" loppia EXCLUDE_FROM_ALL)
+
+set(font "${LOPPIA_ROOT}/native/assets/NotoSans.ttf")
+set(font_license "${LOPPIA_ROOT}/native/assets/NotoSans-OFL.txt")
+add_executable(Mooncast MACOSX_BUNDLE workspace.mm "${font}" "${font_license}")
+set_source_files_properties("${font}" "${font_license}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+target_compile_options(loppia_app PRIVATE -I"${LOPPIA_ROOT}/native/ios/moonbit_compat")
+target_compile_options(Mooncast PRIVATE -fobjc-arc)
+target_link_libraries(Mooncast PRIVATE loppia_raster "-framework UIKit" "-framework WebKit")
+set_target_properties(Mooncast PROPERTIES
+    OBJCXX_STANDARD 17
+    MACOSX_BUNDLE_GUI_IDENTIFIER dev.vectie.mooncast
+    MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in"
+    XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER dev.vectie.mooncast
+    XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2")
