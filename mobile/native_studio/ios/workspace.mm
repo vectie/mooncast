@@ -245,17 +245,19 @@ NSURL *serverAddress(NSString *text) {
   ]];
   __weak NativeStudioController *owner = self;
   __weak UITextView *fieldView = input;
-  editor.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"Cancel"
-      image:nil primaryAction:[UIAction actionWithHandler:^(__kindof UIAction *action) {
+  UIAction *cancel = [UIAction actionWithTitle:@"Cancel" image:nil identifier:nil
+      handler:^(__kindof UIAction *action) {
         [owner dismissViewControllerAnimated:YES completion:nil];
-      }] menu:nil];
-  editor.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"Done"
-      image:nil primaryAction:[UIAction actionWithHandler:^(__kindof UIAction *action) {
+      }];
+  UIAction *done = [UIAction actionWithTitle:@"Done" image:nil identifier:nil
+      handler:^(__kindof UIAction *action) {
         NSString *value = fieldView.text ?: @"";
         [owner dismissViewControllerAnimated:YES completion:^{
           [owner sendEdit:effect[@"field"] value:value];
         }];
-      }] menu:nil];
+      }];
+  editor.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithPrimaryAction:cancel menu:nil];
+  editor.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithPrimaryAction:done menu:nil];
   [self presentViewController:[[UINavigationController alloc] initWithRootViewController:editor]
       animated:YES completion:^{ [fieldView becomeFirstResponder]; }];
 }
