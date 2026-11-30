@@ -54,6 +54,9 @@ cmake --build ios/out --config Release --target Mooncast
 ```
 
 Set your signing team in Xcode to install on a physical device.
+For an unsigned simulator bundle, run
+`codesign --force --sign - Mooncast.app` and
+`xcrun simctl install booted Mooncast.app`.
 
 ### HarmonyOS
 
@@ -109,3 +112,14 @@ adb shell am instrument -w dev.vectie.mooncast.test/dev.vectie.mooncast.studio.W
 To exercise Client Review, pass `-e review` with the full URL of an active
 invitation to a synthetic build. The test loads its video and submits a
 test annotation, so use an invitation created for this fixture.
+
+To exercise the Editor timeline, run the same test against a service with an
+existing editor project. The native acceptance fixture
+`studio_service/episode_acceptance_wbtest.mbt` creates one in the directory set
+by `MOONCAST_LEDGER_FIXTURE_ROOT`.
+
+## Verification
+
+- The Android 15 ARM64 emulator passed the project-free and existing-project flows, system Back, Client Review video and timecoded annotations, local media playback, and an export saved through the system picker. The saved file matched the server bytes. All ten Studio workspaces fit the 412 CSS-pixel viewport with a populated test project.
+- The iPhone SDK build and iPhone simulator launch passed. The simulator loaded the Studio screen from a local Mooncast service.
+- The public API 20 OpenHarmony package ran Studio and Cut Editor on the ARM64 phone emulator. A touch drag moved a graph node and marked the draft dirty. Huawei DevEco packaging needs the complete vendor SDK. The local SDK is missing a required component.
