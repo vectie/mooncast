@@ -1,5 +1,18 @@
 # Mooncast project handoff
 
+## Loppia-rendered mobile preview
+
+`mobile/native_studio` renders the workspace directly in Loppia. Keep
+the view and reducer shared. The platform adapters send HTTPS requests and
+return replies on the owning UI thread, and provide the system keyboard and
+media playback. Use the preview app identifier while the remaining workflows
+are being ported. The native preview works against the existing service JSON
+APIs and does not require the Rabbita distribution on the server.
+
+Client Review projects return a relative `master` media URL. Resolve it
+under the exact `/api/client/{token}/` namespace. Timeline clips use
+`start_tick` and `duration_ticks` in the editor snapshot.
+
 ## Mobile Studio shells
 
 The Studio shells under `mobile/studio` use Loppia's hosted rectangle for

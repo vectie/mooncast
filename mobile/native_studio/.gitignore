@@ -1,0 +1,14 @@
+/_build/
+/.mooncakes/
+/android/.gradle/
+/android/app/.cxx/
+/android/app/build/
+/android/build/
+/ios/out/
+/harmonyos/.hvigor/
+/harmonyos/node_modules/
+/harmonyos/oh_modules/
+/harmonyos/entry/.cxx/
+/harmonyos/entry/build/
+/harmonyos/entry/oh_modules/
+/harmonyos/entry/src/main/resources/rawfile/NotoSans*

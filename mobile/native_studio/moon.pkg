@@ -1,0 +1,11 @@
+import {
+  "vectie/loppia",
+  "vectie/loppia/native",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+}
+
+pkgtype(kind: "foreign_library")
+
+supported_targets = "native"

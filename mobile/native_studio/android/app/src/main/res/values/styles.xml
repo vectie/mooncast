@@ -1,0 +1,9 @@
+<resources>
+    <style name="MooncastTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#080A0E</item>
+        <item name="android:colorAccent">#B8FF61</item>
+        <item name="android:statusBarColor">#080A0E</item>
+        <item name="android:navigationBarColor">#080A0E</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

@@ -1,0 +1,23 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/mooncast_native"
+
+import {
+  "vectie/loppia/native",
+}
+
+// Values
+pub fn close(UInt64) -> Unit
+
+pub fn next_effect(UInt64) -> Bytes
+
+pub fn open(@native.FrameTarget) -> UInt64
+
+pub fn post(UInt64, Bytes) -> Unit
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

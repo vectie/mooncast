@@ -1,0 +1,298 @@
+///|
+fn load_index(model : Model) -> (Model, Array[Effect]) {
+  let id = model.request_id + 1
+  (
+    { ..model, pending_index: Some(id), request_id: id, notice: "", },
+    [Request(id, "GET", "/api/v2/projects", Json::null())],
+  )
+}
+
+///|
+fn load_page(model : Model, path : String) -> (Model, Array[Effect]) {
+  let id = model.request_id + 1
+  (
+    { ..model, pending_page: Some(id), request_id: id, notice: "", },
+    [Request(id, "GET", path, Json::null())],
+  )
+}
+
+///|
+fn select_project(model : Model, id : String) -> (Model, Array[Effect]) {
+  load_page(
+    {
+      ..model,
+      selected: id,
+      screen: Overview,
+      project: Json::null(),
+      scroll: 0.0,
+    },
+    project_path(id),
+  )
+}
+
+///|
+fn open_screen(model : Model, screen : Screen) -> (Model, Array[Effect]) {
+  let next = {
+    ..model,
+    screen,
+    scroll: 0.0,
+    resource: Json::null(),
+    resource_title: "",
+    pending_page: None,
+    notice: "",
+  }
+  match screen {
+    Overview if model.selected != "" && model.project is Null =>
+      load_page(next, project_path(model.selected))
+    Delivery if model.selected != "" =>
+      load_page(next, project_path(model.selected) + "/delivery-builds")
+    Editor => load_page(next, "/api/editor/projects")
+    _ => (next, [])
+  }
+}
+
+///|
+fn write_project(model : Model) -> (Model, Array[Effect]) {
+  let draft = model.draft
+  let duration = @string.parse_int(draft.duration) catch { _ => 0 }
+  let budget = @string.parse_double(draft.budget) catch { _ => 0.0 }
+  if draft.id.trim().is_empty() ||
+    draft.title.trim().is_empty() ||
+    duration < 180 ||
+    duration > 480 ||
+    !budget.is_finite() ||
+    budget <= 0.0 {
+    return (
+      {
+        ..model,
+        notice: "Enter a project ID, title, 180–480 seconds, and a positive budget.",
+      },
+      [],
+    )
+  }
+  let channels = draft.channels
+    .split(",")
+    .map(channel => channel.trim().to_owned())
+    .filter(channel => channel != "")
+    .collect()
+  let body : Json = {
+    "project_id": draft.id.trim().to_owned(),
+    "title": draft.title.trim().to_owned(),
+    "objective": draft.objective,
+    "audience": draft.audience,
+    "channels": Json(channels),
+    "rights_owner": draft.owner,
+    "rights_confirmed": draft.rights,
+    "target_duration_seconds": duration,
+    "max_budget_cny": budget,
+  }
+  let id = model.request_id + 1
+  (
+    { ..model, request_id: id, pending_write: Some(id), notice: "", },
+    [Request(id, "POST", "/api/v2/projects", body)],
+  )
+}
+
+///|
+fn edit_field(draft : Draft, key : String, value : String) -> Draft {
+  match key {
+    "id" => { ..draft, id: value, }
+    "title" => { ..draft, title: value, }
+    "objective" => { ..draft, objective: value, }
+    "audience" => { ..draft, audience: value, }
+    "channels" => { ..draft, channels: value, }
+    "owner" => { ..draft, owner: value, }
+    "duration" => { ..draft, duration: value, }
+    "budget" => { ..draft, budget: value, }
+    _ => draft
+  }
+}
+
+///|
+fn apply_reply(
+  model : Model,
+  id : Int32,
+  status : Int32,
+  response : Json,
+) -> (Model, Array[Effect]) {
+  let ok = status >= 200 && status < 300
+  if model.pending_index == Some(id) {
+    let next = { ..model, pending_index: None, }
+    if !ok {
+      return ({ ..next, notice: reply_error(status, response), }, [])
+    }
+    let projects = project_summaries(response)
+    let next = { ..next, projects, }
+    if next.selected == "" &&
+      next.screen == Overview &&
+      projects.get(0) is Some(first) {
+      select_project(next, first.id)
+    } else {
+      (next, [])
+    }
+  } else if model.pending_page == Some(id) {
+    let next = { ..model, pending_page: None, }
+    if !ok {
+      ({ ..next, notice: reply_error(status, response), }, [])
+    } else if next.screen == Overview {
+      if text_value(response, "id") == next.selected {
+        ({ ..next, project: response, }, [])
+      } else {
+        ({ ..next, notice: "Mooncast returned a different project.", }, [])
+      }
+    } else {
+      ({ ..next, resource: response, }, [])
+    }
+  } else if model.pending_write == Some(id) {
+    let next = { ..model, pending_write: None, }
+    let project = text_value(response, "id")
+    if !ok {
+      ({ ..next, notice: reply_error(status, response), }, [])
+    } else if next.screen == Review {
+      let (next, effects) = load_page(
+        { ..next, review_note: "", },
+        "/api/client/" + next.resource_title,
+      )
+      ({ ..next, notice: "Annotation recorded.", }, effects)
+    } else if project == "" {
+      (
+        {
+          ..next,
+          notice: "The project receipt did not include its ID. Refresh the project list.",
+        },
+        [],
+      )
+    } else {
+      let (next, effects) = load_index({
+        ..next,
+        selected: project,
+        project: response,
+        draft: new_draft(),
+        screen: Creative,
+        scroll: 0.0,
+      })
+      (
+        {
+          ..next,
+          notice: "Project and seven governed creative drafts created.",
+        },
+        effects,
+      )
+    }
+  } else {
+    (model, [])
+  }
+}
+
+///|
+fn open_review(model : Model, locator : String) -> (Model, Array[Effect]) {
+  let token = locator.trim().to_owned()
+  if token.length() < 12 || token != path_segment(token) {
+    return (
+      { ..model, notice: "Enter the review token from your Mooncast server.", },
+      [],
+    )
+  }
+  load_page(
+    {
+      ..model,
+      screen: Review,
+      resource: Json::null(),
+      resource_title: token,
+      scroll: 0.0,
+    },
+    "/api/client/" + token,
+  )
+}
+
+///|
+fn add_annotation(model : Model) -> (Model, Array[Effect]) {
+  let time = @string.parse_double(model.review_time) catch { _ => -1.0 }
+  if !time.is_finite() ||
+    time < 0.0 ||
+    model.review_author.trim().is_empty() ||
+    model.review_note.trim().is_empty() {
+    return (
+      { ..model, notice: "Enter a timecode, your name, and an annotation.", },
+      [],
+    )
+  }
+  let binding = property(model.resource, "binding")
+  let master = text_value(binding, "master_sha256")
+  let build = text_value(binding, "build_digest")
+  guard master != "" && build != "" else { return (model, []) }
+  let id = model.request_id + 1
+  let body : Json = {
+    "expected_master_sha256": master,
+    "expected_build_digest": build,
+    "timecode_seconds": time,
+    "author": model.review_author,
+    "body": model.review_note,
+  }
+  (
+    { ..model, request_id: id, pending_write: Some(id), notice: "", },
+    [
+      Request(
+        id,
+        "POST",
+        "/api/client/" + model.resource_title + "/annotations",
+        body,
+      ),
+    ],
+  )
+}
+
+///|
+fn reduce(model : Model, message : Msg) -> (Model, Array[Effect]) {
+  match message {
+    Connect =>
+      load_index({
+        ..initial_model(),
+        connected: true,
+        request_id: model.request_id,
+        viewport_width: model.viewport_width,
+        viewport_height: model.viewport_height,
+      })
+    Back if model.pending_write is None => open_screen(model, Overview)
+    Open(screen) if model.pending_write is None => open_screen(model, screen)
+    Select(id) if model.pending_write is None => select_project(model, id)
+    SelectEditor(id) if model.pending_write is None =>
+      load_page(
+        { ..model, resource: Json::null(), resource_title: id, scroll: 0.0, },
+        "/api/editor/projects/" + path_segment(id),
+      )
+    Refresh if model.pending_write is None =>
+      if model.screen == Overview && model.selected != "" {
+        load_page(model, project_path(model.selected))
+      } else if model.screen == Projects || model.screen == Overview {
+        load_index(model)
+      } else {
+        open_screen(model, model.screen)
+      }
+    Edit(field, label, value) if model.pending_write is None =>
+      (model, [TextInput(field, label, value)])
+    Edited("invite", value) => open_review(model, value)
+    Edited("author", value) => ({ ..model, review_author: value, }, [])
+    Edited("annotation", value) => ({ ..model, review_note: value, }, [])
+    Edited("timecode", value) => ({ ..model, review_time: value, }, [])
+    Edited(field, value) =>
+      ({ ..model, draft: edit_field(model.draft, field, value), }, [])
+    ConfirmRights =>
+      ({ ..model, draft: { ..model.draft, rights: !model.draft.rights, }, }, [])
+    CreateProject if model.pending_write is None => write_project(model)
+    AddAnnotation if model.pending_write is None => add_annotation(model)
+    Play(path) => (model, [Media(path)])
+    Reply(id, status, response) => apply_reply(model, id, status, response)
+    Resize(width, height) =>
+      ({ ..model, viewport_width: width, viewport_height: height, }, [])
+    Scroll(offset) =>
+      (
+        {
+          ..model,
+          scroll: (model.scroll + offset).max(0.0).min(scroll_limit(model)),
+        },
+        [],
+      )
+    _ => (model, [])
+  }
+}
