@@ -334,7 +334,7 @@ button.confirmation.confirmed { border-style: solid; border-color: #5b802e; back
   .studio-main pre, .studio-main code { overflow-wrap: anywhere; }
 }
 
-@media (max-width: 400px) {
+@media (max-width: 440px) {
   .studio-header { grid-template-columns: 1fr; }
   .header-actions { justify-content: flex-start; }
 }

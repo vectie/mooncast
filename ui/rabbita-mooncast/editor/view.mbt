@@ -41,7 +41,9 @@ fn view(dispatch : @rabbita.Emit[Msg], model : Model) -> @rabbita.Html {
               @html.h1("Start an edit"),
               @html.button(
                 type_="button",
-                disabled=model.busy || model.workspace_graph_saving,
+                disabled=model.loading ||
+                  model.busy ||
+                  model.workspace_graph_saving,
                 on_click=dispatch(OpenProject),
                 "Create creative workspace",
               ),

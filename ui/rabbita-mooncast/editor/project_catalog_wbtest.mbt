@@ -271,6 +271,8 @@ async fn check_initial_bootstrap_http() -> Unit {
   }
   assert_eq(items.length(), 8)
   assert_eq(items.filter(item => item is { "method": "POST", .. }).length(), 1)
+  let opened = catalog_step(cell.val, OpenProject)
+  assert_true(opened.workspace_lens is GraphLens)
 }
 
 ///|

@@ -2007,6 +2007,7 @@ fn update_project(
           workspace_bootstrap_http(dispatch, model, model.project_id),
           {
             ..model,
+            workspace_lens: GraphLens,
             loading: true,
             status: "Loading the project-free creative workspace…",
             error: "",
