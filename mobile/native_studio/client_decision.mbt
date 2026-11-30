@@ -130,7 +130,7 @@ fn finish_review_write(
     }
     other => other
   }
-  let next = { ..next, resource, }
+  let next = { ..next, resource, notice: "", }
   if kind == "accept" {
     let (next, effects) = load_page(next, path)
     ({ ..next, notice: decision_status(kind), }, effects)

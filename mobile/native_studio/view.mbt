@@ -229,6 +229,7 @@ fn Ui::project_overview(self : Ui, model : Model) -> Unit {
     self.paragraph("Current gate " + gate)
   }
   self.row("Refresh project", Refresh)
+  self.row("Episodes and scenes", Open(Graph))
   self.heading("G0–G7 production gates")
   let gates = property(project, "gates")
   for code in ["G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7"] {
@@ -402,6 +403,8 @@ fn workspace_frame(
       Create => ui.project_form(model)
       Creative => ui.creative(model)
       Delivery => ui.delivery(model)
+      Graph => ui.production_graph(model)
+      Ledger => ui.episode_ledger(model)
       Overview => ui.project_overview(model)
       Editor => ui.editor(model)
       Review => ui.review(model)

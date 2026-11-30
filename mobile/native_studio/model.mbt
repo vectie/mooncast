@@ -14,6 +14,8 @@ priv enum Screen {
   Create
   Creative
   Delivery
+  Graph
+  Ledger
   Editor
   Review
 }
@@ -116,6 +118,8 @@ priv enum Msg {
   Open(Screen)
   Select(String)
   SelectEditor(String)
+  InspectScene(String)
+  OpenLedger(String)
   ChooseClip(String)
   EditTimeline(String)
   AddAnnotation

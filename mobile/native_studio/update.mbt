@@ -42,7 +42,7 @@ fn open_screen(model : Model, screen : Screen) -> (Model, Array[Effect]) {
     notice: "",
   }
   match screen {
-    Overview | Creative if model.selected != "" && model.project is Null =>
+    Overview | Creative | Graph if model.selected != "" && model.project is Null =>
       load_page(next, project_path(model.selected))
     Delivery if model.selected != "" =>
       load_page(next, project_path(model.selected) + "/delivery-builds")
@@ -134,7 +134,9 @@ fn apply_reply(
     let next = { ..model, pending_page: None, }
     if !ok {
       ({ ..next, notice: reply_error(status, response), }, [])
-    } else if next.screen == Overview || next.screen == Creative {
+    } else if next.screen == Overview ||
+      next.screen == Creative ||
+      next.screen == Graph {
       if text_value(response, "id") == next.selected {
         ({ ..next, project: response, }, [])
       } else {
@@ -156,6 +158,12 @@ fn apply_reply(
           [],
         )
       }
+    } else if next.screen == Ledger &&
+      (
+        text_value(response, "episode_id") != next.resource_title ||
+        text_value(response, "project_id") != next.selected
+      ) {
+      ({ ..next, notice: "Mooncast returned a different episode ledger.", }, [])
     } else {
       ({ ..next, resource: response, }, [])
     }
@@ -277,9 +285,26 @@ fn reduce(model : Model, message : Msg) -> (Model, Array[Effect]) {
         viewport_width: model.viewport_width,
         viewport_height: model.viewport_height,
       })
-    Back if model.pending_write is None => open_screen(model, Overview)
+    Back if model.pending_write is None =>
+      open_screen(model, if model.screen == Ledger { Graph } else { Overview })
     Open(screen) if model.pending_write is None => open_screen(model, screen)
     Select(id) if model.pending_write is None => select_project(model, id)
+    InspectScene(id) if model.screen == Graph =>
+      ({ ..model, resource_title: id, scroll: 0.0, }, [])
+    OpenLedger(id) if model.screen == Graph && model.selected != "" =>
+      load_page(
+        {
+          ..model,
+          screen: Ledger,
+          resource: Json::null(),
+          resource_title: id,
+          scroll: 0.0,
+        },
+        project_path(model.selected) +
+        "/episodes/" +
+        path_segment(id) +
+        "/ledger",
+      )
     SelectEditor(id) if model.pending_write is None =>
       load_page(
         {
