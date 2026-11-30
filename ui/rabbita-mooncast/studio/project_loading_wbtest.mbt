@@ -4,6 +4,31 @@ suberror ProjectLoadTestError {
 }
 
 ///|
+test "New opens project creation from an existing project" {
+  let loaded = {
+    ..initial_model(),
+    selected_project_id: "existing",
+    project: Some(fixture_project("existing", 4)),
+    tab: Delivery,
+  }
+  let composer = step(loaded, BeginProject)
+  assert_true(composer.tab is Overview)
+  assert_eq(composer.selected_project_id, "")
+  assert_true(composer.project is None)
+  assert_true(
+    render_app(_ => @rabbita.none, composer)
+    .render_to_string()
+    .contains("Start a saleable episode"),
+  )
+  let submitted = step(composer, SetRightsConfirmed(true))
+  let created = step(
+    submitted,
+    CreatedProject(project_request(submitted), Ok(fixture_project("new", 1))),
+  )
+  assert_false(created.create.rights_confirmed)
+}
+
+///|
 fn step(model : Model, msg : Msg) -> Model {
   update(@cmd.Emit(_ => @rabbita.none), msg, model).1
 }

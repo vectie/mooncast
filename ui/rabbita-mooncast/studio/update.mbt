@@ -81,6 +81,16 @@ fn update_current(
         (@rabbita.none, { ..model, tab, })
       }
     }
+    BeginProject =>
+      if model.busy {
+        (@rabbita.none, model)
+      } else {
+        let (_, next) = begin_project_load(emit, model, "")
+        (
+          @cmd.custom_cmd(_ => reveal_create_form(), kind=@cmd.after_render),
+          { ..next, tab: Overview, tab_generation: model.tab_generation + 1, },
+        )
+      }
     SelectProject(project_id) => begin_project_load(emit, model, project_id)
     RefreshProject =>
       if model.selected_project_id == "" {
@@ -1154,6 +1164,7 @@ fn update_current(
           ..next,
           busy: false,
           tab: Creative,
+          create: default_create_form(),
           status: "Project and seven governed creative drafts created.",
           error: None,
         },

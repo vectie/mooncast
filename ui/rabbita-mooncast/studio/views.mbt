@@ -520,12 +520,16 @@ fn render_gate_rail(
 }
 
 ///|
+extern "js" fn reveal_create_form() -> Unit =
+  #| () => globalThis.document?.getElementById("studio-create-project")?.scrollIntoView?.()
+
+///|
 fn render_create_project(
   dispatch : Dispatch[Msg],
   model : Model,
 ) -> @rabbita.Html {
   let form = model.create
-  section(class="panel create-project", [
+  section(id="studio-create-project", class="panel create-project", [
     div(class="panel-heading", [
       div([small("G0 qualified scenario"), h2("Start a saleable episode")]),
       p(

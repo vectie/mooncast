@@ -1440,6 +1440,7 @@ struct Model {
 enum Msg {
   Bootstrap
   SelectTab(StudioTab)
+  BeginProject
   SelectProject(String)
   RefreshProject
   LoadedProjects(Result[ProjectListProjection, Error])
@@ -1850,6 +1851,21 @@ fn starter_analyzer_task(project : ProjectProjection) -> String {
 }
 
 ///|
+fn default_create_form() -> CreateForm {
+  {
+    project_id: "mooncast-episode-001",
+    title: "Mooncast governed episode",
+    objective: "Produce a complete 3–8 minute branded narrative episode",
+    audience: "brand and IP content teams",
+    channels: "review-only",
+    rights_owner: "",
+    rights_confirmed: false,
+    duration_seconds: "240",
+    maximum_budget_cny: "20000",
+  }
+}
+
+///|
 fn initial_model() -> Model {
   {
     tab: Overview,
@@ -1905,17 +1921,7 @@ fn initial_model() -> Model {
     selected_artifact_kind: "brief",
     artifact_draft: "{}",
     artifact_drafts: {},
-    create: {
-      project_id: "mooncast-episode-001",
-      title: "Mooncast governed episode",
-      objective: "Produce a complete 3–8 minute branded narrative episode",
-      audience: "brand and IP content teams",
-      channels: "review-only",
-      rights_owner: "",
-      rights_confirmed: false,
-      duration_seconds: "240",
-      maximum_budget_cny: "20000",
-    },
+    create: default_create_form(),
     operator: {
       actor: "creative-director",
       role: "creative-director",

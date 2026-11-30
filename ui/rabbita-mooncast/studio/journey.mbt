@@ -171,6 +171,8 @@ fn journey_action(
     gate_controlled_here(journey.gate) &&
     model.operator.human_confirmed {
     dispatch(AdvanceGate(journey.gate))
+  } else if model.selected_project_id == "" && journey.tab == Overview {
+    dispatch(BeginProject)
   } else {
     dispatch(SelectTab(journey.tab))
   }
