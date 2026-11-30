@@ -292,7 +292,9 @@ button.confirmation.confirmed { border-style: solid; border-color: #5b802e; back
   .project-rail { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border-subtle); }
   .workspace-navigation { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
   .project-list { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-  .operator-bar, .form-grid, .hero, .creative-layout, .metrics, .capacity-columns, .quote-metrics, .master-review-grid, .tower-project-metrics, .tower-cost-grid, .tower-next-actions { grid-template-columns: 1fr; }
+  .surface-stack, .operator-bar, .form-grid, .hero, .creative-layout, .metrics,
+  .capacity-columns, .quote-metrics, .master-review-grid, .portal-card, .billing-card, .tower-project-metrics,
+  .tower-cost-grid, .tower-next-actions { grid-template-columns: minmax(0, 1fr); }
   .operator-bar .boundary-note { grid-column: auto; }
   .operator-summary { align-items: flex-start; }
   .operator-summary-copy { grid-template-columns: 1fr; }
@@ -331,7 +333,8 @@ button.confirmation.confirmed { border-style: solid; border-color: #5b802e; back
   .episode-grid, .route-grid, .execution-grid, .delivery-grid, .shot-grid,
   .tower-exception-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
   .studio-main table { display: block; overflow-x: auto; }
-  .studio-main pre, .studio-main code { overflow-wrap: anywhere; }
+  .studio-main { overflow-wrap: anywhere; }
+  .digest-row code { min-width: 0; white-space: normal; }
 }
 
 @media (max-width: 440px) {

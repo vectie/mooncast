@@ -56,6 +56,9 @@ public final class WorkspaceTest extends Instrumentation {
       button("Create governed project");
       await("loaded Studio project", "document.querySelector('.workspace-context').textContent.includes("
           + JSONObject.quote(title) + ")");
+      button("Overview");
+      await("populated Studio overview", "!!document.querySelector('.gate-rail')");
+      assertFits("Populated Studio overview");
 
       tap("[aria-label=\"Open Mooncast cut editor\"]");
       await("Cut Editor", "!!document.querySelector('.mooncast-editor')");
@@ -142,7 +145,7 @@ public final class WorkspaceTest extends Instrumentation {
   }
 
   private void assertFits(String surface) throws InterruptedException {
-    check(evaluate("document.documentElement.scrollWidth <= innerWidth + 1").equals("true"),
+    check(evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1").equals("true"),
         surface + " overflows the phone viewport.");
     AtomicReference<Boolean> visible = new AtomicReference<>();
     runOnMainSync(() -> visible.set(app.surfaceVisible() && app.browser().isShown()));
