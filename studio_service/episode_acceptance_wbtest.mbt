@@ -762,7 +762,7 @@ async test "Studio to Cut Editor to Client Review produces a governed 180 second
     ledger_store.put_json("caption-selection.json", selected_captions.metadata),
   )
   ignore(ledger_store.put_json("before-client.json", before_client))
-  let portal = restarted.create_client_portal_from_ui(project_id, {
+  let portal_input : ClientPortalCreateInput = {
     expected_project_revision: delivery_response.project.snapshot.revision,
     expected_master_sha256: canonical_master.video_digest,
     build_id: completed_build.build_id,
@@ -775,7 +775,32 @@ async test "Studio to Cut Editor to Client Review produces a governed 180 second
     human_confirmed: true,
     actor: "delivery-producer",
     actor_role: "delivery-producer",
+  }
+  let rejected_portal = restarted.create_client_portal_from_ui(project_id, {
+    ..portal_input,
+    client_name: "Synthetic rejected-build reviewer",
   })
+  let rejected_token = rejected_portal.client_url[8:].to_owned()
+  let rejection = restarted.record_client_decision_from_ui(rejected_token, {
+    expected_master_sha256: completed_build.master_sha256,
+    expected_build_digest: completed_build.build_digest,
+    human_confirmed: true,
+    actor: "Synthetic rejected-build reviewer",
+    decision: "reject",
+    note: "Reject this exact test delivery build",
+  })
+  assert_eq(rejection.decision, "reject")
+  assert_eq(rejection.build_digest, completed_build.build_digest)
+  let closed = restarted.dispatch_http({
+    request_method: @host_http.Get,
+    path: "/api/client/" + rejected_token,
+    query: None,
+    headers: {},
+    body: b"",
+  })
+  assert_true(closed.status >= 400)
+  assert_false(gate_recorded(restarted.get_project(project_id).snapshot, "G5"))
+  let portal = restarted.create_client_portal_from_ui(project_id, portal_input)
   assert_true(portal.raw_token_returned_once)
   let token = portal.client_url[8:].to_owned()
   let client_surface = restarted.dispatch_http({
