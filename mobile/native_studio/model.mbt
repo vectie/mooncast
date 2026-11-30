@@ -59,6 +59,7 @@ priv struct Model {
   review_author : String
   review_note : String
   review_time : String
+  review_decision : ReviewDecision
   request_id : Int32
   pending_index : Int32?
   pending_page : Int32?
@@ -89,6 +90,7 @@ fn initial_model() -> Model {
     review_author: "",
     review_note: "",
     review_time: "0",
+    review_decision: new_review_decision(),
     request_id: 0,
     pending_index: None,
     pending_page: None,
@@ -117,6 +119,9 @@ priv enum Msg {
   ChooseClip(String)
   EditTimeline(String)
   AddAnnotation
+  ChooseDecision(String)
+  ConfirmDecision
+  SubmitDecision
   Play(String)
   Edit(String, String, String)
   Edited(String, String)

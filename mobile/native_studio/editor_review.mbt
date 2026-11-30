@@ -124,13 +124,35 @@ fn Ui::review(self : Ui, model : Model) -> Unit {
   self.heading(text_value(project, "title"))
   self.paragraph(text_value(project, "objective"))
   let media = text_value(model.resource, "review_master_url")
-  if media == "master" {
+  let closed = items(property(model.resource, "decisions")).any(receipt => {
+    text_value(receipt, "decision") != "accept"
+  })
+  if media == "master" &&
+    !closed &&
+    review_has_scope(model.resource, "master-read") {
     self.row(
       "Play episode master",
       Play("/api/client/" + model.resource_title + "/master"),
     )
   }
-  self.heading("Leave precise notes")
+  self.client_decision(model)
+  if !closed && review_has_scope(model.resource, "annotation-write") {
+    self.annotation_form(model)
+  }
+  for note in items(property(model.resource, "annotations")) {
+    self.paragraph(
+      text_value(note, "author") +
+      " · " +
+      number(note, "timecode_seconds").to_string() +
+      "s",
+    )
+    self.paragraph(text_value(note, "body"))
+  }
+}
+
+///|
+fn Ui::annotation_form(self : Ui, model : Model) -> Unit {
+  self.heading("Timecoded notes")
   self.row(
     "Timecode in seconds · " + model.review_time,
     Edit("timecode", "Timecode in seconds", model.review_time),
@@ -153,14 +175,5 @@ fn Ui::review(self : Ui, model : Model) -> Unit {
   )
   if model.pending_write is None {
     self.row("Add annotation", AddAnnotation, primary=true)
-  }
-  for note in items(property(model.resource, "annotations")) {
-    self.paragraph(
-      text_value(note, "author") +
-      " · " +
-      number(note, "timecode_seconds").to_string() +
-      "s",
-    )
-    self.paragraph(text_value(note, "body"))
   }
 }

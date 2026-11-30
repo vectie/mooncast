@@ -167,11 +167,7 @@ fn apply_reply(
     } else if next.screen == Editor {
       editor_command_finished(next, response)
     } else if next.screen == Review {
-      let (next, effects) = load_page(
-        { ..next, review_note: "", },
-        "/api/client/" + next.resource_title,
-      )
-      ({ ..next, notice: "Annotation recorded.", }, effects)
+      finish_review_write(next, response)
     } else if project == "" {
       (
         {
@@ -218,6 +214,9 @@ fn open_review(model : Model, locator : String) -> (Model, Array[Effect]) {
       resource: Json::null(),
       resource_title: token,
       scroll: 0.0,
+      review_note: "",
+      review_time: "0",
+      review_decision: new_review_decision(),
     },
     "/api/client/" + token,
   )
@@ -248,7 +247,13 @@ fn add_annotation(model : Model) -> (Model, Array[Effect]) {
     "body": model.review_note,
   }
   (
-    { ..model, request_id: id, pending_write: Some(id), notice: "", },
+    {
+      ..model,
+      request_id: id,
+      pending_write: Some(id),
+      review_decision: { ..model.review_decision, submitted: false, },
+      notice: "",
+    },
     [
       Request(
         id,
@@ -306,10 +311,56 @@ fn reduce(model : Model, message : Msg) -> (Model, Array[Effect]) {
       }
     Edit(field, label, value) if model.pending_write is None =>
       (model, [TextInput(field, label, value)])
-    Edited("invite", value) => open_review(model, value)
+    Edited("invite", value) if model.screen == Review =>
+      open_review(model, value)
     Edited("author", value) => ({ ..model, review_author: value, }, [])
     Edited("annotation", value) => ({ ..model, review_note: value, }, [])
     Edited("timecode", value) => ({ ..model, review_time: value, }, [])
+    Edited("decision-actor", value) =>
+      (
+        {
+          ..model,
+          review_decision: {
+            ..model.review_decision,
+            actor: value,
+            confirmed: false,
+          },
+        },
+        [],
+      )
+    Edited("decision-note", value) =>
+      (
+        {
+          ..model,
+          review_decision: {
+            ..model.review_decision,
+            note: value,
+            confirmed: false,
+          },
+        },
+        [],
+      )
+    ChooseDecision(kind) if model.pending_write is None =>
+      (
+        {
+          ..model,
+          review_decision: { ..model.review_decision, kind, confirmed: false, },
+        },
+        [],
+      )
+    ConfirmDecision if model.pending_write is None =>
+      (
+        {
+          ..model,
+          review_decision: {
+            ..model.review_decision,
+            confirmed: !model.review_decision.confirmed,
+          },
+        },
+        [],
+      )
+    SubmitDecision if model.pending_write is None =>
+      submit_review_decision(model)
     Edited(
       "move-start"
       | "source-in"

@@ -43,12 +43,7 @@ test "project creation uses Mooncast's governed request and clears rights for th
 
 ///|
 test "client annotations are bound to the returned master and build" {
-  let model = {
-    ..initial_model(),
-    review_author: "Reviewer",
-    review_note: "Check mix",
-    review_time: "3.5",
-  }
+  let model = { ..initial_model(), screen: Review, review_author: "Reviewer", }
   let (pending, _) = reduce(model, Edited("invite", "client_fixture_token"))
   let (loaded, _) = reduce(
     pending,
@@ -56,6 +51,8 @@ test "client annotations are bound to the returned master and build" {
       "binding": { "master_sha256": "master", "build_digest": "build" },
     }),
   )
+  let (loaded, _) = reduce(loaded, Edited("annotation", "Check mix"))
+  let (loaded, _) = reduce(loaded, Edited("timecode", "3.5"))
   let (_, effects) = reduce(loaded, AddAnnotation)
   guard effects
     is [
@@ -66,6 +63,48 @@ test "client annotations are bound to the returned master and build" {
   assert_eq(text_value(body, "expected_master_sha256"), "master")
   assert_eq(text_value(body, "expected_build_digest"), "build")
   assert_eq(number(body, "timecode_seconds"), 3.5)
+}
+
+///|
+test "client decisions require deliberate confirmation and close the exact build" {
+  let model = {
+    ..initial_model(),
+    screen: Review,
+    resource_title: "client_fixture_token",
+    resource: {
+      "portal": {
+        "portal_id": "portal",
+        "status": "active",
+        "scopes": ["delivery-decision"],
+      },
+      "binding": { "master_sha256": "master", "build_digest": "build" },
+      "decisions": [],
+    },
+  }
+  let (chosen, _) = reduce(model, ChooseDecision("reject"))
+  let (named, _) = reduce(chosen, Edited("decision-actor", "Reviewer"))
+  let (draft, _) = reduce(named, Edited("decision-note", "Wrong ending"))
+  let (_, effects) = reduce(draft, SubmitDecision)
+  assert_true(effects.is_empty())
+  let (confirmed, _) = reduce(draft, ConfirmDecision)
+  let (pending, effects) = reduce(confirmed, SubmitDecision)
+  guard effects
+    is [Request(id, "POST", "/api/client/client_fixture_token/decision", body)] else {
+    fail("Expected a decision for this invitation")
+  }
+  assert_eq(text_value(body, "expected_master_sha256"), "master")
+  assert_eq(text_value(body, "expected_build_digest"), "build")
+  assert_true(property(body, "human_confirmed") is True)
+  let (closed, _) = reduce(
+    pending,
+    Reply(id, 200, {
+      "portal_id": "portal",
+      "master_sha256": "master",
+      "build_digest": "build",
+      "decision": "reject",
+    }),
+  )
+  assert_false(review_can_decide(closed.resource))
 }
 
 ///|

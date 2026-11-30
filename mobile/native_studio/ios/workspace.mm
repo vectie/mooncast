@@ -113,7 +113,18 @@ NSURL *serverAddress(NSString *text) {
 }
 @end
 
-@interface NativeStudioController : UIViewController <NSURLSessionTaskDelegate>
+@interface NativeStudioTransportDelegate : NSObject <NSURLSessionTaskDelegate>
+@end
+
+@implementation NativeStudioTransportDelegate
+- (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task
+    willPerformHTTPRedirection:(NSHTTPURLResponse *)response newRequest:(NSURLRequest *)request
+    completionHandler:(void (^)(NSURLRequest *))completion {
+  completion(nil);
+}
+@end
+
+@interface NativeStudioController : UIViewController
 @end
 
 @implementation NativeStudioController {
@@ -129,7 +140,8 @@ NSURL *serverAddress(NSString *text) {
   _clientID = NSUUID.UUID.UUIDString;
   NSURLSessionConfiguration *config = NSURLSessionConfiguration.ephemeralSessionConfiguration;
   config.timeoutIntervalForRequest = 24;
-  _transport = [NSURLSession sessionWithConfiguration:config delegate:self delegateQueue:nil];
+  _transport = [NSURLSession sessionWithConfiguration:config
+      delegate:[[NativeStudioTransportDelegate alloc] init] delegateQueue:nil];
   _canvas = [[StudioCanvas alloc] initWithFrame:CGRectZero];
   _canvas.translatesAutoresizingMaskIntoConstraints = NO;
   [self.view addSubview:_canvas];
@@ -146,9 +158,8 @@ NSURL *serverAddress(NSString *text) {
   if (saved) [self connect:saved];
 }
 
-- (void)viewDidDisappear:(BOOL)animated {
-  [super viewDidDisappear:animated];
-  if (self.isBeingDismissed) [_transport invalidateAndCancel];
+- (void)dealloc {
+  [_transport invalidateAndCancel];
 }
 
 - (void)connect:(NSURL *)server {
@@ -203,12 +214,6 @@ NSURL *serverAddress(NSString *text) {
         @"body": body ?: NSNull.null}];
     });
   }] resume];
-}
-
-- (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task
-    willPerformHTTPRedirection:(NSHTTPURLResponse *)response newRequest:(NSURLRequest *)request
-    completionHandler:(void (^)(NSURLRequest *))completion {
-  completion(nil);
 }
 
 - (void)edit:(NSDictionary *)effect {
