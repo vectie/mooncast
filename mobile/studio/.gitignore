@@ -6,3 +6,12 @@
 /android/app/.cxx/
 /android/app/build/
 /ios/out/
+/harmonyos/.hvigor/
+/harmonyos/.idea/
+/harmonyos/local.properties
+/harmonyos/node_modules/
+/harmonyos/oh_modules/
+/harmonyos/entry/.cxx/
+/harmonyos/entry/build/
+/harmonyos/entry/oh_modules/
+/harmonyos/entry/src/main/resources/rawfile/NotoSans*

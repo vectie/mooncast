@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "dev.vectie.mooncast",
+    "vendor": "vectie",
+    "versionCode": 1,
+    "versionName": "0.1.0",
+    "icon": "$media:mooncast",
+    "label": "$string:app_name"
+  }
+}
