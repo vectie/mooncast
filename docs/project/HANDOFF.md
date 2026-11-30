@@ -1,12 +1,14 @@
 # Mooncast project handoff
 
-## Android Studio shell
+## Mobile Studio shells
 
-The Studio shell under `mobile/studio` uses Loppia's hosted rectangle for the
-Android WebView. Keep its initial viewport measured while it is hidden so
-WebView can prepare its first frame. The shared Rabbita UI is served by the
-Mooncast service, so update the server bundle when shipping shared UI changes.
-Keep external pages on their own Android browser surface.
+The Studio shells under `mobile/studio` use Loppia's hosted rectangle for
+Android WebView, WKWebView, and ArkWeb. Keep the initial Android viewport
+measured while hidden so WebView can prepare its first frame. Android 13 and
+later require the manifest opt-in for the app's system Back callback.
+The shared Rabbita UI is served by Mooncast. Update the service bundle when
+shipping shared UI changes. The private Loppia iOS workflow uses a freshly
+updated MoonBit registry index before compiling and serving the shared screens.
 
 Set `escape=true` on shared Rabbita anchors that navigate to another entry
 point, scroll to a fragment, or download a file. The three Mooncast entry
