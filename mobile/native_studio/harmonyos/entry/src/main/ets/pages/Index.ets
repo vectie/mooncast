@@ -227,7 +227,12 @@ struct Index {
       if (this.media.length) {
         Column() {
           Button('Close player').onClick(() => this.media = '')
-          Video({ src: this.media }).autoPlay(true).controls(true).width('100%').layoutWeight(1)
+          Video({ src: this.media })
+            .autoPlay(true)
+            .controls(true)
+            .objectFit(ImageFit.Contain)
+            .width('100%')
+            .layoutWeight(1)
         }.width('100%').height('100%').backgroundColor('#080A0E')
       }
     }
