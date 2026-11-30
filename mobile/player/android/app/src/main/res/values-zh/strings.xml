@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Mooncast 播放器</string>
+    <string name="open_file">打开文件</string>
+    <string name="empty_title">打开音频或视频文件</string>
+    <string name="play_sample">播放示例</string>
+    <string name="sample_title">光影习作</string>
+    <string name="loading">正在打开媒体…</string>
+    <string name="failed">无法打开此文件。请尝试其他音频或视频文件。</string>
+    <string name="focus_unavailable">音频正被占用。请重试，或静音播放。</string>
+    <string name="ready_video">视频已就绪</string>
+    <string name="audio_only">音频</string>
+    <string name="waveform_unavailable">无法显示音频波形</string>
+    <string name="video_dimensions">%1$d × %2$d</string>
+    <string name="unknown_file">媒体文件</string>
+    <string name="play">播放</string>
+    <string name="pause">暂停</string>
+    <string name="replay">重播</string>
+    <string name="rewind">−5秒</string>
+    <string name="forward">+5秒</string>
+    <string name="back_description">后退五秒</string>
+    <string name="forward_description">前进五秒</string>
+    <string name="mute">静音</string>
+    <string name="unmute">取消静音</string>
+    <string name="seek_description">播放进度</string>
+    <string name="preview_description">视频预览</string>
+</resources>

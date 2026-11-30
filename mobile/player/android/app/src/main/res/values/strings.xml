@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Mooncast Player</string>
+    <string name="open_file">Open file</string>
+    <string name="empty_title">Open an audio or video file</string>
+    <string name="play_sample">Play sample</string>
+    <string name="sample_title">Light Study</string>
+    <string name="loading">Opening media…</string>
+    <string name="failed">Could not open this file. Try another audio or video file.</string>
+    <string name="focus_unavailable">Audio is busy. Try again or play muted.</string>
+    <string name="ready_video">Video ready</string>
+    <string name="audio_only">Audio</string>
+    <string name="waveform_unavailable">Waveform unavailable</string>
+    <string name="video_dimensions">%1$d × %2$d</string>
+    <string name="unknown_file">Media file</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="replay">Replay</string>
+    <string name="rewind">−5s</string>
+    <string name="forward">+5s</string>
+    <string name="back_description">Back five seconds</string>
+    <string name="forward_description">Forward five seconds</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
+    <string name="seek_description">Playback position</string>
+    <string name="preview_description">Video preview</string>
+</resources>

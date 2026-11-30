@@ -1,5 +1,17 @@
 # Mooncast project handoff
 
+## Native Android Player
+
+The Android player is a nested MoonBit workspace under `mobile/player`. Its
+workspace includes the sibling Loppia checkout. The portable C output is
+`_build/native/release/build/vectie/mooncast_player/mooncast_player.c` relative
+to the mobile workspace. The native Android target links NDK `log` because
+the Android Skia archive uses that library.
+
+Android 28 lacks the `MediaFormat.getInteger(key, fallback)` overload. Check
+for the key before reading optional PCM encoding. The waveform worker stays
+independent of playback, and a decoder timeout leaves seeking available.
+
 ## MoonBit formatting scope
 
 With the current MoonBit toolchain, `moon fmt` can rewrite additional files in

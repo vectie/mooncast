@@ -1,0 +1,55 @@
+----
+import {
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+async fn main {
+  let args = @env.args()
+  guard args.length() == 2 else {
+    fail("Usage: moon run --target native demo.mbtx -- <sample.mp4>")
+  }
+  let picture = "gradients=s=960x540:r=30:d=12:n=4:c0=0x0A152B:c1=0x675AC6:c2=0x73E7C5:c3=0x122340:x0=150:y0=140:x1=880:y1=350:seed=19:type=spiral:speed=0.16"
+  let audio = "aevalsrc='0.20*(0.26+0.74*pow(0.5+0.5*sin(2*PI*t/3),3))*(sin(2*PI*220*t)+0.38*sin(2*PI*330*t)+0.22*sin(2*PI*440*t))':s=48000:d=12"
+  ignore(
+    @process.run("ffmpeg", [
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-f",
+      "lavfi",
+      "-i",
+      picture,
+      "-f",
+      "lavfi",
+      "-i",
+      audio,
+      "-vf",
+      "drawgrid=width=120:height=90:thickness=1:color=0xE8FDFF@0.10",
+      "-af",
+      "afade=t=in:d=0.25,afade=t=out:st=11:d=1",
+      "-c:v",
+      "libx264",
+      "-profile:v",
+      "baseline",
+      "-pix_fmt",
+      "yuv420p",
+      "-g",
+      "30",
+      "-crf",
+      "23",
+      "-threads",
+      "2",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "96k",
+      "-movflags",
+      "+faststart",
+      "-y",
+      args[1],
+    ]),
+  )
+}

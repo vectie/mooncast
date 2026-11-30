@@ -1,0 +1,7 @@
+/_build/
+/.mooncakes/
+/android/.gradle/
+/android/build/
+/android/local.properties/
+/android/app/.cxx/
+/android/app/build/

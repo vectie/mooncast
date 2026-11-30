@@ -22,6 +22,8 @@ moonbook pack inspect /path/to/mooncast
 moonbook pack install /path/to/mooncast /path/to/workspace host-profile.json
 ```
 
+[Mooncast Player for Android](mobile/player/README.md) opens local audio and video with native playback and a seekable Loppia waveform.
+
 Mooncast owns production policy and schemas. MoonLib, MoonBook, MoonClaw,
 MoonDesk, and Moonstat only consume generic pack projections.
 
