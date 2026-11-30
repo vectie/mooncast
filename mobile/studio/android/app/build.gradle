@@ -1,0 +1,43 @@
+plugins {
+    id "com.android.application" version "8.9.1"
+}
+
+def nativeInput = { name -> providers.gradleProperty(name).orElse(providers.environmentVariable(name)).get() }
+def framework = nativeInput("LOPPIA_ROOT")
+
+android {
+    namespace "dev.vectie.mooncast.studio"
+    compileSdk 35
+    ndkVersion "27.2.12479018"
+
+    defaultConfig {
+        applicationId "dev.vectie.mooncast"
+        minSdk 28
+        targetSdk 35
+        versionCode 1
+        versionName "0.1.0"
+        testInstrumentationRunner "dev.vectie.mooncast.studio.WorkspaceTest"
+        ndk { abiFilters "arm64-v8a" }
+        externalNativeBuild {
+            cmake {
+                targets "mooncast_studio"
+                arguments "-DLOPPIA_ROOT=${framework}",
+                          "-DLOPPIA_APP_SOURCE=${nativeInput('LOPPIA_APP_SOURCE')}",
+                          "-DMOONBIT_SDK=${nativeInput('MOONBIT_SDK')}",
+                          "-DSKIA_ROOT=${nativeInput('SKIA_ROOT')}",
+                          "-DSKIA_LIBRARY_DIR=${nativeInput('SKIA_LIBRARY_DIR')}"
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets.main.assets.srcDir "${framework}/native/assets"
+    externalNativeBuild.cmake {
+        path "../CMakeLists.txt"
+        version "3.22.1"
+    }
+}

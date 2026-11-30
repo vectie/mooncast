@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Mooncast</string>
+    <string name="server_prompt">Connect to your Mooncast server</string>
+    <string name="server_title">Mooncast server</string>
+    <string name="server_hint">https://mooncast.example.com</string>
+    <string name="server_error">Enter an HTTPS server address.</string>
+    <string name="connect">Connect</string>
+    <string name="connecting">Opening Mooncast…</string>
+    <string name="connection_lost">Could not open Mooncast. Check the server address and connection.</string>
+    <string name="change_server">Change server</string>
+    <string name="open_review">Open Client Review link</string>
+    <string name="review_hint">https://mooncast.example.com/client/…</string>
+    <string name="review_error">Enter the complete Mooncast Client Review link.</string>
+    <string name="open_link">Open link</string>
+    <string name="reload">Reload</string>
+    <string name="leave">Close Mooncast</string>
+    <string name="cancel">Cancel</string>
+    <string name="retry">Retry</string>
+    <string name="download_saved">Saved %1$s</string>
+    <string name="download_failed">Could not save this export.</string>
+    <string name="file_picker_failed">Could not open the file picker.</string>
+    <string name="external_link_failed">Could not open this link.</string>
+</resources>

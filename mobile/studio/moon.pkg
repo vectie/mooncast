@@ -1,0 +1,8 @@
+import {
+  "vectie/loppia",
+  "vectie/loppia/native",
+}
+
+pkgtype(kind: "foreign_library")
+
+supported_targets = "native"
