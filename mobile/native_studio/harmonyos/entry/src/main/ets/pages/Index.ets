@@ -203,9 +203,15 @@ struct Index {
           if (['annotation', 'objective', 'artifact-content', 'artifact-note', 'decision-note'].includes(this.inputField)) {
             TextArea({ text: this.inputValue, placeholder: this.inputTitle })
               .height(160)
+              .fontColor('#F4F6F8')
+              .placeholderColor('#B1B8C2')
+              .backgroundColor('#1B2028')
               .onChange((value: string) => this.inputValue = value)
           } else {
             TextInput({ text: this.inputValue, placeholder: this.inputTitle })
+              .fontColor('#F4F6F8')
+              .placeholderColor('#B1B8C2')
+              .backgroundColor('#1B2028')
               .onChange((value: string) => this.inputValue = value)
           }
           if (this.inputError.length) {
