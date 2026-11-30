@@ -199,8 +199,14 @@ struct Index {
       if (this.inputField.length) {
         Column({ space: 12 }) {
           Text(this.inputTitle).fontSize(18).fontColor('#F4F6F8')
-          TextInput({ text: this.inputValue, placeholder: this.inputTitle })
-            .onChange((value: string) => this.inputValue = value)
+          if (['annotation', 'objective', 'artifact-content', 'artifact-note', 'decision-note'].includes(this.inputField)) {
+            TextArea({ text: this.inputValue, placeholder: this.inputTitle })
+              .height(160)
+              .onChange((value: string) => this.inputValue = value)
+          } else {
+            TextInput({ text: this.inputValue, placeholder: this.inputTitle })
+              .onChange((value: string) => this.inputValue = value)
+          }
           if (this.inputError.length) {
             Text(this.inputError).fontColor('#FF9EAA')
           }

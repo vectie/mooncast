@@ -316,34 +316,28 @@ fn Ui::project_form(self : Ui, model : Model) -> Unit {
 ///|
 fn Ui::creative(self : Ui, model : Model) -> Unit {
   self.heading("Creative")
+  if model.pending_page is Some(_) {
+    self.paragraph("Loading creative artifacts…")
+    return
+  }
   if model.project is Null {
     self.paragraph("Select a production project to see its creative drafts.")
     self.row("Projects", Open(Projects))
     return
   }
-  for
-    artifact in [
-      ("brief", "Brief"),
-      ("rights", "Rights ledger"),
-      ("bible", "IP bible"),
-      ("script", "Script"),
-      ("claims_ledger", "Claims ledger"),
-      ("storyboard", "Storyboard"),
-      ("animatic", "Animatic"),
-    ] {
+  if model.creative_draft is Some(draft) {
+    self.artifact_detail(model.project, draft, model.pending_write is Some(_))
+    return
+  }
+  for artifact in creative_artifacts {
     let details = property(model.project, artifact.0)
-    self.label(
-      bounds(14.0, self.y, self.width - 28.0, 29.0),
-      artifact.1,
-      bold=true,
-    )
-    self.y += 28.0
-    self.paragraph(
-      "Version " +
-      number(details, "version").to_int().to_string() +
-      " · " +
-      text_value(details, "status"),
-    )
+    if details is Object(_) {
+      self.row(
+        artifact.1 + " · v" + number(details, "version").to_int().to_string(),
+        InspectArtifact(artifact.0),
+      )
+      self.paragraph(text_value(details, "status"))
+    }
   }
 }
 

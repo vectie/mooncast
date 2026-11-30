@@ -39,10 +39,13 @@ fn open_screen(model : Model, screen : Screen) -> (Model, Array[Effect]) {
     resource: Json::null(),
     resource_title: "",
     pending_page: None,
+    creative_draft: None,
     notice: "",
   }
   match screen {
-    Overview | Creative | Graph if model.selected != "" && model.project is Null =>
+    Creative if model.selected != "" =>
+      load_page(next, project_path(model.selected))
+    Overview | Graph if model.selected != "" && model.project is Null =>
       load_page(next, project_path(model.selected))
     Delivery if model.selected != "" =>
       load_page(next, project_path(model.selected) + "/delivery-builds")
@@ -176,6 +179,8 @@ fn apply_reply(
       editor_command_finished(next, response)
     } else if next.screen == Review {
       finish_review_write(next, response)
+    } else if next.screen == Creative {
+      finish_creative_write(next, response)
     } else if project == "" {
       (
         {
@@ -305,6 +310,32 @@ fn reduce(model : Model, message : Msg) -> (Model, Array[Effect]) {
         path_segment(id) +
         "/ledger",
       )
+    InspectArtifact(key) if model.screen == Creative &&
+      model.pending_write is None =>
+      (
+        {
+          ..model,
+          creative_draft: artifact_draft(model.project, key),
+          scroll: 0.0,
+          notice: "",
+        },
+        [],
+      )
+    ReviseArtifact if model.pending_write is None =>
+      write_creative(model, "revise")
+    DecideArtifact(decision) if model.pending_write is None =>
+      write_creative(model, decision)
+    ConfirmCreativeDecision if model.pending_write is None =>
+      (
+        {
+          ..model,
+          creative_draft: model.creative_draft.map(draft => {
+            ..draft,
+            confirmed: !draft.confirmed,
+          }),
+        },
+        [],
+      )
     SelectEditor(id) if model.pending_write is None =>
       load_page(
         {
@@ -341,6 +372,22 @@ fn reduce(model : Model, message : Msg) -> (Model, Array[Effect]) {
     Edited("author", value) => ({ ..model, review_author: value, }, [])
     Edited("annotation", value) => ({ ..model, review_note: value, }, [])
     Edited("timecode", value) => ({ ..model, review_time: value, }, [])
+    Edited(
+      "artifact-content"
+      | "artifact-actor"
+      | "artifact-role"
+      | "artifact-note" as key,
+      value,
+    ) =>
+      (
+        {
+          ..model,
+          creative_draft: model.creative_draft.map(draft => {
+            draft.change(key, value)
+          }),
+        },
+        [],
+      )
     Edited("decision-actor", value) =>
       (
         {

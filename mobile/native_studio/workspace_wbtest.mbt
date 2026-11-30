@@ -108,6 +108,78 @@ test "client decisions require deliberate confirmation and close the exact build
 }
 
 ///|
+test "creative revisions and approvals target the exact saved artifact" {
+  let model = {
+    ..initial_model(),
+    screen: Creative,
+    selected: "fixture",
+    project: {
+      "id": "fixture",
+      "revision": 5,
+      "bible": {
+        "artifact_type": "ip-bible",
+        "version": 2,
+        "digest": "digest-v2",
+        "content": { "title": "Old" },
+      },
+    },
+  }
+  let (selected, _) = reduce(model, InspectArtifact("bible"))
+  let (named, _) = reduce(selected, Edited("artifact-actor", "Producer"))
+  let (draft, _) = reduce(
+    named,
+    Edited("artifact-content", "{\"title\":\"New\"}"),
+  )
+  let (pending, effects) = reduce(draft, ReviseArtifact)
+  guard effects
+    is [
+      Request(
+        id,
+        "POST",
+        "/api/v2/projects/fixture/creative/ip-bible/revise",
+        body,
+      ),
+    ] else {
+    fail("Expected a governed creative revision")
+  }
+  assert_eq(number(body, "expected_project_revision"), 5.0)
+  assert_eq(number(body, "expected_artifact_version"), 2.0)
+  assert_eq(text_value(body, "expected_artifact_digest"), "digest-v2")
+  let (saved, _) = reduce(
+    pending,
+    Reply(id, 200, {
+      "project": {
+        "id": "fixture",
+        "revision": 6,
+        "bible": {
+          "artifact_type": "ip-bible",
+          "version": 3,
+          "digest": "digest-v3",
+          "content": { "title": "New" },
+        },
+      },
+    }),
+  )
+  let (named, _) = reduce(saved, Edited("artifact-role", "producer"))
+  let (_, effects) = reduce(named, DecideArtifact("approve"))
+  assert_true(effects.is_empty())
+  let (confirmed, _) = reduce(named, ConfirmCreativeDecision)
+  let (_, effects) = reduce(confirmed, DecideArtifact("approve"))
+  guard effects
+    is [
+      Request(
+        _,
+        "POST",
+        "/api/v2/projects/fixture/creative/ip-bible/decision",
+        body,
+      ),
+    ] else {
+    fail("Expected a decision on the updated artifact")
+  }
+  assert_eq(text_value(body, "expected_artifact_digest"), "digest-v3")
+}
+
+///|
 test "splitting an editor clip uses timeline ticks and the loaded revision" {
   let resource : Json = {
     "project_id": "fixture",

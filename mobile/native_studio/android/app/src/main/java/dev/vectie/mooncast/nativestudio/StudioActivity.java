@@ -99,9 +99,15 @@ public final class StudioActivity extends Activity {
 
   private void edit(String field, String label, String value) {
     EditText input = new EditText(this);
-    input.setSingleLine(!field.equals("annotation") && !field.equals("objective"));
+    boolean multiline = switch (field) {
+      case "annotation", "objective", "artifact-content", "artifact-note", "decision-note" -> true;
+      default -> false;
+    };
+    input.setSingleLine(!multiline);
+    if (multiline) input.setMaxLines(9);
     input.setInputType(field.equals("server") ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI
-        : InputType.TYPE_CLASS_TEXT | (input.isSingleLine() ? 0 : InputType.TYPE_TEXT_FLAG_MULTI_LINE));
+        : InputType.TYPE_CLASS_TEXT | (multiline ? InputType.TYPE_TEXT_FLAG_MULTI_LINE : 0)
+            | (field.equals("artifact-content") ? InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS : 0));
     input.setText(field.equals("server") && origin != null ? origin.toString() : value);
     var container = new FrameLayout(this);
     int padding = Math.round(20 * getResources().getDisplayMetrics().density);

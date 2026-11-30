@@ -8,7 +8,7 @@ current app.
 
 The preview covers project browsing and creation, the production gates,
 episode and scene navigation, the episode ledger,
-creative draft and delivery build summaries, the editor project index,
+creative drafts and approvals, delivery build summaries, the editor project index,
 timeline edits (move, trim, split, undo, and redo), and Client Review playback,
 timecoded notes, and exact-build decisions. It uses the existing service
 routes and the same revision and build bindings.

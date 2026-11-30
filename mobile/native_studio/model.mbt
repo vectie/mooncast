@@ -71,6 +71,7 @@ priv struct Model {
   edit_undo : Array[String]
   edit_redo : Array[String]
   clip : ClipDraft?
+  creative_draft : CreativeDraft?
   draft : Draft
   notice : String
   viewport_height : Double
@@ -102,6 +103,7 @@ fn initial_model() -> Model {
     edit_undo: [],
     edit_redo: [],
     clip: None,
+    creative_draft: None,
     draft: new_draft(),
     notice: "",
     viewport_height: 0.0,
@@ -120,6 +122,10 @@ priv enum Msg {
   SelectEditor(String)
   InspectScene(String)
   OpenLedger(String)
+  InspectArtifact(String)
+  ReviseArtifact
+  DecideArtifact(String)
+  ConfirmCreativeDecision
   ChooseClip(String)
   EditTimeline(String)
   AddAnnotation

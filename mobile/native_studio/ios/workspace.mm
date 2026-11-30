@@ -216,8 +216,56 @@ NSURL *serverAddress(NSString *text) {
   }] resume];
 }
 
+- (void)sendEdit:(NSString *)field value:(NSString *)value {
+  [_canvas send:@{@"event": @"edit", @"field": field, @"value": value}];
+}
+
+- (void)editMultiline:(NSDictionary *)effect {
+  UIViewController *editor = [[UIViewController alloc] init];
+  editor.title = effect[@"label"];
+  editor.view.backgroundColor = UIColor.systemBackgroundColor;
+  UITextView *input = [[UITextView alloc] init];
+  input.translatesAutoresizingMaskIntoConstraints = NO;
+  input.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
+  input.text = effect[@"value"];
+  input.accessibilityLabel = editor.title;
+  if ([effect[@"field"] isEqualToString:@"artifact-content"]) {
+    input.autocorrectionType = UITextAutocorrectionTypeNo;
+    input.autocapitalizationType = UITextAutocapitalizationTypeNone;
+    input.smartQuotesType = UITextSmartQuotesTypeNo;
+    input.smartDashesType = UITextSmartDashesTypeNo;
+  }
+  [editor.view addSubview:input];
+  UILayoutGuide *safe = editor.view.safeAreaLayoutGuide;
+  [NSLayoutConstraint activateConstraints:@[
+    [input.topAnchor constraintEqualToAnchor:safe.topAnchor],
+    [input.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:14],
+    [input.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor constant:-14],
+    [input.bottomAnchor constraintEqualToAnchor:editor.view.keyboardLayoutGuide.topAnchor],
+  ]];
+  __weak NativeStudioController *owner = self;
+  __weak UITextView *fieldView = input;
+  editor.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"Cancel"
+      image:nil primaryAction:[UIAction actionWithHandler:^(__kindof UIAction *action) {
+        [owner dismissViewControllerAnimated:YES completion:nil];
+      }] menu:nil];
+  editor.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"Done"
+      image:nil primaryAction:[UIAction actionWithHandler:^(__kindof UIAction *action) {
+        NSString *value = fieldView.text ?: @"";
+        [owner dismissViewControllerAnimated:YES completion:^{
+          [owner sendEdit:effect[@"field"] value:value];
+        }];
+      }] menu:nil];
+  [self presentViewController:[[UINavigationController alloc] initWithRootViewController:editor]
+      animated:YES completion:^{ [fieldView becomeFirstResponder]; }];
+}
+
 - (void)edit:(NSDictionary *)effect {
   NSString *field = effect[@"field"];
+  if ([@[@"annotation", @"objective", @"artifact-content", @"artifact-note", @"decision-note"] containsObject:field]) {
+    [self editMultiline:effect];
+    return;
+  }
   BOOL server = [field isEqualToString:@"server"];
   UIAlertController *alert = [UIAlertController alertControllerWithTitle:effect[@"label"]
       message:nil preferredStyle:UIAlertControllerStyleAlert];
@@ -244,7 +292,7 @@ NSURL *serverAddress(NSString *text) {
         [self presentViewController:problem animated:YES completion:nil];
       });
     } else {
-      [self->_canvas send:@{@"event": @"edit", @"field": field, @"value": value}];
+      [self sendEdit:field value:value];
     }
   }]];
   [self presentViewController:alert animated:YES completion:nil];
