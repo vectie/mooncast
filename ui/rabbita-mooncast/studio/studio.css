@@ -316,6 +316,29 @@ button.confirmation.confirmed { border-style: solid; border-color: #5b802e; back
   .authority-state { display: none; }
 }
 
+@media (max-width: 760px) {
+  .studio-header { grid-template-columns: minmax(0, 1fr) minmax(0, auto); gap: 8px 12px; }
+  .studio-shell { grid-template-columns: minmax(0, 1fr); }
+  .project-rail, .journey-compass, .journey-steps { min-width: 0; }
+  .header-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+  .workspace-context { grid-column: 1 / -1; }
+  .project-list, .workspace-navigation { display: flex; overflow-x: auto; overscroll-behavior-inline: contain; padding-bottom: 6px; }
+  .project-list > * { flex: 0 0 min(248px, 82vw); }
+  .workspace-nav-group { flex: 0 0 auto; }
+  .workspace-nav-items { display: flex; gap: 4px; }
+  .workspace-nav-items button { width: auto; white-space: nowrap; }
+  .studio-main, .studio-main > *, .workspace-context > * { min-width: 0; }
+  .episode-grid, .route-grid, .execution-grid, .delivery-grid, .shot-grid,
+  .tower-exception-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  .studio-main table { display: block; overflow-x: auto; }
+  .studio-main pre, .studio-main code { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 400px) {
+  .studio-header { grid-template-columns: 1fr; }
+  .header-actions { justify-content: flex-start; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }

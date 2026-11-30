@@ -377,3 +377,53 @@ a { color: var(--accent); }
 .standalone-player-screen video { display: block; width: 100%; height: calc(100vh - 320px); min-height: 240px; object-fit: contain; }
 .standalone-player-empty { display: grid; grid-template-columns: minmax(0, 1fr); place-content: center; text-align: center; min-height: 55vh; padding: 16px; border: 1px dashed var(--line-strong); border-radius: 12px; }
 .standalone-player-empty p, .standalone-player-name { color: var(--muted); }
+
+@media (max-width: 1100px) {
+  body { min-width: 0; }
+  .appbar { height: auto; min-height: 64px; align-items: flex-start; flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
+  .project-controls { flex: 1 1 100%; flex-wrap: wrap; min-width: 0; }
+  .project-controls select { flex: 1 1 190px; min-width: 0; }
+  .project-controls small { overflow-wrap: anywhere; }
+  .editor-grid { grid-template-columns: minmax(160px, 27%) minmax(0, 1fr); }
+  .asset-pane { position: static; max-height: none; }
+  .inspector-pane { grid-column: 1 / -1; }
+  .workspace-shell { grid-template-columns: minmax(170px, 28%) minmax(0, 1fr); grid-template-rows: auto; }
+  .workspace-inspector, .workspace-run-drawer { grid-column: 1 / -1; }
+  .workspace-canvas, .workspace-rail, .workspace-inspector { min-width: 0; }
+  .provider-run-panel { grid-template-columns: minmax(0, 1fr); }
+  .canvas-toolbar, .workspace-section-heading, .tool-group { flex-wrap: wrap; }
+  .handoff-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .handoff-group { flex-wrap: wrap; min-width: 0; }
+  .handoff-group.moonflow textarea, .handoff-receipt { min-width: 0; }
+}
+
+@media (max-width: 700px) {
+  .appbar { position: static; }
+  .project-controls > :is(button, a, select), .monitor-panel button,
+  .timeline-toolbar button, .inspector-pane button, .workspace-shell button,
+  .workflow-stack button { min-height: 44px; }
+  .editor-grid, .workspace-shell, .handoff-bar, .review-columns { grid-template-columns: minmax(0, 1fr); }
+  .workspace-canvas, .edit-center { grid-row: 1; }
+  .workspace-node-viewport { min-height: clamp(260px, 48vh, 440px); }
+  .workspace-node { touch-action: none; }
+  .workspace-node .node-port { min-width: 40px; width: 40px; height: 40px; min-height: 40px; }
+  .workspace-node .input-port { left: -18px; }
+  .workspace-node .output-port { right: -18px; }
+  .workspace-node .node-keyboard-move button { min-width: 35px; min-height: 36px; }
+  .workspace-run-drawer { min-width: 0; }
+  .asset-pane, .workspace-rail { max-height: 54vh; border-right: 0; border-top: 1px solid var(--line); }
+  .inspector-pane, .workspace-inspector { border-left: 0; }
+  .monitor-heading, .monitor-actions, .surface-tabs, .timeline-toolbar { flex-wrap: wrap; }
+  .source-monitor, .program-monitor { min-height: clamp(160px, 50vw, 330px); }
+  .monitor-empty, .audio-source { padding: 16px; }
+  .timeline-panel, .timeline-scroll, .transition-list, .ruler-row input { min-width: 0; }
+  .ruler-row, .track-row { grid-template-columns: 72px minmax(0, 1fr); }
+  .ruler-row { grid-template-columns: 64px minmax(0, 1fr) 42px; }
+  .scroll-state { left: 72px; max-width: calc(100% - 72px); min-width: 0; flex-wrap: wrap; }
+  .track-lane { min-width: 0; }
+  .track-header { padding: 6px; overflow-wrap: anywhere; }
+  .workflow-grid, .workspace-app-parameter-grid, .variant-grid { grid-template-columns: minmax(0, 1fr); }
+  .handoff-group { border-right: 0; }
+  .standalone-player { padding: 12px; }
+  .standalone-player-screen video { height: auto; min-height: 0; max-height: 65svh; }
+}
