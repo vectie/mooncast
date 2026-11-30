@@ -180,6 +180,55 @@ test "creative revisions and approvals target the exact saved artifact" {
 }
 
 ///|
+test "editor exports bind the existing timeline range, format, and revision" {
+  let model = {
+    ..initial_model(),
+    resource_title: "fixture",
+    screen: Editor,
+    client_id: "fixture-client",
+    resource: {
+      "project_id": "fixture",
+      "revision": 5,
+      "snapshot": {
+        "timeline": {
+          "output": {
+            "width": 1080,
+            "height": 1920,
+            "fps": { "numerator": 25, "denominator": 1 },
+          },
+          "tracks": [
+            { "clips": [{ "start_tick": 2000, "duration_ticks": 3000 }] },
+          ],
+        },
+      },
+    },
+  }
+  let (ready, _) = reduce(model, OpenExport)
+  let (pending, effects) = reduce(ready, StartExport)
+  guard effects
+    is [Request(id, "POST", "/api/editor/projects/fixture/exports", body)] else {
+    fail("Expected the revision-bound production export")
+  }
+  let contract = property(body, "export")
+  assert_eq(number(contract, "expected_editor_revision"), 5.0)
+  assert_eq(number(property(contract, "range"), "duration_ticks"), 5000.0)
+  assert_eq(number(property(contract, "spec"), "height"), 1920.0)
+  assert_eq(
+    text_value(body, "idempotency_key"),
+    text_value(contract, "request_id"),
+  )
+  let (next, _) = reduce(
+    pending,
+    Reply(id, 201, {
+      "project_id": "other",
+      "job_id": ready.export_id,
+      "state": "succeeded",
+    }),
+  )
+  assert_true(next.export_receipt is Null)
+}
+
+///|
 test "splitting an editor clip uses timeline ticks and the loaded revision" {
   let resource : Json = {
     "project_id": "fixture",

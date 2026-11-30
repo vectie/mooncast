@@ -43,7 +43,23 @@ pub fn close(id : UInt64) -> Unit {
 fn effect_json(effect : Effect) -> Json {
   match effect {
     Request(id, verb, path, body) =>
-      { "effect": "http", "id": id, "method": verb, "path": path, "body": body }
+      {
+        "effect": "http",
+        "id": id,
+        "method": verb,
+        "path": path,
+        "body": body,
+        "timeout_seconds": if verb == "POST" &&
+          path.has_prefix("/api/editor/projects/") &&
+          (
+            path.has_suffix("/exports") ||
+            (path.contains("/exports/") && path.has_suffix("/retry"))
+          ) {
+          180
+        } else {
+          24
+        },
+      }
     TextInput(field, label, value) =>
       { "effect": "edit", "field": field, "label": label, "value": value }
     Media(path) => { "effect": "media", "path": path }

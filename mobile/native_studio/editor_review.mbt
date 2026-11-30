@@ -30,6 +30,7 @@ fn Ui::editor(self : Ui, model : Model) -> Unit {
   )
   if model.pending_write is None {
     self.row("Reload timeline", Refresh)
+    self.row("Export timeline", OpenExport)
     if !model.edit_undo.is_empty() {
       self.row("Undo timeline edit", EditTimeline("undo"))
     }

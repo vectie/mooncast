@@ -198,6 +198,7 @@ NSURL *serverAddress(NSString *text) {
   }
   NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
   request.HTTPMethod = verb;
+  request.timeoutInterval = [effect[@"timeout_seconds"] doubleValue];
   [request setValue:@"application/json" forHTTPHeaderField:@"Accept"];
   if ([verb isEqualToString:@"POST"]) {
     [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];

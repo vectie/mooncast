@@ -151,6 +151,7 @@ public final class StudioActivity extends Activity {
   private void execute(JSONObject effect) throws JSONException {
     var server = origin;
     int id = effect.getInt("id");
+    int timeout = effect.optInt("timeout_seconds", 24);
     String verb = effect.getString("method");
     String path = effect.getString("path");
     Object body = effect.get("body");
@@ -163,7 +164,7 @@ public final class StudioActivity extends Activity {
         connection = (HttpURLConnection) url.openConnection();
         connection.setInstanceFollowRedirects(false);
         connection.setConnectTimeout(12000);
-        connection.setReadTimeout(24000);
+        connection.setReadTimeout(timeout * 1000);
         connection.setRequestMethod(verb);
         connection.setRequestProperty("Accept", "application/json");
         if (verb.equals("POST")) {

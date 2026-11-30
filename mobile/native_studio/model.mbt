@@ -17,6 +17,7 @@ priv enum Screen {
   Graph
   Ledger
   Editor
+  Export
   Review
 }
 
@@ -71,6 +72,8 @@ priv struct Model {
   edit_undo : Array[String]
   edit_redo : Array[String]
   clip : ClipDraft?
+  export_id : String
+  export_receipt : Json
   creative_draft : CreativeDraft?
   draft : Draft
   notice : String
@@ -103,6 +106,8 @@ fn initial_model() -> Model {
     edit_undo: [],
     edit_redo: [],
     clip: None,
+    export_id: "",
+    export_receipt: Json::null(),
     creative_draft: None,
     draft: new_draft(),
     notice: "",
@@ -128,6 +133,10 @@ priv enum Msg {
   ConfirmCreativeDecision
   ChooseClip(String)
   EditTimeline(String)
+  OpenExport
+  StartExport
+  LoadExport
+  RetryExport
   AddAnnotation
   ChooseDecision(String)
   ConfirmDecision

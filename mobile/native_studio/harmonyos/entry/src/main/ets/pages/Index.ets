@@ -14,6 +14,7 @@ interface Effect {
   field?: string;
   label?: string;
   value?: string;
+  timeout_seconds?: number;
 }
 
 interface Message {
@@ -128,7 +129,7 @@ struct Index {
         header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
         expectDataType: http.HttpDataType.STRING,
         connectTimeout: 12000,
-        readTimeout: 24000,
+        readTimeout: (effect.timeout_seconds ?? 24) * 1000,
         maxLimit: 24 * 1024 * 1024,
         usingCache: false
       };

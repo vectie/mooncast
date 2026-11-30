@@ -137,6 +137,8 @@ fn apply_reply(
     let next = { ..model, pending_page: None, }
     if !ok {
       ({ ..next, notice: reply_error(status, response), }, [])
+    } else if next.screen == Export {
+      finish_export(next, response)
     } else if next.screen == Overview ||
       next.screen == Creative ||
       next.screen == Graph {
@@ -177,6 +179,8 @@ fn apply_reply(
       ({ ..next, notice: reply_error(status, response), }, [])
     } else if next.screen == Editor {
       editor_command_finished(next, response)
+    } else if next.screen == Export {
+      finish_export(next, response)
     } else if next.screen == Review {
       finish_review_write(next, response)
     } else if next.screen == Creative {
@@ -291,7 +295,21 @@ fn reduce(model : Model, message : Msg) -> (Model, Array[Effect]) {
         viewport_height: model.viewport_height,
       })
     Back if model.pending_write is None =>
-      open_screen(model, if model.screen == Ledger { Graph } else { Overview })
+      match model.screen {
+        Export =>
+          (
+            {
+              ..model,
+              screen: Editor,
+              pending_page: None,
+              scroll: 0.0,
+              notice: "",
+            },
+            [],
+          )
+        Ledger => open_screen(model, Graph)
+        _ => open_screen(model, Overview)
+      }
     Open(screen) if model.pending_write is None => open_screen(model, screen)
     Select(id) if model.pending_write is None => select_project(model, id)
     InspectScene(id) if model.screen == Graph =>
@@ -346,12 +364,22 @@ fn reduce(model : Model, message : Msg) -> (Model, Array[Effect]) {
           clip: None,
           edit_undo: [],
           edit_redo: [],
+          export_id: "",
+          export_receipt: Json::null(),
         },
         "/api/editor/projects/" + path_segment(id),
       )
     ChooseClip(id) if model.pending_write is None => select_clip(model, id)
     EditTimeline(kind) if model.pending_write is None =>
       edit_timeline(model, kind)
+    OpenExport if model.screen == Editor && model.pending_write is None =>
+      open_export(model)
+    StartExport if model.pending_write is None && model.pending_page is None =>
+      start_export(model)
+    LoadExport if model.pending_write is None && model.pending_page is None =>
+      fetch_export(model)
+    RetryExport if model.pending_write is None && model.pending_page is None =>
+      retry_export(model)
     Refresh if model.pending_write is None =>
       if model.screen == Overview && model.selected != "" {
         load_page(model, project_path(model.selected))
@@ -372,6 +400,18 @@ fn reduce(model : Model, message : Msg) -> (Model, Array[Effect]) {
     Edited("author", value) => ({ ..model, review_author: value, }, [])
     Edited("annotation", value) => ({ ..model, review_note: value, }, [])
     Edited("timecode", value) => ({ ..model, review_time: value, }, [])
+    Edited("export-id", value) if model.screen == Export &&
+      model.pending_write is None =>
+      (
+        {
+          ..model,
+          export_id: value.trim().to_owned(),
+          export_receipt: Json::null(),
+          pending_page: None,
+          notice: "",
+        },
+        [],
+      )
     Edited(
       "artifact-content"
       | "artifact-actor"

@@ -9,8 +9,9 @@ current app.
 The preview covers project browsing and creation, the production gates,
 episode and scene navigation, episode ledgers, creative drafts and approvals,
 delivery build summaries, timeline edits (move, trim, split, undo, and redo),
-and Client Review playback, timecoded notes, and exact-build decisions. The
-app uses the existing service routes and their revision and build bindings.
+timeline exports, and Client Review playback, timecoded notes, and exact-build
+decisions. The app uses the existing service routes and their revision and
+build bindings.
 
 Keep Mooncast and Loppia alongside each other and use Loppia commit
 `b317fa6` or later. From this directory, generate the shared application.

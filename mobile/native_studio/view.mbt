@@ -401,6 +401,7 @@ fn workspace_frame(
       Ledger => ui.episode_ledger(model)
       Overview => ui.project_overview(model)
       Editor => ui.editor(model)
+      Export => ui.export_editor(model)
       Review => ui.review(model)
     }
   }
