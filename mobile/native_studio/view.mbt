@@ -86,6 +86,11 @@ fn Ui::button(
     bold=true,
     color=if primary { canvas_color } else { label_color },
   )
+  self.action(rect, message)
+}
+
+///|
+fn Ui::action(self : Ui, rect : @loppia.Rect, message : Msg) -> Unit {
   let top = rect.y.max(self.hit_top)
   let bottom = (rect.y + rect.height).min(self.height)
   if top < bottom {

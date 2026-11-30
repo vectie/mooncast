@@ -7,9 +7,10 @@ playback. Use the preview package to try the native workflows alongside the
 current app.
 
 The preview covers project browsing and creation, the production gates,
-creative draft and delivery build summaries, the editor project index and
-timeline, and Client Review playback and timecoded notes. It uses the
-existing service routes and the same revision and build bindings.
+creative draft and delivery build summaries, the editor project index,
+timeline edits (move, trim, split, undo, and redo), and Client Review playback
+and timecoded notes. It uses the existing service routes and the same revision
+and build bindings.
 
 Keep Mooncast and Loppia alongside each other and use Loppia commit
 `b317fa6` or later. From this directory, generate the shared application.
@@ -27,5 +28,6 @@ Use the SDK and signing instructions in the
 [mobile build guide](../studio/README.md) with this directory's `android`,
 `ios`, or `harmonyos` project. Start the Mooncast service and enter its
 HTTPS origin. For emulator development, forward the service port and enter
-the loopback origin.
+the loopback origin. Set `MOONCAST_API_ONLY=1` when starting `cmd/studio` to run
+the service without desktop UI assets.
 

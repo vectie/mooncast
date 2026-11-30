@@ -67,7 +67,7 @@ pub fn post(id : UInt64, data : Bytes) -> Unit {
   guard sessions.get(id) is Some(workspace) else { return }
   let event = @json.parse(@utf8.decode(data)) catch { _ => return }
   let msg = match text_value(event, "event") {
-    "connect" => Connect
+    "connect" => Connect(text_value(event, "client"))
     "back" => Back
     "edit" => Edited(text_value(event, "field"), text_value(event, "value"))
     "reply" =>

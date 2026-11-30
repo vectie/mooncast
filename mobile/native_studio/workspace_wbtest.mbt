@@ -1,6 +1,6 @@
 ///|
 test "project selection rejects a response from an earlier selection" {
-  let (first, _) = reduce(initial_model(), Connect)
+  let (first, _) = reduce(initial_model(), Connect("fixture"))
   let (loaded, _) = reduce(
     first,
     Reply(first.request_id, 200, {
@@ -66,4 +66,68 @@ test "client annotations are bound to the returned master and build" {
   assert_eq(text_value(body, "expected_master_sha256"), "master")
   assert_eq(text_value(body, "expected_build_digest"), "build")
   assert_eq(number(body, "timecode_seconds"), 3.5)
+}
+
+///|
+test "splitting an editor clip uses timeline ticks and the loaded revision" {
+  let resource : Json = {
+    "project_id": "fixture",
+    "revision": 3,
+    "snapshot": {
+      "timeline": {
+        "timebase": { "ticks_per_second": 1000 },
+        "tracks": [
+          {
+            "track_id": "picture",
+            "clips": [
+              {
+                "clip_id": "shot",
+                "start_tick": 2000,
+                "duration_ticks": 3000,
+                "source_in_tick": 0,
+                "source_out_tick": 3000,
+              },
+            ],
+          },
+        ],
+      },
+    },
+  }
+  let (selected, _) = reduce(
+    {
+      ..initial_model(),
+      client_id: "fixture-client",
+      screen: Editor,
+      resource_title: "fixture",
+      resource,
+    },
+    ChooseClip("shot"),
+  )
+  let (pending, effects) = reduce(selected, EditTimeline("split"))
+  guard effects
+    is [Request(id, "POST", "/api/editor/projects/fixture/commands", body)] else {
+    fail("Expected a split request")
+  }
+  assert_eq(number(body, "expected_revision"), 3.0)
+  let payload = property(property(body, "command"), "payload")
+  assert_eq(number(payload, "split_tick"), 3500.0)
+  let key = text_value(body, "idempotency_key")
+  let (stale, _) = reduce(pending, Reply(id, 200, resource))
+  assert_true(stale.edit_undo.is_empty())
+  let (saved, _) = reduce(
+    pending,
+    Reply(id, 200, { "project_id": "fixture", "revision": 4 }),
+  )
+  let (_, effects) = reduce(saved, EditTimeline("undo"))
+  guard effects is [Request(_, "POST", _, body)] else {
+    fail("Expected an undo request")
+  }
+  assert_eq(number(body, "expected_revision"), 4.0)
+  assert_eq(
+    text_value(
+      property(property(body, "command"), "payload"),
+      "target_command_id",
+    ),
+    "http:" + key,
+  )
 }

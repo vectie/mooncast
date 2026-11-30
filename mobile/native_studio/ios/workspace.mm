@@ -120,11 +120,13 @@ NSURL *serverAddress(NSString *text) {
   StudioCanvas *_canvas;
   NSURL *_origin;
   NSURLSession *_transport;
+  NSString *_clientID;
 }
 
 - (void)viewDidLoad {
   [super viewDidLoad];
   self.view.backgroundColor = backgroundColor();
+  _clientID = NSUUID.UUID.UUIDString;
   NSURLSessionConfiguration *config = NSURLSessionConfiguration.ephemeralSessionConfiguration;
   config.timeoutIntervalForRequest = 24;
   _transport = [NSURLSession sessionWithConfiguration:config delegate:self delegateQueue:nil];
@@ -152,7 +154,7 @@ NSURL *serverAddress(NSString *text) {
 - (void)connect:(NSURL *)server {
   _origin = server;
   [NSUserDefaults.standardUserDefaults setObject:server.absoluteString forKey:serverPreference];
-  [_canvas send:@{@"event": @"connect"}];
+  [_canvas send:@{@"event": @"connect", @"client": _clientID}];
 }
 
 - (NSURL *)resource:(NSString *)path {

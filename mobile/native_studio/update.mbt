@@ -42,7 +42,7 @@ fn open_screen(model : Model, screen : Screen) -> (Model, Array[Effect]) {
     notice: "",
   }
   match screen {
-    Overview if model.selected != "" && model.project is Null =>
+    Overview | Creative if model.selected != "" && model.project is Null =>
       load_page(next, project_path(model.selected))
     Delivery if model.selected != "" =>
       load_page(next, project_path(model.selected) + "/delivery-builds")
@@ -134,11 +134,27 @@ fn apply_reply(
     let next = { ..model, pending_page: None, }
     if !ok {
       ({ ..next, notice: reply_error(status, response), }, [])
-    } else if next.screen == Overview {
+    } else if next.screen == Overview || next.screen == Creative {
       if text_value(response, "id") == next.selected {
         ({ ..next, project: response, }, [])
       } else {
         ({ ..next, notice: "Mooncast returned a different project.", }, [])
+      }
+    } else if next.screen == Editor && next.resource_title != "" {
+      if text_value(response, "project_id") == next.resource_title {
+        (
+          {
+            ..next,
+            resource: response,
+            clip: next.clip.bind(clip => find_clip(response, clip.id)),
+          },
+          [],
+        )
+      } else {
+        (
+          { ..next, notice: "Mooncast returned a different editor project.", },
+          [],
+        )
       }
     } else {
       ({ ..next, resource: response, }, [])
@@ -148,6 +164,8 @@ fn apply_reply(
     let project = text_value(response, "id")
     if !ok {
       ({ ..next, notice: reply_error(status, response), }, [])
+    } else if next.screen == Editor {
+      editor_command_finished(next, response)
     } else if next.screen == Review {
       let (next, effects) = load_page(
         { ..next, review_note: "", },
@@ -245,10 +263,11 @@ fn add_annotation(model : Model) -> (Model, Array[Effect]) {
 ///|
 fn reduce(model : Model, message : Msg) -> (Model, Array[Effect]) {
   match message {
-    Connect =>
+    Connect(client_id) =>
       load_index({
         ..initial_model(),
         connected: true,
+        client_id,
         request_id: model.request_id,
         viewport_width: model.viewport_width,
         viewport_height: model.viewport_height,
@@ -258,14 +277,30 @@ fn reduce(model : Model, message : Msg) -> (Model, Array[Effect]) {
     Select(id) if model.pending_write is None => select_project(model, id)
     SelectEditor(id) if model.pending_write is None =>
       load_page(
-        { ..model, resource: Json::null(), resource_title: id, scroll: 0.0, },
+        {
+          ..model,
+          resource: Json::null(),
+          resource_title: id,
+          scroll: 0.0,
+          clip: None,
+          edit_undo: [],
+          edit_redo: [],
+        },
         "/api/editor/projects/" + path_segment(id),
       )
+    ChooseClip(id) if model.pending_write is None => select_clip(model, id)
+    EditTimeline(kind) if model.pending_write is None =>
+      edit_timeline(model, kind)
     Refresh if model.pending_write is None =>
       if model.screen == Overview && model.selected != "" {
         load_page(model, project_path(model.selected))
       } else if model.screen == Projects || model.screen == Overview {
         load_index(model)
+      } else if model.screen == Editor && model.resource_title != "" {
+        load_page(
+          { ..model, scroll: 0.0, },
+          "/api/editor/projects/" + path_segment(model.resource_title),
+        )
       } else {
         open_screen(model, model.screen)
       }
@@ -275,6 +310,17 @@ fn reduce(model : Model, message : Msg) -> (Model, Array[Effect]) {
     Edited("author", value) => ({ ..model, review_author: value, }, [])
     Edited("annotation", value) => ({ ..model, review_note: value, }, [])
     Edited("timecode", value) => ({ ..model, review_time: value, }, [])
+    Edited(
+      "move-start"
+      | "source-in"
+      | "source-out"
+      | "split-at" as field,
+      value,
+    ) =>
+      (
+        { ..model, clip: model.clip.map(clip => clip.change(field, value)), },
+        [],
+      )
     Edited(field, value) =>
       ({ ..model, draft: edit_field(model.draft, field, value), }, [])
     ConfirmRights =>

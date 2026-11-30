@@ -49,6 +49,7 @@ fn new_draft() -> Draft {
 ///|
 priv struct Model {
   connected : Bool
+  client_id : String
   screen : Screen
   projects : Array[Project]
   selected : String
@@ -62,6 +63,11 @@ priv struct Model {
   pending_index : Int32?
   pending_page : Int32?
   pending_write : Int32?
+  edit_operation : String
+  edit_command_id : String
+  edit_undo : Array[String]
+  edit_redo : Array[String]
+  clip : ClipDraft?
   draft : Draft
   notice : String
   viewport_height : Double
@@ -73,6 +79,7 @@ priv struct Model {
 fn initial_model() -> Model {
   {
     connected: false,
+    client_id: "",
     screen: Overview,
     projects: [],
     selected: "",
@@ -86,6 +93,11 @@ fn initial_model() -> Model {
     pending_index: None,
     pending_page: None,
     pending_write: None,
+    edit_operation: "",
+    edit_command_id: "",
+    edit_undo: [],
+    edit_redo: [],
+    clip: None,
     draft: new_draft(),
     notice: "",
     viewport_height: 0.0,
@@ -96,12 +108,14 @@ fn initial_model() -> Model {
 
 ///|
 priv enum Msg {
-  Connect
+  Connect(String)
   Back
   Refresh
   Open(Screen)
   Select(String)
   SelectEditor(String)
+  ChooseClip(String)
+  EditTimeline(String)
   AddAnnotation
   Play(String)
   Edit(String, String, String)

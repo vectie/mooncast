@@ -1,6 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
-import { url } from '@kit.ArkTS';
+import { url, util } from '@kit.ArkTS';
 import { image } from '@kit.ImageKit';
 import { http } from '@kit.NetworkKit';
 import studio from 'libmooncast_native.so';
@@ -18,6 +18,7 @@ interface Effect {
 
 interface Message {
   event: string;
+  client?: string;
   field?: string;
   value?: string;
   id?: number;
@@ -48,6 +49,7 @@ struct Index {
   private handle?: object;
   private settings?: preferences.Preferences;
   private origin: string = '';
+  private client: string = util.generateRandomUUID();
   private viewportWidth: number = 0;
   private viewportHeight: number = 0;
   private lastPan: number = 0;
@@ -66,7 +68,7 @@ struct Index {
       this.settings.putSync('server_origin', address);
       this.settings.flush().catch(() => {});
     }
-    this.post({ event: 'connect' });
+    this.post({ event: 'connect', client: this.client });
   }
 
   aboutToDisappear(): void {

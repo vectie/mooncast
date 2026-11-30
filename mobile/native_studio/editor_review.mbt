@@ -28,6 +28,18 @@ fn Ui::editor(self : Ui, model : Model) -> Unit {
   self.paragraph(
     "Revision " + number(model.resource, "revision").to_int().to_string(),
   )
+  if model.pending_write is None {
+    self.row("Reload timeline", Refresh)
+    if !model.edit_undo.is_empty() {
+      self.row("Undo timeline edit", EditTimeline("undo"))
+    }
+    if !model.edit_redo.is_empty() {
+      self.row("Redo timeline edit", EditTimeline("redo"))
+    }
+  }
+  if model.clip is Some(clip) {
+    self.clip_controls(clip, model.pending_write is Some(_))
+  }
   let mut length = 1.0
   for track in tracks {
     for clip in items(property(track, "clips")) {
@@ -36,7 +48,7 @@ fn Ui::editor(self : Ui, model : Model) -> Unit {
       )
     }
   }
-  let track_width = self.width - 120.0
+  let track_width = (self.width - 120.0).max(1.0)
   for track in tracks {
     self.panel(bounds(14.0, self.y, self.width - 28.0, 44.0), panel_color)
     let kind = text_value(track, "kind")
@@ -45,13 +57,53 @@ fn Ui::editor(self : Ui, model : Model) -> Unit {
     for clip in items(property(track, "clips")) {
       let start = number(clip, "start_tick") / length * track_width
       let width = number(clip, "duration_ticks") / length * track_width
+      let id = text_value(clip, "clip_id")
+      let selected = model.clip
+        .map(current => current.id == id)
+        .unwrap_or(false)
       self.panel(
         bounds(100.0 + start, self.y + 8.0, width.max(1.0), 28.0),
-        color,
+        if selected {
+          accent_color
+        } else {
+          color
+        },
+      )
+      self.action(
+        bounds(100.0 + start, self.y, width.max(1.0), 44.0),
+        ChooseClip(id),
       )
     }
     self.y += 51.0
   }
+}
+
+///|
+fn Ui::clip_controls(self : Ui, clip : ClipDraft, saving : Bool) -> Unit {
+  self.heading("Selected clip")
+  self.paragraph(clip.id)
+  if saving {
+    return
+  }
+  self.row(
+    "Move start · " + clip.move_to + "s",
+    Edit("move-start", "Timeline start in seconds", clip.move_to),
+  )
+  self.row("Apply move", EditTimeline("move"))
+  self.row(
+    "Source in · " + clip.in_point + "s",
+    Edit("source-in", "Source in seconds", clip.in_point),
+  )
+  self.row(
+    "Source out · " + clip.out_point + "s",
+    Edit("source-out", "Source out seconds", clip.out_point),
+  )
+  self.row("Apply trim", EditTimeline("trim"))
+  self.row(
+    "Split at · " + clip.split_at + "s",
+    Edit("split-at", "Timeline split in seconds", clip.split_at),
+  )
+  self.row("Split clip", EditTimeline("split"))
 }
 
 ///|

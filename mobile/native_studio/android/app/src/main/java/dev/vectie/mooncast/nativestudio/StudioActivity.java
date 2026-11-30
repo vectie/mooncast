@@ -22,6 +22,7 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.json.JSONException;
@@ -32,6 +33,7 @@ public final class StudioActivity extends Activity {
   private static final String SETTINGS = "mooncast_native";
   private static final String SERVER = "server_origin";
   private final ExecutorService transport = Executors.newFixedThreadPool(3);
+  private final String client = UUID.randomUUID().toString();
   private StudioView studio;
   private ServerOrigin origin;
 
@@ -75,7 +77,7 @@ public final class StudioActivity extends Activity {
   private void connect(ServerOrigin server) {
     origin = server;
     getSharedPreferences(SETTINGS, MODE_PRIVATE).edit().putString(SERVER, server.toString()).apply();
-    studio.send(new JSONObject(Map.of("event", "connect")));
+    studio.send(new JSONObject(Map.of("event", "connect", "client", client)));
   }
 
   void handleEffect(String value) {
