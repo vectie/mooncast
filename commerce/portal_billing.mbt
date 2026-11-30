@@ -165,7 +165,11 @@ pub fn append_client_decision(
     decision.portal_id != portal.portal_id ||
     decision.master_sha256 != portal.master_sha256 ||
     decision.build_digest != portal.build_digest ||
-    (decision.decision != "accept" && decision.decision != "request-revision") {
+    (
+      decision.decision != "accept" &&
+      decision.decision != "request-revision" &&
+      decision.decision != "reject"
+    ) {
     return None
   }
   let decisions = portal.decisions.copy()
@@ -173,7 +177,7 @@ pub fn append_client_decision(
   Some({
     ..portal,
     decisions,
-    status: if decision.decision == "request-revision" {
+    status: if decision.decision != "accept" {
       "expired"
     } else {
       portal.status

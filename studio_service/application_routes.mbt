@@ -532,6 +532,12 @@ async fn StudioService::record_client_decision_from_ui(
   guard input.human_confirmed else {
     fail("client decision needs explicit human confirmation")
   }
+  guard !input.actor.trim().is_empty() else {
+    fail("client decision needs the authorized decision maker's name")
+  }
+  guard input.decision == "accept" || !input.note.trim().is_empty() else {
+    fail("change requests and rejections need a decision note")
+  }
   let (portal, build_record) = self.client_binding(token)
   guard normalized_digest(input.expected_master_sha256) ==
     normalized_digest(portal.master_sha256) &&
