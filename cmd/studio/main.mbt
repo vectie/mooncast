@@ -211,8 +211,7 @@ async fn handle_request(
   conn : @async_http.ServerConnection,
   router : @host_http.Router,
   service : @studio_service.StudioService,
-  release_root : String,
-  rabbita_root : String,
+  web_roots : (String, String)?,
 ) -> Unit {
   let request_headers : Map[String, String] = Map([])
   for name, value in request.headers {
@@ -226,9 +225,13 @@ async fn handle_request(
     !path.has_prefix("/api/") &&
     !path.has_prefix("/media/") &&
     path != "/health" {
-    serve_static(
-      raw_path, request_headers, release_root, rabbita_root, conn, head_only,
-    )
+    match web_roots {
+      Some((release_root, rabbita_root)) =>
+        serve_static(
+          raw_path, request_headers, release_root, rabbita_root, conn, head_only,
+        )
+      None => send_response(conn, @host_http.not_found(), head_only)
+    }
     return
   }
   let body_limit = if (
@@ -292,15 +295,20 @@ fn main {
     let configured_release_root = @env.get_env_var("MOONCAST_RABBITA_DIST").unwrap_or(
       configured_rabbita_root + "/dist",
     )
-    guard @fs.exists(configured_rabbita_root) &&
-      @fs.exists(configured_release_root) else {
-      println(
-        "Mooncast Rabbita release assets are missing; build ui/rabbita-mooncast before starting the native host",
-      )
-      return
+    let web_roots = if @env.get_env_var("MOONCAST_API_ONLY") == Some("1") {
+      None
+    } else {
+      guard @fs.exists(configured_rabbita_root) &&
+        @fs.exists(configured_release_root) else {
+        println(
+          "Mooncast Rabbita release assets are missing; build ui/rabbita-mooncast before starting the native host",
+        )
+        return
+      }
+      let release_root = @fs.realpath(configured_release_root)
+      println("Rabbita release root: " + release_root)
+      Some((release_root, @fs.realpath(configured_rabbita_root)))
     }
-    let rabbita_root = @fs.realpath(configured_rabbita_root)
-    let release_root = @fs.realpath(configured_release_root)
     let data_root = match @env.get_env_var("MOONCAST_DATA_ROOT") {
       Some(root) => root
       None =>
@@ -324,11 +332,8 @@ fn main {
       ":" +
       port.to_string(),
     )
-    println("Rabbita release root: " + release_root)
     server.run_forever((request, body, conn) => {
-      handle_request(
-        request, body, conn, router, service, release_root, rabbita_root,
-      ) catch {
+      handle_request(request, body, conn, router, service, web_roots) catch {
         error => {
           // Transport failures are consumed by send_response, so reaching this
           // branch means application handling failed before a response began.
