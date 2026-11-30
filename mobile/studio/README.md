@@ -83,6 +83,7 @@ From the Mooncast repository root, build the shared screens and serve them from
 an isolated local workspace.
 
 ```sh
+moon update
 npm --prefix ui/rabbita-mooncast install --no-package-lock
 npm --prefix ui/rabbita-mooncast run build
 MOONCAST_HOST=127.0.0.1 MOONCAST_PORT=4327 \
