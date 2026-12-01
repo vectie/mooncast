@@ -160,13 +160,31 @@ fn Ui::timeline_panel(
     })
   })
   let revision = number(model.resource, "revision").to_int()
-  let track_height = if tracks.is_empty() {
+  let occupied = tracks.filter(track => {
+    !items(property(track, "clips")).is_empty()
+  })
+  let extra_tracks = tracks.length() - occupied.length()
+  let can_collapse = self.width < 720.0 &&
+    extra_tracks > 0 &&
+    !occupied.is_empty()
+  let visible_tracks = if can_collapse && !model.show_empty_tracks {
+    occupied
+  } else {
+    tracks
+  }
+  let track_height = if visible_tracks.is_empty() {
     36.0
   } else {
-    tracks.length().to_double() * 48.0 + 28.0
+    visible_tracks.length().to_double() * 48.0 + 28.0
   }
+  let disclosure_height = if can_collapse { 52.0 } else { 0.0 }
   self.design_panel(
-    bounds(column.x, self.y, column.width, track_height + 148.0),
+    bounds(
+      column.x,
+      self.y,
+      column.width,
+      track_height + disclosure_height + 148.0,
+    ),
   )
   let inner = inset_column(column, 12.0)
   self.y += 12.0
@@ -181,7 +199,21 @@ fn Ui::timeline_panel(
     Neutral,
   )
   self.y += 32.0
-  if tracks.is_empty() {
+  if can_collapse {
+    let label = if model.show_empty_tracks {
+      "Hide empty tracks"
+    } else {
+      "Show " + counted_label(extra_tracks, "empty track")
+    }
+    self.flow_action(
+      inner,
+      label,
+      ToggleEmptyTracks,
+      variant=Quiet,
+      state=if model.show_empty_tracks { Selected } else { Enabled },
+    )
+  }
+  if visible_tracks.is_empty() {
     self.flow_text(
       inner,
       "No tracks in this timeline.",
@@ -192,7 +224,7 @@ fn Ui::timeline_panel(
   } else {
     self.timeline_tracks(
       inner,
-      tracks,
+      visible_tracks,
       length,
       rate,
       model.clip.map(clip => clip.id).unwrap_or(""),
@@ -271,6 +303,7 @@ fn Ui::timeline_tracks(
     let label = match kind {
       "video" => "Video"
       "audio" => "Audio"
+      "overlay" => "Overlay"
       "subtitle" | "caption" => "Captions"
       "" => "Track"
       other => other

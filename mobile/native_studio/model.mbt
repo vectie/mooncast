@@ -74,6 +74,7 @@ priv struct Model {
   edit_undo : Array[String]
   edit_redo : Array[String]
   clip : ClipDraft?
+  show_empty_tracks : Bool
   export_id : String
   export_receipt : Json
   creative_draft : CreativeDraft?
@@ -109,6 +110,7 @@ fn initial_model() -> Model {
     edit_undo: [],
     edit_redo: [],
     clip: None,
+    show_empty_tracks: false,
     export_id: "",
     export_receipt: Json::null(),
     creative_draft: None,
@@ -136,6 +138,7 @@ priv enum Msg {
   DecideArtifact(String)
   ConfirmCreativeDecision
   ChooseClip(String)
+  ToggleEmptyTracks
   EditTimeline(String)
   OpenExport
   StartExport

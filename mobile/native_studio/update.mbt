@@ -377,6 +377,7 @@ fn reduce(
           resource_title: id,
           scroll: 0.0,
           clip: None,
+          show_empty_tracks: false,
           edit_undo: [],
           edit_redo: [],
           export_id: "",
@@ -385,6 +386,8 @@ fn reduce(
         "/api/editor/projects/" + path_segment(id),
       )
     ChooseClip(id) if model.pending_write is None => select_clip(model, id)
+    ToggleEmptyTracks if model.screen == Editor =>
+      ({ ..model, show_empty_tracks: !model.show_empty_tracks, }, [])
     EditTimeline(kind) if model.pending_write is None =>
       edit_timeline(model, kind)
     OpenExport if model.screen == Editor && model.pending_write is None =>
