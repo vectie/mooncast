@@ -4,6 +4,7 @@ plugins {
 
 def nativeInput = { name -> providers.gradleProperty(name).orElse(providers.environmentVariable(name)).get() }
 def framework = nativeInput("LOPPIA_ROOT")
+def targetAbi = providers.gradleProperty("MOONCAST_ANDROID_ABI").orElse("arm64-v8a").get()
 
 android {
     namespace "dev.vectie.mooncast.nativestudio"
@@ -16,7 +17,7 @@ android {
         targetSdk 35
         versionCode 1
         versionName "0.1.0"
-        ndk { abiFilters "arm64-v8a" }
+        ndk { abiFilters targetAbi }
         externalNativeBuild {
             cmake {
                 targets "mooncast_native_studio"
