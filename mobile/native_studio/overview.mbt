@@ -201,6 +201,7 @@ fn Ui::project_overview(self : Ui, model : Model) -> Unit {
   if gates is Object(_) {
     self.production_progress(column, gates, gate.unwrap_or(""))
   }
+  self.project_facts(column, project)
 }
 
 ///|
@@ -430,6 +431,7 @@ fn Ui::production_progress(
     let row = bounds(column.x + 1.0, self.y, column.width - 2.0, row_height)
     let x = column.x + 12.0
     let end = column.x + column.width - 12.0
+    let name_width = column.width - 164.0
     self.badge(
       bounds(x, self.y + 13.0, 30.0, 22.0),
       code,
@@ -440,10 +442,10 @@ fn Ui::production_progress(
       },
     )
     self.typeset(
-      bounds(x + 40.0, self.y + 4.0, column.width - 164.0, 40.0),
+      bounds(x + 40.0, self.y + 4.0, name_width, 40.0),
       name,
       Label,
-      lines=2,
+      lines=text_lines(name, name_width, Label, 2),
     )
     self.badge(bounds(end - 84.0, self.y + 13.0, 62.0, 22.0), label, tone)
     self.glyph(
@@ -459,6 +461,59 @@ fn Ui::production_progress(
     }
   }
   self.y += 4.0
+}
+
+///|
+fn Ui::project_facts(self : Ui, column : @loppia.Rect, project : Json) -> Unit {
+  let budget = property(project, "budget")
+  guard property(budget, "maximum") is Number(maximum, ..) else { return }
+  let currency = text_value(budget, "currency")
+  let episodes = items(property(project, "episodes")).length()
+  let shots = items(property(project, "shots")).length()
+  let audience = text_value(project, "audience")
+  self.y += 20.0
+  self.typeset(
+    bounds(column.x, self.y, column.width, 28.0),
+    "Project facts",
+    Heading,
+  )
+  self.y += 36.0
+  let height = if audience == "" { 84.0 } else { 114.0 }
+  self.design_panel(bounds(column.x, self.y, column.width, height))
+  let x = column.x + 16.0
+  let inner = column.width - 32.0
+  let half = (inner - 16.0) / 2.0
+  self.typeset(
+    bounds(x, self.y + 14.0, half, 18.0),
+    "Budget",
+    Caption,
+    color=muted_color,
+  )
+  self.typeset(
+    bounds(x + half + 16.0, self.y + 14.0, half, 18.0),
+    "Production graph",
+    Caption,
+    color=muted_color,
+  )
+  self.typeset(
+    bounds(x, self.y + 36.0, half, 24.0),
+    currency + " " + maximum.to_string(),
+    Heading,
+  )
+  self.typeset(
+    bounds(x + half + 16.0, self.y + 36.0, half, 24.0),
+    "\{episodes} episodes · \{shots} shots",
+    Body,
+  )
+  if audience != "" {
+    self.typeset(
+      bounds(x, self.y + 70.0, inner, 30.0),
+      "Audience · " + audience,
+      Body,
+      color=muted_color,
+    )
+  }
+  self.y += height
 }
 
 ///|

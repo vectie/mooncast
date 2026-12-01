@@ -153,15 +153,15 @@ fn Ui::header(self : Ui, model : Model) -> Unit {
   let column = @design.page_bounds(self.width)
   let end = column.x + column.width
   let refresh = model.connected && model.screen == Overview
-  let utilities = if refresh { 192.0 } else { 90.0 }
+  let utilities = if refresh { 200.0 } else { 100.0 }
   self.typeset(
-    bounds(column.x, 0.0, column.width - utilities - 8.0, 52.0),
+    bounds(column.x, 0.0, column.width - utilities, 52.0),
     "Mooncast",
     Heading,
   )
   if refresh {
     self.control(
-      bounds(end - 192.0, 2.0, 102.0, @design.touch_size),
+      bounds(end - 200.0, 2.0, 100.0, @design.touch_size),
       "Refresh",
       Refresh,
       icon=refresh_icon,
@@ -175,7 +175,7 @@ fn Ui::header(self : Ui, model : Model) -> Unit {
     )
   }
   self.control(
-    bounds(end - 90.0, 2.0, 90.0, @design.touch_size),
+    bounds(end - 100.0, 2.0, 100.0, @design.touch_size),
     "Server",
     Edit("server", "Mooncast server", ""),
     icon=settings_icon,
