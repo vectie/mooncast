@@ -151,7 +151,7 @@ fn Ui::export_editor(self : Ui, model : Model) -> Unit {
   self.flow_text(column, "Timeline export", Title)
   self.y += 8.0
   if model.notice != "" {
-    self.overview_message(
+    self.status_message(
       column,
       model.notice,
       if model.pending_write is Some(_) {

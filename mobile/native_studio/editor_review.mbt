@@ -14,7 +14,7 @@ fn Ui::review(self : Ui, model : Model) -> Unit {
   self.flow_text(column, "Private Client Review", Title)
   self.y += 8.0
   if model.notice != "" {
-    self.overview_message(
+    self.status_message(
       column,
       model.notice,
       if model.pending_write is Some(_) ||
@@ -34,7 +34,7 @@ fn Ui::review(self : Ui, model : Model) -> Unit {
   let decisions = items(property(model.resource, "decisions"))
   if decisions.last() is Some(receipt) {
     let decision = text_value(receipt, "decision")
-    self.overview_message(
+    self.status_message(
       column,
       decision_status(decision),
       if closed {

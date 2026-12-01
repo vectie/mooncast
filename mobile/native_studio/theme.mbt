@@ -265,3 +265,43 @@ fn action_state(disabled : Bool) -> @design.ButtonState {
     Enabled
   }
 }
+
+///|
+fn Ui::project_row(
+  self : Ui,
+  column : @loppia.Rect,
+  title : String,
+  detail : String,
+  action? : Msg,
+) -> Unit {
+  let top = self.y
+  let index = self.commands.length()
+  let inner = inset_column(column, 14.0)
+  let text = {
+    ..inner,
+    width: inner.width - (if action is Some(_) { 24.0 } else { 0.0 }),
+  }
+  self.y += 10.0
+  self.flow_text(text, title, Heading)
+  if detail != "" {
+    self.y += 2.0
+    self.flow_text(text, detail, Body, color=muted_color)
+  }
+  self.y = (self.y + 10.0).max(top + @design.touch_size)
+  let card = bounds(column.x, top, column.width, self.y - top)
+  if action is Some(message) {
+    self.glyph(
+      bounds(
+        inner.x + inner.width - 16.0,
+        top + (card.height - 16.0) / 2.0,
+        16.0,
+        16.0,
+      ),
+      chevron_icon,
+      muted_color,
+    )
+    self.action(card, message)
+  }
+  self.panel_behind(index, card)
+  self.y += 8.0
+}

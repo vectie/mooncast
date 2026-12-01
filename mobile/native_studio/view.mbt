@@ -35,97 +35,11 @@ fn bounds(
 }
 
 ///|
-fn Ui::label(
-  self : Ui,
-  rect : @loppia.Rect,
-  text : String,
-  size~ : Double = 14.0,
-  color~ : UInt32 = label_color,
-  bold~ : Bool = false,
-) -> Unit {
-  if rect.y + rect.height > 0.0 && rect.y < self.height && rect.width > 0.0 {
-    self.commands.push(Text(rect, text, { size, color, bold, }))
-  }
-}
-
-///|
-fn Ui::button(
-  self : Ui,
-  rect : @loppia.Rect,
-  label : String,
-  message : Msg,
-  primary~ : Bool = false,
-  active~ : Bool = false,
-) -> Unit {
-  self.control(
-    rect,
-    label,
-    message,
-    variant=if primary { Filled } else { Outlined },
-    state=if active { Selected } else { Enabled },
-  )
-}
-
-///|
 fn Ui::action(self : Ui, rect : @loppia.Rect, message : Msg) -> Unit {
   let top = rect.y.max(self.hit_top)
   let bottom = (rect.y + rect.height).min(self.height)
   if top < bottom {
     self.actions.push((bounds(rect.x, top, rect.width, bottom - top), message))
-  }
-}
-
-///|
-fn Ui::row(
-  self : Ui,
-  label : String,
-  message : Msg,
-  primary~ : Bool = false,
-) -> Unit {
-  self.button(
-    bounds(14.0, self.y, self.width - 28.0, @design.touch_size),
-    label,
-    message,
-    primary~,
-  )
-  self.y += 52.0
-}
-
-///|
-fn Ui::heading(self : Ui, label : String) -> Unit {
-  self.label(
-    bounds(14.0, self.y, self.width - 28.0, 38.0),
-    label,
-    size=22.0,
-    bold=true,
-  )
-  self.y += 45.0
-}
-
-///|
-fn Ui::paragraph(self : Ui, text : String) -> Unit {
-  let limit = ((self.width - 28.0) / 8.0).to_int().max(12)
-  let mut line = ""
-  for word in text.split(" ") {
-    let part = word.to_owned()
-    if line != "" && line.length() + part.length() >= limit {
-      self.label(
-        bounds(14.0, self.y, self.width - 28.0, 20.0),
-        line,
-        color=muted_color,
-      )
-      self.y += 20.0
-      line = ""
-    }
-    line = if line == "" { part } else { line + " " + part }
-  }
-  if line != "" {
-    self.label(
-      bounds(14.0, self.y, self.width - 28.0, 20.0),
-      line,
-      color=muted_color,
-    )
-    self.y += 28.0
   }
 }
 
@@ -208,120 +122,187 @@ fn Ui::header(self : Ui, model : Model) -> Unit {
 
 ///|
 fn Ui::project_index(self : Ui, model : Model) -> Unit {
-  self.heading("Projects")
-  self.row("New", Open(Create), primary=true)
-  if model.projects.is_empty() {
-    self.paragraph("No projects yet.")
+  let column = @design.page_bounds(self.width)
+  self.flow_text(column, "Projects", Title)
+  self.y += 12.0
+  self.flow_action(column, "New project", Open(Create), variant=Filled)
+  self.y += 8.0
+  if model.pending_index is Some(_) && model.projects.is_empty() {
+    self.status_message(column, "Loading projects…", Neutral)
+  } else if model.projects.is_empty() {
+    self.status_message(column, "No projects yet.", Neutral)
   }
   for project in model.projects {
-    self.row(project.title, Select(project.id))
-    self.paragraph("Revision \{project.revision} · " + project.stage)
+    let title = if project.title == "" { project.id } else { project.title }
+    self.project_row(
+      column,
+      title,
+      "Revision \{project.revision} · " + project.stage,
+      action=Select(project.id),
+    )
   }
-  self.row("Refresh project list", Refresh)
+  self.flow_action(
+    column,
+    "Refresh project list",
+    Refresh,
+    variant=Quiet,
+    icon=refresh_icon,
+    state=action_state(model.pending_index is Some(_)),
+  )
 }
 
 ///|
 fn Ui::project_form(self : Ui, model : Model) -> Unit {
-  self.heading("Start a saleable episode")
+  let column = @design.page_bounds(self.width)
+  self.flow_action(
+    column,
+    "Projects",
+    Open(Projects),
+    variant=Quiet,
+    icon=back_icon,
+    state=action_state(model.pending_write is Some(_)),
+  )
+  self.flow_text(column, "Start a saleable episode", Title)
+  self.y += 16.0
   let draft = model.draft
+  let pending = model.pending_write is Some(_)
+  let top = self.y
+  let index = self.commands.length()
+  let inner = inset_column(column, 14.0)
+  self.y += 14.0
   let fields = [
-    ("id", "Project id", draft.id),
+    ("id", "Project ID", draft.id),
     ("title", "Title", draft.title),
     ("objective", "Payable objective", draft.objective),
     ("audience", "Audience", draft.audience),
     ("channels", "Channels", draft.channels),
     ("owner", "Rights owner", draft.owner),
-    ("duration", "Duration seconds", draft.duration),
-    ("budget", "Maximum budget CNY", draft.budget),
+    ("duration", "Duration in seconds", draft.duration),
+    ("budget", "Maximum budget (CNY)", draft.budget),
   ]
-  for field in fields {
-    self.label(
-      bounds(14.0, self.y, self.width - 28.0, 20.0),
-      field.1,
-      size=12.0,
+  for (key, label, value) in fields {
+    self.input_field(inner, key, label, value, disabled=pending)
+  }
+  self.flow_action(
+    inner,
+    if draft.rights {
+      "Rights owner confirmed"
+    } else {
+      "Confirm rights owner"
+    },
+    ConfirmRights,
+    state=if pending {
+      Disabled
+    } else if draft.rights {
+      Selected
+    } else {
+      Enabled
+    },
+    icon?=if draft.rights { Some(check_icon) } else { None },
+  )
+  self.flow_action(
+    inner,
+    "Create governed project",
+    CreateProject,
+    variant=Filled,
+    state=action_state(pending),
+  )
+  if pending {
+    self.flow_text(
+      inner,
+      "Creating project and creative drafts…",
+      Body,
       color=muted_color,
     )
-    self.y += 21.0
-    self.row(
-      if field.2 == "" {
-        "Enter " + field.1
-      } else {
-        field.2
-      },
-      Edit(field.0, field.1, field.2),
-    )
   }
-  if model.pending_write is Some(_) {
-    self.paragraph("Creating project and creative drafts…")
-  } else {
-    self.row(
-      if draft.rights {
-        "Rights owner confirmed"
-      } else {
-        "Rights remain pending"
-      },
-      ConfirmRights,
-    )
-    self.row("Create governed project", CreateProject, primary=true)
-  }
+  self.y += 12.0
+  self.panel_behind(index, bounds(column.x, top, column.width, self.y - top))
 }
 
 ///|
 fn Ui::creative(self : Ui, model : Model) -> Unit {
-  self.heading("Creative")
+  let column = @design.page_bounds(self.width)
+  self.flow_text(column, "Creative", Title)
+  self.y += 12.0
   if model.pending_page is Some(_) {
-    self.paragraph("Loading creative artifacts…")
+    self.status_message(column, "Loading creative artifacts…", Neutral)
     return
   }
   if model.project is Null {
-    self.paragraph("Select a production project to see its creative drafts.")
-    self.row("Projects", Open(Projects))
+    self.status_message(
+      column,
+      "Select a production project to see its creative drafts.",
+      Neutral,
+    )
+    self.flow_action(column, "Projects", Open(Projects))
     return
   }
   if model.creative_draft is Some(draft) {
-    self.artifact_detail(model.project, draft, model.pending_write is Some(_))
+    self.artifact_detail(
+      column,
+      model.project,
+      draft,
+      model.pending_write is Some(_),
+    )
     return
   }
-  for artifact in creative_artifacts {
-    let details = property(model.project, artifact.0)
+  for (key, title) in creative_artifacts {
+    let details = property(model.project, key)
     if details is Object(_) {
-      self.row(
-        artifact.1 + " · v" + number(details, "version").to_int().to_string(),
-        InspectArtifact(artifact.0),
+      let version = number(details, "version").to_int()
+      let status = text_value(details, "status")
+      self.project_row(
+        column,
+        title,
+        "Version \{version} · " + status,
+        action=InspectArtifact(key),
       )
-      self.paragraph(text_value(details, "status"))
     }
   }
 }
 
 ///|
 fn Ui::delivery(self : Ui, model : Model) -> Unit {
-  self.heading("Delivery")
+  let column = @design.page_bounds(self.width)
+  self.flow_text(column, "Delivery", Title)
+  self.y += 12.0
   if model.selected == "" {
-    self.paragraph("Select a production project to see delivery builds.")
-    self.row("Projects", Open(Projects))
+    self.status_message(
+      column,
+      "Select a production project to see delivery builds.",
+      Neutral,
+    )
+    self.flow_action(column, "Projects", Open(Projects))
     return
   }
+  let loading = model.pending_page is Some(_)
   let builds = items(property(model.resource, "builds"))
   if builds.is_empty() {
-    self.paragraph(
-      if model.pending_page is Some(_) {
+    self.status_message(
+      column,
+      if loading {
         "Loading delivery builds…"
       } else {
         "No delivery builds yet."
       },
+      Neutral,
     )
   }
   for build in builds {
-    self.label(
-      bounds(14.0, self.y, self.width - 28.0, 24.0),
+    self.project_row(
+      column,
       text_value(build, "build_id"),
-      bold=true,
+      text_value(build, "state"),
     )
-    self.y += 26.0
-    self.paragraph(text_value(build, "state"))
   }
-  self.row("Refresh delivery", Refresh)
+  self.flow_action(
+    column,
+    "Refresh delivery",
+    Refresh,
+    variant=Quiet,
+    icon=refresh_icon,
+    state=action_state(loading),
+  )
 }
 
 ///|
@@ -342,11 +323,19 @@ fn workspace_frame(
   }
   if model.notice != "" &&
     !(model.screen is (Overview | Editor | Export | Review)) {
-    ui.paragraph(model.notice)
+    ui.status_message(@design.page_bounds(width), model.notice, Neutral)
   }
   if !model.connected {
-    ui.heading("Connect to your Mooncast server")
-    ui.row("Connect", Edit("server", "Mooncast server", ""), primary=true)
+    let column = @design.page_bounds(width)
+    ui.flow_text(column, "Connect to your Mooncast server", Title)
+    ui.y += 12.0
+    ui.flow_action(
+      column,
+      "Connect",
+      Edit("server", "Mooncast server", ""),
+      variant=Filled,
+      icon=link_icon,
+    )
   } else {
     match model.screen {
       Projects => ui.project_index(model)

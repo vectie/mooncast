@@ -4,7 +4,7 @@ fn Ui::editor(self : Ui, model : Model) -> Unit {
   self.flow_text(column, "Cut Editor", Title)
   self.y += 8.0
   if model.notice != "" {
-    self.overview_message(
+    self.status_message(
       column,
       model.notice,
       if model.pending_write is Some(_) ||
@@ -17,7 +17,7 @@ fn Ui::editor(self : Ui, model : Model) -> Unit {
   }
   if model.resource is Null {
     if model.pending_page is Some(_) {
-      self.overview_message(column, "Loading the editor workspace…", Neutral)
+      self.status_message(column, "Loading the editor workspace…", Neutral)
     } else {
       self.flow_action(column, "Reload editor", Refresh, icon=refresh_icon)
       if model.resource_title != "" {
@@ -96,7 +96,7 @@ fn Ui::editor(self : Ui, model : Model) -> Unit {
 fn Ui::editor_index(self : Ui, column : @loppia.Rect, model : Model) -> Unit {
   let projects = items(model.resource)
   if projects.is_empty() {
-    self.overview_message(column, "No editor projects yet.", Neutral)
+    self.status_message(column, "No editor projects yet.", Neutral)
   }
   for project in projects {
     let id = text_value(project, "project_id")

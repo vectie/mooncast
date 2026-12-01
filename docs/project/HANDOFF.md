@@ -26,6 +26,14 @@ for multi-line card sizing, since estimates can leave an empty line or cut
 off a long title. CI renders a seeded draft on Android and iOS against the
 API-only service.
 
+The Cut Editor keeps the timeline and the clip inspector in the same workspace.
+On phones, Previous and Next in the inspector are alternatives to tapping
+clips that occupy only a few pixels at the fit-to-timeline scale. Client Review
+keeps playback, timecoded annotations, and delivery decisions on the same exact
+build. The UI and reducer both respect the invitation's annotation scope and
+closed state. Project browsing, creation, Creative, Delivery, and the episode
+graph and ledger use the same Loppia type, surface, and control roles.
+
 ## Mobile Studio shells
 
 The Studio shells under `mobile/studio` use Loppia's hosted rectangle for

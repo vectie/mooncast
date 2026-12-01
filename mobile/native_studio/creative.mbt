@@ -154,47 +154,118 @@ fn finish_creative_write(
 ///|
 fn Ui::artifact_detail(
   self : Ui,
+  column : @loppia.Rect,
   project : Json,
   draft : CreativeDraft,
   saving : Bool,
 ) -> Unit {
-  self.row("Creative artifacts", InspectArtifact(""))
+  self.flow_action(
+    column,
+    "Creative artifacts",
+    InspectArtifact(""),
+    variant=Quiet,
+    icon=back_icon,
+    state=action_state(saving),
+  )
   let details = property(project, draft.key)
   for (key, title) in creative_artifacts {
     if key == draft.key {
-      self.heading(title)
+      self.flow_text(column, title, Heading)
     }
   }
   let version = number(details, "version").to_int()
-  self.paragraph("Version \{version} · " + text_value(details, "status"))
-  let latest = property(details, "latest_decision")
-  self.paragraph(text_value(latest, "note"))
-  if saving {
-    return
-  }
-  for
-    (key, label, value) in [
-      ("artifact-content", "Edit draft JSON", draft.content),
-      ("artifact-actor", "Your name", draft.actor),
-      ("artifact-role", "Role", draft.role),
-      ("artifact-note", "Decision note", draft.note),
-    ] {
-    self.row(
-      if value == "" || key == "artifact-content" {
-        label
-      } else {
-        value
-      },
-      Edit(key, label, value),
-    )
-  }
-  self.row("Save new version", ReviseArtifact, primary=true)
-  self.heading("Decide on the saved version")
-  self.row(
-    (if draft.confirmed { "✓ " } else { "" }) + "I confirm this decision",
-    ConfirmCreativeDecision,
+  self.flow_text(
+    column,
+    "Version \{version} · " + text_value(details, "status"),
+    Body,
+    color=muted_color,
   )
-  self.row("Approve version", DecideArtifact("approve"))
-  self.row("Reject version", DecideArtifact("reject"))
-  self.row("Reload creative artifacts", Refresh)
+  let note = text_value(property(details, "latest_decision"), "note")
+  if note != "" {
+    self.y += 8.0
+    self.flow_text(column, note, Body, max_lines=16, color=muted_color)
+  }
+  self.y += 12.0
+  let inner = inset_column(column, 14.0)
+  let top = self.y
+  let index = self.commands.length()
+  self.y += 14.0
+  self.flow_text(inner, "Revise draft", Heading)
+  self.y += 8.0
+  self.flow_action(
+    inner,
+    "Edit draft JSON",
+    Edit("artifact-content", "Edit draft JSON", draft.content),
+    icon=edit_icon,
+    state=action_state(saving),
+  )
+  self.input_field(
+    inner,
+    "artifact-actor",
+    "Your name",
+    draft.actor,
+    disabled=saving,
+  )
+  self.input_field(inner, "artifact-role", "Role", draft.role, disabled=saving)
+  self.flow_action(
+    inner,
+    "Save new version",
+    ReviseArtifact,
+    variant=Filled,
+    state=action_state(saving),
+  )
+  self.y += 10.0
+  self.panel_behind(index, bounds(column.x, top, column.width, self.y - top))
+  self.y += 12.0
+  let top = self.y
+  let index = self.commands.length()
+  self.y += 14.0
+  self.flow_text(inner, "Decide on the saved version", Heading)
+  self.y += 8.0
+  self.input_field(
+    inner,
+    "artifact-note",
+    "Decision note",
+    draft.note,
+    disabled=saving,
+  )
+  self.flow_action(
+    inner,
+    if draft.confirmed {
+      "Decision confirmed"
+    } else {
+      "I confirm this decision"
+    },
+    ConfirmCreativeDecision,
+    state=if saving {
+      Disabled
+    } else if draft.confirmed {
+      Selected
+    } else {
+      Enabled
+    },
+    icon?=if draft.confirmed { Some(check_icon) } else { None },
+  )
+  self.flow_action(
+    inner,
+    "Approve version",
+    DecideArtifact("approve"),
+    state=action_state(saving),
+  )
+  self.flow_action(
+    inner,
+    "Reject version",
+    DecideArtifact("reject"),
+    state=action_state(saving),
+  )
+  self.flow_action(
+    inner,
+    "Reload creative artifacts",
+    Refresh,
+    variant=Quiet,
+    icon=refresh_icon,
+    state=action_state(saving),
+  )
+  self.y += 8.0
+  self.panel_behind(index, bounds(column.x, top, column.width, self.y - top))
 }

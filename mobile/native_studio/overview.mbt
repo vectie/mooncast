@@ -134,7 +134,7 @@ fn Ui::project_overview(self : Ui, model : Model) -> Unit {
   let column = @design.page_bounds(self.width)
   let loading = model.pending_index is Some(_) || model.pending_page is Some(_)
   if model.notice != "" {
-    self.overview_message(
+    self.status_message(
       column,
       model.notice,
       if loading {
@@ -146,7 +146,7 @@ fn Ui::project_overview(self : Ui, model : Model) -> Unit {
   }
   if model.project is Null {
     if loading {
-      self.overview_message(
+      self.status_message(
         column,
         "Loading project and production evidence…",
         Neutral,
@@ -215,7 +215,7 @@ fn Ui::project_overview(self : Ui, model : Model) -> Unit {
 }
 
 ///|
-fn Ui::overview_message(
+fn Ui::status_message(
   self : Ui,
   column : @loppia.Rect,
   message : String,
@@ -512,7 +512,7 @@ fn Ui::project_facts(self : Ui, column : @loppia.Rect, project : Json) -> Unit {
   )
   self.typeset(
     bounds(x + half + 16.0, self.y + 36.0, half, 24.0),
-    "\{episodes} episodes · \{shots} shots",
+    counted_label(episodes, "episode") + " · " + counted_label(shots, "shot"),
     Body,
   )
   if audience != "" {
@@ -558,7 +558,7 @@ fn Ui::gate_detail(self : Ui, model : Model) -> Unit {
     self.y += 32.0
     for reason in reasons {
       if reason is String(value) {
-        self.overview_message(
+        self.status_message(
           column,
           value.replace_all(old="_", new=" "),
           Neutral,
@@ -566,7 +566,7 @@ fn Ui::gate_detail(self : Ui, model : Model) -> Unit {
       }
     }
   } else {
-    self.overview_message(
+    self.status_message(
       column,
       if state == "Passed" {
         "The production receipt is recorded."
