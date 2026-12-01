@@ -63,6 +63,15 @@ let back_icon : @design.Icon = { path: "m15 5-7 7 7 7", weight: 1.65, }
 let play_icon : @design.Icon = { path: "m7 3 14 9-14 9V3Z", weight: 1.65, }
 
 ///|
+let check_icon : @design.Icon = { path: "m4 12 5 5L20 6", weight: 1.65, }
+
+///|
+let link_icon : @design.Icon = {
+  path: "m10 7 3-3a5 5 0 0 1 7 7l-3 3M7 10l-3 3a5 5 0 0 0 7 7l3-3M8 16l8-8",
+  weight: 1.65,
+}
+
+///|
 let undo_icon : @design.Icon = {
   path: "M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v3",
   weight: 1.65,

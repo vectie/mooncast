@@ -340,7 +340,8 @@ fn workspace_frame(
     commands: [],
     actions: [],
   }
-  if model.notice != "" && !(model.screen is (Overview | Editor | Export)) {
+  if model.notice != "" &&
+    !(model.screen is (Overview | Editor | Export | Review)) {
     ui.paragraph(model.notice)
   }
   if !model.connected {

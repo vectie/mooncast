@@ -242,6 +242,11 @@ fn open_review(model : Model, locator : String) -> (Model, Array[Effect]) {
 
 ///|
 fn add_annotation(model : Model) -> (Model, Array[Effect]) {
+  guard model.screen == Review &&
+    review_has_scope(model.resource, "annotation-write") &&
+    !review_closed(model.resource) else {
+    return (model, [])
+  }
   let time = @string.parse_double(model.review_time) catch { _ => -1.0 }
   if !time.is_finite() ||
     time < 0.0 ||

@@ -49,6 +49,7 @@ test "client annotations are bound to the returned master and build" {
     pending,
     Reply(pending.request_id, 200, {
       "binding": { "master_sha256": "master", "build_digest": "build" },
+      "portal": { "status": "active", "scopes": ["annotation-write"] },
     }),
   )
   let (loaded, _) = reduce(loaded, Edited("annotation", "Check mix"))
