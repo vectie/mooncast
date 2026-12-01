@@ -19,6 +19,13 @@ the current artifact version and digest. The Client Review decision receipt
 must match the portal, master, and delivery build. The server expires the
 exact invitation when a reviewer rejects or requests changes.
 
+Overview uses the Loppia design package with Mooncast's surface colors and
+MoonVis icon paths. The next step follows the first unfinished production
+gate. Keep server stage and gate state distinct. Use native text measurement
+for multi-line card sizing, since estimates can leave an empty line or cut
+off a long title. CI renders a seeded draft on Android and iOS against the
+API-only service.
+
 ## Mobile Studio shells
 
 The Studio shells under `mobile/studio` use Loppia's hosted rectangle for

@@ -284,7 +284,11 @@ fn add_annotation(model : Model) -> (Model, Array[Effect]) {
 }
 
 ///|
-fn reduce(model : Model, message : Msg) -> (Model, Array[Effect]) {
+fn reduce(
+  model : Model,
+  message : Msg,
+  target? : @native.FrameTarget,
+) -> (Model, Array[Effect]) {
   match message {
     Connect(client_id) =>
       load_index({
@@ -504,7 +508,9 @@ fn reduce(model : Model, message : Msg) -> (Model, Array[Effect]) {
       (
         {
           ..model,
-          scroll: (model.scroll + offset).max(0.0).min(scroll_limit(model)),
+          scroll: (model.scroll + offset)
+          .max(0.0)
+          .min(scroll_limit(model, target?)),
         },
         [],
       )

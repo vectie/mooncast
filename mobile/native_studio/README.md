@@ -14,7 +14,7 @@ decisions. The app uses the existing service routes and their revision and
 build bindings.
 
 Keep Mooncast and Loppia alongside each other and use Loppia commit
-`fbd2bf1` or later. From this directory, generate the shared application.
+`f9ba931` or later. From this directory, generate the shared application.
 
 ```sh
 export LOPPIA_ROOT="$(cd ../../../loppia && pwd)"

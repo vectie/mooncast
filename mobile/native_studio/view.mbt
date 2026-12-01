@@ -20,6 +20,7 @@ let header_height = 104.0
 priv struct Ui {
   width : Double
   height : Double
+  target : @native.FrameTarget?
   mut y : Double
   mut hit_top : Double
   commands : Array[@loppia.Draw]
@@ -338,10 +339,12 @@ fn workspace_frame(
   model : Model,
   width : Double,
   height : Double,
+  target? : @native.FrameTarget,
 ) -> (@loppia.Frame[Msg], Double) {
   let ui : Ui = {
     width,
     height,
+    target,
     y: header_height + 14.0 - model.scroll,
     hit_top: header_height,
     commands: [],
@@ -374,15 +377,18 @@ fn workspace_frame(
 }
 
 ///|
-fn scroll_limit(model : Model) -> Double {
-  (workspace_frame(model, model.viewport_width, model.viewport_height).1 -
+fn scroll_limit(model : Model, target? : @native.FrameTarget) -> Double {
+  (workspace_frame(model, model.viewport_width, model.viewport_height, target?).1 -
   model.viewport_height).max(0.0)
 }
 
 ///|
-fn workspace_view(model : Model) -> @loppia.View[Msg] {
+fn workspace_view(
+  model : Model,
+  target : @native.FrameTarget,
+) -> @loppia.View[Msg] {
   @loppia.View::surface(
-    (width, height) => workspace_frame(model, width, height).0,
+    (width, height) => workspace_frame(model, width, height, target~).0,
     background=canvas_color,
   )
 }

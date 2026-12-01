@@ -17,10 +17,10 @@ pub fn open(target : @native.FrameTarget) -> UInt64 {
   let program = @loppia.Program::new(
     init=() => (initial_model(), @loppia.Cmd::none()),
     update=(model, msg) => {
-      let (next, commands) = reduce(model, msg)
+      let (next, commands) = reduce(model, msg, target~)
       (next, @loppia.Cmd::perform(_ => effects.append(commands)))
     },
-    view=workspace_view,
+    view=model => workspace_view(model, target),
   )
   let session = @native.mount(program, target, on_event=event => {
     match event {

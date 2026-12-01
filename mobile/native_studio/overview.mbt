@@ -103,7 +103,8 @@ fn gate_state(gate : Json, next : Bool) -> (String, @design.Tone) {
 }
 
 ///|
-fn text_lines(
+fn Ui::text_lines(
+  self : Ui,
   text : String,
   width : Double,
   role : @design.TextRole,
@@ -112,10 +113,19 @@ fn text_lines(
   if text == "" {
     return 0
   }
-  let max_per_line = (width / (studio_theme.typography(role).size * 0.56))
-    .floor()
-    .to_int()
-    .max(1)
+  let style = studio_theme.typography(role)
+  if self.target is Some(target) &&
+    target.text_lines(
+      text,
+      width~,
+      size=style.size,
+      bold=style.bold,
+      max_lines~,
+    )
+    is Some(count) {
+    return count
+  }
+  let max_per_line = (width / (style.size * 0.56)).floor().to_int().max(1)
   ((text.length() + max_per_line - 1) / max_per_line).min(max_lines)
 }
 
@@ -211,7 +221,7 @@ fn Ui::overview_message(
   message : String,
   tone : @design.Tone,
 ) -> Unit {
-  let lines = text_lines(message, column.width - 24.0, Body, 3)
+  let lines = self.text_lines(message, column.width - 24.0, Body, 3)
   let height = lines.to_double() * 22.0 + 16.0
   let color = if tone is Error {
     studio_theme.colors.on_error_container
@@ -249,12 +259,12 @@ fn Ui::project_summary(
   let title = text_value(project, "title")
   let objective = text_value(project, "objective")
   let inner = column.width - 32.0
-  let title_lines = text_lines(title, inner, Title, 2).max(1)
+  let title_lines = self.text_lines(title, inner, Title, 2).max(1)
   let title_height = title_lines.to_double() * 34.0
   let objective_lines = if title == objective {
     0
   } else {
-    text_lines(objective, inner, Body, 2)
+    self.text_lines(objective, inner, Body, 2)
   }
   let objective_height = objective_lines.to_double() * 22.0
   let duration = number(project, "target_duration_seconds").to_int()
@@ -319,9 +329,9 @@ fn Ui::next_card(
 ) -> Unit {
   let x = column.x + 16.0
   let inner = column.width - 32.0
-  let title_lines = text_lines(item.title, inner, Heading, 2)
+  let title_lines = self.text_lines(item.title, inner, Heading, 2)
   let title_height = title_lines.to_double() * 24.0
-  let detail_lines = text_lines(item.detail, inner, Body, 3)
+  let detail_lines = self.text_lines(item.detail, inner, Body, 3)
   let detail_height = detail_lines.to_double() * 22.0
   let height = 104.0 + title_height + detail_height
   self.design_panel(bounds(column.x, self.y, column.width, height))
@@ -445,7 +455,7 @@ fn Ui::production_progress(
       bounds(x + 40.0, self.y + 4.0, name_width, 40.0),
       name,
       Label,
-      lines=text_lines(name, name_width, Label, 2),
+      lines=self.text_lines(name, name_width, Label, 2),
     )
     self.badge(bounds(end - 84.0, self.y + 13.0, 62.0, 22.0), label, tone)
     self.glyph(
