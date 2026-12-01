@@ -2,9 +2,6 @@
 let canvas_color : UInt32 = studio_theme.colors.canvas
 
 ///|
-let panel_color : UInt32 = studio_theme.colors.surface
-
-///|
 let label_color : UInt32 = studio_theme.colors.on_surface
 
 ///|
@@ -35,13 +32,6 @@ fn bounds(
   height : Double,
 ) -> @loppia.Rect {
   { x, y, width, height, }
-}
-
-///|
-fn Ui::panel(self : Ui, rect : @loppia.Rect, color : UInt32) -> Unit {
-  if rect.y + rect.height > 0.0 && rect.y < self.height && rect.width > 0.0 {
-    self.commands.push(Rounded(rect, 8.0, color))
-  }
 }
 
 ///|
@@ -350,7 +340,7 @@ fn workspace_frame(
     commands: [],
     actions: [],
   }
-  if model.notice != "" && model.screen != Overview {
+  if model.notice != "" && !(model.screen is (Overview | Editor | Export)) {
     ui.paragraph(model.notice)
   }
   if !model.connected {

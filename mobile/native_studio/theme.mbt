@@ -19,6 +19,16 @@ let studio_theme : @design.Theme = @design.Theme::new({
 })
 
 ///|
+// Track hues retain the distinctions used in the Lepusa Cut Editor.
+let timeline_video : UInt32 = 0xFF35486BU
+
+///|
+let timeline_audio : UInt32 = 0xFF284D43U
+
+///|
+let timeline_caption : UInt32 = 0xFF4F3A63U
+
+///|
 // Paths are the MoonVis suite icons in docs/assets/icon-language/svg.
 let refresh_icon : @design.Icon = {
   path: "M20 4v6h-6M4 20v-6h6M20 10a8 8 0 0 0-14-5M4 14a8 8 0 0 0 14 5",
@@ -45,6 +55,30 @@ let review_icon : @design.Icon = {
 
 ///|
 let chevron_icon : @design.Icon = { path: "m9 5 7 7-7 7", weight: 1.65, }
+
+///|
+let back_icon : @design.Icon = { path: "m15 5-7 7 7 7", weight: 1.65, }
+
+///|
+let play_icon : @design.Icon = { path: "m7 3 14 9-14 9V3Z", weight: 1.65, }
+
+///|
+let undo_icon : @design.Icon = {
+  path: "M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v3",
+  weight: 1.65,
+}
+
+///|
+let redo_icon : @design.Icon = {
+  path: "m15 4 6 6-6 6M21 10H10a7 7 0 0 0-7 7v3",
+  weight: 1.65,
+}
+
+///|
+let download_icon : @design.Icon = {
+  path: "M12 3v13m-5-5 5 5 5-5M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5",
+  weight: 1.65,
+}
 
 ///|
 fn Ui::control(
@@ -102,6 +136,15 @@ fn Ui::design_panel(
 }
 
 ///|
+fn Ui::panel_behind(self : Ui, index : Int32, rect : @loppia.Rect) -> Unit {
+  if self.visible(rect) {
+    for offset, draw in studio_theme.panel(rect) {
+      self.commands.insert(index + offset, draw)
+    }
+  }
+}
+
+///|
 fn Ui::badge(
   self : Ui,
   rect : @loppia.Rect,
@@ -122,5 +165,94 @@ fn Ui::glyph(
 ) -> Unit {
   if self.visible(rect) {
     self.commands.push(icon.draw(rect, ink))
+  }
+}
+
+///|
+fn Ui::flow_text(
+  self : Ui,
+  column : @loppia.Rect,
+  text : String,
+  role : @design.TextRole,
+  max_lines~ : Int32 = 2,
+  color~ : UInt32 = label_color,
+) -> Unit {
+  let count = self.text_lines(text, column.width, role, max_lines)
+  let height = studio_theme.typography(role).line_height * count.to_double()
+  self.typeset(
+    bounds(column.x, self.y, column.width, height),
+    text,
+    role,
+    color~,
+    lines=count,
+  )
+  self.y += height
+}
+
+///|
+fn Ui::flow_action(
+  self : Ui,
+  column : @loppia.Rect,
+  label : String,
+  message : Msg,
+  variant~ : @design.ButtonVariant = Outlined,
+  state~ : @design.ButtonState = Enabled,
+  icon? : @design.Icon,
+) -> Unit {
+  self.control(
+    bounds(column.x, self.y, column.width, @design.touch_size),
+    label,
+    message,
+    variant~,
+    state~,
+    icon?,
+  )
+  self.y += @design.touch_size + 4.0
+}
+
+///|
+fn Ui::input_field(
+  self : Ui,
+  column : @loppia.Rect,
+  field : String,
+  label : String,
+  value : String,
+  placeholder~ : String = "Edit",
+  disabled~ : Bool = false,
+) -> Unit {
+  self.flow_text(column, label, Caption, color=muted_color)
+  self.flow_action(
+    column,
+    if value == "" {
+      placeholder
+    } else {
+      value
+    },
+    Edit(field, label, value),
+    state=if disabled { Disabled } else { Enabled },
+  )
+}
+
+///|
+fn inset_column(column : @loppia.Rect, inset : Double) -> @loppia.Rect {
+  {
+    ..column,
+    x: column.x + inset,
+    width: (column.width - 2.0 * inset).max(0.0),
+  }
+}
+
+///|
+fn half_columns(column : @loppia.Rect) -> (@loppia.Rect, @loppia.Rect) {
+  let width = (column.width - 8.0) / 2.0
+  ({ ..column, width, }, { ..column, x: column.x + width + 8.0, width, })
+}
+
+///|
+fn action_state(disabled : Bool) -> @design.ButtonState {
+  if disabled {
+    Disabled
+  } else {
+    Enabled
   }
 }

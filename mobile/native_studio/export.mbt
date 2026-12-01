@@ -139,38 +139,107 @@ fn finish_export(model : Model, receipt : Json) -> (Model, Array[Effect]) {
 
 ///|
 fn Ui::export_editor(self : Ui, model : Model) -> Unit {
-  self.heading("Timeline export")
-  self.row("Cut Editor", Back)
+  let column = @design.page_bounds(self.width)
+  self.flow_action(
+    column,
+    "Cut Editor",
+    Back,
+    variant=Quiet,
+    icon=back_icon,
+    state=action_state(model.pending_write is Some(_)),
+  )
+  self.flow_text(column, "Timeline export", Title)
+  self.y += 8.0
+  if model.notice != "" {
+    self.overview_message(
+      column,
+      model.notice,
+      if model.pending_write is Some(_) {
+        Neutral
+      } else {
+        Error
+      },
+    )
+  }
   let output = property(editor_timeline(model.resource), "output")
   let revision = number(model.resource, "revision").to_int()
   let width = number(output, "width").to_int()
   let height = number(output, "height").to_int()
-  self.paragraph("Timeline revision \{revision} · \{width} × \{height} MP4")
-  if model.pending_page is Some(_) {
-    self.paragraph("Loading the export receipt…")
-    return
-  }
-  if model.pending_write is Some(_) {
-    return
-  }
-  self.row("Export job ID", Edit("export-id", "Export job ID", model.export_id))
+  let inner = inset_column(column, 14.0)
+  let top = self.y
+  let panel_index = self.commands.length()
+  self.y += 12.0
+  self.flow_text(inner, "Timeline revision \{revision}", Heading)
+  self.flow_text(inner, "\{width} × \{height} · MP4", Body, color=muted_color)
+  self.y += 12.0
+  let pending = model.pending_page is Some(_) || model.pending_write is Some(_)
+  self.input_field(
+    inner,
+    "export-id",
+    "Export job ID",
+    model.export_id,
+    disabled=pending,
+  )
   let state = text_value(model.export_receipt, "state")
   if state == "" {
-    self.row("Export / resume", StartExport, primary=true)
-  }
-  self.row("Load export receipt", LoadExport)
-  if state != "" {
-    self.heading("Export receipt")
-    self.paragraph("State · " + state)
-  }
-  if state == "failed" {
-    self.row("Retry export", RetryExport)
-  } else if state == "succeeded" &&
-    text_value(model.export_receipt, "output_digest") != "" {
-    self.row(
-      "Play export",
-      Play(export_job_path(model) + "/media"),
-      primary=true,
+    self.flow_action(
+      inner,
+      "Export / resume",
+      StartExport,
+      variant=Filled,
+      icon=download_icon,
+      state=action_state(pending),
     )
   }
+  self.flow_action(
+    inner,
+    "Load export receipt",
+    LoadExport,
+    variant=Quiet,
+    icon=refresh_icon,
+    state=action_state(pending),
+  )
+  if model.pending_page is Some(_) {
+    self.flow_text(
+      inner,
+      "Loading the export receipt…",
+      Body,
+      color=muted_color,
+    )
+  }
+  if state != "" {
+    self.y += 8.0
+    self.flow_text(inner, "Export receipt", Heading)
+    self.y += 4.0
+    let (label, tone) : (String, @design.Tone) = match state {
+      "succeeded" => ("Complete", Success)
+      "failed" => ("Failed", Error)
+      other => (other, Neutral)
+    }
+    self.badge(bounds(inner.x, self.y, 96.0, 24.0), label, tone)
+    self.y += 32.0
+    if state == "failed" {
+      self.flow_action(
+        inner,
+        "Retry export",
+        RetryExport,
+        variant=Filled,
+        state=action_state(pending),
+      )
+    } else if state == "succeeded" &&
+      text_value(model.export_receipt, "output_digest") != "" {
+      self.flow_action(
+        inner,
+        "Play export",
+        Play(export_job_path(model) + "/media"),
+        variant=Filled,
+        icon=play_icon,
+      )
+    }
+  }
+  self.y += 8.0
+  self.panel_behind(
+    panel_index,
+    bounds(column.x, top, column.width, self.y - top),
+  )
 }

@@ -63,10 +63,7 @@ fn find_clip(view : Json, id : String) -> ClipDraft? {
 
 ///|
 fn select_clip(model : Model, id : String) -> (Model, Array[Effect]) {
-  (
-    { ..model, clip: find_clip(model.resource, id), scroll: 0.0, notice: "", },
-    [],
-  )
+  ({ ..model, clip: find_clip(model.resource, id), notice: "", }, [])
 }
 
 ///|
