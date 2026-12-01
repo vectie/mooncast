@@ -1,5 +1,6 @@
 import {
   "vectie/loppia",
+  "vectie/loppia/design",
   "vectie/loppia/native",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json",

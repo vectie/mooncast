@@ -10,6 +10,7 @@ priv struct Project {
 #derive(Eq)
 priv enum Screen {
   Overview
+  Gate
   Projects
   Create
   Creative
@@ -52,6 +53,7 @@ fn new_draft() -> Draft {
 ///|
 priv struct Model {
   connected : Bool
+  overview_gate : String
   client_id : String
   screen : Screen
   projects : Array[Project]
@@ -86,6 +88,7 @@ priv struct Model {
 fn initial_model() -> Model {
   {
     connected: false,
+    overview_gate: "",
     client_id: "",
     screen: Overview,
     projects: [],
@@ -123,6 +126,7 @@ priv enum Msg {
   Back
   Refresh
   Open(Screen)
+  InspectGate(String)
   Select(String)
   SelectEditor(String)
   InspectScene(String)

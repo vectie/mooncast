@@ -1,23 +1,20 @@
 ///|
-let canvas_color = 0xFF080A0EU
+let canvas_color : UInt32 = studio_theme.colors.canvas
 
 ///|
-let panel_color = 0xFF11151BU
+let panel_color : UInt32 = studio_theme.colors.surface
 
 ///|
-let border_color = 0xFF303842U
+let label_color : UInt32 = studio_theme.colors.on_surface
 
 ///|
-let label_color = 0xFFF4F6F8U
+let muted_color : UInt32 = studio_theme.colors.on_surface_muted
 
 ///|
-let muted_color = 0xFFB1B8C2U
+let accent_color : UInt32 = studio_theme.colors.primary
 
 ///|
-let accent_color = 0xFFB8FF61U
-
-///|
-let header_height = 110.0
+let header_height = 104.0
 
 ///|
 priv struct Ui {
@@ -69,24 +66,13 @@ fn Ui::button(
   primary~ : Bool = false,
   active~ : Bool = false,
 ) -> Unit {
-  self.panel(rect, if primary || active { accent_color } else { border_color })
-  let inner = bounds(
-    rect.x + 1.0,
-    rect.y + 1.0,
-    rect.width - 2.0,
-    rect.height - 2.0,
-  )
-  if !primary {
-    self.panel(inner, if active { 0xFF27351DU } else { panel_color })
-  }
-  self.label(
-    bounds(rect.x + 9.0, rect.y, rect.width - 17.0, rect.height),
+  self.control(
+    rect,
     label,
-    size=13.0,
-    bold=true,
-    color=if primary { canvas_color } else { label_color },
+    message,
+    variant=if primary { Filled } else { Outlined },
+    state=if active { Selected } else { Enabled },
   )
-  self.action(rect, message)
 }
 
 ///|
@@ -106,7 +92,7 @@ fn Ui::row(
   primary~ : Bool = false,
 ) -> Unit {
   self.button(
-    bounds(14.0, self.y, self.width - 28.0, 44.0),
+    bounds(14.0, self.y, self.width - 28.0, @design.touch_size),
     label,
     message,
     primary~,
@@ -153,26 +139,54 @@ fn Ui::paragraph(self : Ui, text : String) -> Unit {
 }
 
 ///|
-fn Ui::header(self : Ui, screen : Screen) -> Unit {
+fn Ui::header(self : Ui, model : Model) -> Unit {
   self.hit_top = 0.0
   self.commands.push(
     Fill(bounds(0.0, 0.0, self.width, header_height), canvas_color),
   )
   self.commands.push(
-    Fill(bounds(0.0, header_height - 1.0, self.width, 1.0), border_color),
+    Fill(
+      bounds(0.0, header_height - 1.0, self.width, 1.0),
+      studio_theme.colors.outline,
+    ),
   )
-  self.label(
-    bounds(14.0, 0.0, self.width - 112.0, 52.0),
+  let column = @design.page_bounds(self.width)
+  let end = column.x + column.width
+  let refresh = model.connected && model.screen == Overview
+  let utilities = if refresh { 192.0 } else { 90.0 }
+  self.typeset(
+    bounds(column.x, 0.0, column.width - utilities - 8.0, 52.0),
     "Mooncast",
-    size=22.0,
-    bold=true,
+    Heading,
   )
-  self.button(
-    bounds(self.width - 91.0, 4.0, 77.0, 44.0),
+  if refresh {
+    self.control(
+      bounds(end - 192.0, 2.0, 102.0, @design.touch_size),
+      "Refresh",
+      Refresh,
+      icon=refresh_icon,
+      state=if model.pending_page is Some(_) ||
+        model.pending_index is Some(_) ||
+        model.pending_write is Some(_) {
+        Disabled
+      } else {
+        Enabled
+      },
+    )
+  }
+  self.control(
+    bounds(end - 90.0, 2.0, 90.0, @design.touch_size),
     "Server",
     Edit("server", "Mooncast server", ""),
+    icon=settings_icon,
+    state=if model.pending_write is Some(_) { Disabled } else { Enabled },
   )
-  let step = (self.width - 28.0) / 4.0
+  let step = (column.width + 8.0) / 4.0
+  let selected = match model.screen {
+    Create => Projects
+    Graph | Gate | Ledger | Editor | Export | Review => Overview
+    screen => screen
+  }
   let tabs = [
     ("Projects", Projects),
     ("Overview", Overview),
@@ -180,76 +194,24 @@ fn Ui::header(self : Ui, screen : Screen) -> Unit {
     ("Delivery", Delivery),
   ]
   for index, tab in tabs {
-    self.button(
-      bounds(14.0 + step * index.to_double(), 54.0, step - 5.0, 44.0),
+    self.control(
+      bounds(
+        column.x - 4.0 + step * index.to_double(),
+        52.0,
+        step,
+        @design.touch_size,
+      ),
       tab.0,
       Open(tab.1),
-      active=tab.1 == screen,
+      center=true,
+      state=if model.pending_write is Some(_) {
+        Disabled
+      } else if tab.1 == selected {
+        Selected
+      } else {
+        Enabled
+      },
     )
-  }
-}
-
-///|
-fn Ui::project_overview(self : Ui, model : Model) -> Unit {
-  let button_width = (self.width - 36.0) / 2.0
-  self.button(
-    bounds(14.0, self.y, button_width, 44.0),
-    "Cut Editor",
-    Open(Editor),
-  )
-  self.button(
-    bounds(22.0 + button_width, self.y, button_width, 44.0),
-    "Client Review",
-    Open(Review),
-  )
-  self.y += 56.0
-  if model.pending_index is Some(_) || model.pending_page is Some(_) {
-    self.paragraph("Loading project and production evidence…")
-  }
-  if model.project is Null {
-    if model.pending_index is None &&
-      model.pending_page is None &&
-      model.notice == "" {
-      self.heading("No project selected")
-      self.paragraph(
-        "Start with a payable objective, audience, and rights owner.",
-      )
-    }
-    self.row("Start episode", Open(Create), primary=true)
-    self.row("Projects", Open(Projects))
-    return
-  }
-  let project = model.project
-  self.heading(text_value(project, "title"))
-  self.paragraph(text_value(project, "objective"))
-  let gate = text_value(project, "current_gate")
-  let revision = number(project, "revision").to_int()
-  self.paragraph("Revision \{revision} · " + text_value(project, "stage"))
-  if gate != "" {
-    self.paragraph("Current gate " + gate)
-  }
-  self.row("Refresh project", Refresh)
-  self.row("Episodes and scenes", Open(Graph))
-  self.heading("G0–G7 production gates")
-  let gates = property(project, "gates")
-  for code in ["G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7"] {
-    let evidence = property(gates, code)
-    let name = text_value(evidence, "name")
-    let status = text_value(evidence, "status")
-    let card = bounds(14.0, self.y, self.width - 28.0, 43.0)
-    self.panel(card, panel_color)
-    self.label(
-      bounds(24.0, self.y, self.width - 135.0, 43.0),
-      code + "  " + name,
-      bold=true,
-    )
-    self.label(
-      bounds(self.width - 95.0, self.y, 78.0, 43.0),
-      status,
-      size=12.0,
-      color=if status == "passed" { accent_color } else { muted_color },
-    )
-    self.y += 51.0
   }
 }
 
@@ -385,7 +347,7 @@ fn workspace_frame(
     commands: [],
     actions: [],
   }
-  if model.notice != "" {
+  if model.notice != "" && model.screen != Overview {
     ui.paragraph(model.notice)
   }
   if !model.connected {
@@ -400,13 +362,14 @@ fn workspace_frame(
       Graph => ui.production_graph(model)
       Ledger => ui.episode_ledger(model)
       Overview => ui.project_overview(model)
+      Gate => ui.gate_detail(model)
       Editor => ui.editor(model)
       Export => ui.export_editor(model)
       Review => ui.review(model)
     }
   }
   let bottom = ui.y + model.scroll + 14.0
-  ui.header(model.screen)
+  ui.header(model)
   (@loppia.Frame::new(commands=ui.commands, actions=ui.actions), bottom)
 }
 

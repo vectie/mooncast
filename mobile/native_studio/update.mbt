@@ -22,6 +22,7 @@ fn select_project(model : Model, id : String) -> (Model, Array[Effect]) {
     {
       ..model,
       selected: id,
+      overview_gate: "",
       screen: Overview,
       project: Json::null(),
       scroll: 0.0,
@@ -311,6 +312,11 @@ fn reduce(model : Model, message : Msg) -> (Model, Array[Effect]) {
         _ => open_screen(model, Overview)
       }
     Open(screen) if model.pending_write is None => open_screen(model, screen)
+    InspectGate(code) if model.screen == Overview =>
+      (
+        { ..model, screen: Gate, overview_gate: code, scroll: 0.0, notice: "", },
+        [],
+      )
     Select(id) if model.pending_write is None => select_project(model, id)
     InspectScene(id) if model.screen == Graph =>
       ({ ..model, resource_title: id, scroll: 0.0, }, [])
