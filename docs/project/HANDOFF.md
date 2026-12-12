@@ -1,5 +1,15 @@
 # Mooncast project handoff
 
+## Player creation — 2026-12-13
+
+See [eight creation slices](PLAYER_CREATION.md). The browser and service
+hash the same ordered 4 MiB chunks. In async/fs, write_file defaults to
+CreateOrTruncate even with append=true; use OpenOrCreate or the last block
+replaces all previous blocks and the final verification fails with ReaderClosed.
+The native HTTP host has a separate request limit from route dispatch. Exercise
+both through the real browser with a file larger than one chunk. A direct
+service test using a small file cannot catch either problem.
+
 ## Player to edit: compatibility boundaries — 2026-12-13
 
 The [product review](MOONCAST_PRODUCT_REVIEW_2026-12-13.md) is a proposal.

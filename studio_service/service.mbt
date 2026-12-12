@@ -3,6 +3,8 @@ pub struct StudioService {
   root : String
   store : @host_store.AtomicStore
   mutation_lock : @semaphore.Semaphore
+  player_stage_lock : @semaphore.Semaphore
+  player_render_slot : @semaphore.Semaphore
   editor_repository : @editor_store.EditorRepository
   editor_media : @editor_media.MediaRegistry
   editor_render_files : @host_store.AtomicStore
@@ -41,6 +43,8 @@ pub fn StudioService::new(
     root,
     store: @host_store.AtomicStore::new(root),
     mutation_lock: @semaphore.Semaphore(1),
+    player_stage_lock: @semaphore.Semaphore(1),
+    player_render_slot: @semaphore.Semaphore(1),
     editor_repository: @editor_store.EditorRepository::new(
       root + "/editor/repository",
     ),

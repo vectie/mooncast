@@ -40,14 +40,11 @@ fn player_fit(shape : String) -> String raise {
 }
 
 ///|
-let player_render_slot : @semaphore.Semaphore = @semaphore.Semaphore(1)
-
-///|
 async fn StudioService::render_player_cut(self : StudioService,body : Bytes) -> Json {
  let input : PlayerRender=@json.from_json(@json.parse(@utf8.decode(body)))
  guard !input.parts.is_empty() && input.parts.length()<=64 && input.srt.length()<=4000000 else {fail("Use 1–64 selections and a subtitle track below 4 million characters.")}
- guard player_render_slot.try_acquire() else {fail("Another cut is rendering. Try again after it finishes.")}
- defer player_render_slot.release()
+ guard self.player_render_slot.try_acquire() else {fail("Another cut is rendering. Try again after it finishes.")}
+ defer self.player_render_slot.release()
  let path=self.player_path(input.source)
  let info=probe_utility_concat_input(path)
  let audio=info.audio is Some(_)
@@ -55,20 +52,25 @@ async fn StudioService::render_player_cut(self : StudioService,body : Bytes) -> 
  let args=[]
  let filters=[]
  let tracks=StringBuilder()
+ let sounds=StringBuilder()
  let mut total=0
  for i,span in input.parts {
    guard span.start>=0 && span.end>span.start && span.end.to_double()<=info.duration_seconds*1000+80 && span.end-span.start>=100 && span.end-span.start<=86400000-total else {fail("Selection outside this source or under 0.1 seconds.")}
+   // Round cumulative boundaries, not individual clip durations. Otherwise
+   // every non-frame-aligned edit can add a frame of drift to all later cues.
+   let first=(total*3+50)/100
    total+=span.end-span.start
+   let frames=(total*3+50)/100-first
    args.append(["-ss",seconds_text(span.start),"-t",seconds_text(span.end-span.start),"-protocol_whitelist","file","-i",path])
-   filters.push("[\{i}:v:0]setpts=PTS-STARTPTS,\{fit}[v\{i}]")
+   filters.push("[\{i}:v:0]setpts=PTS-STARTPTS,\{fit},fps=30,tpad=stop_mode=clone:stop=3,trim=end_frame=\{frames}[v\{i}]")
    tracks.write_string("[v\{i}]")
    if audio {
      filters.push("[\{i}:a:0]asetpts=PTS-STARTPTS,apad,atrim=duration="+seconds_text(span.end-span.start)+"[a\{i}]")
-     tracks.write_string("[a\{i}]")
+     sounds.write_string("[a\{i}]")
    }
  }
  let n=input.parts.length()
- let id=sha256_text("player-v1:"+@utf8.decode(body))
+ let id=sha256_text("player-v2:"+@utf8.decode(body))
  let files=self.editor_render_files
  let key="cut-"+id
  let output=files.prepare_owned_path(key+".mp4")
@@ -83,7 +85,8 @@ async fn StudioService::render_player_cut(self : StudioService,body : Bytes) -> 
    ignore(files.put_blob(key+".srt",@utf8.encode(input.srt)))
    args.append(["-f","srt","-i",files.owned_path(key+".srt")])
  }
- filters.push(tracks.to_string()+"concat=n=\{n}:v=1:a="+(if audio {"1[v][a]"} else {"0[v]"}))
+ filters.push(tracks.to_string()+"concat=n=\{n}:v=1:a=0[v]")
+ if audio {filters.push(sounds.to_string()+"concat=n=\{n}:v=0:a=1[a]")}
  args.append(["-filter_complex",filters.join(";"),"-map","[v]","-c:v","libx264","-preset","veryfast","-pix_fmt","yuv420p"])
  if audio {args.append(["-map","[a]","-c:a","aac"])}
  if input.srt!="" {args.append(["-map","\{n}:s:0","-c:s","mov_text"])}

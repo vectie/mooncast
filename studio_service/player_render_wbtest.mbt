@@ -29,4 +29,23 @@ async test "Player public routes stage, reuse, export B-A-B and seek a captioned
  player_encode(["-i",output,"-map","0:s:0",subs])
  let text=@utf8.decode(@fs.read_file(subs).binary())
  assert_true(text.contains("00:00:02,000") && text.contains("Last B"))
+ let odd:Json={"start":250,"end":1500}
+ let intervals:Json={"source":id,"parts":[odd,odd,odd,odd,odd,odd],"srt":"","shape":"source"}
+ let replay=post("render",@utf8.encode(intervals.stringify()))
+ guard replay is {"url":String(other),..} else {fail(replay.stringify())}
+ assert_true((probe_utility_concat_input(service.player_path(other)).duration_seconds-7.5).abs()<0.04)
+}
+
+///|
+async test "multi-chunk transfer resumes after first block and preserves its bytes" {
+ let service=StudioService::new("/tmp/mooncast-player-stage-"+@async.now().to_string())
+ let first=@utf8.encode("a".repeat(4194304))
+ let tail=b"tail"
+ let id=sha256_text(@crypto.bytes_to_hex_string(@crypto.sha256(first))+@crypto.bytes_to_hex_string(@crypto.sha256(tail)))
+ ignore(service.stage_player_source(id,4194308,0,first))
+ assert_eq(service.stage_player_source(id,4194308,0,b""),({"offset":4194304}:Json))
+ ignore(service.stage_player_source(id,4194308,4194304,tail))
+ let file=@fs.open(service.player_path(id),mode=ReadOnly)
+ defer file.close()
+ assert_eq(file.read_exactly_at(5,position=4194303L),b"atail")
 }

@@ -1,7 +1,4 @@
 ///|
-let player_stage_lock : @semaphore.Semaphore = @semaphore.Semaphore(1)
-
-///|
 fn player_digest(s : String) -> Bool {
  s.length()==64 && s.iter().all(c=>(c>='a' && c<='f') || (c>='0' && c<='9'))
 }
@@ -11,8 +8,8 @@ fn player_digest(s : String) -> Bool {
 // becomes visible only after checking the complete ordered digest list.
 async fn StudioService::stage_player_source(self : StudioService, id : String,size : Int,offset : Int,body : Bytes) -> Json {
  guard player_digest(id) && size>0 && size<=2000000000 && offset>=0 && offset<=size else {fail("Invalid media size or key.")}
- guard player_stage_lock.try_acquire() else {fail("Another import is running. Retry shortly.")}
- defer player_stage_lock.release()
+ guard self.player_stage_lock.try_acquire() else {fail("Another import is running. Retry shortly.")}
+ defer self.player_stage_lock.release()
  let key="player-"+id
  let target=self.editor_render_files.prepare_owned_path(key+".media")
  if @fs.exists(target) {return {"offset":size}}
@@ -25,7 +22,7 @@ async fn StudioService::stage_player_source(self : StudioService, id : String,si
  if body.is_empty() && current<size {return {"offset":current}}
  if !body.is_empty() {
   guard current==offset && body.length()==(size-offset).min(4194304) else {fail("Source changed. Resume the import.")}
-  @fs.write_file(temp,body,append=true)
+  @fs.write_file(temp,body,create_mode=OpenOrCreate,append=true)
  }
  let next=current+body.length()
  if next==size {

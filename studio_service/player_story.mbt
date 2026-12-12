@@ -69,8 +69,8 @@ async fn StudioService::story_clip(self:StudioService,scene:StoryScene,voice:Str
 async fn StudioService::render_story(self:StudioService,body:Bytes)->Json {
  let input:StoryRequest=@json.from_json(@json.parse(@utf8.decode(body)))
  guard input.scenes.length()>0 && input.scenes.length()<=64 && ["Samantha","Tingting","Kyoko","Thomas","none"].contains(input.voice) else {fail("Choose a local voice and 1–64 scenes.")}
- guard player_render_slot.try_acquire() else {fail("Another video is rendering. Retry shortly.")}
- defer player_render_slot.release()
+ guard self.player_render_slot.try_acquire() else {fail("Another video is rendering. Retry shortly.")}
+ defer self.player_render_slot.release()
  let clips=[]
  let lengths=[]
  for scene in input.scenes {
