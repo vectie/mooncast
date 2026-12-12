@@ -2,6 +2,10 @@
 
 - [Product contract](PRODUCT_CONTRACT.md): current maturity, cut-editor
   boundary and commercial gate.
+- [Player creation](project/PLAYER_CREATION.md): eight milestones and acceptance.
+- [Mooncast product review · 2026-12-13](project/MOONCAST_PRODUCT_REVIEW_2026-12-13.md):
+  Player-to-cut and knowledge-to-video journeys. Context:
+  [work system review](project/WORK_SYSTEM_REVIEW_2026-12-13.md).
 - [Third-iteration cfy feature comparison](cfy-feature-comparison-third-iteration.md):
   feature-only comparison, product lessons and prioritized creative-workspace
   roadmap.

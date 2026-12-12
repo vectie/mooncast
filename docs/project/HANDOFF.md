@@ -1,5 +1,18 @@
 # Mooncast project handoff
 
+## Player to edit: compatibility boundaries — 2026-12-13
+
+The [product review](MOONCAST_PRODUCT_REVIEW_2026-12-13.md) is a proposal.
+The 44-clip concat succeeded, but its 7,924-second HEVC output is about
+729 MiB. Do not use the ordinary 64 MiB intake as its return path. The
+desktop intake drawer does not list video even though the domain handles
+that role. Player's Back to editing changes the lens, not the source binding.
+CaptionDraft, transcript reel timing, caption mux and offline screening have
+separate two-hour limits; screening also requires H.264. Segmenting speech
+recognition alone does not fix downstream export. Test a selection beyond
+02:00:00, including source-to-output timing, on the target installation.
+Live playback windows deliberately drop backlog and cannot prove full coverage.
+
 ## Loppia-rendered mobile preview
 
 `mobile/native_studio` renders the workspace directly in Loppia. Keep
