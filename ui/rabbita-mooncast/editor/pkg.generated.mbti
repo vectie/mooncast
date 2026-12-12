@@ -16,11 +16,23 @@ type Assembly
 
 type AssetFilters
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type Board
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type BoardScene
+
 type CutAction
 
 type CutJob
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type CutNote
+
 type CutRoom
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type CutVersion
 
 #derive(@json.FromJson)
 type EditorJobPayload
@@ -95,6 +107,13 @@ type ProgramSurface
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type SpeechPass
+
+type Story
+
+type StoryAction
+
+#derive(Eq, @debug.Debug)
+type Suggestion
 
 type TimelineDrag
 

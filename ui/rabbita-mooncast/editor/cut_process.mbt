@@ -45,7 +45,8 @@ fn process_cut(dispatch : @rabbita.Emit[Msg],model : Model,event : CutAction) ->
     return request_window(dispatch,updated,job,pass)
    }
    TaskReply(_,_,"render",Ok({"url":String(url),..}))=>{
-    return (@rabbita.none,{..model,room:{..room,job:CutJob::idle(job.token),output:url}})
+    let version=room.versions.iter().find_first(v=>v.url==url).unwrap_or({url,shape:room.shape,draft:room.draft,notes:[],accepted:false})
+    return (@rabbita.none,{..model,room:{..room.record(version),job:CutJob::idle(job.token)}})
    }
    RunTask(_)=> -1
    _=>return processing_error(model,"Unexpected reply. Retry processing.")
@@ -78,6 +79,7 @@ fn cut_export(send:@rabbita.Emit[CutAction],room:CutRoom)->@rabbita.Html {
     ])
    }else{
     @html.div(class="cut-tools",[
+     @html.select(attrs=@html.Attrs::build().aria_label("Output frame"),on_change=send.map(v=>Shape(v)),[("source","Original size"),("portrait","Portrait 720 × 1280"),("wide","Wide 1280 × 720"),("square","Square 1080")].map(t=>@html.option(value=t.0,selected=room.shape==t.0,t.1))),
      @html.button(on_click=send(RunTask("render")),"Export MP4"),
      @html.small("Uses the local service. File copies are cached on this computer."),
     ])

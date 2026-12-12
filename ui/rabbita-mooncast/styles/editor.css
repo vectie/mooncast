@@ -50,6 +50,7 @@ a { color: var(--accent); }
 .cut-rows input { flex: 1 1 180px; }
 .standalone-player summary { cursor: pointer; color: #b1bcd4; font-size: 13px; padding-block: 8px; }
 .story-board img { width: 112px; }
+#cut-review { display: block; width: 100%; background: black; }
 .story-board p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .story-board label input:not([type=file]) { width: 68px; margin-inline-start: 8px; }
 .standalone-player:has(.cut-panel) video { height: min(42vh, 460px); }

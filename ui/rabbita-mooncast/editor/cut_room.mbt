@@ -33,11 +33,13 @@ struct CutRoom {
   output : String
   shape : String
   engine : String
+  versions : Array[CutVersion]
+  comment : String
 }
 
 ///|
 fn CutRoom::new() -> CutRoom {
-  { key:"", file:None, mark:None, draft:{ next:1, parts:[],cues:[],speech:None }, history:[], error:"", expanded:false, search:"",page:0,job:CutJob::idle(0),output:"",shape:"source",engine:"whisper" }
+  { key:"", file:None, mark:None, draft:{ next:1, parts:[],cues:[],speech:None }, history:[], error:"", expanded:false, search:"",page:0,job:CutJob::idle(0),output:"",shape:"source",engine:"whisper",versions:[],comment:"" }
 }
 
 ///|
@@ -72,6 +74,15 @@ enum CutAction {
   Engine(String)
   StartSpeech(Bool)
   CancelTask
+  Shape(String)
+  SelectVersion(String)
+  NoteText(String)
+  AddNote
+  ResolveNote(Int)
+  AcceptCut
+  SaveReview
+  RestoreCut
+  SeekNote(CutNote,Bool)
   TaskReply(Int,String,String,Result[Json,Error])
 }
 
@@ -107,6 +118,9 @@ fn CutRoom::edit(self : CutRoom, event : CutAction) -> CutRoom {
   match event {
     Mark => return { ..self, mark:Some(media_ms(false)),error:"" }
     Engine(engine) => return {..self,engine}
+    Shape(shape)=>return {..self,shape}
+    SelectVersion(output)=>return {..self,output,comment:""}
+    NoteText(_) | AddNote | ResolveNote(_) | AcceptCut | SaveReview | RestoreCut | SeekNote(_,_) => return self.review(event)
     Take | Whole => {
       let start = if event is Whole { 0 } else { self.mark.unwrap_or(0) }
       let end = media_ms(event is Whole)
@@ -232,12 +246,13 @@ fn update_cut(dispatch : @rabbita.Emit[Msg], action : CutAction, model : Model) 
         return (@rabbita.none,{..model,room:{ ..room,error:"Cannot verify this file. Reopen it to edit." }})
       }
       let saved = room_read(key)
+      let versions:Array[CutVersion]=@json.from_json(@json.parse(room_read("versions:"+key))) catch {_=>[]}
       let draft : Assembly = if saved == "" && model.story.result==url && url!="" {model.story.assembly()} else if saved == "" {room.draft} else {
         @json.from_json(@json.parse(saved)) catch { _ => room.draft }
       }
       bind_position(url,key,playback_rate(model))
       if !draft.cues.is_empty(){show_track(Json(draft.cues).stringify())}
-      (@rabbita.none,{ ..model,room:{ ..room,key,draft,expanded:!draft.parts.is_empty() } })
+      (@rabbita.none,{ ..model,room:{ ..room,key,draft,versions,expanded:!draft.parts.is_empty() || !draft.cues.is_empty() || !versions.is_empty() } })
     }
     _ => {
       let next = room.edit(action)
