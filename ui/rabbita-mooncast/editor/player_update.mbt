@@ -1,13 +1,25 @@
 ///|
 // These commands belong to a viewing session, not the active editor
 // project. A project reload must not absorb a pending speech reply.
-fn update_player(dispatch:@rabbita.Emit[Msg],msg:Msg,model:Model)->(@rabbita.Cmd,Model) {
- match msg {
-    Cut(action) => update_cut(dispatch,action,model)
-    Compose(action) => update_story(dispatch,action,model)
+fn update_player(
+  dispatch : @rabbita.Emit[Msg],
+  msg : Msg,
+  model : Model,
+) -> (@rabbita.Cmd, Model) {
+  match msg {
+    Cut(action) => update_cut(dispatch, action, model)
+    Compose(action) => update_story(dispatch, action, model)
     OpenPlayerFile => {
-      guard selected_video_blobs("standalone-player-file").get(0) is Some(blob) else {return (@rabbita.none,model)}
-      open_source(dispatch,model,object_url(blob),selected_blob_name(blob),Some(blob))
+      guard selected_video_blobs("standalone-player-file").get(0) is Some(blob) else {
+        return (@rabbita.none, model)
+      }
+      open_source(
+        dispatch,
+        model,
+        object_url(blob),
+        selected_blob_name(blob),
+        Some(blob),
+      )
     }
     ClosePlayerFile => {
       standalone_player_release(model.player_file_url)
@@ -17,7 +29,7 @@ fn update_player(dispatch:@rabbita.Emit[Msg],msg:Msg,model:Model)->(@rabbita.Cmd
         {
           ..model,
           player_file_url: "",
-          room:CutRoom::new(),
+          room: CutRoom::new(),
           player_file_name: "",
           player_captions: model.player_captions.invalidate(),
         },
@@ -96,7 +108,6 @@ fn update_player(dispatch:@rabbita.Emit[Msg],msg:Msg,model:Model)->(@rabbita.Cmd
           ),
         },
       )
-
-    _ => (@rabbita.none,model)
- }
+    _ => (@rabbita.none, model)
+  }
 }

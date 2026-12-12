@@ -91,7 +91,7 @@ fn activate_editor_project(model : Model, project_id : String) -> Model {
     player_file_url: model.player_file_url,
     player_file_name: model.player_file_name,
     room: model.room,
-    previous_source:model.previous_source,
+    previous_source: model.previous_source,
     story: model.story,
     player_captions: if model.player_file_url != "" {
       model.player_captions

@@ -1117,7 +1117,7 @@ fn initial_model() -> Model {
     player_file_url: "",
     player_file_name: "",
     room: CutRoom::new(),
-    previous_source:None,
+    previous_source: None,
     story: Story::new(),
     player_captions: PlayerCaptions::new(),
     preview_height: 540,

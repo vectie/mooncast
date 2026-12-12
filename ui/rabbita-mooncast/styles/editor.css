@@ -53,6 +53,11 @@ a { color: var(--accent); }
 .cut-rows { max-height: 36vh; overflow: auto; }
 .cut-rows > div { padding-block: 8px; border-bottom: 1px solid var(--line); }
 .cut-rows input { flex: 1 1 180px; }
+.cut-occurrence { cursor: grab; }
+.cut-occurrence:active { cursor: grabbing; }
+.cut-occurrence details[open] { flex-basis: 100%; }
+.cut-panel details[open] > summary { color: var(--accent); }
+.cut-panel summary:hover { color: var(--text); }
 .standalone-player summary { cursor: pointer; color: #b1bcd4; font-size: 13px; padding-block: 8px; }
 .story-board img { width: 112px; }
 #cut-review { display: block; width: 100%; background: black; }

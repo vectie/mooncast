@@ -447,8 +447,14 @@ fn update_project(
         player_audio_stop()
         standalone_player_pause()
       } else if model.room.key != "" {
-        bind_position(model.player_file_url,model.room.key,playback_rate(model))
-        if !model.room.draft.cues.is_empty(){show_track(Json(model.room.draft.cues).stringify())}
+        bind_position(
+          model.player_file_url,
+          model.room.key,
+          playback_rate(model),
+        )
+        if !model.room.draft.cues.is_empty() {
+          show_track(Json(model.room.draft.cues).stringify())
+        }
       }
       (
         @rabbita.none,
@@ -2753,9 +2759,14 @@ fn update_project(
       player_fullscreen()
       (@rabbita.none, model)
     }
-    Cut(_) | Compose(_) | OpenPlayerFile | ClosePlayerFile | TogglePlayerCaptions
-    | SetPlayerTranslation(_) | PollPlayerCaptions | PlayerCaptionsLoaded(_,_,_) =>
-      update_player(raw_dispatch,msg,model)
+    Cut(_)
+    | Compose(_)
+    | OpenPlayerFile
+    | ClosePlayerFile
+    | TogglePlayerCaptions
+    | SetPlayerTranslation(_)
+    | PollPlayerCaptions
+    | PlayerCaptionsLoaded(_, _, _) => update_player(raw_dispatch, msg, model)
     ToggleLocalCaptions =>
       (
         @rabbita.none,

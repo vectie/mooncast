@@ -1,92 +1,232 @@
 ///|
 struct CutJob {
- action : String
- source : String
- progress : String
- token : Int
+  action : String
+  source : String
+  progress : String
+  token : Int32
 }
 
 ///|
-fn CutJob::idle(token : Int) -> CutJob {
- { action:"",source:"",progress:"",token }
+fn CutJob::idle(token : Int32) -> CutJob {
+  { action: "", source: "", progress: "", token, }
 }
 
 ///|
-fn processing_error(model:Model,message:String) -> (@rabbita.Cmd,Model) {
- (@rabbita.none,{..model,room:{..model.room,job:CutJob::idle(model.room.job.token),error:message}})
+fn processing_error(model : Model, message : String) -> (@rabbita.Cmd, Model) {
+  (
+    @rabbita.none,
+    {
+      ..model,
+      room: {
+        ..model.room,
+        job: CutJob::idle(model.room.job.token),
+        error: message,
+      },
+    },
+  )
 }
 
 ///|
-fn process_cut(dispatch : @rabbita.Emit[Msg],model : Model,event : CutAction) -> (@rabbita.Cmd,Model) {
- let room=model.room
- guard room.key!="" else {return (@rabbita.none,model)}
- let file=room.file
- let source=if file is Some(_) {room.key[5:].to_owned()}else{model.player_file_url}
- let job=match event {
-   RunTask(action)=>CutJob::{action,source,progress:"Checking media…",token:room.job.token+1}
-   CancelTask=>return processing_error(model,"Stopped. Completed work is kept.")
-   TaskReply(t,key,_,_) if t!=room.job.token || key!=room.key || room.job.action=="" => return (@rabbita.none,model)
-   _=>room.job
- }
- let send=fn(stage,result){dispatch(Cut(TaskReply(job.token,room.key,stage,result)))}
- let next=fn(cmd,progress){(cmd,{..model,room:{..room,error:"",job:{..job,progress}}})}
- let offset=match event {
-   TaskReply(_,_,_,Err(_))=>return processing_error(model,"Mooncast service unavailable. Retry on this computer.")
-   TaskReply(_,_,_,Ok({"error":String(message),..}))=>return processing_error(model,message)
-   TaskReply(_,_,"source",Ok({"offset":Number(n,..),..}))=>n.to_int()
-   TaskReply(_,_,"speech",Ok({"start":Number(a,..),"end":Number(b,..),"text":String(text),"translation":String(tr),..}))=>{
-    let draft=room.draft.heard(a.to_int(),b.to_int(),text,tr)
-    guard draft.speech is Some(pass) && draft!=room.draft else {return processing_error(model,"Unexpected window. Resume from the last saved position.")}
-    let saved=save_room({..room,draft})
-    let updated={..model,room:saved}
-    if saved.error!="" || pass.cursor==pass.end {
-      show_track(Json(draft.cues).stringify())
-      return processing_error(updated,saved.error)
+fn process_cut(
+  dispatch : @rabbita.Emit[Msg],
+  model : Model,
+  event : CutAction,
+) -> (@rabbita.Cmd, Model) {
+  let room = model.room
+  guard room.key != "" else { return (@rabbita.none, model) }
+  let file = room.file
+  let source = if file is Some(_) {
+    room.key[5:].to_owned()
+  } else {
+    model.player_file_url
+  }
+  let job = match event {
+    RunTask(action) =>
+      CutJob::{
+        action,
+        source,
+        progress: "Checking media…",
+        token: room.job.token + 1,
+      }
+    CancelTask =>
+      return processing_error(model, "Stopped. Completed work is kept.")
+    TaskReply(t, key, _, _) if t != room.job.token ||
+      key != room.key ||
+      room.job.action == "" => return (@rabbita.none, model)
+    _ => room.job
+  }
+  let send = fn(stage, result) {
+    dispatch(Cut(TaskReply(job.token, room.key, stage, result)))
+  }
+  let next = fn(cmd, progress) {
+    (cmd, { ..model, room: { ..room, error: "", job: { ..job, progress, }, }, })
+  }
+  let offset = match event {
+    TaskReply(_, _, _, Err(_)) =>
+      return processing_error(
+        model, "Mooncast service unavailable. Retry on this computer.",
+      )
+    TaskReply(_, _, _, Ok({ "error": String(message), .. })) =>
+      return processing_error(model, message)
+    TaskReply(_, _, "source", Ok({ "offset": Number(n, ..), .. })) => n.to_int()
+    TaskReply(
+      _,
+      _,
+      "speech",
+      Ok(
+        {
+          "start": Number(a, ..),
+          "end": Number(b, ..),
+          "text": String(text),
+          "translation": String(tr),
+          ..
+        },
+      ),
+    ) => {
+      let draft = room.draft.heard(a.to_int(), b.to_int(), text, tr)
+      guard draft.speech is Some(pass) && draft != room.draft else {
+        return processing_error(
+          model, "Unexpected window. Resume from the last saved position.",
+        )
+      }
+      let saved = save_room({ ..room, draft, })
+      let updated = { ..model, room: saved, }
+      if saved.error != "" || pass.cursor == pass.end {
+        show_track(Json(draft.cues).stringify())
+        return processing_error(updated, saved.error)
+      }
+      return request_window(dispatch, updated, job, pass)
     }
-    return request_window(dispatch,updated,job,pass)
-   }
-   TaskReply(_,_,"render",Ok({"url":String(url),..}))=>{
-    let version=room.versions.iter().find_first(v=>v.url==url).unwrap_or({url,shape:room.shape,draft:room.draft,notes:[],accepted:false})
-    return (@rabbita.none,{..model,room:{..room.record(version),job:CutJob::idle(job.token)}})
-   }
-   RunTask(_)=> -1
-   _=>return processing_error(model,"Unexpected reply. Retry processing.")
- }
- if file is Some(blob) && offset<blob.get_size() {
-  let size=blob.get_size()
-  let req=@http.post("/api/player/source/"+source+"/\{size}/"+offset.max(0).to_string())
-  let upload=if offset<0 {req.with_text("")}else{req.with_blob(blob.slice(offset,end_= @js.Optional::from_option(Some(offset+4194304))))}
-  return next(upload.expect_json(r=>send("source",r)),"Copying to local service · "+(offset.max(0).to_double()*100/size.to_double()).to_int().to_string()+"%")
- }
- if job.action=="speech" && room.draft.speech is Some(pass) {return request_window(dispatch,model,job,pass)}
- let body : Json={"source":job.source,"parts":Json(room.draft.parts),"srt":subtitles(room.draft.conform(),false),"shape":room.shape}
- next(@http.post("/api/player/render").with_json(body).expect_json(r=>send("render",r)),"Rendering MP4…")
+    TaskReply(_, _, "render", Ok({ "url": String(url), .. })) => {
+      let version = room.versions
+        .iter()
+        .find_first(v => v.url == url)
+        .unwrap_or({
+          url,
+          shape: room.shape,
+          draft: room.draft,
+          notes: [],
+          accepted: false,
+        })
+      return (
+        @rabbita.none,
+        {
+          ..model,
+          room: { ..room.record(version), job: CutJob::idle(job.token), },
+        },
+      )
+    }
+    RunTask(_) => -1
+    _ => return processing_error(model, "Unexpected reply. Retry processing.")
+  }
+  if file is Some(blob) && offset < blob.get_size() {
+    let size = blob.get_size()
+    let req = @http.post(
+      "/api/player/source/" + source + "/\{size}/" + offset.max(0).to_string(),
+    )
+    let upload = if offset < 0 {
+      req.with_text("")
+    } else {
+      req.with_blob(
+        blob.slice(
+          offset,
+          end_=@js.Optional::from_option(Some(offset + 4194304)),
+        ),
+      )
+    }
+    return next(
+      upload.expect_json(r => send("source", r)),
+      "Copying to local service · " +
+      (offset.max(0).to_double() * 100 / size.to_double()).to_int().to_string() +
+      "%",
+    )
+  }
+  if job.action == "speech" && room.draft.speech is Some(pass) {
+    return request_window(dispatch, model, job, pass)
+  }
+  let body : Json = {
+    "source": job.source,
+    "parts": Json(room.draft.parts),
+    "srt": subtitles(room.draft.conform(), false),
+    "shape": room.shape,
+  }
+  next(
+    @http.post("/api/player/render")
+    .with_json(body)
+    .expect_json(r => send("render", r)),
+    "Rendering MP4…",
+  )
 }
 
 ///|
-fn request_window(dispatch:@rabbita.Emit[Msg],model:Model,job:CutJob,p:SpeechPass)->(@rabbita.Cmd,Model){
- let body:Json={"source":job.source,"start":p.cursor,"end":(p.cursor+8000).min(p.end),"engine":p.engine,"target":p.language}
- let cmd=@http.post("/api/player/window").with_json(body).expect_json(r=>dispatch(Cut(TaskReply(job.token,model.room.key,"speech",r))))
- (cmd,{..model,room:{..model.room,error:"",job:{..job,progress:"Transcribing "+film_time(p.cursor)}}})
+fn request_window(
+  dispatch : @rabbita.Emit[Msg],
+  model : Model,
+  job : CutJob,
+  p : SpeechPass,
+) -> (@rabbita.Cmd, Model) {
+  let body : Json = {
+    "source": job.source,
+    "start": p.cursor,
+    "end": (p.cursor + 8000).min(p.end),
+    "engine": p.engine,
+    "target": p.language,
+  }
+  let cmd = @http.post("/api/player/window")
+    .with_json(body)
+    .expect_json(r => {
+      dispatch(Cut(TaskReply(job.token, model.room.key, "speech", r)))
+    })
+  (
+    cmd,
+    {
+      ..model,
+      room: {
+        ..model.room,
+        error: "",
+        job: { ..job, progress: "Transcribing " + film_time(p.cursor), },
+      },
+    },
+  )
 }
 
 ///|
-fn cut_export(send:@rabbita.Emit[CutAction],room:CutRoom)->@rabbita.Html {
- @html.div(class="cut-tools",[
-   if room.job.action=="speech" { @html.nothing }else if room.job.action!="" {
-    @html.div(class="cut-tools",[
-      @html.span(room.job.progress),
-      @html.button(on_click=send(CancelTask),"Stop waiting"),
-    ])
-   }else{
-    @html.div(class="cut-tools",[
-     @html.select(attrs=@html.Attrs::build().aria_label("Output frame"),on_change=send.map(v=>Shape(v)),[("source","Original size"),("portrait","Portrait 720 × 1280"),("wide","Wide 1280 × 720"),("square","Square 1080")].map(t=>@html.option(value=t.0,selected=room.shape==t.0,t.1))),
-     @html.button(on_click=send(RunTask("render")),"Export MP4"),
-     @html.small("Uses the local service. File copies are cached on this computer."),
-    ])
-   },
-   if room.output!=""{
-     @html.a(href=room.output,escape=true,download="rough-cut.mp4","Download MP4")
-   }else{@html.nothing},
- ])
+fn cut_export(send : @rabbita.Emit[CutAction], room : CutRoom) -> @rabbita.Html {
+  @html.div(class="cut-tools", [
+    if room.job.action == "speech" {
+      @html.nothing
+    } else if room.job.action != "" {
+      @html.div(class="cut-tools", [
+        @html.span(room.job.progress),
+        @html.button(on_click=send(CancelTask), "Stop waiting"),
+      ])
+    } else {
+      @html.div(class="cut-tools", [
+        @html.select(
+          attrs=@html.Attrs::build().aria_label("Output frame"),
+          on_change=send.map(v => Shape(v)),
+          [
+            ("source", "Original size"),
+            ("portrait", "Portrait 720 × 1280"),
+            ("wide", "Wide 1280 × 720"),
+            ("square", "Square 1080"),
+          ].map(t => @html.option(value=t.0, selected=room.shape == t.0, t.1)),
+        ),
+        @html.button(on_click=send(RunTask("render")), "Export MP4"),
+        @html.small(
+          "Uses the local service. File copies are cached on this computer.",
+        ),
+      ])
+    },
+    if room.output != "" {
+      @html.a(
+        href=room.output,
+        escape=true,
+        download="rough-cut.mp4",
+        "Download MP4",
+      )
+    } else {
+      @html.nothing
+    },
+  ])
 }
