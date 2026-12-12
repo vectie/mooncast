@@ -28,17 +28,17 @@ Inspection prints stable one-based cue numbers, source milliseconds and text.
 Search is case-insensitive and retains the original cue numbers. Edit the
 comma-separated selection to revise your story, then render under a new prefix.
 `3,1-2` plays cue 3 first, then the continuous interval from cue 1's start to
-cue 2's end. Silence between cues in a range remains; `1,2` removes that gap.
+cue 2's end. Silence between cues in a range remains. `1,2` removes that gap.
 Repeating a cue is supported, for example `3,1-2,3`. Each excerpt starts and
 ends at the selected cue boundaries. Captions are retimed in playback order.
 
 Outputs are `garden-short.mp4`, `garden-short.srt`, `garden-short.json`.
 The JSON contains the exact selection, source paths, transcript digest,
 parser version, source/output excerpt times, captions, renderer receipt and
-output media probe. Keep it beside your files; reproduce an edit with its
+output media probe. Keep it beside your files. Reproduce an edit with its
 selection value. Existing output files are never overwritten. The parent
 output directory must already exist. On failure, partial outputs are retained
-for diagnosis; choose a new prefix after resolving the cause.
+for diagnosis. Choose a new prefix after resolving the cause.
 
 ## Scope
 
@@ -47,10 +47,10 @@ production delivery approval. The JSON is not rights, provenance or publication
 authority. Import the resulting media through the usual rights-attested editor
 intake if you want to continue within a project. No provider or network request
 is made. The CLI accepts one local video source with its first video/audio
-streams; it does not ingest playlists, batch sources, or audio-only recordings.
-Captions are soft subtitles rather than burned-in text. Output is normalized
-to 30 fps, square pixels and even dimensions; video-frame boundaries can differ
+streams. It does not ingest playlists, batch sources, or audio-only recordings.
+Captions are soft subtitles instead of burned-in text. Output is normalized
+to 30 fps, square pixels and even dimensions. Video-frame boundaries can differ
 from millisecond caption times by one frame. At most 100 excerpts and two hours
 of source/output timing are supported. FFmpeg work has a 30-minute timeout.
-Each excerpt must be at least 34 ms long. This is a normal-speed hard-cut workflow; transitions, automatic word alignment,
+Each excerpt must be at least 34 ms long. This is a normal-speed hard-cut workflow. Transitions, automatic word alignment,
 smart silence detection and timeline GUI editing are not included.

@@ -9,5 +9,5 @@ Every task binds the exact project revision, shot attempt/output digest, rights,
 thresholds, references, provider/model where relevant, budget, and retry policy.
 Runs persist immutable measurements, evidence, cost, network-effect receipts,
 and one analyzer finding. Studio copies that finding into the existing Technical
-or Continuity G4 evidence stream. It deliberately creates no `QcDecision`; a
+or Continuity G4 evidence stream. It deliberately creates no `QcDecision`. A
 named human must still approve or reject the exact current finding.

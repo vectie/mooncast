@@ -21,11 +21,11 @@ node cmd/json3_captions/main.mjs import fixtures/json3-captions.json3 6000 /abso
 ```
 
 The synthetic fixture gives three captions at 200–2000, 2300–4000 and
-4500–5500 milliseconds. The first contains multiple timed segments and Unicode;
-the second has two lines. Segment strings join exactly, so their existing
+4500–5500 milliseconds. The first contains multiple timed segments and Unicode.
+The second has two lines. Segment strings join exactly, so their existing
 spaces and newlines matter. The native correction creates a new JSON draft and
 exports ordinary `.srt` and `.vtt` files. Existing split, merge, shift and
-two-point synchronization remain available; see [caption editing](caption-editing.md).
+two-point synchronization remain available. See [caption editing](caption-editing.md).
 
 Import requires a new directory with an existing parent. It writes:
 
@@ -35,7 +35,7 @@ Import requires a new directory with an existing parent. It writes:
   event-to-cue mapping and explicit losses
 
 Keep all three to inspect the conversion later. Later native edits have their
-own bytes; the original import record describes only the first imported draft.
+own bytes. The original import record describes only the first imported draft.
 The source filename is informational and is never a network locator.
 
 ## Supported independent-event profile
@@ -43,7 +43,7 @@ The source filename is informational and is never a network locator.
 The JSON object has `wireMagic: "pb3"` and 1–5000 `events`. Each event has an
 explicit nonnegative integer `tStartMs`, positive integer `dDurationMs`, and
 1–2000 `segs` with `utf8` strings. Each entire event becomes one caption from
-start through start + duration. Starts must already be ordered; overlaps and
+start through start + duration. Starts must already be ordered. Overlaps and
 equal starts are preserved. There is no sorting, duration inference, blank-event
 discarding, clipping, deduplication or space insertion.
 
@@ -63,15 +63,15 @@ bounded JSON3 profile, not a general YouTube caption validator or a promise that
 every JSON3 download is accepted.
 
 Input is at most 2 MiB of valid UTF-8. Known media duration is 1–7,200,000 ms.
-Timing JSON numbers use base-10 integer tokens; fractional and exponent spellings
+Timing JSON numbers use base-10 integer tokens. Fractional and exponent spellings
 are refused even if JavaScript would round them to an integer. The source-context
 JSON parser support was tested on Node.js 24.19.0. Other ordinary JSON parsing
-behavior follows Node's built-in reader, including duplicate-key handling;
-provide unambiguous JSON.
+behavior follows Node's built-in reader, including duplicate-key handling.
+Provide unambiguous JSON.
 
 Each caption has 1–2000 UTF-16 units of valid plain text with no angle brackets,
 tabs, CR, control characters or blank lines, matching the native draft's bounded
-text surface. Plain entity-shaped text such as `&amp;` stays literal; this
+text surface. Plain entity-shaped text such as `&amp;` stays literal. This
 companion does not HTML-decode it. The native WebVTT exporter escapes ampersands.
 The native exporter independently enforces its 2 MiB SRT/WebVTT output bounds.
 
@@ -79,14 +79,14 @@ The native exporter independently enforces its 2 MiB SRT/WebVTT output bounds.
 
 Preview changes no files. Import validates and prepares every output before
 creating its exclusive new directory. An existing directory is refused. A later
-filesystem failure can leave a partial new bundle; retain it and retry with a
+filesystem failure can leave a partial new bundle. Retain it and retry with a
 fresh path after resolving the error. Original inputs and native editor runtime
 remain unchanged.
 
 This Node companion is opt-in local file intake, separate from the MoonBit /
 Rabbita application runtime, installer and live Studio. It grants no source
 rights, reviewed master, client acceptance, publishing or production authority.
-Media duration is supplied, not probed; inspect actual playback to judge timing
+Media duration is supplied, not probed. Inspect actual playback to judge timing
 and readability. No actual YouTube export corpus, graphical browser, media
 playback, installed lifecycle, live provider or full release was qualified.
 
@@ -100,7 +100,7 @@ MOONCAST_JSON3_EVIDENCE=/absolute/existing-private-evidence-directory \
 node --test cmd/json3_captions/import.test.mjs
 ```
 
-The test requires both paths; it does not skip the native journey, rebuild the
+The test requires both paths. It does not skip the native journey, rebuild the
 native binary or delete evidence. The native executable used in R746 is retained
 from R633, with SHA-256
 `480b74d956fdd6adbcaec070330790cb8a217748341767ca326af9415a23de55`.

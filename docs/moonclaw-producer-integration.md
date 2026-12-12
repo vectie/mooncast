@@ -7,12 +7,12 @@ in the Mooncast pack.
 
 ## Pack-owned integration files
 
-- `moonclaw.jobs.json`: the `mooncast-producer` four-stage job profile;
-- `skills/mooncast-producer/SKILL.md`: operating and authority rules;
+- `moonclaw.jobs.json`: the `mooncast-producer` four-stage job profile.
+- `skills/mooncast-producer/SKILL.md`: operating and authority rules.
 - `integrations/moonclaw/mooncast-producer.tools.json`: the exact HTTP-tool
-  allowlist;
-- `cmd/mooncast_producer_tool`: the native MoonBit HTTP adapter;
-- `integrations/moonclaw/moonclaw.json`: optional workspace config template;
+  allowlist.
+- `cmd/mooncast_producer_tool`: the native MoonBit HTTP adapter.
+- `integrations/moonclaw/moonclaw.json`: optional workspace config template.
 - `integrations/moonclaw/mooncast-producer.json`: integration ownership and
   model manifest.
 
@@ -40,7 +40,7 @@ cp integrations/moonclaw/moonclaw.json "$MOONSUITE_HOME/.moonsuite/products/moon
 ```
 
 Do not overwrite a configured file containing channel, credential, or provider
-settings; merge only `agents.defaults.model.primary` in that case. The job
+settings. Merge only `agents.defaults.model.primary` in that case. The job
 profile also pins every Producer step to the same selector.
 
 Start MoonClaw with Mooncast as the job workspace:
@@ -58,8 +58,8 @@ From a connected MoonClaw channel, create and confirm a job:
 ```
 
 The request must include any named-human confirmation and exact authority that
-the intended Mooncast action requires. `/confirm` authorizes the MoonClaw job;
-it does not impersonate a Mooncast producer, finance reviewer, QC reviewer,
+the intended Mooncast action requires. `/confirm` authorizes the MoonClaw job.
+It does not impersonate a Mooncast producer, finance reviewer, QC reviewer,
 creative director, rights reviewer, client, or publisher.
 
 For direct adapter diagnosis:
@@ -75,14 +75,14 @@ native adapter rejects non-loopback hosts and bounds the JSON request body to
 
 ## Stage boundary
 
-The Producer can inspect and call the systematic production stages already
+The Producer can inspect and call the structured production stages already
 implemented by Mooncast. Its preferred high-level actions are:
 
-1. create or inspect an exact routed execution after G3;
-2. use the deterministic Production coordinator to run all pending routed jobs;
-3. use the coordinator to record a complete explicitly confirmed QC batch;
-4. import the exact G4 production into the cut editor;
-5. start or inspect an authorized editor export;
+1. create or inspect an exact routed execution after G3.
+2. use the deterministic Production coordinator to run all pending routed jobs.
+3. use the coordinator to record a complete explicitly confirmed QC batch.
+4. import the exact G4 production into the cut editor.
+5. start or inspect an authorized editor export.
 6. create and run a delivery build after the required master and gate receipts.
 
 Creative approvals, rights clearance, finance approval, QC confirmation,

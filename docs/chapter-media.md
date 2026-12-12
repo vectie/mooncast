@@ -41,7 +41,7 @@ Embedding creates:
 
 Extraction creates `chapters.json`, `chapters.ffmetadata` and `result.json`.
 The explicit template supplies project/timeline identity, revisions, duration
-and clock; those are retained. Embedded chapters replace its markers, with
+and clock. Those are retained. Embedded chapters replace its markers, with
 `imported.1`, `imported.2`, etc. Native marker IDs are not stored by media
 containers. Extraction preserves actual titles and exact rational boundaries,
 then the existing `chapters` command can rename, move, add or remove markers.
@@ -53,8 +53,8 @@ The source is read-only. All video, audio and subtitle streams are explicitly
 mapped in original order with FFmpeg's `-c copy`. There is no codec conversion,
 caption generation, speed change, trim, audio normalization or filter. Existing
 embedded captions remain embedded. Original global and per-stream metadata are
-passed through FFmpeg's normal metadata-copy behavior, including language tags;
-container headers and encoder tags can change. This is not byte-identical file
+passed through FFmpeg's normal metadata-copy behavior, including language tags.
+Container headers and encoder tags can change. This is not byte-identical file
 copying or preservation of every proprietary metadata field.
 
 Existing chapters are deliberately replaced in the new file. Recognized MP4
@@ -78,21 +78,21 @@ is used for the authored chapter input.
 ## Deliberately bounded profile
 
 - Actual local MP4 (`.mp4`) or Matroska (`.mkv`), one video and up to 17 total
-  video/audio/subtitle streams; no attached cover pictures, font attachments,
+  video/audio/subtitle streams, no attached cover pictures, font attachments,
   unknown data streams, network URLs, playlists or container conversion
-- Regular files, maximum 2 GiB media and 2 MiB chapter JSON; hashing is chunked
+- Regular files, maximum 2 GiB media and 2 MiB chapter JSON. Hashing is chunked
   at 1 MiB. Ensure room for a complete output copy plus small reports
-- Positive chapter draft duration up to two hours; the media container duration
+- Positive chapter draft duration up to two hours. The media container duration
   must match within 50 ms, allowing small audio/container tail differences
 - Media must start at zero within 1 ms. No timestamps are intentionally shifted
 - Whole-millisecond chapter boundaries only. Fractional-frame clocks work when
-  every actual boundary is exactly representable, otherwise revise the draft;
-  no rounded chapter timing is silently adopted
-- 1–1000 ordered titled chapters; extraction requires contiguous intervals
+  every actual boundary is exactly representable, otherwise revise the draft.
+  No rounded chapter timing is silently adopted
+- 1–1000 ordered titled chapters. Extraction requires contiguous intervals
   ending exactly at the template's duration. Untitled chapters, gaps, overlaps,
   partial coverage or inexact clock conversions fail instead of inventing titles
   or intervals. A draft's own validators also apply
-- Existing destinations, including dangling symlinks, are refused; exclusive
+- Existing destinations, including dangling symlinks, are refused. Exclusive
   folder/file creation and FFmpeg `-n` prevent normal overwrite. Late I/O,
   changed-source, timeout or verification failures can leave a partial folder.
   Preserve it and choose a fresh folder after fixing the cause. Absence of
@@ -105,7 +105,7 @@ is used for the authored chapter input.
 This is a local preparation workflow toward PRD MOONCAST-R02/N05. It does not
 update the live Studio, approve a master, establish rights or source identity,
 verify recipient access, share files, record client acceptance or publish.
-Reports contain local paths and draft identities; review them before sharing.
+Reports contain local paths and draft identities. Review them before sharing.
 Container chapter support varies by player. No browser or external-player UI,
 accessibility certification, deployed host or real customer was qualified.
 
@@ -114,4 +114,4 @@ exercises actual MP4/MKV outputs, two audio languages, retained Unicode captions
 chapter replacement, extraction, existing authoring and byte-preserved media
 packet payloads. Native package tests cover timing, source/stream selection,
 exact rational imports, unsupported inputs and output verification. These are
-focused local checks only; cumulative qualification remains R50.
+focused local checks only. Cumulative qualification remains R50.

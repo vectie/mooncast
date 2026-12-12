@@ -33,7 +33,7 @@ Export creates four new files:
 `preview` displays the same cue timing, source and clipping warnings without
 writing files. Export calculates all outputs and checks all four destinations
 before writing. Existing files are never overwritten. A filesystem failure
-during writing can leave a partial set; retain it and use a new prefix after
+during writing can leave a partial set. Retain it and use a new prefix after
 fixing the problem.
 
 ## Bind captions to media
@@ -95,7 +95,7 @@ conversion is needed.
 
 The supported cut has exactly one nonoverlapping video track, no transitions,
 and normal-speed source ranges. Visual transforms do not change the caption
-clock and are allowed; enabled speed ramps/retiming are rejected. Audio-only
+clock and are allowed. Enabled speed ramps/retiming are rejected. Audio-only
 or layered timelines and choosing dialogue from an independent audio mix need
 a different workflow. The tool follows the visible clip's media binding and
 does not inspect audio or infer which person is speaking.

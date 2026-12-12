@@ -13,10 +13,10 @@ or expired through the internal studio.
 
 Every link has the fixed least-authority scope set:
 
-- view the customer-safe project and episode summary;
-- stream the exact accepted review master;
-- write timecode-bound annotations;
-- approve or request revision for the exact master/build pair; and
+- view the customer-safe project and episode summary.
+- stream the exact accepted review master.
+- write timecode-bound annotations.
+- approve or request revision for the exact master/build pair, and
 - download the exact immutable ZIP only after milestone acceptance.
 
 The client projection excludes local paths, token digests, credentials, raw
@@ -63,7 +63,7 @@ source IP bible is exactly approved and the source customer build is accepted.
 The proposal carries the approved bible's reusable world, character, style,
 environment, and constraint references. Asset references are copied only when
 they belong to the exact G4-approved source set and the named repeat-order
-authority explicitly selects them by ID; the source G4 evidence is retained.
+authority explicitly selects them by ID. The source G4 evidence is retained.
 
 The new production gets a new brief and rights ledger in draft state. Client
 acceptance, delivery acceptance, publication authority, master decisions, and

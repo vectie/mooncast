@@ -8,8 +8,8 @@ chapter came from. Source media need not be online. No media is read or rendered
 
 This is a local editing/output workflow for MC-W04/MOONCAST-B08 and
 MC-W07/MOONCAST-R02. Review the resulting chapter names against the actual cut
-before using the sidecars. A source-map binding is the operator's choice;
-matching duration does not prove that the chapter draft describes that media.
+before using the sidecars. A source-map binding is the operator's choice.
+Matching duration does not prove that the chapter draft describes that media.
 No Studio/project mutation, rights decision, approval, client delivery or
 publication happens here.
 
@@ -42,7 +42,7 @@ checks the export formats without writing files. Export creates:
   draft revisions, output draft, every retained interval and source chapter use
 
 The ordinary chapter editor can change titles, move/remove markers and export
-again. The conform report describes the initial output only; later manual edits
+again. The conform report describes the initial output only. Later manual edits
 are not automatically reflected in it. Preserve the report and original draft
 when revising. New conform marker IDs are stable within that output, not stable
 across later changes to the cut.
@@ -88,10 +88,10 @@ clip becomes one output chapter:
 - A clip beginning halfway through a chapter retains that chapter's title at
   the new clip start. `clipped_at_start` records the trim.
 - A cut inside a chapter shortens its output interval and sets `clipped_at_end`.
-  Text is retained exactly; names may need editorial revision after trimming.
+  Text is retained exactly. Names may need editorial revision after trimming.
 - A removed chapter has an empty `source_uses[].output_marker_ids` list.
 - A repeated or split chapter lists every new output marker. Each cut keeps its
-  own marker even if the adjacent title is identical; use `chapters remove`
+  own marker even if the adjacent title is identical. Use `chapters remove`
   deliberately if those should become one navigation chapter.
 - Boundaries use half-open intervals: a chapter starting exactly at a clip's
   out point is not selected. The source title ending at an in point is omitted.
@@ -114,24 +114,24 @@ Marker-only chapter drafts cannot represent an internal unchaptered gap without
 silently extending the preceding title, so such cuts are refused.
 
 Source and destination clocks may differ. Retained boundaries must convert to
-whole destination ticks exactly; there is no rounding or frame-rate guess.
+whole destination ticks exactly. There is no rounding or frame-rate guess.
 Inexact boundaries belonging only to removed chapters do not matter. FFmetadata
 retains exact destination ticks. The existing WebVTT exporter floors shared
-boundaries to milliseconds; a chapter shorter than that precision fails export
+boundaries to milliseconds. A chapter shorter than that precision fails export
 and preview. Its FFmetadata restriction on titles ending in a backslash also
 applies. Unicode/escaped titles otherwise retain their existing exporter rules.
 
 Bounds: 1–999 clips, 1–64 source bindings, 1–1000 chapters per source and at most
-1000 output chapter segments; source and cut durations at most two hours and
+1000 output chapter segments. Source and cut durations at most two hours and
 signed 32-bit ticks. Project input is at most 16 MiB, map/drafts at most 2 MiB
 each, combined source drafts at most 16 MiB and each output at most 32 MiB. JSON
 uses the repository's normal parser, including last-value duplicate-key
 semantics and ignored unknown fields. Use unambiguous, ordinary documents.
 
 All four output contents and destination names are checked before any write.
-Existing files, directories and dangling symlinks are refused; writes also use
+Existing files, directories and dangling symlinks are refused. Writes also use
 exclusive creation. A filesystem failure or a concurrent destination creation
-can leave a partial new set. Nothing is deleted or overwritten; retain the
+can leave a partial new set. Nothing is deleted or overwritten. Retain the
 partial files and choose a fresh prefix after resolving the cause. The report
 hashes the exact input bytes read, without locking input files against changes.
 No live edit synchronization, media mux, browser playback or external-player

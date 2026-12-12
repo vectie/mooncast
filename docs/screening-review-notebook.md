@@ -19,17 +19,17 @@ the PRD's separately hosted identity, external review or acceptance requirements
    first mark A and B with the existing review-range controls, then choose
    **Use marked A–B range**. Later changes to A/B do not alter a saved note.
 3. Enter the note and choose **Add note**. Notes appear in creation order. The
-   time button seeks to their start without starting paused playback; it turns
+   time button seeks to their start without starting paused playback. It turns
    off any active repeat range. The note is an editorial reference, not a cut.
 4. Choose **Edit note**, correct its text and/or capture a different point/range,
    then **Save note changes**. **Cancel edit** discards only the editor draft.
    **Resolve issue** and **Reopen issue** change the local issue status. Use the
    All/Open/Resolved filter to work through remaining feedback. There is no
-   deletion action; mistaken notes can be corrected or resolved.
+   deletion action. Mistaken notes can be corrected or resolved.
 5. Choose **Download notebook**. Check your browser actually saved
    `screening-notes.json`. The page can observe a download request, not whether a
    file reached your disk. A download includes saved notes, not uncommitted text
-   in the editor. There is no automatic storage; closing/reloading the page
+   in the editor. There is no automatic storage. Closing/reloading the page
    loses notes that have not been downloaded.
 6. On the matching screening, choose **Load notebook JSON (up to 10 files)**.
    Loading validates every selected file and previews its proposed changes
@@ -48,7 +48,7 @@ button. You can load a previously downloaded notebook again to restore it.
 
 1. Download the current notebook as a restore point. Select one to ten matching
    notebook JSON files using the existing load control. File selection order is
-   the merge order; files are not sorted by their name or assumed author.
+   the merge order. Files are not sorted by their name or assumed author.
 2. Read the preview counts: proposed additions, exact duplicates skipped,
    differing-status additions and same-ID content conflicts. Open **Inspect
    selected files and proposed additions** to see filenames with selection
@@ -62,17 +62,17 @@ button. You can load a previously downloaded notebook again to restore it.
    not start playback, seek, resolve a note or clear the issue filter. If the
    current filter hides imported notes, select All to inspect the combined list.
 4. Download the combined notebook, check it was saved, and continue with the
-   existing jump/edit/resolve controls. Reopening uses the same v1 file contract;
-   no new service, account or file format is required.
+   existing jump/edit/resolve controls. Reopening uses the same v1 file contract.
+   No new service, account or file format is required.
 
 **Cancel loaded notebooks** discards only the preview (or pending file read).
 Closing the file picker without choosing a file clears the pending selection
-when the browser emits a change event; if it preserves the selection, use the
+when the browser emits a change event, if it preserves the selection, use the
 explicit Cancel button. Cancellation never modifies current saved notes or the
 editor draft. The bounded [session Undo/Redo controls](screening-notebook-history.md)
-can restore saved notebook states, including a merge. There is no automatic backup;
-closing the page loses this history. To restore a downloaded notebook later,
-load it and explicitly replace the current notebook; this also
+can restore saved notebook states, including a merge. There is no automatic backup.
+Closing the page loses this history. To restore a downloaded notebook later,
+load it and explicitly replace the current notebook. This also
 clears the current editor draft. Replacement is disabled for multiple files so
 it cannot silently choose one reviewer.
 
@@ -87,7 +87,7 @@ it cannot silently choose one reviewer.
 - Exact equality means the same start time, end time (including point versus
   range), text and resolved flag. Incoming exact duplicates of an existing or
   earlier incoming note are coalesced regardless of their IDs. The number of
-  incoming duplicates skipped is shown; existing duplicate notes are never
+  incoming duplicates skipped is shown. Existing duplicate notes are never
   removed. Matching text is exact, including whitespace and Unicode code units.
 - Same wording/time with different open/resolved status remains two separate
   notes, so an open concern is not silently resolved. Different text or timing
@@ -99,16 +99,16 @@ it cannot silently choose one reviewer.
   note. This is a content union, not a version-history reconciliation service.
   Resolve/rewrite the separate notes deliberately using the existing controls.
 - The combined file stores the same local issue fields as before. It does not
-  retain reviewer attribution or a merge audit trail; keep original reviewer
+  retain reviewer attribution or a merge audit trail. Keep original reviewer
   files if provenance is needed. Coalescing identical comments is not evidence
   of reviewer count, consensus, client acceptance or external authority.
 
 Every file must have the exact same media digest and screening-plan string.
-One wrong-cut, malformed or unreadable file rejects the entire selection;
-no valid prefix is applied. Each input retains the 500-note limit and unique IDs
+One wrong-cut, malformed or unreadable file rejects the entire selection.
+No valid prefix is applied. Each input retains the 500-note limit and unique IDs
 within that file. The combined result must also fit 500 notes after deduplication,
 otherwise Merge is disabled without dropping notes. Use smaller selections or
-keep separate notebooks; resolving a note does not remove it from that bound.
+keep separate notebooks. Resolving a note does not remove it from that bound.
 For an over-capacity preview only the first 500 additions are listed and the
 preview explicitly says it cannot be applied. The selection is limited to ten
 files and 64 MiB total input bytes before reading. Single-file replacement remains
@@ -123,11 +123,11 @@ duration, caption text/timing or chapter plan cannot be loaded accidentally into
 this notebook. Equivalent plans serialized with different key order are not
 promised interchangeable. Moving the entire bundle does not change the binding.
 
-The full plan is included rather than a second browser-computed digest so this
+The full plan is included instead of a second browser-computed digest so this
 works offline without a secure-context hashing service. A notebook consequently
 contains the screening title, supplied captions and chapters as well as feedback.
 Handle it with the same care as the screening folder. Downloading does not share
-it with anyone; this feature has no network calls or storage service.
+it with anyone. This feature has no network calls or storage service.
 
 The hash is the exporter's recorded media identity. The player does not rehash
 `media.mp4`, authenticate the author, sign notes, or detect tampering with a copied
@@ -140,13 +140,13 @@ delivery, payment or publication permission.
 
 - At most 500 notes, each 1–2000 UTF-16 code units of nonblank text without NUL.
   Multiline Unicode and literal markup characters are retained as inert text.
-- Millisecond integer times inside the declared media duration; point notes may
+- Millisecond integer times inside the declared media duration. Point notes may
   mark the media end. Range end must follow start. Timestamps are inspection aids,
   not frame-accurate editing decisions.
 - Notebook input/output is bounded to 64 MiB because the exact screening plan is
-  embedded; ordinary note sets are much smaller. Larger or unreadable inputs are
+  embedded. Ordinary note sets are much smaller. Larger or unreadable inputs are
   rejected before application. Existing notes remain available if a download
-  fails; resolve the browser limitation before closing the page.
+  fails. Resolve the browser limitation before closing the page.
 - Source binding must match before replacement or merge. Import does not edit the video,
   captions, chapters, bundle manifest, source project or original JSON file.
 - JavaScript, file selection, Blob/object URLs and browser download support are
@@ -184,13 +184,13 @@ were not executed for this addition. It is not a full-product qualification.
 Use [screening feedback triage](screening-feedback-triage.md) to combine text,
 status and chapter filters, switch the list to timeline order and navigate
 matching issues without losing an unsaved draft. The default list still uses
-notebook order; exports always retain all saved notes regardless of filters.
+notebook order. Exports always retain all saved notes regardless of filters.
 
 ## Read or print a feedback brief
 
 Use [readable feedback briefs](screening-feedback-brief.md) to download a
 standalone timecoded report of saved issues and supplied chapter/caption context.
-Select all notes or just current triage matches; scope and omissions are explicit.
+Select all notes or just current triage matches. Scope and omissions are explicit.
 This reading copy does not replace downloading the full editable notebook.
 
 ## Accept selected changes from a revised copy
@@ -199,6 +199,6 @@ For a deliberately revised copy of your current notebook, use
 [selected notebook revision review](screening-notebook-revisions.md). Compare
 full current/incoming time, wording and status, then choose each replacement or
 addition you want. Unselected and current-only notes stay intact. Local IDs are
-only correspondence candidates; independent reviewer notebooks should still use
+only correspondence candidates. Independent reviewer notebooks should still use
 the content-union merge. This is an explicit editing choice, not automatic
 version-history reconciliation or proof of authorship.

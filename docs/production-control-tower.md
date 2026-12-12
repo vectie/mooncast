@@ -8,16 +8,16 @@ surface, not another agent runtime.
 
 For every canonical project, the projection shows:
 
-- accepted quote plan versus actual provider, labor and other direct cost;
-- recognized revenue, gross and contribution margin, and founder-hours;
+- accepted quote plan versus actual provider, labor and other direct cost.
+- recognized revenue, gross and contribution margin, and founder-hours.
 - provider cost by generation, asset factory, animatic, post-production and
-  automated-QC operations;
+  automated-QC operations.
 - remaining creative approvals, outputs, QC, master, delivery, acceptance and
-  G7 review;
-- promised date, forecast date, drift and delivery-SLA risk;
-- revision rounds used, remaining and overage;
-- accepted-minute cost only after exact master delivery and client acceptance;
-- explicit missing evidence rather than inferred CRM, invoice, payment,
+  G7 review.
+- promised date, forecast date, drift and delivery-SLA risk.
+- revision rounds used, remaining and overage.
+- accepted-minute cost only after exact master delivery and client acceptance.
+- explicit missing evidence instead of inferred CRM, invoice, payment,
   provider, publication or accounting facts.
 
 The portfolio projection aggregates values only when the underlying evidence is
@@ -66,10 +66,10 @@ The projection is read-only over canonical production, commerce, editor,
 delivery and outcome records. Its two mutations record operating evidence and
 ownership. It cannot:
 
-- execute a model provider or edit an episode;
-- infer a payment, invoice, CRM event or publication;
-- accept a master or a client milestone;
-- authorize an external effect;
+- execute a model provider or edit an episode.
+- infer a payment, invoice, CRM event or publication.
+- accept a master or a client milestone.
+- authorize an external effect.
 - replace MoonFlow orchestration or MoonClaw reasoning.
 
 See [MoonFlow capability truth](moonflow-capability-truth.md) for the exact

@@ -24,7 +24,7 @@ EDIT=/absolute/external/cast-build/native/debug/build/cmd/caption_edit/caption_e
 In a shell, provide an actual newline when entering a multiline caption, rather
 than the two literal characters backslash-n. Alternatively edit `captions.json`
 with JSON's ordinary `\n` escape. `DURATION_MS` is the known full target-media
-duration, up to two hours; this importer does not probe or guess it.
+duration, up to two hours. This importer does not probe or guess it.
 
 Import writes:
 
@@ -34,7 +34,7 @@ Import writes:
   counts of commented/overridden/effect events, and conversion omissions
 
 Preview prints that same report without creating files. Out-of-order dialogue
-is sorted by start time; equal starts keep source order. Overlaps remain separate
+is sorted by start time. Equal starts keep source order. Overlaps remain separate
 cues. The report maps each resulting cue to its original one-based source line.
 Run `caption_edit show` before choosing cue numbers. The final cue numbering can
 therefore differ from file order. Source files are never modified.
@@ -56,7 +56,7 @@ spoken words in a karaoke line become one ordinary cue covering the original
 Dialogue interval. Retain the original whenever presentation matters.
 
 Exact centisecond times become integer milliseconds without rounding. Text-field
-commas and Unicode are preserved. Hard `\N` becomes a newline; `\h` becomes a
+commas and Unicode are preserved. Hard `\N` becomes a newline. `\h` becomes a
 nonbreaking space. Soft `\n` becomes a space except under wrap mode 2, when it
 becomes a newline. The script's `WrapStyle` starts each cue, `\q0`–`\q3` changes
 it and `\r` resets it. Automatic visual wrapping is not reproduced. Inspect
@@ -73,20 +73,20 @@ that becomes empty after stripping comments fails instead of disappearing.
 - UTF-8, optional BOM, LF or CRLF, at most 2 MiB and 5000 Dialogue events
 - `ScriptType: v4.00+` (ASS) or `v4.00` (SSA) before a single Events section
 - One Events Format with all ten standard fields, each once, and Text last.
-  Other field orderings are resolved by name. Standard ASS starts with Layer;
+  Other field orderings are resolved by name. Standard ASS starts with Layer.
   SSA uses Marked. Unknown event fields/directives and duplicate formats fail.
 - Times use H:MM:SS.cc or HH:MM:SS.cc. Each interval must fit the supplied
-  duration. Non-100 Timer scaling is rejected rather than silently retimed.
+  duration. Non-100 Timer scaling is rejected instead of being silently retimed.
 - Script Info, V4+/V4 Styles and Aegisub Project Garbage metadata are accepted
   but not interpreted for presentation. Fonts, Graphics and unknown sections
-  are refused; attached payloads are never decoded or opened.
+  are refused. Attached payloads are never decoded or opened.
 - SRT/WebVTT must each fit the existing 2 MiB export bound, with 1–2000 UTF-16
   code units of text per cue. Existing caption validation remains unchanged.
 
-Inputs must be regular local files; input symlinks and URI-like paths are refused.
+Inputs must be regular local files. Input symlinks and URI-like paths are refused.
 The output folder must be new, with an existing parent. Every caption and export
 is prepared before the folder is created. Validation failures write nothing.
-Filesystem failures may leave a partial new folder; preserve it and choose a new
+Filesystem failures may leave a partial new folder. Preserve it and choose a new
 name after fixing the problem. A completed `import.json` is written last.
 
 This tool does not regenerate ASS styling, import images/drawings/fonts, infer

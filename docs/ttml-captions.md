@@ -19,8 +19,8 @@ selection is explicit, case-insensitive, and exact (no regional fallback).
 Preview includes all paragraph mappings, selected cues, omission counts and
 losses. Import requires a new directory and writes exact `source.ttml` bytes,
 editable `captions.json`, and `import.json`. Existing destinations reject without
-overwriting. A partial filesystem failure leaves its directory for inspection;
-retry only at a fresh path after resolving the failure.
+overwriting. A partial filesystem failure leaves its directory for inspection.
+Retry only at a fresh path after resolving the failure.
 
 Use your qualified `caption_edit` executable to continue:
 
@@ -33,27 +33,27 @@ caption_edit import /absolute/new-export.srt 6000 /absolute/reopened.json
 ```
 
 The native export creates SRT and WebVTT. The import record attests only the
-initial draft; later edits are new revisions. Keep the original and report with
+initial draft. Later edits are new revisions. Keep the original and report with
 the revised draft. The native editor does not interpret TTML or the sidecar.
 
 ## Declared subset and losses
 
 - UTF-8 XML 1.0, optional BOM/declaration, canonical default namespace
-  `http://www.w3.org/ns/ttml`; one `tt`, one `body`, one or more direct `div`
+  `http://www.w3.org/ns/ttml`. One `tt`, one `body`, one or more direct `div`
   containers with `p` children, untimed nested `span` and `br` inside paragraphs.
   No nested divs, head, region, layout, metadata, animation or foreign elements.
 - Each paragraph has explicit `begin` and exactly one `end` or `dur`.
   Times are media-relative `HH:MM:SS[.mmm]`, decimal seconds with at most three
   fractional digits (`1.25s`), or integer milliseconds (`1250ms`). Hours use two
-  digits; seconds/minutes are 00–59. No rounding, frame/tick rates, negative
+  digits. Seconds/minutes are 00–59. No rounding, frame/tick rates, negative
   offsets, implicit duration, inherited timing or timed spans. Root timeBase
-  may be `media` with canonical `xmlns:ttp`; other parameter attributes reject.
-- Root/body/div/p may declare `xml:lang`; every paragraph must resolve to a
+  may be `media` with canonical `xmlns:ttp`. Other parameter attributes reject.
+- Root/body/div/p may declare `xml:lang`. Every paragraph must resolve to a
   language. Mixed-language spans reject. All paragraphs, including unselected
-  languages, are validated and mapped; unselected ones have a null cue number.
+  languages, are validated and mapped. Unselected ones have a null cue number.
   Selected cues retain source order, equal starts and overlaps. Out-of-order
   selected starts and intervals outside media duration reject.
-- `xml:space="default"` only. CR/CRLF normalize; XML whitespace collapses across
+- `xml:space="default"` only. CR/CRLF normalize. XML whitespace collapses across
   untimed spans, `br` creates a line break, and each line is trimmed. Predefined
   and numeric XML entities decode exactly once. Empty/blank lines, plain text
   containing angle brackets or controls, and overlong cues reject.
@@ -61,7 +61,7 @@ the revised draft. The native editor does not interpret TTML or the sidecar.
   fontSize, fontStyle, fontWeight, textAlign and textDecoration are retained as
   raw omitted styling in the report. Their values are not rendered or validated
   as visual style. Other attributes, including position, visibility, direction,
-  writing mode and style/region references, reject rather than changing meaning
+  writing mode and style/region references, reject instead of changing meaning
   silently. Unique simple `xml:id` values are retained.
 - DTDs, external entities, processing instructions after the initial XML
   declaration, CDATA, undeclared prefixes, duplicate attributes, namespace
@@ -80,6 +80,6 @@ source-input closure against the frozen R633 manifest, and checks unchanged
 original bytes. Run `node --test cmd/ttml_captions/import.test.mjs` with
 `MOONCAST_CAPTION_EDIT`, `MOONCAST_CAPTION_FROZEN_ROOT` (R633 directory), and
 `MOONCAST_TTML_EVIDENCE` (existing retained output directory). Missing native
-inputs fail the test rather than skip. The fixture is synthetic. There is no
+inputs fail the test instead of skipping. The fixture is synthetic. There is no
 browser, playback/alignment, real-world TTML corpus, installed lifecycle,
 accessibility sign-off, source-rights or client-acceptance qualification.

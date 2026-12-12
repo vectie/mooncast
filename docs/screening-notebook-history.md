@@ -20,10 +20,10 @@ to receive the controls, then open `index.html`.
    merge that kept two conflicting same-ID notes restores both exact IDs and
    wording on redo. Review selections are invalidated after any history move.
 4. Save or **Cancel edit** before using history. An active edit, a captured
-   anchor or any uncommitted text blocks both buttons and their handlers; it is
+   anchor or any uncommitted text blocks both buttons and their handlers. It is
    never silently discarded by Undo/Redo. Cancel edit deliberately clears that
    draft. A prior explicit whole-notebook replacement still discards an editor
-   draft as warned by that existing action; history cannot recover drafts.
+   draft as warned by that existing action. History cannot recover drafts.
 5. **Download notebook** again to retain the restored state. An earlier download
    remains unchanged. Undo does not undo a file download or alter any existing
    file. Downloads do not reset history or create history steps.
@@ -32,16 +32,16 @@ Saving a new distinct notebook change after Undo discards the redo future.
 Saving identical content does not consume a step or discard redo. Searches,
 filters, list order, playback, caption choice and A–B repeat settings do not enter
 history and remain as currently set. A selected issue's time anchor follows the
-restored note; selection clears if that ID no longer exists. No seek occurs.
+restored note. Selection clears if that ID no longer exists. No seek occurs.
 
 ## Retention and boundaries
 
 History holds at most 20 changes (21 snapshots), additionally limited to 8 MiB
 of serialized UTF-16 notebook JSON payload. This is a history-payload bound,
 not a browser total-memory guarantee. Oldest snapshots are evicted first, so a
-large notebook may have fewer undo steps; the visible counts are authoritative.
-The current state is retained. Reloading or closing the page loses all history;
-only downloaded notebook JSON preserves the current notes. The notebook schema
+large notebook may have fewer undo steps. The visible counts are authoritative.
+The current state is retained. Reloading or closing the page loses all history.
+Only downloaded notebook JSON preserves the current notes. The notebook schema
 and exact-media/plan binding remain unchanged, and history is not exported.
 
 Any history move increments the local revision and invalidates loaded merge,
@@ -49,7 +49,7 @@ replacement and selective-revision previews, including unfinished asynchronous
 file reads. Reload a file to review it against the restored state. History does
 not restore old checkboxes or silently apply a pending import. Download warnings
 remain conservative after history moves, even when the content happens to equal
-an earlier download; no browser save completion is inferred.
+an earlier download, no browser save completion is inferred.
 
 This extends PRD MC-W04/MC-W05 local editorial feedback preparation and the
 MOONCAST-B08 principle of retaining current edits. It does not implement graph
@@ -70,9 +70,9 @@ check its actual HTML controls. They cover local edits, merge conflicts,
 replacement, selected revisions, branching, draft blocking, pending imports,
 byte/step limits, selected anchors and real Blob-to-file reopening. The 60 prior
 notebook tests and both repeat profiles are regressed. Retained roundtrip output
-is printed; set `MOONCAST_EVIDENCE_DIR` to an existing directory to choose it.
+is printed. Set `MOONCAST_EVIDENCE_DIR` to an existing directory to choose it.
 
 DOM/media/download APIs are doubles. No MoonBit compilation, native exporter,
 real browser/rendering/playback, accessibility device, provider or full-product
 execution was performed. No dependency installation or network is required.
-R50 remains the last fully verified cumulative checkpoint; R51–55 are separate.
+R50 remains the last fully verified cumulative checkpoint. R51–55 are separate.

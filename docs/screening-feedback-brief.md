@@ -50,7 +50,7 @@ acceptance required by MOONCAST-B09 or complete MOONCAST-R02 delivery.
 A point uses a half-open interval: a cue ending exactly at the point is excluded,
 and one starting there is included. A point at the media end belongs to the final
 chapter but has no active caption ending there. Range context requires positive
-intersection; touching an endpoint alone does not count. Before-first-chapter
+intersection. Touching an endpoint alone does not count. Before-first-chapter
 context is labeled explicitly. Missing sidecars and caption gaps remain explicit.
 An issue spanning a chapter boundary keeps its original full time range.
 
@@ -58,8 +58,8 @@ Context is bounded to the first 12 overlapping chapter labels and first 8
 caption cues in supplied order, each excerpt limited to 600 Unicode code points.
 Shortened excerpts and omitted counts are visible. Note text, timestamps, local
 IDs and status are never shortened. The complete transcript and screening plan
-are not embedded; only intersecting context is copied. The output is limited to
-16 MiB; a failed download leaves all current work intact. Split a large report
+are not embedded. Only intersecting context is copied. The output is limited to
+16 MiB. A failed download leaves all current work intact. Split a large report
 using triage or use the notebook if it exceeds this bound.
 
 ## Snapshot and authority limits
@@ -68,7 +68,7 @@ The report contains no media or live links and never updates after download.
 Saved edits, status changes or merges appear only in a newly exported brief.
 Existing notebook order, unsaved text/anchor, playback, repeat range, queue
 selection, filters and pending import previews remain unchanged by export.
-Repeated exports request a new download; the browser may rename or block it.
+Repeated exports request a new download. The browser may rename or block it.
 The page can observe a download request, not successful storage on disk.
 
 IDs are local notebook references. The existing merge assigns new local IDs to
@@ -101,9 +101,9 @@ ordering, point/range boundaries, missing context and empty selection, literal
 markup/Unicode/multiline text, visible excerpt bounds, saved-vs-draft behavior,
 merge-preview/playback/queue preservation, subsequent exports and download
 failure. Existing 39 notebook/merge/triage tests and both repeat-player profiles
-also pass. Tests use actual Blob serialization with API doubles; they do not
+also pass. Tests use actual Blob serialization with API doubles. They do not
 qualify MoonBit compilation, native screening export, a graphical browser, print
 layout, media decoding, accessibility devices, external clients, providers,
 commercial delivery or the full product. No dependencies or Moon commands are
 needed for this focused lane. R50 remains the last fully verified cumulative
-product qualification; R51–55 remain separate.
+product qualification. R51–55 remain separate.

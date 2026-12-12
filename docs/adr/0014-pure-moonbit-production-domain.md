@@ -20,7 +20,7 @@ G0–G7.
 - `production/project`: canonical graph, immutable asset references, saleable
   duration and graph validation.
 - `production/creative`: versioned brief, rights ledger, IP bible, script,
-  claims ledger, storyboard and animatic; exact named decisions; dependency
+  claims ledger, storyboard and animatic. Exact named decisions. Dependency
   binding and downstream invalidation policy.
 - `production/governance`: customer qualification, G0–G7 receipts, model route
   and budget approval, generation-attempt lineage, technical/continuity/safety/
@@ -31,7 +31,7 @@ G0–G7.
   readiness projection, exact evidence receipts, versioned snapshot/event JSON
   codecs and an authority record whose external-effect fields are always false.
 - `cmd/lifecycle_kernel`: pure-MoonBit native stdin/stdout command bridge. The
-  legacy path name is retained temporarily; its protocol is production kernel
+  legacy path name is retained temporarily. Its protocol is production kernel
   v2, not the discarded evidence-boolean shim.
 - `execution`: provider request plans, explicit host authority records, durable
   job state, attempt history, normalized artifact receipts, exact shot-to-route
@@ -72,7 +72,7 @@ The production kernel decides only domain state. It does not read files, call
 models, access secrets, spend money, publish, or claim that an external effect
 occurred. Hosts execute separately authorized effects and return immutable
 observations as new commands. MoonWiki supplies stable intent/evidence
-references. Mooncast prepares opaque requests; external MoonFlow schedules the
+references. Mooncast prepares opaque requests. External MoonFlow schedules the
 generic handoff, and MoonBook's canonical Bookkeeper consumes accepted evidence
 for reviewed Three-Gap learning and any capability/ability decision.
 
@@ -82,16 +82,16 @@ The following behavior was identified outside the new MoonBit feature packages
 and had to be extracted before the source cutover:
 
 1. cut-editor timeline commands, transitions, undo/redo, proxy planning and
-   frozen render/export plans;
+   frozen render/export plans.
 2. editor and production project store migration, transactional multi-record
    commit/recovery, and schema migration tooling beyond the new application
-   stores;
+   stores.
 3. full media composition beyond the extracted ffmpeg delivery-profile runner,
    including timeline render plans, audio mixing, subtitles, and proxy/master
-   promotion;
-4. local studio and client-review HTTP/UI host registration and static serving;
+   promotion.
+4. local studio and client-review HTTP/UI host registration and static serving.
 5. final legacy-wire adapters for endpoints whose existing request payloads are
-   transformed into the new typed commands by the then-current host;
+   transformed into the new typed commands by the then-current host.
 6. removal of compatibility aliases and every retired runtime file after the
    equivalent MoonBit path is feature-complete.
 

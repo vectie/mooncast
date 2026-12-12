@@ -2,7 +2,7 @@
 
 MoonFlow is the generic director. Mooncast owns the production state machines,
 provider ports, editor, render evidence, client review, and delivery records.
-The adapter is a durable pack-local transport over `StudioService`; it is not a
+The adapter is a durable pack-local transport over `StudioService`. It is not a
 second agent runtime and it contains no MoonFlow domain policy.
 
 ## Selected callable surface
@@ -65,7 +65,7 @@ Input artifacts must be safe workspace-relative paths under the configured
 Mooncast data root. The adapter resolves symlinks, rejects traversal and
 absolute paths, applies a 16 MiB JSON limit, and verifies MoonFlow's
 order-sensitive digest over the exact bytes. A real MoonFlow
-`idempotency_key` is opaque and may contain `/` and `:`; Mooncast hashes it
+`idempotency_key` is opaque and may contain `/` and `:`. Mooncast hashes it
 before using a flat durable-store key.
 
 Before invoking a product operation, Mooncast records a prepared attempt.
@@ -80,7 +80,7 @@ the effect.
 
 `pack-projection` returns a manifest-shaped projection containing only the 34
 selected tools and the schemas they use. Capability-source compilers must pair
-that projection with this adapter declaration; passing Mooncast's full
+that projection with this adapter declaration. Passing Mooncast's full
 85-tool product manifest would correctly report the unrelated tools as having
 no adapter declaration.
 
@@ -89,13 +89,13 @@ no adapter declaration.
 Health is installation-specific and expires after five minutes. It lists an
 operation only after that exact operation has a successful durable adapter
 exercise receipt. An unexercised installation is `degraded` with an empty
-operation list; declaration alone is never evidence of health.
+operation list. Declaration alone is never evidence of health.
 
 Health evidence is materialized below the data root as
 `health/mooncast-pack-local-v2-<sha256>.json`. The returned
 `evidence_ref` is workspace-relative and the digest binds its exact bytes.
 The older control-tower adapter URLs remain aliases to the same declaration and
-exercised-only health; they no longer publish unconditional health.
+exercised-only health. They no longer publish unconditional health.
 
 ## Authority boundaries
 

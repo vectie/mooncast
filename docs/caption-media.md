@@ -38,8 +38,8 @@ selected draft and intended append action. Both are read-only. Language is an
 explicit three-letter lowercase metadata code, for example `eng`, `fra`, `zho`
 or `und` for unknown. The syntax is validated, not the language of the text or
 the code's registration. Use a short descriptive title. The added track is
-never forced. An MP4's first subtitle is marked default by its container muxer;
-preview explicitly reports this as `new_track_default: true`. Further MP4
+never forced. An MP4's first subtitle is marked default by its container muxer.
+Preview explicitly reports this as `new_track_default: true`. Further MP4
 subtitle tracks and Matroska additions are not default. The receipt/inspection
 reports the actual flags. Viewers can choose a track in their player's subtitle
 control. Availability and presentation of that control depend on the player.
@@ -70,7 +70,7 @@ with [caption editing](caption-editing.md), [layout](caption-layout.md),
 
 FFmpeg explicitly maps every existing video/audio/subtitle stream with `copy`,
 then encodes only the new subtitle as MP4 `mov_text` or Matroska `subrip`.
-Existing chapters are mapped from the source; MP4 navigation data is regenerated
+Existing chapters are mapped from the source. MP4 navigation data is regenerated
 from them. The product probes the output and checks retained stream order,
 codecs, language and default/forced flags, chapter titles/timing, and the new
 track's metadata. It then decodes that actual new subtitle back to SRT and
@@ -78,7 +78,7 @@ requires every cue's text and millisecond boundaries to equal the draft. A
 conversion that cannot preserve those cues does not get a completion result.
 
 This is a container remux, not a byte-identical file copy. Header and encoder
-metadata can change; arbitrary/proprietary metadata and styling preservation
+metadata can change. Arbitrary/proprietary metadata and styling preservation
 are not promised. The acceptance harness additionally compares the compressed
 packet SHA-256 sequence of every retained A/V/subtitle stream and decodes all
 MP4 video/audio. That focused synthetic result is not a guarantee for all
@@ -86,16 +86,16 @@ containers or players. FFmpeg documents [stream copying and explicit mapping](ht
 
 ## Bounded profile and interrupted work
 
-- Regular local `.mp4` or `.mkv` files only; actual container must match suffix.
+- Regular local `.mp4` or `.mkv` files only. Actual container must match suffix.
   Maximum 2 GiB and two hours, media starts at zero within 1 ms. No URLs,
   playlists, attachment/font streams, cover pictures, unknown data streams,
   container conversion, trimming, playback-speed change or audio normalization.
 - Exactly one video and at most 17 total A/V/subtitle tracks. Attachment needs
   an available track slot. Existing supported-container subtitle codecs are
-  copied; extraction only supports `mov_text`, `subrip` or `webvtt`.
+  copied. Extraction only supports `mov_text`, `subrip` or `webvtt`.
 - Editable input follows the existing caption validator: up to 16 MiB and 5000
   plain-text cues with a known duration. The draft's duration must match the
-  probed media within 50 ms; minor container/audio tails are allowed.
+  probed media within 50 ms. Minor container/audio tails are allowed.
 - Attachment requires nonoverlapping cues and preserves millisecond times.
   Resolve overlapping speakers deliberately in the caption editor first.
   Literal Unicode and nonempty line breaks are supported. SRT conversions that
@@ -107,7 +107,7 @@ containers or players. FFmpeg documents [stream copying and explicit mapping](ht
   and rejection of unsupported markup/invalid cues. It is not OCR. Review the
   extracted text and timing against the media before editing or delivering it.
 - Encoded/decoded sidecars are at most 2 MiB each. FFmpeg processes have bounded
-  output and timeouts; normal overwrite is prevented through exclusive new
+  output and timeouts. Normal overwrite is prevented through exclusive new
   folders/files and FFmpeg `-n`. Existing and dangling-symlink destinations fail.
 - Late I/O, muxing or verification failure can leave a partial new directory.
   A missing `result.json` means the operation did not finish. Preserve it, fix
@@ -119,8 +119,8 @@ containers or players. FFmpeg documents [stream copying and explicit mapping](ht
 This is offline media preparation toward MOONCAST-R02/N05. It does not update a
 Studio project, establish rights, approve a master, verify recipient access,
 share files, publish, record client acceptance or certify accessibility. No
-browser/player UI or real customer was qualified. Local paths appear in reports;
-review them before sharing. Cumulative fully verified qualification remains R50.
+browser/player UI or real customer was qualified. Local paths appear in reports.
+Review them before sharing. Cumulative fully verified qualification remains R50.
 
 `scripts/verify_caption_media.py --source SOURCE --target TARGET --output NEW_DIR`
 regenerates small synthetic fixtures and verifies the entire workflow. See the

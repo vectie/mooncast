@@ -4,8 +4,8 @@ Status: implementation-complete at the domain and application boundaries describ
 
 The only work intentionally outside this matrix is:
 
-- global native-host route registration against the descriptors in `application/http_contracts/routes.mbt`;
-- deployment-specific ffmpeg, ffprobe, font, storage-root, provider-endpoint, and host-secret configuration;
+- global native-host route registration against the descriptors in `application/http_contracts/routes.mbt`.
+- deployment-specific ffmpeg, ffprobe, font, storage-root, provider-endpoint, and host-secret configuration.
 - live-provider acceptance and browser UI-to-UI validation.
 
 Those are host wiring, external credentials, or deferred live validation. The domain and application behavior is covered. The MoonBit runtime never downloads tools silently or loads a secondary host.
@@ -170,7 +170,7 @@ The application enforces the two-round client revision limit across all portals 
 ## MC-8 outbound evidence and external Bookkeeper boundary
 
 The former pack-local Bookkeeper and MoonFlow bridge are not migrated into
-Mooncast. MoonBook owns Bookkeeper; MoonFlow owns orchestration. Mooncast has no
+Mooncast. MoonBook owns Bookkeeper. MoonFlow owns orchestration. Mooncast has no
 finalization, Three-Gap classification, learning, capability proposal, ability
 update, disposition, evaluation, adoption, or due-action service.
 
@@ -184,7 +184,7 @@ update, disposition, evaluation, adoption, or due-action service.
 
 The obsolete Bookkeeper/MoonFlow schemas, reducers, mutable application service,
 routes, schedule, and Mooncast Bookkeeper UI are removed. Canonical MoonBook
-import decides whether an exact legacy payload is admissible; Mooncast never
+import decides whether an exact legacy payload is admissible. Mooncast never
 rewrites or reclassifies it.
 
 ## Project store and codecs
@@ -204,17 +204,17 @@ rewrites or reclassifies it.
 
 `application/http_contracts.all_application_routes` combines every host-neutral descriptor. `legacy_routes`, `production_routes`, `execution_routes`, `commercial_routes`, and `handoff_routes` cover the complete non-editor endpoint families from the retired server:
 
-- `/health`, `/api/config`, `/api/generate`, `/api/assets`, asset review, and preview media;
-- project CRUD/events, creative artifacts, gate advance, generation, assembly, provenance, delivery, analytics, and all governance records;
-- provider jobs, routed executions, delivery builds/actions/acceptance/download;
-- commercial lead/quote/capacity/conversion, client portals and access observations, billing, repeat orders, client master/annotations/decision/download;
+- `/health`, `/api/config`, `/api/generate`, `/api/assets`, asset review, and preview media.
+- project CRUD/events, creative artifacts, gate advance, generation, assembly, provenance, delivery, analytics, and all governance records.
+- provider jobs, routed executions, delivery builds/actions/acceptance/download.
+- commercial lead/quote/capacity/conversion, client portals and access observations, billing, repeat orders, client master/annotations/decision/download.
 - Mooncast final-deliverable/outcome evidence, opaque outbound requests, and external receipt references under `/api/handoffs/**`.
 
-Handlers in `application/http_contracts/handlers.mbt` implement request decoding and response projection without registering global routes. Binding those descriptors to the native host is intentionally left to host composition; no domain branch is required in the core router.
+Handlers in `application/http_contracts/handlers.mbt` implement request decoding and response projection without registering global routes. Binding those descriptors to the native host is intentionally left to host composition, no domain branch is required in the core router.
 
 ## Durable event coverage
 
-The legacy event names are preserved semantically through typed events rather than string-driven project mutation:
+The legacy event names are preserved semantically through typed events instead of string-driven project mutation:
 
 | Retired store event family | MoonBit durable replacement |
 |---|---|

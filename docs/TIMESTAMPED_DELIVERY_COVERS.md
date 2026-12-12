@@ -9,8 +9,8 @@ source's actual framing and dimensions.
 
 Create the delivery build and choose **Build / resume**. The completed build
 shows a cover gallery with the actual images, their source and requested time,
-and an individual download link. A preview or image download is a local read;
-it does not record client acceptance or grant publication authority. The same
+and an individual download link. A preview or image download is a local read.
+It does not record client acceptance or grant publication authority. The same
 image bytes are included in the existing delivery ZIP.
 
 ## Short walkthrough
@@ -24,21 +24,21 @@ image bytes are included in the existing delivery ZIP.
 
 The existing exact-master caption flow, up to twelve named cuts, variants,
 rights/provenance, AI labels, and separate delivery acceptance remain in place.
-The full ZIP retains its existing acceptance behavior; individual local cover
+The full ZIP retains its existing acceptance behavior. Individual local cover
 inspection does not require that acceptance.
 
 ## Practical limits and recovery
 
-- Up to eight cover draft rows; selected rows only enter the build
+- Up to eight cover draft rows. Selected rows only enter the build
 - Names use 1–80 letters, digits, dots, hyphens or underscores, beginning with
   a letter or digit. Names must differ from selected cut names and reserved
   master/variant names, ignoring letter case
 - Time is non-negative decimal seconds with at most three decimal places,
   strictly before the master's end. Frame extraction follows the encoded
-  video's frame cadence; retaining millisecond input does not invent an
+  video's frame cadence. Retaining millisecond input does not invent an
   intermediate frame
-- Source is the full master or a generated horizontal/vertical variant;
-  cover-from-cut chains and automatic frame ranking are outside this slice
+- Source is the full master or a generated horizontal/vertical variant.
+  Cover-from-cut chains and automatic frame ranking are outside this slice
 - Drafts autosave in the current browser per project, preserving incomplete
   input and excluded rows. Refresh and project switches retain those values
 - A changed master keeps the draft but blocks selected covers until you check
@@ -64,7 +64,7 @@ Preview and download routes are bound to project, build, cover ID and SHA-256:
 Append `/download` for attachment disposition. Reads require a completed build,
 the exact cover artifact, matching content digest and byte length, and PNG/JPEG
 media type. Missing, non-cover, cross-project, changed or corrupt content is
-rejected rather than replaced. Responses are `no-store` and `nosniff`.
+rejected instead of being replaced. Responses are `no-store` and `nosniff`.
 
 ## Qualification
 

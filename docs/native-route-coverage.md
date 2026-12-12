@@ -2,7 +2,7 @@
 
 This inventory records the route cutover to the MoonBit-native `cmd/studio`
 host. “Native” means every request enters a typed MoonBit handler. A compatibility payload is
-accepted only where it can be translated without inventing authority; otherwise
+accepted only where it can be translated without inventing authority. Otherwise
 the same URL accepts the typed v2 contract and returns an explicit 4xx for an
 old ambiguous body.
 
@@ -64,7 +64,7 @@ analytics.
 Every completed build also materializes project metadata, provenance, rights,
 AI labeling, subtitle evidence, a client-acceptance template, SHA-256 checksum
 manifest, delivery manifest and a ZIP archive. Burned-in subtitles remain bound
-to the master; a requested sidecar requires and packages an actual subtitle
+to the master. A requested sidecar requires and packages an actual subtitle
 source. `MOONCAST_PROVIDER_CATALOG_JSON` supplies the typed provider catalog.
 Secrets remain `host-secret:` references and are resolved only by the execution
 port.
@@ -142,4 +142,4 @@ not a MoonFlow runtime and cannot authorize publication.
 | Monolithic project `generate`, `assemble`, `delivery-plan`, `deliver`, `analytics`, and compatibility `review` | Split into routed execution, editor export, typed governance, delivery factory and performance review |
 
 `GET /api/assets` remains an empty migration projection so the old surface can
-start without a 404; it directs callers to the two content-addressed media APIs.
+start without a 404. It directs callers to the two content-addressed media APIs.

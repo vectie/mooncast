@@ -63,18 +63,18 @@ not prove provider quality or client acceptance.
 ## Creative-workspace boundary
 
 The pack manifest remains the capability source of truth. Mooncast projects its
-tools into typed node definitions and adds only a finite set of safe built-ins;
-there is no arbitrary-code node. Mooncast owns graph validation, frozen plans,
+tools into typed node definitions and adds only a finite set of safe built-ins,
+with no arbitrary-code node. Mooncast owns graph validation, frozen plans,
 run projections, artifacts, capsule versions and human gates. External-effect
 nodes identify MoonFlow as execution owner, while provider credentials remain
 host-injected. The workspace never grants publication authority implicitly.
 
 ## Pack and runtime contract
 
-Domain tools and schemas remain in MoonCast. MoonFlow may orchestrate stages;
-MoonClaw performs agent reasoning; MoonGate supplies provider access; MoonDesk
-hosts the application. None of those components may embed media-production
-policy.
+Domain tools and schemas remain in MoonCast. MoonFlow orchestrates stages,
+MoonClaw performs agent reasoning, MoonGate supplies provider access, and
+MoonDesk hosts the application. None of those components may embed
+media-production policy.
 
 ## Authority, rights and economics
 
@@ -89,7 +89,7 @@ operations are costed from generation, asset-factory, animatic,
 post-production and automated-QC records. Named operating evidence supplies
 labor, other direct cost, recognized revenue, founder-hours and confirmed
 provider spend. Missing evidence remains explicit and incomplete portfolio
-totals remain unknown rather than becoming zero.
+totals remain unknown instead of defaulting to zero.
 
 ## Verification and commercial gate
 

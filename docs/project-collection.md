@@ -25,7 +25,7 @@ COLLECT=/absolute/external/mooncast-build/native/debug/build/cmd/project_collect
 Preview reads and hashes every source locator, including unused library assets
 and repeated-content aliases. It prints media IDs, original and collected paths,
 unique file count and required media-copy bytes without creating output. A
-collect performs its own fresh preflight; a previous preview is not reused.
+collect performs its own fresh preflight. A previous preview is not reused.
 
 The destination parent must already exist and the final folder must be new.
 Collection writes:
@@ -53,7 +53,7 @@ local snapshot, not automatic installation in a running Studio.
 All native media references are included, even unused library assets. No clip,
 media ID, production identity, intent or artifact record is removed or merged.
 Two references with the same exact bytes and same filename suffix share a single
-collected file; their IDs and metadata remain distinct. Different suffixes are
+collected file. Their IDs and metadata remain distinct. Different suffixes are
 retained separately because existing consumers may select a parser by suffix.
 Different-content files with the same original filename cannot collide.
 
@@ -77,12 +77,12 @@ access, acceptance or publication. Sharing the folder remains a separate action.
   lowercase SHA-256 digests and known sizes. Project JSON is capped at 16 MiB.
   Old metadata-only fixtures with `synthetic` digests need real media metadata.
 - Every locator must be `pack-relative`, using the existing portable ASCII
-  path profile (letters, digits, `.`, `_`, `-`, `/`; no empty, `.` or `..`
+  path profile (letters, digits, `.`, `_`, `-`, `/`, no empty, `.` or `..`
   segments, URLs, absolute paths or backslashes). Unicode and spaces work in
   the explicit source root and destination folder.
 - Symlinks beneath the selected source or collected root are refused. The
   explicitly selected root itself may resolve to a canonical directory. Use
-  trusted, quiescent local folders; these checks are not an OS sandbox against
+  trusted, quiescent local folders. These checks are not an OS sandbox against
   hostile concurrent filesystem changes.
 - Each media file is at most 256 MiB. Aggregate declared source bytes (counting
   every media reference) are at most 4 GiB. Unique copied content includes
@@ -98,7 +98,7 @@ access, acceptance or publication. Sharing the folder remains a separate action.
   failure can leave a new partial folder. Nothing is removed or retried into
   it. Retain it for diagnosis, fix the cause and choose another new folder.
 - `collection.json` is written last. An absent or malformed manifest is an
-  incomplete collection; `verify` refuses it. Verification is content/inventory
+  incomplete collection. `verify` refuses it. Verification is content/inventory
   checking, not a guarantee of playable media or acceptance by every editor.
   Source bindings are local lineage claims, not signatures.
 
@@ -117,4 +117,4 @@ is retained. It uses Python's standard library and existing FFmpeg/FFprobe.
 Native package tests cover deduplication without ID merging, suffix retention,
 unused media, basename collisions, snapshot/manifest round trip, transform and
 keyframe preservation, limits and missing/unsafe references. This is focused
-local interoperability evidence only; cumulative qualification remains R50.
+local interoperability evidence only. Cumulative qualification remains R50.

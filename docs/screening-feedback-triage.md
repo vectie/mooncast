@@ -22,7 +22,7 @@ It does not establish hosted identity, client acceptance or commercial delivery.
 4. Choose **Next matching issue** to begin at the earliest match. Each subsequent
    Next/Previous follows start time, breaking same-time ties by local integer ID.
    Clicking a row's time also selects that issue. The selected row is highlighted
-   and the navigation status identifies its ID/time. Navigation never wraps; an
+   and the navigation status identifies its ID/time. Navigation never wraps. An
    unavailable direction is disabled. The initial Previous is disabled.
 5. Use the existing **Edit note**, **Resolve issue** and **Reopen issue** actions.
    In Open view, resolving a selected issue removes its row but retains its
@@ -34,7 +34,7 @@ It does not establish hosted identity, client acceptance or commercial delivery.
 
 - A chapter spans its start up to (but excluding) the next chapter's start. A
   point at the media end belongs to the final chapter. A range appears in every
-  chapter it overlaps with positive duration; touching the boundary alone does
+  chapter it overlaps with positive duration. Touching the boundary alone does
   not count. A range crossing a chapter boundary is one issue, not duplicates.
   Jumping it seeks its original start, which can precede the selected chapter.
 - A **Before first chapter** scope appears if the first chapter starts after
@@ -42,10 +42,10 @@ It does not establish hosted identity, client acceptance or commercial delivery.
   Chapter names are local labels, not semantic scene recognition.
 - Search/status/chapter changes reset the navigation selection: Next starts at
   the earliest new match. List-order changes retain selection. An empty result
-  disables both directions; clear the search and choose All/All chapters to
+  disables both directions. Clear the search and choose All/All chapters to
   restore the whole list. The playhead does not choose or reset the queue position.
 - Row selection and Previous/Next seek through the existing player, stop range
-  repeat, and never start playback. Playing media continues; paused media stays
+  repeat, and never start playback. Playing media continues. Paused media stays
   paused. Unloaded media uses the existing pending-metadata seek. Video duration
   limits and codec/seek failures remain visible through the playback status.
 - Triage controls never save, resolve, rewrite or remove a note. Unsaved editor

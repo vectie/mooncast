@@ -16,7 +16,7 @@ This is a pack-local record system. It does not contact a CRM, send email, sign 
 
 ## Economics
 
-The forecast retains quoted revenue, provider cost, direct labor, other direct cost, contingency, founder-hours, gross margin, contribution margin, and favorable/base/adverse cost sensitivity. The quote's three milestone amounts—deposit, approved animatic, and accepted master—must sum exactly to quoted revenue.
+The forecast retains quoted revenue, provider cost, direct labor, other direct cost, contingency, founder-hours, gross margin, contribution margin, and favorable/base/adverse cost sensitivity. The quote's three milestone amounts (deposit, approved animatic, and accepted master) must sum exactly to quoted revenue.
 
 These are planning records, not accounting entries or a profit promise. Post-delivery billing evidence remains in the separate commercial portal ledger.
 
@@ -45,6 +45,6 @@ revision burden, accepted-minute cost, portfolio margin and named exception
 ownership.
 
 The continuation does not widen authority. It reads the exact converted quote
-and canonical production evidence; operator-entered actuals require named
+and canonical production evidence. Operator-entered actuals require named
 evidence. It never infers a CRM event, payment, invoice, provider result or
 publication.

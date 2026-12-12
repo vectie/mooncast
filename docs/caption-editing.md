@@ -47,7 +47,7 @@ at the first cue's start and ending at the latest end in that range. Any gaps in
 that range become captioned. Split preserves overlapping speakers' cues and
 inserts its second half in start-time order, before cues with an equal start.
 Cue numbers always refer to the current draft and
-can change after split or merge; run `show` before the next edit.
+can change after split or merge. Run `show` before the next edit.
 
 ## Direct JSON editing
 
@@ -88,23 +88,23 @@ without holding words across gaps and returns an ordinary editable draft.
 - Import: local SRT, plain WebVTT, Whisper JSON segments, Whisper TSV and Audacity
   region labels through the existing [transcript importer](local-transcript-import.md).
   Input files are at most 2 MiB. Their existing plain-text parser normalization
-  applies; styles, word timing, speaker styling, regions and positioning are not
-  retained. WebVTT character escapes are decoded; literal angle brackets remain
+  applies. Styles, word timing, speaker styling, regions and positioning are not
+  retained. WebVTT character escapes are decoded. Literal angle brackets remain
   outside the supported plain-text subset.
 - Drafts: at most 16 MiB, 1–5,000 cues, positive known media duration up to two
   hours, integer milliseconds, and at most 2,000 characters per cue. Overlaps
   are permitted. Blank lines, tabs, carriage returns, NUL and angle-bracket
   markup are rejected. Use `\n` in JSON for ordinary nonempty caption lines.
-- SRT uses comma milliseconds; WebVTT uses dot milliseconds and escapes `&` so
+- SRT uses comma milliseconds. WebVTT uses dot milliseconds and escapes `&` so
   browser players preserve literal text. Both are UTF-8. Exported files are
   limited to 2 MiB each so they fit the existing editor intake.
-- Use the SRT output for the existing rights-attested MoonCast editor intake;
-  use WebVTT for an HTML video track. Inspect the actual media to confirm timing
+- Use the SRT output for the existing rights-attested MoonCast editor intake.
+  Use WebVTT for an HTML video track. Inspect the actual media to confirm timing
   and readability before delivery. This utility cannot verify those judgments.
 
 Existing output files are never overwritten. A validation failure creates no
 output. A filesystem failure while writing the two export files may leave the
-first file; inspect it and choose a new prefix after resolving the failure.
+first file. Inspect it and choose a new prefix after resolving the failure.
 There is no GUI change, transcription, translation, video render, automatic
 line wrapping, project mutation, approval, delivery, or publication action.
 

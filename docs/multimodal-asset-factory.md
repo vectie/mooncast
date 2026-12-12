@@ -18,7 +18,7 @@ and the production coordinator verifies the same request before execution.
 The provider port supports text, image, video, voice, and music capabilities.
 Credentials remain host secret references and every real provider call requires
 explicit named authority. The checked-in deterministic adapter emits typed,
-validation-only artifacts for lifecycle tests; it is never a commercial media
+validation-only artifacts for lifecycle tests. It is never a commercial media
 fallback and records `network_effect_performed=false`.
 
 All plans, decisions, variants, QC findings, approvals, and shot bindings are

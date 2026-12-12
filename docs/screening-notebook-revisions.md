@@ -2,7 +2,7 @@
 
 A producer who receives a deliberately revised copy of their screening notebook
 can now apply only the issue changes they accept. Compare exact current and
-incoming wording, time range and open/resolved status; choose individual
+incoming wording, time range and open/resolved status. Choose individual
 replacements or additions. Unselected issues and local notes absent from the
 returned copy remain intact. This avoids manually retyping accepted changes,
 duplicating every edited issue through a union merge, or replacing the whole
@@ -34,13 +34,13 @@ approval, MOONCAST-B09 hosted client review, or MOONCAST-R02 delivery acceptance
    counts and resulting notebook size. **Apply selected revisions** is disabled
    until at least one proposal is selected and the selection is applicable.
 6. If a selected existing issue is open in the note editor, application is held.
-   **Cancel edit** deliberately discards that editor draft and enables application;
+   **Cancel edit** deliberately discards that editor draft and enables application.
    **Save note changes** keeps your local work and invalidates the entire review,
    so load and review the incoming file again against the saved version. You can
    instead uncheck that issue and apply other proposals, retaining the draft.
 7. Choose **Apply selected revisions**, then **Download notebook** to preserve
    the result. Reopen the download through the usual notebook import. This
-   feature requests a local download; it does not automatically store or send it.
+   feature requests a local download. It does not automatically store or send it.
 
 **Cancel revision review** closes the comparison and clears every checkbox, while
 retaining the loaded file for the existing merge/replace choices. Opening review
@@ -64,7 +64,7 @@ is inferred. The UI presents this warning next to the comparison.
   issue are visible and require the same explicit choice.
 - Selected additions preserve incoming IDs and append in incoming file order.
   These IDs are absent from the current notebook, so they remain unique.
-  Additions are not deduplicated by wording; the preview states this. Choose
+  Additions are not deduplicated by wording. The preview states this. Choose
   the existing union merge when content deduplication is desired.
 - Absent, identical and unchecked notes remain unchanged. There is no deletion
   proposal. An empty or identical returned file cannot erase current notes.
@@ -86,13 +86,13 @@ If the selected navigation issue moves, its queue anchor updates to the accepted
 time without seeking. Review and application never start or stop playback and
 never edit the video, captions, chapters or source JSON file. Previously saved
 notebooks can be explicitly reloaded with the existing replacement flow to
-recover the earlier session; the bounded [session Undo/Redo controls](screening-notebook-history.md) also restore saved notebook states. Downloaded files and editor drafts are outside that history.
+recover the earlier session. The bounded [session Undo/Redo controls](screening-notebook-history.md) also restore saved notebook states. Downloaded files and editor drafts are outside that history.
 
 The existing file validation still runs first: exact source match, at most 500
 notes in the input, valid unique IDs, bounded note text and valid media times.
 The single input is limited by the existing 64 MiB selection bound. A selection
 that would exceed 500 current notes cannot apply. Deselect additions to stay
-within the limit; replacements remain possible at full capacity. Comparison text
+within the limit. Replacements remain possible at full capacity. Comparison text
 is complete and inert, including multiline Unicode and literal markup.
 
 ## Focused verification
@@ -112,8 +112,8 @@ a real Blob-to-file-to-reopened-notebook roundtrip, status reversals, media and
 draft preservation, stale/cancelled reviews, selected editor collisions and the
 500-note bound. Both existing repeat-player profiles are regressed separately.
 The roundtrip notebook file is retained and its path printed. Set
-`MOONCAST_EVIDENCE_DIR` to an existing evidence directory to retain it there;
-otherwise a fresh directory under the operating system temporary folder is used.
+`MOONCAST_EVIDENCE_DIR` to an existing evidence directory to retain it there.
+Otherwise a fresh directory under the operating system temporary folder is used.
 
 DOM, media and file-picker/download APIs are test doubles. Real Blob
 serialization and a local filesystem roundtrip are exercised. MoonBit
@@ -121,4 +121,4 @@ compilation, native bundle export, real browser rendering or playback,
 accessibility-device operation, deployed identity, external clients, providers
 and the full product were not exercised by this change. No dependency install,
 network call or Moon command is required for the focused checks. R50 remains the
-last fully verified cumulative product qualification; R51–55 remain separate.
+last fully verified cumulative product qualification. R51–55 remain separate.

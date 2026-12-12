@@ -13,9 +13,9 @@ The CMX3600 sidecar is explicitly a picture-only projection.
 
 Use `fixtures/otio-audio.project.json`, `fixtures/otio-audio.otio` and
 `fixtures/otio-audio-map.json` with the same `catalog`, `preview` and `import`
-commands below. The synthetic source is metadata-only; it does not contain media.
+commands below. The synthetic source is metadata-only. It does not contain media.
 At 24 fps the picture ends at frame 120 and the soundtrack at frame 180. Picture
-clips start at frames 3 and 72; audio clips start at frames 12 and 108, with a
+clips start at frames 3 and 72. Audio clips start at frames 12 and 108, with a
 24-frame internal audio gap. The 1000-tick source clock becomes 3000 ticks/second,
 so one frame is exactly 125 ticks. No frame/sample rounding is performed.
 
@@ -32,7 +32,7 @@ two-step undo journey while proving picture and the later audio clip unchanged.
 The video may itself contain audio. Import does not infer intended mixing,
 automatically mute embedded sound, analyze synchronization, listen to media or
 verify the supplied soundtrack. Inspect both tracks and adjust the normal mix.
-Source rates must already use the common whole-frame clock; sample-rate audio
+Source rates must already use the common whole-frame clock. Sample-rate audio
 coordinates, fractional frame rates and resampling are not supported.
 
 ## Try the complete local journey
@@ -61,21 +61,21 @@ host: it is only a mapping key, and no media path or URL is opened.
 - `.project.json`: the editable native snapshot, retaining the selected source
   project's media locators, production identities, intent and artifact lineage
 - `.import.json`: original OTIO text, input paths and SHA-256 hashes, catalog,
-  resolved picture preview and separate `audio_preview`; names and arbitrary
+  resolved picture preview and separate `audio_preview`. Names and arbitrary
   source metadata stay inspectable here. `edl_scope` states the picture-only loss.
 - `.edl-map.json`: generated reel bindings for the existing EDL exporter
 - `.edl`: normalized picture-only cut list using source-relative and timeline-zero
-  frame coordinates; the title labels this projection and audio is never encoded
+  frame coordinates. The title labels this projection and audio is never encoded
 
 Keep `.project.json` to retain the soundtrack. `.edl` and `.edl-map.json` cannot
 round-trip an audiovisual project. Existing `edit_decisions export` deliberately
 refuses multitrack input instead of dropping its audio. The v2 catalog tags every
 item with `track_kind`, reports each track duration, and uses their maximum as
-`duration_frames`; the inherited `preview` still describes picture only.
+`duration_frames`. The inherited `preview` still describes picture only.
 
 All destinations are checked before writing and then created exclusively.
 Existing files, directories and symlinks are refused. A later filesystem failure
-can leave a partial new bundle; retain it and retry with a fresh prefix. Inputs
+can leave a partial new bundle. Retain it and retry with a fresh prefix. Inputs
 are never overwritten. The report retains local paths and original metadata, so
 inspect it before sharing. Generating this bundle is not permission to share it.
 
@@ -89,18 +89,18 @@ time value. Choose a new `draft_timeline_id`. Each binding has:
 - `media_ref_id`: one existing video or audio media reference with known positive
   duration and a matching MIME family for its track
 - `template_clip_id`: one existing clip using that media and a valid production
-  identity/intent; it supplies lineage, not effects or timing
+  identity/intent. It supplies lineage, not effects or timing
 - `source_start_frame`: the OTIO source coordinate of frame zero in the mapped
   media file. This is often a timecode-frame offset, not the clip's in point.
 
 URL tokens and mapped media IDs must each be unique. Every imported clip must
 resolve, and every binding must be used by at least one clip. A declared external `available_range` must contain the clip and have the
 same starting coordinate as the explicit binding. Selected ranges must also fit
-the mapped native media duration; neither duration nor matching metadata proves
+the mapped native media duration. Neither duration nor matching metadata proves
 the files actually contain the expected footage. Inspect the mapping yourself.
 
-One URL token cannot bind simultaneously to an audio and a video media reference;
-the bounded profile requires distinct explicit bindings. Audio templates retain
+One URL token cannot bind simultaneously to an audio and a video media reference.
+The bounded profile requires distinct explicit bindings. Audio templates retain
 the same project identity, intent and optional artifact checks as picture.
 
 Native timeline time begins at zero. An OTIO `global_start_time` is recorded in
@@ -113,10 +113,10 @@ Read `.project.json` with `@domain.snapshot_from_json`, create an
 `EditorSession::new`, and dispatch ordinary `Trim`, `Move`, `Split`, `Undo` or
 other existing native editor commands. Save the resulting snapshot under a fresh
 name. A video-only draft can pass with `.edl-map.json` to `edit_decisions export`.
-The focused video-only test performs a real trim, EDL reimport and undo; the
+The focused video-only test performs a real trim, EDL reimport and undo. The
 two-track test performs audio trim/gain, disk save/reopen and undo. No new browser import screen or
 automatic live-Studio mutation is included. Keep original media accessible at
-the locators already present in the source project; this utility copies no media.
+the locators already present in the source project. This utility copies no media.
 
 ## Supported OTIO profile and deliberate refusals
 
@@ -127,20 +127,20 @@ It does not install or run OTIO plugins/adapters.
 
 - Timeline.1 → one Stack.1 → exactly one Track.1 with `kind: "Video"`, and
   optionally one Track.1 with `kind: "Audio"`. Either source track order is
-  accepted; native output order is video then audio. Both tracks must contain at
-  least one clip; duplicate kinds, audio-only and additional tracks reject.
+  accepted. Native output order is video then audio. Both tracks must contain at
+  least one clip. Duplicate kinds, audio-only and additional tracks reject.
 - Clip.1 with `media_reference`, or Clip.2 with exactly one `media_references`
   member and its explicit `active_media_reference_key`.
-- ExternalReference.1 only; an explicit TimeRange.1 source range on every clip.
+- ExternalReference.1 only. An explicit TimeRange.1 source range on every clip.
   Available ranges can be null/absent or explicit. Reference image bounds must
   be null/absent. All RationalTime.1 values are nonnegative whole frames with
-  the same explicit integer rate; there is no rounding or inferred frame rate.
+  the same explicit integer rate. There is no rounding or inferred frame rate.
 - Gap.1 with a positive duration and zero source start. Leading and interior
   gaps are preserved. A trailing gap is rejected because the native timeline
   derives its end from clips and would otherwise lose the explicit tail.
 - Optional name and object metadata are retained in original text/report rather
-  than applied to the native cut. Container source ranges must be null/absent;
-  effects/markers must be empty/absent; enabled must be true/absent; colors must
+  than applied to the native cut. Container source ranges must be null/absent.
+  Effects/markers must be empty/absent. Enabled must be true/absent. Colors must
   be null/absent. Unknown fields and unknown schemas are rejected.
 
 Additional layers, nested sequences, transitions, image sequences, generated/missing
@@ -150,11 +150,11 @@ unsupported and refused. The new draft starts with default clip settings, no
 effects, keyframes, transitions, audio routing or buses.
 Source template visual/audio settings are deliberately not copied.
 
-Bounds: 4 MiB OTIO, 2 MiB mapping, 16 MiB project CLI inputs; 1–999 clips and
+Bounds: 4 MiB OTIO, 2 MiB mapping, 16 MiB project CLI inputs. 1–999 clips and
 1–1999 total clips/gaps across both tracks. Timelines and source-relative clip ends must stay strictly
 below 24 hours for the established EDL interchange. Frame coordinates and the
 rescaled native tick clock must fit nonnegative signed 32-bit integers. JSON uses
-the repository's standard parser, including its duplicate-key handling; provide
+the repository's standard parser, including its duplicate-key handling. Provide
 unambiguous JSON. The importer is a bounded reader, not a general OTIO validator.
 
 ## Qualification and limits
@@ -177,11 +177,11 @@ Whole-frame values, rates, media-map fps and source origins are validated agains
 their exact JSON decimal tokens before numeric conversion. Integral decimal and
 exponent spellings such as `24.0` and `240e-1` are supported. Fractional tails,
 including tails that binary64 would round away, are refused. Duplicate decoded
-object keys are refused rather than allowing a later value to replace an earlier
+object keys are refused instead of allowing a later value to replace an earlier
 one. This applies to the complete input, including retained metadata.
 
 All four output filenames are checked without following symlinks before writing.
 A dangling symlink at any sibling destination blocks the operation before any
-new output is created. Exclusive file creation remains in use; unforeseen later
+new output is created. Exclusive file creation remains in use. Unforeseen later
 filesystem failures may still leave a partial set, so inspect all outputs after
 an OS error.

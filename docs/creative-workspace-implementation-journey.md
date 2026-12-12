@@ -81,9 +81,9 @@ boundary, but now closes the practical workspace gaps found in that pass.
   exact-base proposal application.
 - Workspace-domain tests cover validation, planning, typed parameter defaults,
   bounded creative suggestions, diffs, artifacts, collaboration and provider
-  dispatch (20 tests pass); Rabbita's focused workspace suite passes 18 tests.
+  dispatch (20 tests pass). Rabbita's focused workspace suite passes 18 tests.
 - Integrated verification passes 75 native repository tests and 18 Rabbita
-  tests. Both MoonBit projects check with zero warnings; the production Vite
+  tests. Both MoonBit projects check with zero warnings. The production Vite
   bundle and native release sidecar both build.
 - Lepusa 0.1.6 strict macOS verification: native launch, bundle,
   release-readiness and package-readiness all pass with zero audit warnings.
@@ -121,7 +121,7 @@ the rail and comparison lens.
 The rendered verification pass also found that workspace bootstrap was
 incorrectly conditional on an existing editor project. That made a fresh
 install show a decorative fallback and zero governed nodes. Bootstrap now
-loads the catalog, capsules and a project-free workspace independently; the
+loads the catalog, capsules and a project-free workspace independently. The
 empty-state UI exposes all 106 definitions and a real saved graph.
 
 The assistant's reviewed proposal vocabulary now includes vertical, square,
@@ -135,8 +135,8 @@ Detailed implementation status and remaining feature work are recorded in
 ## Deliberate authority boundaries
 
 The workspace does not fabricate external infrastructure. Presence is renewable
-project state rather than a hosted identity service. Client-review pages are
-revocable local capability views rather than internet deployment. Provider
+project state instead of a hosted identity service. Client-review pages are
+revocable local capability views instead of internet deployment. Provider
 dispatch remains pending until a real MoonFlow worker returns a receipt.
 Capsule publication remains internal and never authorizes a third-party
 destination. Public macOS signing and notarization still require

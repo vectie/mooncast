@@ -27,7 +27,7 @@ TARGET=/workspace/scratch/665adc5202cf/.moonsuite-background/r371-375/work/r375-
 ```
 
 Replace paths and the example marker/time with values from your preview. The
-screening tool has its own narrower H.264/AAC MP4 profile; scene indexing also
+screening tool has its own narrower H.264/AAC MP4 profile. Scene indexing also
 accepts the existing MP4/Matroska media profile. A scene-index result does not
 promise compatibility with every downstream player. You can instead export the
 revised draft with `chapters export`, use it with `chapter_media`, or supply up
@@ -37,7 +37,7 @@ to 120 markers to the existing `review_sheet chapters` workflow.
 
 - `.chapters.json`: ordinary `mooncast.chapter-draft.v1`, compatible with the
   existing editor commands. `scene-1`, `scene-2`, etc. initially have neutral
-  titles; rename them after watching the corresponding ranges.
+  titles. Rename them after watching the corresponding ranges.
 - `.chapters.vtt`: navigation WebVTT, not speech captions.
 - `.ffmetadata`: chapter sidecar with an exact 1/1000 timebase.
 - `.scenes.json`: the analysis report, including source SHA-256, threshold,
@@ -46,15 +46,15 @@ to 120 markers to the existing `review_sheet chapters` workflow.
 The source hash is embedded in the draft's local-media and scene-index IDs.
 These are local analysis identities, not Studio project IDs or approval
 receipts. Changing options can produce another draft with the same media
-identity; use a new output prefix. The report records the option values. After
+identity. Use a new output prefix. The report records the option values. After
 manual chapter edits, keep the original report as provenance for the initial
-suggestions; it does not claim to describe the later edits.
+suggestions. It does not claim to describe the later edits.
 
 ## Tune the suggestions
 
 The threshold is an integer from 1 to 100, passed to FFmpeg's `scdet` filter.
 Start with 10 and inspect the output. Higher values generally produce fewer
-candidates; lower values include smaller visual changes. The reported score
+candidates. Lower values include smaller visual changes. The reported score
 is the filter's visual-change measure, not a confidence or accuracy percentage.
 Scores are emitted with FFmpeg's precision.
 
@@ -75,19 +75,19 @@ suggestions, not a promise of continuous video-frame coverage.
 ## Analysis clock and limits
 
 - One video stream in a real local MP4 or Matroska file, using the existing
-  bounded media probe. Alternate video angles are refused rather than selected.
-- 1 byte to 2,147,483,647 bytes; positive duration at most 30 minutes; video
-  dimensions 16–4096 per side; container and video begin within 1 ms of zero.
+  bounded media probe. Alternate video angles are refused instead of being selected.
+- 1 byte to 2,147,483,647 bytes. Positive duration at most 30 minutes. Video
+  dimensions 16–4096 per side. Container and video begin within 1 ms of zero.
   Video start time must be available. Attached pictures and unsupported stream
-  types fail. HDR PQ/HLG transfer metadata is refused; missing color metadata is
+  types fail. HDR PQ/HLG transfer metadata is refused. Missing color metadata is
   not proof that a file is SDR.
 - Analysis alone resizes each frame to a fixed 320×180 yuv420p frame, potentially
-  stretching its aspect ratio. This bounds work and defines the detector profile;
-  it neither creates nor modifies a viewing copy. No audio or textual analysis,
+  stretching its aspect ratio. This bounds work and defines the detector profile.
+  It neither creates nor modifies a viewing copy. No audio or textual analysis,
   transcription, face identification, or scene naming occurs.
 - FFmpeg's `settb=1/1000` rescales analysis PTS to integer milliseconds. Output
   boundaries use that clock, not rounded `pts_time` text. They are not guaranteed
-  to remain exact frame boundaries for fractional rates; inspect the actual cut
+  to remain exact frame boundaries for fractional rates. Inspect the actual cut
   before using a marker as an edit point. Equal quantized milliseconds are
   suppressed by the minimum gap.
 - Maximum 10,000 candidates and 1,000 selected scenes. If exceeded, increase the
@@ -95,8 +95,8 @@ suggestions, not a promise of continuous video-frame coverage.
   Analysis is bounded to five minutes and 2 MiB of captured detector output.
   Timeout, decode failure, or truncated output rejects the whole result.
 - Use a regular local file, not a URL or file symlink. Paths containing a colon
-  are outside this profile. FFmpeg receives argv directly without a shell;
-  spaces, Unicode and semicolons in a permitted path remain literal.
+  are outside this profile. FFmpeg receives argv directly without a shell.
+  Spaces, Unicode and semicolons in a permitted path remain literal.
 
 ## Recovery and review boundary
 
@@ -104,7 +104,7 @@ All output paths must be new, and their parent directory must already exist.
 Source hashing is checked before and after scanning. Validation, source-change,
 or detector failures write no export files. Output files are created with
 exclusive-create semantics. A filesystem failure can leave some chapter
-sidecars; retain those for diagnosis and retry with a new prefix. The report is
+sidecars. Retain those for diagnosis and retry with a new prefix. The report is
 written last. No partial export should be treated as complete without it.
 
 This workflow does not mutate a live Studio project, clear rights, authorize
@@ -115,7 +115,7 @@ paid episodes, or semantic detection accuracy on arbitrary footage.
 The focused native tests cover the metadata parser, millisecond clock, range
 selection, short/static inputs, invalid options/profiles, and editable chapter
 handoff. The real CLI workflow generates an eight-second H.264/AAC video with
-known changes at 2, 4, and 6 seconds; it detects those boundaries, exports and
+known changes at 2, 4, and 6 seconds. It detects those boundaries, exports and
 edits the draft, packages it into the existing offline screening player, checks
 all artifact hashes, and decodes actual A/V. Cumulative full qualification
-remains R50; these are new focused local checks only.
+remains R50. These are new focused local checks only.

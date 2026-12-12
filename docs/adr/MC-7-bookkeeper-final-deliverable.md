@@ -35,9 +35,9 @@ authority SHA-256 values matched the work order before implementation.
 Read-only inspection of MoonBook's generic Bookkeeper boundary and
 `bookkeeper/` contracts established compatibility semantics, not a source
 dependency. The generic contract is `moonbook.bookkeeper.v1`: exact candidate,
-bundle, artifact and outcome identities; named authorized reviewer evidence;
-complete workflow/gate/cost/authority/checklist evidence; immutable acceptance;
-retention and rollback references; delivery authorization; and publication
+bundle, artifact and outcome identities. Named authorized reviewer evidence.
+Complete workflow/gate/cost/authority/checklist evidence. Immutable acceptance.
+Retention and rollback references. Delivery authorization, and publication
 remaining not requested or unauthorized. The generic learning protocol retains
 the exact Three-Gap Theory terms: Information gap (`Unknown -> Known`),
 Recognition gap (`Known -> Matters`), and Decisiveness gap (`Matters -> Act`).
@@ -63,21 +63,21 @@ publication-not-authorized state, and retention/rollback references.
 Accepted records use canonical JSON (`UTF-8`, sorted keys, compact separators),
 a SHA-256 envelope digest, and an independently persisted immutable detached
 anchor for that envelope. One immutable file per safe record identity plus its
-anchor is the sole authority; a verified in-memory index is rebuilt from every
+anchor is the sole authority. A verified in-memory index is rebuilt from every
 accepted envelope and anchor on each operation. Creation uses
 exclusive temporary files, fsync, atomic replace, and directory fsync. Existing
-accepted files are never replaced. Exact duplicate content is replayed;
-idempotency-key or record-identity reuse with different content conflicts.
+accepted files are never replaced. Exact duplicate content is replayed.
+Idempotency-key or record-identity reuse with different content conflicts.
 Loading verifies filename identity, contract, embedded digest, and canonical
 content. Truncated, corrupt, duplicate, or tampered accepted authority fails
-closed and is left byte-identical; MC-7 performs no silent repair.
+closed and is left byte-identical. MC-7 performs no silent repair.
 
 The immutable record flow is:
 
 1. A finalization request/candidate and human authority decision produce one
    accepted finalization bundle/receipt.
 2. An outcome observation binds exact accepted finalization identity and exact
-   client/performance evidence; pending outcome is explicit.
+   client/performance evidence. Pending outcome is explicit.
 3. Three immutable production-variance inputs compare intent to approved cut,
    approved cut to delivered artifact, and delivered artifact to exact outcome.
 4. A named authorized human maps evidence to only the canonical Information,
@@ -102,14 +102,14 @@ apply endpoint.
 - Finalization and learning records are append-only and immutable.
 - Corruption or tampering denies reads and all dependent writes without repair.
 - Unsafe IDs and traversal are rejected before filesystem access.
-- Project snapshots are deep-copied and read-only to MC-7; finalization and
+- Project snapshots are deep-copied and read-only to MC-7. Finalization and
   learning cannot alter delivery, master, editor, assets, policies, or gates.
 - Only `reviewer_kind: human`, a non-anonymous reviewer ID, an authority
   reference, `authorized: true`, Bookkeeper role, and exact evidence references
   can accept or review.
 - Automation, agent, system, anonymous, stale, incomplete, rejected, publishing,
   or externally effective requests fail closed and emit no accepted record.
-- `delivery_state` is exactly `delivery-only`; `publication_state` is exactly
+- `delivery_state` is exactly `delivery-only`. `publication_state` is exactly
   `not-authorized`.
 - Learning receipts and proposals set every application/effect flag to false and
   contain no executable action.

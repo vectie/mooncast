@@ -18,7 +18,7 @@ moon run cmd/edit_decisions -- export interview.project.json fixtures/edit-decis
 The preview resolves both reels to existing media and shows source ranges,
 record positions relative to the chosen origin, and leading/inter-cut gaps.
 The example has two cuts, 120 record frames, and 23 gap frames at 24 fps. Its
-1000-tick source clock becomes an exact 3000-tick draft clock; frame 1 is 125
+1000-tick source clock becomes an exact 3000-tick draft clock. Frame 1 is 125
 ticks, with no millisecond rounding.
 
 Import writes `interview.project.json` and `interview.preview.json`. Export
@@ -31,18 +31,18 @@ reducer. There is no new browser import screen or automatic mutation of the
 live studio's store. Keep this separate draft until deliberately integrating
 it with your editing workflow.
 
-Keep the original media base/pack root available; copying this JSON does not
+Keep the original media base/pack root available. Copying this JSON does not
 copy or relocate the referenced media.
 
 All output paths must be new. Existing source/output files are never replaced.
 Both import outputs are checked before writing. A filesystem failure during
-the second write can leave the first output; retain it and choose a new prefix
+the second write can leave the first output. Retain it and choose a new prefix
 after correcting the problem. `preview` writes no files.
 
 ## Map reels to your existing media
 
 Use a current, fully populated native project snapshot as the source library.
-The fixtures are metadata-only examples; they do not include playable media.
+The fixtures are metadata-only examples. They do not include playable media.
 Create a JSON map with this shape:
 
 ```json
@@ -68,14 +68,14 @@ Create a JSON map with this shape:
   gaps are retained. Set it earlier than the first cut when you want a lead-in.
 - Each reel must map to exactly one existing video `MediaRef`, with a known
   duration, and one existing clip that uses it. The clip supplies its identity,
-  intent and optional artifact link; it does not supply timing or effects.
+  intent and optional artifact link. It does not supply timing or effects.
 - `source_start_timecode` is the timecode of the first frame of that media file,
   not the current clip's in point. An EDL source time of `10:00:00:01` above
   selects frame 1 of the mapped file. Set it to zero for zero-based sources.
 - Reel names are 1–8 uppercase ASCII letters, digits or underscores. `BL` is
   reserved. Reel names and media IDs must each be unique in the mapping.
 - The operator chooses `draft_timeline_id`. Use a new ID for a separate cut.
-  Draft project/timeline revisions start at zero; the preview records the
+  Draft project/timeline revisions start at zero. The preview records the
   source project ID, source revision and source timeline ID.
 
 The new draft is intentionally **video-only and cuts-only**. It starts a fresh
@@ -88,7 +88,7 @@ When necessary, import multiplies the timebase and every media duration by the
 same integer factor (the least common multiple of the old timebase and fps).
 Thus both media-relative and timeline-relative seconds remain unchanged. Other
 registry evidence outside this standalone snapshot is not rewritten. Tick
-values must fit a nonnegative 32-bit native integer; overflow fails explicitly.
+values must fit a nonnegative 32-bit native integer. Overflow fails explicitly.
 
 ## Supported EDL profile and export limits
 
@@ -100,7 +100,7 @@ values must fit a nonnegative 32-bit native integer; overflow fails explicitly.
 - Events must already be in record order and may have gaps. Overlapping or
   out-of-order events fail. Gaps are empty record intervals, not `BL` events.
 - LF/CRLF and spaces/tabs between fields work. Descriptive `* FROM CLIP NAME:`,
-  `* SOURCE FILE:` and `* COMMENT:` lines are ignored; their contents never
+  `* SOURCE FILE:` and `* COMMENT:` lines are ignored. Their contents never
   select media. All other directives are rejected.
 - Dissolves, wipes, transitions, audio events, layered tracks, drop-frame,
   fractional frame rates, speed/retime directives and midnight rollover are
@@ -108,15 +108,15 @@ values must fit a nonnegative 32-bit native integer; overflow fails explicitly.
 
 Export requires exactly one video track, matching integer output fps, no
 transitions, and plain clips without settings changes, keyframes, effects or
-audio routing. Source ranges must fit mapped media; source/record boundaries
+audio routing. Source ranges must fit mapped media. Source/record boundaries
 must be exact frames. It refuses to flatten layered or transformed work and
 never rounds a native edit. Output geometry and media files are not contained
 in EDL. Audio mix/delivery settings are outside this V-only handoff.
 
 Exports are canonical: clips sorted by record position, event numbers replaced
 with 001 onward, descriptive comments omitted, and explicit source/record
-origins restored from the map. Timing, media choice and gaps round-trip;
-nonsequential original event numbers and comments do not. Use the same map and
+origins restored from the map. Timing, media choice and gaps round-trip.
+Nonsequential original event numbers and comments do not. Use the same map and
 source library to reimport an exported cut. For a new import using the draft
 itself as a source library, update template IDs to clips that exist in it.
 

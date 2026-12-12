@@ -15,7 +15,7 @@ and similar release-engineering concerns.
 
 The central conclusion is:
 
-> Mooncast has the stronger governed creative-production control plane;
+> Mooncast has the stronger governed creative-production control plane.
 > cfy has the stronger executable creative-compute engine and ecosystem.
 
 Mooncast should not become a clone of cfy. It should preserve its production,
@@ -26,26 +26,26 @@ creative-compute layer beneath high-level production workflows.
 
 Mooncast currently declares:
 
-- 97 pack tools;
-- 147 schemas;
-- 59 workspace-mutation tools;
-- 18 sandbox-execution tools;
-- 10 observation tools;
-- 7 external-effect tools; and
+- 97 pack tools.
+- 147 schemas.
+- 59 workspace-mutation tools.
+- 18 sandbox-execution tools.
+- 10 observation tools.
+- 7 external-effect tools, and
 - 3 cognitive-maintenance tools.
 
 The cfy checkout contains:
 
-- 134 `comfy_extras/nodes_*.py` feature modules;
-- 39 `comfy_api_nodes/nodes_*.py` partner-provider modules; and
+- 134 `comfy_extras/nodes_*.py` feature modules.
+- 39 `comfy_api_nodes/nodes_*.py` partner-provider modules, and
 - 89 checked-in workflow blueprints.
 
 These counts are not direct equivalents. They reveal the difference in product
 shape: Mooncast's surface is broad across the production lifecycle, whereas
 cfy's surface is deep inside generation and transformation.
 
-The rendered Mooncast workspace exposes two installed recipes—Combine videos
-and Brief to generated delivery—plus five manifest-backed outcome labels. Its
+The rendered Mooncast workspace exposes two installed recipes, Combine videos
+and Brief to generated delivery, plus five manifest-backed outcome labels. Its
 main canvas foregrounds typed ports, run state, ownership, authority, caching,
 review, and publication boundaries. That is valuable production information,
 but the surface is still more status-forward than content-forward: generated
@@ -90,19 +90,19 @@ yet the primary material of the graph.
 Mooncast already has useful creative behavior in its editor, but that behavior
 is not generally composable from the workspace graph. The editor supports:
 
-- frame-accurate move and trim;
-- split and ripple editing;
-- multi-selection and snapping;
-- cross-dissolve, fade and wipe transitions;
-- brightness, contrast, saturation and gamma;
-- scale, position, rotation and opacity;
-- text overlays and subtitle layers;
-- rectangle and ellipse masks with feathering;
-- bounded speed ramps;
-- keyframes with hold, linear and ease-in/out interpolation;
-- voice, music and SFX layers;
-- audio volume, pan and mute;
-- preview and export; and
+- frame-accurate move and trim.
+- split and ripple editing.
+- multi-selection and snapping.
+- cross-dissolve, fade and wipe transitions.
+- brightness, contrast, saturation and gamma.
+- scale, position, rotation and opacity.
+- text overlays and subtitle layers.
+- rectangle and ellipse masks with feathering.
+- bounded speed ramps.
+- keyframes with hold, linear and ease-in/out interpolation.
+- voice, music and SFX layers.
+- audio volume, pan and mute.
+- preview and export, and
 - reviewed master promotion.
 
 These existing features should be available as reusable operations or capsules:
@@ -128,16 +128,16 @@ implementation.
 
 Mooncast needs directly usable, provider-aware operations for:
 
-- text and structured-script generation;
-- text-to-image and image-to-image;
-- background removal, masks and compositing;
-- product-image and character consistency;
-- text-to-video and image-to-video;
-- frame interpolation and upscaling;
-- text-to-speech and voice cloning;
-- speech-to-text;
-- music and sound-effect generation;
-- translation, subtitle generation and dubbing; and
+- text and structured-script generation.
+- text-to-image and image-to-image.
+- background removal, masks and compositing.
+- product-image and character consistency.
+- text-to-video and image-to-video.
+- frame interpolation and upscaling.
+- text-to-speech and voice cloning.
+- speech-to-text.
+- music and sound-effect generation.
+- translation, subtitle generation and dubbing, and
 - lip-sync or presenter/avatar video.
 
 Provider routing should make the available model, expected price, expected
@@ -152,17 +152,17 @@ generic parameter key/value/type editor.
 
 Mooncast needs declarative parameters for:
 
-- prompts and multiline text;
-- integer and decimal ranges;
-- sliders;
-- enums and searchable choices;
-- seed controls;
-- provider and model selectors;
-- asset selectors;
-- resolution, aspect ratio and duration;
-- color and curve inputs;
-- repeatable values;
-- optional and advanced fields; and
+- prompts and multiline text.
+- integer and decimal ranges.
+- sliders.
+- enums and searchable choices.
+- seed controls.
+- provider and model selectors.
+- asset selectors.
+- resolution, aspect ratio and duration.
+- color and curve inputs.
+- repeatable values.
+- optional and advanced fields, and
 - defaults, examples and tooltips.
 
 This is the highest-leverage enabling feature because it turns catalog entries
@@ -193,16 +193,16 @@ and required human decisions.
 The current App Mode handles either one brief textarea or a count of selected
 videos. A complete App Mode should render a capsule's full public contract:
 
-- typed files and reusable assets;
-- repeatable inputs;
-- exposed parameters;
-- reviewed presets;
-- provider/model choices;
-- an estimate before execution;
-- validation and blocking requirements;
-- live run progress;
-- intermediate previews;
-- variant comparison and selection; and
+- typed files and reusable assets.
+- repeatable inputs.
+- exposed parameters.
+- reviewed presets.
+- provider/model choices.
+- an estimate before execution.
+- validation and blocking requirements.
+- live run progress.
+- intermediate previews.
+- variant comparison and selection, and
 - final output, editor and handoff actions.
 
 This is the feature that makes sophisticated graphs useful to producers,
@@ -236,30 +236,30 @@ after a quality-control failure.
 The graph should show the creative material being produced, not only execution
 metadata. Depending on the artifact type, a node should be able to display:
 
-- an image thumbnail or contact sheet;
-- a video still or short preview;
-- an audio waveform and playable preview;
-- a script excerpt;
-- a storyboard strip;
-- a before/after comparison;
-- variant candidates and the promoted selection; and
+- an image thumbnail or contact sheet.
+- a video still or short preview.
+- an audio waveform and playable preview.
+- a script excerpt.
+- a storyboard strip.
+- a before/after comparison.
+- variant candidates and the promoted selection, and
 - a clear visual indication of which upstream change made an output dirty.
 
 Node progress, preview and result presentation should use the same artifact
-model as the asset library rather than introduce a separate preview-only type.
+model as the asset library instead of introduce a separate preview-only type.
 
 ### Asset workbench
 
 Mooncast should extend its governed asset model with creator-facing discovery:
 
-- collections and boards;
-- contact-sheet and waveform views;
-- rich metadata facets;
-- saved searches;
-- variant-family and lineage visualization;
-- side-by-side comparison with comments;
-- bulk intake and classification;
-- reuse and production-status indicators; and
+- collections and boards.
+- contact-sheet and waveform views.
+- rich metadata facets.
+- saved searches.
+- variant-family and lineage visualization.
+- side-by-side comparison with comments.
+- bulk intake and classification.
+- reuse and production-status indicators, and
 - an `Open source workflow` action that restores the exact graph/capsule,
   inputs and parameters responsible for an artifact.
 
@@ -297,11 +297,11 @@ Model -> Prompt -> Generate variants -> Upscale -> Composite -> Select
 The production graph remains understandable to producers and preserves
 Mooncast's lifecycle. A Creative Capsule contains the lower-level generation
 and transformation graph. Users may open the capsule when they need detailed
-control; App Mode can expose only its public inputs and parameters.
+control. App Mode can expose only its public inputs and parameters.
 
 This avoids both undesirable extremes:
 
-- a production graph where generation is an opaque external box; and
+- a production graph where generation is an opaque external box, and
 - a canvas where hundreds of low-level model nodes are mixed with contracts,
   billing and client-delivery gates.
 
@@ -340,17 +340,17 @@ The feature goal is not raw cfy parity. Mooncast should borrow cfy's creative
 composability, parameter richness, preview loop, provider breadth and template
 ecosystem while retaining Mooncast's own advantages:
 
-- project and commercial intent;
-- rights and provider policy;
-- asset provenance;
-- named human decisions;
-- real video editing;
-- client review;
-- delivery evidence; and
+- project and commercial intent.
+- rights and provider policy.
+- asset provenance.
+- named human decisions.
+- real video editing.
+- client review.
+- delivery evidence, and
 - production economics.
 
 The resulting product should feel like a creative workspace capable of making
-content—not merely a governed project tracker and not merely a model graph.
+content, instead of only a governed project tracker or a standalone model graph.
 
 ## Third-iteration implementation follow-up
 
@@ -371,19 +371,19 @@ second capability registry or a second media engine.
 | All-or-nothing extension decoding | The UI decodes catalog definitions independently, retains compatible contributed nodes and reports rejected future definitions instead of hiding the whole catalog. |
 
 The architectural shape is deliberately functional: parameter schemas and
-agent intents are immutable data; validation, default materialization and
-creative edits are pure transformations; effects remain in the existing
+agent intents are immutable data. Validation, default materialization and
+creative edits are pure transformations. Effects remain in the existing
 Studio/MoonFlow adapters. User-visible controls are projections of that data,
 not another handwritten execution contract.
 
 Still open after this increment:
 
 - a larger curated outcome/template gallery with samples, estimates and
-  provider compatibility;
+  provider compatibility.
 - direct graph wrappers for the editor's trim, composite, caption, transition,
-  mix and render operations;
-- richer image/audio transformation coverage;
-- provider-backed intermediate previews while generation is running; and
+  mix and render operations.
+- richer image/audio transformation coverage.
+- provider-backed intermediate previews while generation is running, and
 - complete agent-led graph construction, provider substitution and
   quality-driven prompt revision.
 
@@ -393,20 +393,20 @@ approval remains non-delegable.
 
 ## Primary implementation references
 
-- `pack.json` — current governed tool and schema catalogue.
-- `workspace/types.mbt` — graph, node, run, artifact and capsule contracts.
-- `workspace/catalog.mbt` — manifest projection and bounded built-in nodes.
-- `studio_service/workspace_execution.mbt` — current native execution coverage.
-- `studio_service/workspace_agent_assistant.mbt` — current assistant depth.
-- `ui/rabbita-mooncast/editor/workspace_view.mbt` — graph, App Mode, assets,
+- `pack.json`: current governed tool and schema catalogue.
+- `workspace/types.mbt`: graph, node, run, artifact and capsule contracts.
+- `workspace/catalog.mbt`: manifest projection and bounded built-in nodes.
+- `studio_service/workspace_execution.mbt`: current native execution coverage.
+- `studio_service/workspace_agent_assistant.mbt`: current assistant depth.
+- `ui/rabbita-mooncast/editor/workspace_view.mbt`: graph, App Mode, assets,
   inspector, assistant and run surfaces.
-- `ui/rabbita-mooncast/editor/view_timeline.mbt` — timeline authoring features.
-- `ui/rabbita-mooncast/editor/view_inspector.mbt` — effects, masks,
+- `ui/rabbita-mooncast/editor/view_timeline.mbt`: timeline authoring features.
+- `ui/rabbita-mooncast/editor/view_inspector.mbt`: effects, masks,
   transitions, curves and audio controls.
-- `ui/rabbita-mooncast/studio/model.mbt` — ten-area production workspace.
-- `../cfy/README.md` — cfy's declared creator-facing feature set.
-- `../cfy/comfy_api/latest/_io.py` — rich node input/output definitions.
-- `../cfy/execution.py` — graph execution, cache and node-output behavior.
-- `../cfy/comfy_execution/progress.py` — live progress and previews.
-- `../cfy/app/subgraph_manager.py` — subgraph and blueprint discovery.
-- `../cfy/app/assets/` — asset discovery and metadata features.
+- `ui/rabbita-mooncast/studio/model.mbt`: ten-area production workspace.
+- `../cfy/README.md`: cfy's declared creator-facing feature set.
+- `../cfy/comfy_api/latest/_io.py`: rich node input/output definitions.
+- `../cfy/execution.py`: graph execution, cache and node-output behavior.
+- `../cfy/comfy_execution/progress.py`: live progress and previews.
+- `../cfy/app/subgraph_manager.py`: subgraph and blueprint discovery.
+- `../cfy/app/assets/`: asset discovery and metadata features.

@@ -6,7 +6,7 @@ existing assets into a new playable MP4 or Matroska file. A viewer can select
 the added track while retaining the original mix. No provider or account is used.
 
 This closes the reverse side of [audio editions](audio-edition.md): that tool
-extracts one chosen track to a chaptered M4A; this one imports an explicitly
+extracts one chosen track to a chaptered M4A. This one imports an explicitly
 selected track into the picture. Existing caption and chapter media commands
 can continue editing the resulting media.
 
@@ -31,7 +31,7 @@ be on PATH. The command does not download or install media tools.
 Inspect lists audio tracks in the soundtrack or another container that has
 audio. Select its absolute stream index, not its audio ordinal. For example,
 the desired audio may be index 2 when a source MP4 also contains video. The
-soundtrack can be WAV, FLAC, M4A, MP4 or MKV; only the named audio stream is used.
+soundtrack can be WAV, FLAC, M4A, MP4 or MKV. Only the named audio stream is used.
 Other tracks, captions, artwork, chapters and global tags from the soundtrack
 are not imported.
 
@@ -64,7 +64,7 @@ intelligibility, mix quality or appropriate loudness.
 To add another language, run the same command with the previously produced
 media as the media input and a new destination. The earlier imported track
 remains. To return to the earlier version, reopen the unchanged original or
-prior output; this command does not remove or replace tracks.
+prior output. This command does not remove or replace tracks.
 
 ## Output folder
 
@@ -87,7 +87,7 @@ is non-default. If it has no audio, the added track is explicitly default.
   and at most 1,000 chapters. Each input file is at most 2 GiB.
 - Sources are regular local files, not URLs, playlists, links or device input.
 - Picture and audio container must start at zero. The selected audio must be
-  zero-origin mono/stereo; there is no implicit surround downmix.
+  zero-origin mono/stereo. There is no implicit surround downmix.
 - Both container and known selected-stream durations must match the picture
   within 50 ms. Start tolerances are 1 ms. There is no shift, padding, trimming,
   time stretch or automatic synchronization.
@@ -121,5 +121,5 @@ explicit second-track selection, mono/stereo, repeated additions, first audio
 on silent video, captions and chapters, original packet payload/timestamp
 preservation, encoded-track packet identity and full decode. Negative cases
 cover shifted, short, surround, hidden-short audio and invalid/existing targets.
-The two-second sample is synthetic color motion with 440 Hz and 1320 Hz tones;
-it contains no actual translated or descriptive speech.
+The two-second sample is synthetic color motion with 440 Hz and 1320 Hz tones.
+It contains no actual translated or descriptive speech.

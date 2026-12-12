@@ -26,7 +26,7 @@ flock "$MOON_NATIVE_LOCK" moon -C "$SOURCE" --target-dir "$TARGET" build cmd/scr
 
 Replace either draft argument with `-` when that sidecar is absent. The preview
 reports media identity, included cues/chapters, duration and the operator-selected
-sidecar boundary. Export creates a fresh folder; an existing destination is never
+sidecar boundary. Export creates a fresh folder. An existing destination is never
 overwritten. The destination's parent must already exist. Use paths to local
 regular files, not URLs or symlink files. A colon in a local path is outside this
 bounded profile.
@@ -38,7 +38,7 @@ no HDR transfer curve, no embedded subtitle streams, maximum two hours and
 not a claim that every device supports every H.264 level. It never transcodes
 or selects an audio language silently. Prepare an appropriate review copy with
 your existing media workflow if the original is outside this profile. Existing
-`caption_media extract` can recover an embedded text track into a draft; the
+`caption_media extract` can recover an embedded text track into a draft. The
 screening input itself must have no embedded subtitle streams to avoid ambiguous
 or duplicate caption presentation. The exported video is byte-for-byte identical
 to the selected video, including any visible rights/AI labels already in it.
@@ -49,7 +49,7 @@ No labels, permissions or approvals are synthesized.
 - Play/pause, audio, timeline seeking and fullscreen use the browser's native
   video controls. Playback never starts automatically.
 - Select a chapter or transcript cue to seek to its start. If playback is already
-  running, it continues; seeking a paused video keeps it paused. A selection made
+  running, it continues. Seeking a paused video keeps it paused. A selection made
   before metadata loads is applied when metadata arrives. A newer selection
   replaces a pending older selection.
 - Back/forward move five seconds, clamped to the available duration. Speed choices
@@ -69,7 +69,7 @@ No labels, permissions or approvals are synthesized.
 No full-page navigation is needed for seeking or searching. Current playback,
 searches and caption choice are session-only and are not stored. With JavaScript
 disabled, native video controls, the readable transcript, and all downloads remain
-available; seek buttons, searching, and the caption overlay require JavaScript.
+available. Seek buttons, searching, and the caption overlay require JavaScript.
 If the browser reports a codec/file error, use the direct video and sidecar links
 with an appropriate local player. No silent conversion or network fallback occurs.
 
@@ -83,7 +83,7 @@ ready. Marking and enabling repeat never start paused playback. A/B positions
 are shown in seconds with millisecond precision and are session-only.
 
 While playing, reaching B rewinds to A. At the physical media end, an enabled
-range requests continued playback, including when the final time update overshoots B; a denied playback request stops
+range requests continued playback, including when the final time update overshoots B. A denied playback request stops
 repeat and asks you to press Play. Browser time-update scheduling can overshoot
 B, so this is an editorial listening/review aid, not frame-accurate cutting or
 sample-accurate audio looping. It does not modify the video or any caption draft.
@@ -94,7 +94,7 @@ sample-accurate audio looping. It does not modify the video or any caption draft
 - Seeking outside A/B stops repeat. Seeking within it keeps the range active.
 - Pausing keeps the range without rewinding. A media error, invalidated duration
   or failed seek stops repeat. Search, chapters, speed and caption controls stay
-  available; a chapter outside the range exits repeat.
+  available. A chapter outside the range exits repeat.
 
 The R447 focused check is `node scripts/test-screening-repeat.cjs`. It extracts
 all lines of the exact production `player_script` JavaScript, verifies the HTML
@@ -107,7 +107,7 @@ real codecs, browser rendering, actual playback or external client review.
 
 ## Clocks and source selection
 
-Caption drafts must validate under `mooncast.caption-draft.v1`; overlapping
+Caption drafts must validate under `mooncast.caption-draft.v1`. Overlapping
 speakers and multiline Unicode text are retained. Draft/media total durations
 may differ by at most 50 ms, but every cue must actually end inside the video's
 reported duration. There is no trimming, sorting or retiming.
@@ -117,7 +117,7 @@ their exact tick clock to whole milliseconds for browser seeking and WebVTT.
 The original editable draft is preserved unchanged. A chapter shorter than the
 WebVTT clock can represent is rejected, as is any start outside the video.
 Total duration must match within 50 ms. An opening before the first chapter is
-left unlabelled; the tool does not invent a chapter.
+left unlabelled. The tool does not invent a chapter.
 
 The user selects the matching drafts. Matching durations and stored hashes do
 not prove that their text belongs to the selected media. Preview and watch the
@@ -139,7 +139,7 @@ result.json      completion manifest with relative artifact paths and SHA-256
 ```
 
 All resource links are relative. Copy the complete folder to relocate it. A
-successful `result.json` is written last; interrupted exports can leave a partial
+successful `result.json` is written last. Interrupted exports can leave a partial
 folder without it. Retain the partial folder for diagnosis and choose a new name
 for a retry. Do not treat a partial folder as a completed bundle. The CLI checks
 source stability while copying and rechecks source/draft identities before
@@ -148,7 +148,7 @@ completion. The original inputs are not modified.
 ## Scope and verification
 
 This is a local editorial review aid, not a secure sharing portal. Anyone who
-receives the folder can read it; the utility adds no access controls, expiry or
+receives the folder can read it. The utility adds no access controls, expiry or
 identity checks. Packaging does not send files, record client acceptance, provide
 rights clearance, approve publication, or satisfy the PRD's external-delivery
 criteria. No provider or paid production was exercised.
@@ -170,7 +170,7 @@ Use the [review notebook](screening-review-notebook.md) to capture point or A–
 issues while screening, edit them, resolve/reopen them and jump to their times.
 Download and reopen the exact-source notebook to continue later. It is local
 feedback only: issue status does not record client acceptance. Notes have no
-automatic storage; download before closing or replacing the notebook.
+automatic storage. Download before closing or replacing the notebook.
 
 ## Combine timecoded screening feedback
 
@@ -187,14 +187,14 @@ Use [selected notebook revisions](screening-notebook-revisions.md) to accept
 chosen corrections from a deliberately revised copy without replacing your
 entire working notebook. Inspect each exact before/after, select the intended
 updates and additions, then download the combined result. Every choice starts
-unchecked; active edits and changed saved notes require reconciliation.
+unchecked. Active edits and changed saved notes require reconciliation.
 
 ## Recover a saved notebook edit
 
 [Notebook Undo/Redo](screening-notebook-history.md) restores recent saved feedback
 states, including merges, replacements and selected revisions. Save or cancel
 editor drafts first, then download again to keep the restored notes. History is
-bounded and session-only; existing downloaded files never change.
+bounded and session-only. Existing downloaded files never change.
 
 ## Correct supplied caption wording and timing
 

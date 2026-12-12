@@ -7,7 +7,7 @@ Choose transcript lines once, then continue trimming or arranging their video
 in an editor instead of reconstructing the cuts from the rendered MP4.
 
 This is an offline metadata workflow. Only recipe and transcript files are
-read. Media can be offline; FFmpeg, FFprobe, a provider and Studio are not
+read. Media can be offline. FFmpeg, FFprobe, a provider and Studio are not
 needed. No media duration, frame rate, file identity or playback is verified.
 
 ## Try the checked-in example
@@ -27,9 +27,9 @@ edit_decisions export interview-native.project.json fixtures/transcript-edl.reel
 The synthetic example makes four cuts at 24 fps: camera B cue 2, camera A cues
 1–2, camera B cue 1, then camera B cue 2 again. It has 156 record frames (6.5
 seconds), no gaps, and starts at record timecode `01:00:00:00`. The source
-project and media locators are metadata fixtures; no playable video is supplied.
+project and media locators are metadata fixtures, no playable video is supplied.
 Native import creates a separate editable project snapshot. Export preserves
-source/record cuts; descriptive comments need not survive the round-trip.
+source/record cuts. Descriptive comments need not survive the round-trip.
 
 For your own recipe, use the same [source/choice format](multi-source-transcript-reels.md).
 Paths in the recipe resolve beside that recipe. Media paths are made absolute
@@ -46,7 +46,7 @@ modified or copied.
 - All source timecodes are zero-based file time. Camera-embedded timecode is
   not inferred. Before relinking, set each source's start to `00:00:00:00` and
   conform it to the selected integer FPS in the editor. For mixed-rate footage,
-  prepare/conform source media separately; this command does not transcode it.
+  prepare/conform source media separately. This command does not transcode it.
 - `exact` refuses the entire request if any selected source boundary is not a
   whole frame at that FPS. It never silently rounds.
 - `cover` rounds each source-in down and each source-out up to a whole frame,
@@ -55,7 +55,7 @@ modified or copied.
   interval. For example, 17–1051 ms at 24 fps becomes source frames 0–26,
   lasting 1083.333 ms. Check the added picture/audio context and media end.
 - Record cuts are contiguous and accumulate the actual rounded source duration.
-  Cue ranges such as `1-3` retain their internal gaps; comma selections cut those
+  Cue ranges such as `1-3` retain their internal gaps. Comma selections cut those
   gaps out. Order and deliberate repetition are preserved.
 
 The EDL duration can differ from `render-recipe`: the renderer rounds each
@@ -68,9 +68,9 @@ with the original transcripts to make captions for the actual cut.
 
 Sources are sorted by their ASCII recipe IDs and receive `SRC00001` through
 `SRC00008`. Reordering recipe sources or choices does not alter this mapping.
-Adding/removing/renaming a source can change it; always keep the handoff for the
+Adding/removing/renaming a source can change it. Always keep the handoff for the
 particular export. Each event also has descriptive clip-name and source-file
-comments. Some NLEs ignore comments; use the handoff's `plan.sources` mapping
+comments. Some NLEs ignore comments. Use the handoff's `plan.sources` mapping
 to assign the matching reel and media manually.
 
 For MoonCast native import, create an existing EDL reel map that binds those
@@ -90,7 +90,7 @@ The EDL has one video track, normal-speed cuts and inclusive-in/exclusive-out
 ranges. It does not carry audio edits/mix, captions, the recipe canvas,
 transitions, effects, transforms, production identities or rights records.
 Choose a richer interchange format or reconstruct those separately when needed.
-No external NLE import/playback compatibility has been qualified here; the
+No external NLE import/playback compatibility has been qualified here. The
 existing MoonCast EDL parser and native project importer/exporter are tested.
 
 Existing recipe limits remain: 1–8 sources, 100 choices/expanded excerpts,
@@ -102,6 +102,6 @@ the shared recipe format, but does not affect this video-only cut list.
 
 Both output names must be fresh, including dangling symlinks. Validation and
 name conflicts produce no files. A filesystem error between the two writes
-can leave one output; keep it and retry with a fresh prefix. The output parent
+can leave one output. Keep it and retry with a fresh prefix. The output parent
 must already exist. No source is deleted or overwritten. This workflow does
 not render, mutate Studio, clear rights, accept a master or publish anything.

@@ -27,9 +27,9 @@ packet. There is no `moonwiki:*` fallback and no synthesized source identity.
 
 The import, decision, and seed paths always retain
 `publication_authority=false` and `provider_execution_authority=false`. Provider
-execution still begins only after G3 routing authority; publication remains a
+execution still begins only after G3 routing authority. Publication remains a
 separate G6 effect. MoonFlow transport, MoonBook learning, and MoonClaw
 reasoning remain outside this evidence port.
 
-Studio exposes this workflow in the existing **Needs / Strategy** tab; no
+Studio exposes this workflow in the existing **Needs / Strategy** tab, no
 fourth Mooncast application is introduced.

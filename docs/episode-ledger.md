@@ -13,14 +13,14 @@ advancing a gate or granting any authority.
 - `GET /api/v2/projects/{project}/episodes/{episode}/ledger/view`
 
 A missing project or episode returns 404. A contradictory quote join is shown
-as a reconciliation blocker. Costs and billing remain explicitly project-wide;
-the view does not assign a project amount to every episode or total duplicates.
+as a reconciliation blocker. Costs and billing remain explicitly project-wide.
+The view does not assign a project amount to every episode or total duplicates.
 Absent actual provider cost, labor, other costs and founder hours remain null
 and display **Unknown**. Recorded actuals from an older project revision are
 labelled as last reported evidence. A quote forecast is never an actual cost.
 
 The page distinguishes current gate readiness from retained receipts. Latest
-shot attempts must have their own QC; previous passed attempts cannot make a
+shot attempts must have their own QC. Previous passed attempts cannot make a
 failed replacement look approved. Missing/revised graph source assets are
 visible alongside retained attempts. Reusable asset approvals and shot
 bindings are included separately from graph assets.
@@ -30,23 +30,23 @@ binding, current production readiness, an exact promoted export, and verified
 master bytes. Historical master and gate evidence is retained. A package link
 requires its exact completed build acceptance and intact archive bytes. This
 does not establish that an external recipient can access it. Raw client tokens
-are never reconstructed; issue/reissue links through the existing Delivery UI.
+are never reconstructed. Issue/reissue links through the existing Delivery UI.
 
 ## Immutable delivery archive
 
 Client acceptance is a separate durable fact. Acceptance now saves its receipt
-beside the ZIP, rather than inserting it into and changing the already-digested
+beside the ZIP, instead of inserting it into and changing the already-digested
 archive. The accepted download checks the exact build record, size and digest.
-Historical archives that were changed by the old acceptance flow fail closed;
-they require a new exact build/review, not a silent digest rewrite. Project-bound
+Historical archives that were changed by the old acceptance flow fail closed.
+They require a new exact build/review, not a silent digest rewrite. Project-bound
 download routes reject a build from another project.
 
 Quote conversion retries return the original conversion record and canonical
 project. A conflicting quote/project/capacity binding is held for reconciliation.
 No CRM, billing, generation or publication authority is added.
 Completed initialization and legacy conversions remain readback-only and preserve
-subsequent edits. New quoted intakes retain a frozen, durable initialization plan;
-the Commercial intake **Resume draft initialization** action completes only missing
+subsequent edits. New quoted intakes retain a frozen, durable initialization plan.
+The Commercial intake **Resume draft initialization** action completes only missing
 initial records after interruption. Conflicting or removed acknowledged records
 remain explicit conflicts. See [quote intake recovery](quote-intake-recovery.md)
 for the exact recovery protocol and its bounded local qualification.
@@ -69,7 +69,7 @@ contains a standalone review page, master, ledger JSON, ZIP, and acceptance
 sidecar. The standalone page represents the saved revision, not a live view.
 
 The existing deterministic media fixture expects FFmpeg/FFprobe at
-`.tools/ffmpeg/darwin_arm64/`; local Linux qualification uses links there to the
+`.tools/ffmpeg/darwin_arm64/`. Local Linux qualification uses links there to the
 installed Linux tools, not a Mac executable or a paid provider. The native
 module now pins `moonbitlang/x@0.4.50` because 0.4.40 uses removed `lexmatch`
 syntax with the selected compiler. The UI's separate 0.4.40 pin remains intact

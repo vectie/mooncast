@@ -4,7 +4,7 @@ A finished episode can contain several subtitle languages and audio versions.
 When a reviewer catches a typo or timing error in one caption track, use
 `caption_media replace` to produce a new file containing that correction while
 keeping the other tracks. The corrected language occupies its existing track
-position rather than adding another obsolete choice to the player's menu.
+position instead of adding another obsolete choice to the player's menu.
 The original video and earlier revisions remain unchanged.
 
 This connects `caption_edit`, corrected screening caption drafts, and the existing
@@ -47,7 +47,7 @@ retiming or matching against a Studio project is performed.
 captions alongside the proposed draft, exact source/draft hashes, preserved
 labels, stream position and dispositions. Read the timing/text before creating
 a new version. It performs local probing/decoding and can fail on malformed
-existing text; no output folder is created by preview.
+existing text, no output folder is created by preview.
 
 ## Outputs and preservation
 
@@ -75,14 +75,14 @@ track and requires every cue's text and millisecond boundaries to equal the
 corrected draft. It rechecks input hashes before completion. The focused native
 fixture additionally compares every unselected stream's compressed-packet
 SHA-256 sequence and fully decodes output video/audio. Container headers and
-unverified proprietary metadata may change; this is not a byte-identical file
+unverified proprietary metadata may change. This is not a byte-identical file
 copy or a guarantee for all players.
 
 To undo a correction, use `previous-captions.json` with the same `replace`
 command and a fresh folder. Inspect the current file first to choose its actual
 track index. Original files and existing corrected outputs are never rewritten.
-To revise another language, use the latest corrected media as the input; the
-first correction remains present rather than being lost on a return to an
+To revise another language, use the latest corrected media as the input. The
+first correction remains present instead of being lost on a return to an
 older master.
 
 ## Bounds and recovery
@@ -91,23 +91,23 @@ The existing [caption media profile](caption-media.md) applies: regular local
 MP4/MKV files, at most 2 GiB/two hours, one video, at most 17 audio/video/subtitle
 tracks, no attachment/font or unknown data streams, zero-origin media and a
 valid plain-text caption draft within 50 ms of the probed duration. Selected
-tracks must be `mov_text`, `subrip` or `webvtt`; image subtitles are refused.
+tracks must be `mov_text`, `subrip` or `webvtt`. Image subtitles are refused.
 Overlapping cues must be deliberately resolved first. Existing and replacement
 text decoding uses the existing bounded parser and 2 MiB sidecar limit.
 
-Replacement preserves subtitle role metadata rather than offering a relabel
+Replacement preserves subtitle role metadata instead of offering a relabel
 operation. If a container cannot retain the declared dispositions or labels,
 the output fails verification. The command does not certify that a hearing-
 impaired flag, language label or caption wording is accurate.
 
 Every destination must be new, with an existing parent. Existing folders and
-dangling symlinks are rejected before decoding; invalid selection/draft is
+dangling symlinks are rejected before decoding. Invalid selection/draft is
 rejected before creating the output. A later I/O, muxing or verification failure
 can leave a partial new folder. Keep it for diagnosis and retry with a fresh
 folder. Without `result.json`, the operation did not finish. Work in trusted,
 quiescent folders and keep enough disk for another full media copy.
 
-Source paths, caption text and metadata appear in local reports; review them
+Source paths, caption text and metadata appear in local reports. Review them
 before sharing. Nothing is uploaded, sent or published. Correcting embedded
 captions does not alter text already burned into a video's pixels.
 

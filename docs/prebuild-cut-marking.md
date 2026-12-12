@@ -41,7 +41,7 @@ closed and directs the operator to repair it in Cut Editor.
 
 The returned URL reuses the existing verified editor MP4 GET/HEAD range route
 with a `master_sha256` query guard. The guard compares the requested SHA to both
-the current canonical master and the exact route job; it rejects stale-master
+the current canonical master and the exact route job. It rejects stale-master
 range requests. Unqualified historical editor routes retain their behavior.
 
 The player binds the project load generation, selected project, master SHA,
@@ -54,7 +54,7 @@ including A → B → A and remove/re-add of the same numeric row key.
 Marking and range preview are unavailable until finite positive metadata loads.
 A media error or metadata timeout remains visible and disabled until explicit
 retry. Manual ranges are still editable. Failed `play()` calls report an
-interruption; retrying preview is safe and cannot submit delivery work.
+interruption. Retrying preview is safe and cannot submit delivery work.
 
 ## Verification
 

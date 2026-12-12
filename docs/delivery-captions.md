@@ -10,7 +10,7 @@ Use **Preview selected captions and download SRT** in Delivery to inspect the
 actual text, timestamps and source/version evidence. The page explains how to
 restore missing evidence or open Cut Editor and promote a corrected export.
 The source format does not record a language tag. The selection therefore uses
-`und` and explicitly records that language is unknown; it does not copy an
+`und` and explicitly records that language is unknown. It does not copy an
 unrelated animatic language or infer a language from the text.
 
 ## Contiguous channel cuts
@@ -35,7 +35,7 @@ repair action instead of silently omitting required captions.
 Each trimmed output has a separate digest-bound SRT in the ZIP. Full-length
 outputs share the unchanged master sidecar. The subtitle manifest maps every
 captioned output to its exact filename, digest, source interval, cue mapping,
-boundary policy and derivation version; the source selection retains language
+boundary policy and derivation version. The source selection retains language
 and rights provenance. The cut preview/download uses the same derivation as the
 build. Creating a cut never edits the source SRT, master or earlier archives.
 
@@ -45,7 +45,7 @@ an old build identity. The delivery service verifies the frozen copy's SHA-256,
 project and master binding, and copies SRT bytes without FFmpeg reserialization.
 The ZIP's subtitle manifest and provenance retain the exact selection metadata,
 cue timing, parser version, and source/rights references. Master subtitles remain
-embedded where the verified source master contains them; they are not described
+embedded where the verified source master contains them. They are not described
 as burned-in. Client acceptance continues to use a separate receipt and cannot
 rewrite an archive.
 

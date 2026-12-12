@@ -2,7 +2,7 @@
 
 MoonCast follows the MoonSuite product implementation standard v2 as a
 **domain pack with a production-studio application**. This file records the
-intentional repository mapping; folder names do not create new runtimes.
+intentional repository mapping. Folder names do not create new runtimes.
 
 | Standard responsibility | MoonCast path | Boundary |
 | --- | --- | --- |
@@ -15,11 +15,11 @@ intentional repository mapping; folder names do not create new runtimes.
 | Qualification | `docs/qualification/`, focused `*_test.mbt` files | Ordinary journey, denial, recovery and cross-product evidence. |
 
 The Studio package now keeps navigation and the production journey compass in
-`navigation.mbt` and `journey.mbt`; the large domain workbenches remain in
+`navigation.mbt` and `journey.mbt`. The large domain workbenches remain in
 cohesive view files until a behavior-preserving split is independently
 reviewed. Public MoonBit APIs do not depend on filenames.
 
 The L2 primary journey is: select a project → follow the next G0–G7 action →
 resolve its blocker or record the named receipt → review the exact master and
 delivery evidence. MoonClaw remains the agent runtime and MoonFlow remains the
-orchestrator; neither implementation belongs in this repository.
+orchestrator. Neither implementation belongs in this repository.

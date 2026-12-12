@@ -1,30 +1,30 @@
 # MoonCast documentation
 
-- [Product contract](PRODUCT_CONTRACT.md) — current maturity, cut-editor
+- [Product contract](PRODUCT_CONTRACT.md): current maturity, cut-editor
   boundary and commercial gate.
-- [Third-iteration cfy feature comparison](cfy-feature-comparison-third-iteration.md)
-  — feature-only comparison, product lessons and prioritized creative-workspace
+- [Third-iteration cfy feature comparison](cfy-feature-comparison-third-iteration.md):
+  feature-only comparison, product lessons and prioritized creative-workspace
   roadmap.
-- [Creative workspace implementation journey](creative-workspace-implementation-journey.md)
-  — implemented foundations and earlier cfy gap-closure passes.
-- [Responsibility and testability](RESPONSIBILITY_AND_TESTABILITY.md) —
+- [Creative workspace implementation journey](creative-workspace-implementation-journey.md):
+  implemented foundations and earlier cfy gap-closure passes.
+- [Responsibility and testability](RESPONSIBILITY_AND_TESTABILITY.md):
   platform/pack ownership.
-- [Commercial intake](contract-quote-capacity-intake.md) — lead, quote,
+- [Commercial intake](contract-quote-capacity-intake.md): lead, quote,
   capacity and project creation.
-- [Production control tower](production-control-tower.md) — multi-project
+- [Production control tower](production-control-tower.md): multi-project
   cost, schedule, capacity and exception control.
-- [MoonFlow capability truth](moonflow-capability-truth.md) — exact portable
+- [MoonFlow capability truth](moonflow-capability-truth.md): exact portable
   operations, schemas, health and reconciliation contract.
-- [Multimodal asset factory](multimodal-asset-factory.md) — production graph.
+- [Multimodal asset factory](multimodal-asset-factory.md): production graph.
 - [Local studio API](local-studio-api.md) and
-  [native route coverage](native-route-coverage.md) — current service surface.
-- [UI-to-UI use cases](qualification/UI_TO_UI_USE_CASES.md) — repeatable
+  [native route coverage](native-route-coverage.md): current service surface.
+- [UI-to-UI use cases](qualification/UI_TO_UI_USE_CASES.md): repeatable
   Studio, Cut Editor, and Client Review qualification.
-- [MoonVis → MoonCast creative loop](qualification/CROSS_PRODUCT_CREATIVE_LOOP.md)
-  — exact visual-asset intake, edit, render, and customer-review handoff.
-- [`adr/`](adr/) — editor and architecture decisions.
+- [MoonVis → MoonCast creative loop](qualification/CROSS_PRODUCT_CREATIVE_LOOP.md):
+  exact visual-asset intake, edit, render, and customer-review handoff.
+- [`adr/`](adr/): editor and architecture decisions.
 
-- [Selectable caption media](caption-media.md) — append labelled soft subtitles
+- [Selectable caption media](caption-media.md): append labelled soft subtitles
   to actual MP4/MKV files and reopen a selected track for correction.
 
 - [Offline visual review sheets](visual-review-sheet.md): sample real cut frames,
@@ -43,7 +43,7 @@
   timed caption drafts together in one editable and selectable subtitle track.
 
 - [Timecoded editorial review notebooks](screening-review-notebook.md): capture,
-  revise and resolve point/range issues in the offline player; reopen a locally
+  revise and resolve point/range issues in the offline player, and reopen a locally
   downloaded notebook only on its exact source cut and screening plan.
 
 - [Screening feedback triage](screening-feedback-triage.md): search merged notes,

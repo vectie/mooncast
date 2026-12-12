@@ -44,7 +44,7 @@ proof of matching content.
   when a large timebase still maps to ordinary timeline ticks.
 - Boundaries must land exactly on the selected draft's integer tick clock.
   No rounding or frame-rate guess occurs. The intervals must be ordered,
-  nonempty and contiguous; the last end must equal the selected duration.
+  nonempty and contiguous. The last end must equal the selected duration.
   A leading gap is allowed. Internal gaps, overlaps, out-of-order intervals
   and a shortened final chapter are refused because marker-only drafts
   cannot preserve their meaning.
@@ -52,29 +52,29 @@ proof of matching content.
   are supported. Titles retain spaces. The existing 200 UTF-16-unit nonblank
   title limit applies. Multiline values, unsupported escapes, unescaped
   reserved characters, duplicate or unknown chapter fields and non-chapter
-  sections are refused. `TIMEBASE` must be explicit; no format default is
+  sections are refused. `TIMEBASE` must be explicit, no format default is
   guessed. Container-level key/value tags before the first chapter are
   ignored and are not included in the chapter draft.
-- Input CLI files are capped at 2 MiB bytes; the library additionally caps
+- Input CLI files are capped at 2 MiB bytes. The library additionally caps
   text at 2 MiB UTF-16 units. Signed 32-bit draft tick bounds still apply.
 
 Import replaces all old markers. New stable-in-file IDs are `imported.1`,
 `imported.2`, etc. These are not recovered external IDs. The selected draft's
 project/timeline IDs, revisions, duration and clock stay unchanged. Source
 draft, sidecar and media are untouched. Keep the earlier draft as manual undo.
-The output parent must exist and its filename must be unused; exclusive
+The output parent must exist and its filename must be unused. Exclusive
 creation refuses existing files and symlinks. No cleanup is attempted.
 
 After import, `set`, `remove`, `preview` and `export` work normally. Export
 still has its established limitations: WebVTT uses floored millisecond shared
-boundaries; submillisecond chapters that collapse cannot export, and FFmetadata
+boundaries. Submillisecond chapters that collapse cannot export, and FFmetadata
 export refuses titles ending in a backslash. Import does not silently change
 such titles to satisfy a later output format.
 
 This is local editorial interchange. It does not mutate Studio, conform
 chapters to a recut, mux media, approve a master, grant rights, provide client
 access, record acceptance or publish anything. Source revision metadata is
-retained but not watched; after recutting select and review a new draft.
+retained but not watched. After recutting select and review a new draft.
 
 ## Reproduce focused evidence
 

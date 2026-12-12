@@ -28,7 +28,7 @@ automated pipeline from approving its own output.
 The specialized underlying decisions remain typed and independently testable:
 rights approval, creative approval, routing/budget approval, five-dimensional
 shot QC, master/client acceptance, destination authorization, and economics
-review. The gate receipt coordinates those facts; it does not replace them.
+review. The gate receipt coordinates those facts. It does not replace them.
 
 ## Test layers
 
@@ -38,4 +38,4 @@ review. The gate receipt coordinates those facts; it does not replace them.
    budgets, and provider receipts using deterministic adapters.
 3. Studio/API tests cover pack-owned workflows and negative authority paths.
 4. Provider and rendered-episode acceptance remains a separate operational
-   gate; deterministic fixtures cannot prove commercial production readiness.
+   gate. Deterministic fixtures cannot prove commercial production readiness.

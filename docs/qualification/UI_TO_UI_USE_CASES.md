@@ -15,12 +15,12 @@ that the deterministic provider is commercial media quality.
 
 All three applications are served by one MoonBit native host and one Rabbita
 release. MoonCast does not contain an agent runtime or a Bookkeeper UI.
-MoonClaw owns agent execution; MoonFlow owns orchestration; accepted outcome
+MoonClaw owns agent execution. MoonFlow owns orchestration. Accepted outcome
 learning belongs to MoonBook's Bookkeeper.
 
 ## Prerequisites and launch
 
-Verify the approved local media tools yourself; the application will not
+Verify the approved local media tools yourself. The application will not
 download them:
 
 ```sh
@@ -62,7 +62,7 @@ moon test studio_service/episode_acceptance_wbtest.mbt \
 
 The test prints `mooncast acceptance root: ...` and `mooncast acceptance
 master: ...`. Stop the earlier host and restart it with the printed root as
-`MOONCAST_DATA_ROOT`; do not rerun this three-minute fixture after each UI
+`MOONCAST_DATA_ROOT`. Do not rerun this three-minute fixture after each UI
 interaction. This fixture proves workflow and media plumbing only. A commercial
 qualification still requires real provider output and named customer review.
 
@@ -89,7 +89,7 @@ leaving approval and provider effects pending.
    version-one creative drafts.
 7. Open **Creative**, **Asset Factory**, **Storyboard / Animatic**,
    **Routing**, **Shot board**, **Delivery**, and **Commercial**.
-8. Confirm unapproved stages show prerequisites rather than fabricated
+8. Confirm unapproved stages show prerequisites instead of fabricated
    completion.
 
 Expected evidence:
@@ -113,7 +113,7 @@ No project should be added.
 
 Set duration to `180`, provide a positive budget, keep a unique safe project
 ID, and submit again. A duplicate ID should be handled by choosing a new
-qualification ID rather than deleting or overwriting the earlier record.
+qualification ID instead of deleting or overwriting the earlier record.
 
 ## Use case MC-2: edit a governed production
 
@@ -147,7 +147,7 @@ Expected evidence:
 
 Attempt to add a take whose QC or rights state is not eligible. The add action
 must remain disabled or the command must be rejected. A stale editor revision
-must reload canonical state rather than merging local edits.
+must reload canonical state instead of merging local edits.
 
 ### Recovery
 
@@ -189,24 +189,24 @@ digest. MoonCast intentionally rejects SVG and mismatched bytes.
 ### Recovery
 
 Choose a compatible PNG/JPEG/WebP. Allow the browser to recompute its exact
-digest; do not copy the old digest forward. Reconfirm the rights and source
+digest. Do not copy the old digest forward. Reconfirm the rights and source
 reference, then submit.
 
 ## Use case MC-4: private client review
 
 Prerequisites:
 
-- a promoted canonical master;
-- three internal master approvals;
-- a versioned delivery package;
-- a completed exact delivery build; and
+- a promoted canonical master.
+- three internal master approvals.
+- a versioned delivery package.
+- a completed exact delivery build, and
 - a named Studio operator with human confirmation.
 
 1. In Studio, open **Delivery**.
 2. Under **Expiring review portals**, enter the client name, brand name,
    accent, and a future ISO-8601 expiry.
 3. Choose **Create one-time client URL**.
-4. Copy the URL immediately; MoonCast stores only its token digest.
+4. Copy the URL immediately. MoonCast stores only its token digest.
 5. Choose **Open Client Review**.
 6. Confirm the page shows the expected project title, exact master digest,
    build digest, duration, and **Publication: Not authorized here**.
@@ -230,7 +230,7 @@ Expected evidence:
 ### Governed negative
 
 Open `/apps/mooncast/client` without a token. The page must say the URL has no
-portal token. Revoke or expire a valid portal in Studio and reload it; it must
+portal token. Revoke or expire a valid portal in Studio and reload it. It must
 show the corresponding closed state and offer no decision mutation.
 
 ### Recovery
@@ -265,7 +265,7 @@ Qualification date: 2026-07-31.
 - The cut editor's binary-selection defect was fixed: selected Blob bytes now
   supply the displayed name/type/size/digest and the later upload.
 - The visible PNG replay exposed and fixed a still-image probe defect:
-  ffprobe may omit `format.duration`; MoonCast now accepts that valid response,
+  ffprobe may omit `format.duration`. MoonCast now accepts that valid response,
   creates a thumbnail/proxy, and retains the intake-defined timeline duration.
 - The visible add-to-timeline replay exposed and fixed a lossy Rabbita
   `ClipSettings` projection. Canonical flat clip settings now survive the
@@ -278,12 +278,12 @@ Qualification date: 2026-07-31.
   **Already placed** was disabled, exactly one logo clip remained on
   `track-ai-label` from `00:00` through `00:05`, and no error was visible.
 - The Program monitor visibly rendered the base frame and MoonVis mark at
-  `00:00`; the UI reported `16/16 sources bound`. Source routes served the
+  `00:00`. The UI reported `16/16 sources bound`. Source routes served the
   original MIME-correct bytes instead of substituting a proxy under source
   metadata.
 - Final visible evidence:
   `/Users/kq/Workspace/mooncast/_build/ui-to-ui/2026-07-31-consolidated/editor-logo-overlay-r3-final.png`.
 - Focused validation passed: the clip-settings round-trip test, native Studio
   package check, and production Rabbita build. This result qualifies the
-  exercised MC-3 and MoonVis-to-MoonCast path; it does not by itself claim
+  exercised MC-3 and MoonVis-to-MoonCast path. It does not by itself claim
   that every action in MC-1, MC-2, or MC-4 was replayed.

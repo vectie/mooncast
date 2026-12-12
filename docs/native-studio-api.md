@@ -14,7 +14,7 @@ canonical v2 types can support them without reintroducing legacy domain logic.
 - `GET /api/v2/projects/{project_id}` returns the durable aggregate containing
   the canonical snapshot, event log, and command receipts.
 - `DELETE /api/v2/projects/{project_id}` requires
-  `{ "expected_revision": Int }`. Deletion writes a tombstone; it does not
+  `{ "expected_revision": Int }`. Deletion writes a tombstone. It does not
   erase the snapshot, event log, or command receipts, and the ID cannot be
   silently reused.
 - `GET /api/v2/projects/{project_id}/events` returns accepted kernel events.
@@ -23,7 +23,7 @@ canonical v2 types can support them without reintroducing legacy domain logic.
   canonical snapshot before reduction.
 
 Every mutation carries an expected revision. Reusing a command ID with the same
-input returns its original receipt; reusing it for another input returns 409.
+input returns its original receipt. Reusing it for another input returns 409.
 Stale revisions also return 409.
 
 ## Creative and governance
@@ -72,8 +72,8 @@ typed `editor/*` packages. It does not call the retired controller.
   explicit expected editor revision.
 - `POST /api/editor/projects/{id}/commands` accepts the canonical typed command
   envelope and the established `{ expected_revision, idempotency_key,
-  command: { type, payload } }` form. Undo and redo remain reducer operations;
-  the server never infers selection state.
+  command: { type, payload } }` form. Undo and redo remain reducer operations.
+  The server never infers selection state.
 - The two-step `media-intakes` API freezes rights, source, digest and revision
   evidence before accepting bytes. Completion registers the immutable object,
   durable binding and take without provider or publication authority.
@@ -94,7 +94,7 @@ explicit job/error state. Provider-network execution remains a distinct port.
 
 `StudioService::register_route_extension` lets the execution, commerce and
 handoff application packages mount their own bounded API prefixes. The native
-studio owns transport and fallback routing; the extension owns its domain
+studio owns transport and fallback routing. The extension owns its domain
 state, evidence, authority and response contract. No domain branch is added to
 the generic native host packages.
 
@@ -105,7 +105,7 @@ metadata last. `GET`/`HEAD /media/{media_id}` resolves only committed metadata,
 rechecks size and SHA-256, and supports ETag and a single byte range.
 
 The native entrypoint serves the production/editor surface at `/`, `/studio`,
-`/editor`, and `/apps/mooncast/studio`; it serves the client surface at
+`/editor`, and `/apps/mooncast/studio`. It serves the client surface at
 `/client`, `/client/{token}`, and `/apps/mooncast/client`. Client tokens are
 routes only in this slice: authorization and client-domain projections remain
 separate application services.

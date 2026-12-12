@@ -7,7 +7,7 @@ once. The input cues do not need matching numbers or boundaries.
 
 Text from the primary draft appears first, followed by a newline and any active
 secondary text. The output splits at every start and end in either draft. A
-translation that begins later therefore appears later; neither text is held
+translation that begins later therefore appears later. Neither text is held
 across its gaps. All intervals are half-open `[start_ms, end_ms)`. This is timed
 composition of existing wording, not translation or automatic alignment.
 
@@ -55,7 +55,7 @@ languages share one stream and are selected together. To let viewers select
 each independently, attach the separate original drafts instead. A player may
 wrap or reorder visual lines according to its own font, layout and bidirectional
 text support. No pixel-level positioning or particular player's rendering is
-promised; inspect the actual viewing surface before delivery.
+promised. Inspect the actual viewing surface before delivery.
 
 ## Preview and saved evidence
 
@@ -63,8 +63,8 @@ promised; inspect the actual viewing surface before delivery.
 one-based primary/secondary cue references, original `source_file` labels,
 input SHA-256 values, and four coverage totals. The totals sum to the declared
 duration. An absent cue-reference field means that input has no active cue in
-that interval. Primary-only or secondary-only coverage shows a timing difference;
-it does not prove a missing translation. Matching declared duration also does
+that interval. Primary-only or secondary-only coverage shows a timing difference.
+It does not prove a missing translation. Matching declared duration also does
 not prove that the inputs describe the same media or are correctly synchronized.
 Use existing `caption_edit shift` or `sync`, listen, and preview again as needed.
 
@@ -75,20 +75,20 @@ Use existing `caption_edit shift` or `sync`, listen, and preview again as needed
 - `primary.json` and `secondary.json`: exact original input bytes
 - `composition.json`: the preview report, written last
 
-The new draft's `source_file` identifies a composition rather than pretending
+The new draft's `source_file` identifies a composition instead of pretending
 to be either original. Both original labels, paths, hashes and cue references
 remain in the report, and exact originals make the operation reproducible.
-The report describes the initial result; after editing, keep it as history,
+The report describes the initial result. After editing, keep it as history,
 not as a claim that later output still has those original interval mappings.
 
 ## Practical limits and recovery
 
 - Both inputs must be existing plain caption drafts with the same known
   `duration_ms`, from 1 ms to two hours. Each local UTF-8 JSON file is at most
-  2 MiB; each draft has 1–5000 cues under the ordinary caption validator.
+  2 MiB. Each draft has 1–5000 cues under the ordinary caption validator.
 - Cues may overlap between inputs. Within either input, overlapping cues are
   refused with the input side and cue number. First merge simultaneous speaker
-  lines or retime the input with the caption editor; no speaker is silently
+  lines or retime the input with the caption editor, no speaker is silently
   discarded or selected. Adjacent cues are allowed.
 - The result is limited to 5000 display intervals and 2000 UTF-16 code units
   per combined cue, including the inserted newline. Combining two valid drafts
@@ -96,8 +96,8 @@ not as a claim that later output still has those original interval mappings.
   Shorten or simplify the source drafts if the full result cannot fit.
 - No rounding, cue matching, gap filling, minimum display duration, automatic
   line wrapping, or readability certification occurs. A 1 ms boundary remains
-  1 ms; small timing differences can create flashes. Review and retime inputs
-  deliberately rather than trusting the composition as editorial approval.
+  1 ms. Small timing differences can create flashes. Review and retime inputs
+  deliberately instead of trusting the composition as editorial approval.
 - Input paths must name regular local files, not symlinks or URLs. The output
   parent must exist and its new folder must be unused, including by a dangling
   symlink. Spaces and Unicode in permitted paths are supported.
@@ -105,7 +105,7 @@ not as a claim that later output still has those original interval mappings.
 All derivative validation and the input-change check finish before the output
 folder is created. Inputs and existing outputs are never overwritten. A disk
 or permission failure during writes can leave a partial folder. Retain it for
-diagnosis and use a fresh folder after correcting the problem; do not treat
+diagnosis and use a fresh folder after correcting the problem. Do not treat
 an export without `composition.json` as complete. No cleanup is attempted.
 
 This local workflow does not change a live project, generate translations,

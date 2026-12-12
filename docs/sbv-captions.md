@@ -24,18 +24,18 @@ directory and writes exact `source.sbv` bytes, `captions.json`, and `import.json
 Existing destinations reject without overwrite. Filesystem errors can leave a
 partial new bundle: retain it for inspection and retry only at a fresh path.
 The native editor reads the draft, not SBV or the sidecar. Keep the original
-and import record beside revised drafts; its draft hash attests only intake.
+and import record beside revised drafts. Its draft hash attests only intake.
 
 The inherited native SRT importer trims leading/trailing whitespace from each
 caption line. SBV intake and native SRT/WebVTT export preserve surrounding
 spaces, but SRT reimport normalizes them. Keep and reopen the JSON draft when
-exact text preservation matters; SRT round-trip equality is not guaranteed.
+exact text preservation matters. SRT round-trip equality is not guaranteed.
 
 ## Declared subset
 
-- UTF-8, optional initial BOM; LF, CRLF or CR line endings. Each block starts
+- UTF-8, optional initial BOM. LF, CRLF or CR line endings. Each block starts
   with `H:MM:SS.mmm,H:MM:SS.mmm` (one or two hour digits), without spaces.
-  Minutes/seconds are 00–59; milliseconds have exactly three digits. No rounding,
+  Minutes/seconds are 00–59. Milliseconds have exactly three digits. No rounding,
   frame timing, headers, cue IDs, settings or inferred duration.
 - One or more nonblank caption lines per block. Blocks have at least one empty
   separator line. Empty leading/trailing lines are allowed. Whitespace-only
@@ -44,7 +44,7 @@ exact text preservation matters; SRT round-trip equality is not guaranteed.
   surrounding spaces are preserved. Only line endings normalize to LF. No
   markup, angle brackets, C0/C1 controls, embedded BOM, styling or translation.
 - Every interval must have positive duration inside the supplied media duration.
-  Source order is preserved; backwards starts reject. Equal starts and overlaps
+  Source order is preserved. Backwards starts reject. Equal starts and overlaps
   are retained, never silently merged or clipped. Language is not inferred.
 - Limits: 2 MiB source, 1–5000 cues, 2000 UTF-16 units per caption,
   1–7,200,000 ms media duration, 16 MiB draft and 2 MiB native export. The CLI
@@ -60,7 +60,7 @@ these ranges but remain in the original. Source and draft hashes are distinct.
 Run `node --test cmd/sbv_captions/import.test.mjs` with `MOONCAST_CAPTION_EDIT`
 set to the retained R633 executable, `MOONCAST_CAPTION_FROZEN_ROOT` to the R633
 directory, and `MOONCAST_SBV_EVIDENCE` to an existing evidence directory. Missing
-native inputs fail rather than skip. Tests verify the executable hash and exact
+native inputs fail instead of skipping. Tests verify the executable hash and exact
 local application package source-input closure against frozen R633 before and
 after real CLI/native show/set/show/export/SRT-reimport. TTML and JSON3 native
 regressions also pass. A separate mixed-newline/BOM fixture proves preserved

@@ -36,7 +36,7 @@ caption draft or WebVTT sidecar.
 See [Responsibility and testability](docs/RESPONSIBILITY_AND_TESTABILITY.md)
 for the executable ownership boundary and layered verification model.
 
-Version 0.2 adds a systematic long-form production path alongside the original
+Version 0.2 adds a structured long-form production path alongside the original
 12-second local preview: durable projects, episode/scene/shot plans, G0–G7
 evidence gates, rights and bible locks, script/storyboard/animatic approval,
 model routing, budget enforcement, immutable shot attempts, QC/editorial/client
@@ -87,14 +87,14 @@ moon run cmd/studio
 Open <http://127.0.0.1:4302/apps/mooncast/studio>. The same native host serves
 the editor, private client-review routes, typed APIs, range-capable media, and
 the built Rabbita assets. Deployment must provide approved media tools and
-provider configuration explicitly; the application does not download a
+provider configuration explicitly. The application does not download a
 runtime or load a secondary application host.
 
 Mooncast exposes exactly three product surfaces: Studio, Editor, and Client
 Review. It does not ship or mount a Bookkeeper application. Final-deliverable
 and outcome evidence is handed to MoonFlow for MoonBook's canonical Bookkeeper
 and existing MoonBook Rabbita UI. The existing handoff outbox materializes an
-inert, ordered Bookkeeper ingress bundle for MoonFlow; Mooncast retains only
+inert, ordered Bookkeeper ingress bundle for MoonFlow. Mooncast retains only
 outbound evidence, inert transfer values, and external receipt references.
 
 For UI development, run the native host on port 8000 and the Rabbita Vite
@@ -109,9 +109,9 @@ The studio accepts a rights-attested creative brief and produces a real local
 H.264/AAC MP4. Each response includes its immutable video URL, SHA-256,
 provider, model, prompt, bounded cost, rights, safety, explicit/implicit
 labels, and human-review state. Approval is append-only and only makes an asset
-eligible for a separate publishing adapter; this service does not publish.
+eligible for a separate publishing adapter. This service does not publish.
 
-The lower **Systematic long-form production** panel drives the complete v2
+The lower **Long-form production (v2)** panel drives the complete v2
 project lifecycle. It shows the G0–G7 rail, episode/scene/shot tree, rights,
 provider and asset provenance, master evidence, budget, and economics after
 every operation.
@@ -121,7 +121,7 @@ details.
 
 Cut Editor can import local Whisper JSON/TSV and Audacity region-label files as
 timed caption overlays, alongside SRT and WebVTT. Original source bytes remain
-bound to their rights receipts; native preview/export uses deterministic SRT
+bound to their rights receipts, and native preview/export uses deterministic SRT
 derivatives. See [local transcript import](docs/local-transcript-import.md).
 
 ## Validate
@@ -192,7 +192,7 @@ then apply to a new draft with SRT/WebVTT outputs. See
 Inventory a native editor snapshot, edit a source-bound media-ID/path map, and
 verify every relocated file by SHA-256 and size before saving a separate native
 snapshot. See [media relinking](docs/media-relinking.md). This offline utility
-preserves the cut and media identities; it does not mutate the live Studio.
+preserves the cut and media identities without mutating the live Studio.
 
 ## Local chapter interchange
 
@@ -219,8 +219,8 @@ Use `cmd/review_sheet` to export a portable contact sheet from actual local vide
 real sampled frame images, timestamps, optional chapter titles and editable-draft
 caption excerpts. Preview the intervals first, then open or print the generated
 HTML. See [the visual review sheet guide](docs/visual-review-sheet.md) for exact
-commands, supported media and recovery limits. This is local editorial aid;
-client acceptance, publication and full-motion/audio review remain separate.
+commands, supported media and recovery limits. This is a local editorial aid.
+Client acceptance, publication and full-motion/audio review remain separate.
 
 ## Offline full-motion screening
 
@@ -251,7 +251,7 @@ then edit or embed the result using the existing caption tools. See
 existing media, and creates a separate editable native picture draft with an
 optional synchronized soundtrack. Keep independent cuts/gaps, trim or mix audio,
 and save/reopen through the existing native editor. EDL is a picture-only
-projection; the native project retains audio. See [OTIO timeline import](docs/otio-timeline-import.md) for the explicit
+projection, while the native project retains audio. See [OTIO timeline import](docs/otio-timeline-import.md) for the explicit
 mapping, supported profile and four-file local handoff.
 
 ## Correct captions from a saved TTML track
@@ -259,11 +259,11 @@ mapping, supported profile and four-file local handoff.
 `cmd/ttml_captions/main.mjs` previews a bounded UTF-8 TTML plain-caption subset,
 selects an explicit language, and imports exact source bytes with paragraph/cue
 mappings into the existing editable caption draft. Continue with native
-show/set/export and SRT reopen. Unsupported timing/layout semantics reject;
+show/set/export and SRT reopen. Unsupported timing/layout semantics reject, and
 visual styling and whitespace losses are declared. See [TTML caption intake](docs/ttml-captions.md).
 
 The native test command strips debug symbols to keep the large test-driver
 build bounded while running the same assertions. Omit `--strip` only when
-investigating a native stack trace; that debug build can take substantially
+investigating a native stack trace, since that debug build can take substantially
 longer and use more memory. The two-job limit avoids compiling large drivers
 concurrently with additional work.

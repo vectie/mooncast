@@ -1,7 +1,7 @@
 # Slide a shot between its neighbors
 
 In the Editor lens, select one middle video or audio clip. Enter a signed whole
-number in **Slide frames**: positive moves the shot later; negative moves it
+number in **Slide frames**: positive moves the shot later. Negative moves it
 earlier. The preview names both affected neighbors and shows the proposed shot
 start/end in timeline ticks. Choose **Slide shot** to apply all three changes as
 one edit. Undo restores the three clips together.
@@ -15,7 +15,7 @@ Unlike slipping a source window, this moves the shot's occupied timeline interva
 This operates on one track only. It does not maintain synchronization with
 separate audio/video clips or linked groups on other tracks. Inspect those tracks
 before choosing a slide. One output frame is rounded to the nearest timeline
-tick, then multiplied by the entered offset; at 1000 ticks/s and 30000/1001 fps,
+tick, then multiplied by the entered offset. At 1000 ticks/s and 30000/1001 fps,
 three frames means 99 ticks. This is not subframe-exact editing.
 
 The selected clip must have exactly one adjacent neighbor on each side. All
@@ -30,8 +30,8 @@ One existing revision-bound `group_trim` command contains all three trims and
 travels through `/api/editor/projects/:project/commands`. The displayed cut is
 not rewritten optimistically. The canonical response and existing history own
 the result, Undo and Redo. Busy/loading, wrong-project and malformed frame-input
-states cannot submit. A repeated click while pending cannot submit again; a
-stale revision is rejected rather than applied to a changed cut.
+states cannot submit. A repeated click while pending cannot submit again. A
+stale revision is rejected instead of being applied to a changed cut.
 
 The round's GUIDE describes focused fresh JS planner, actual Editor model/view
 and native domain tests, including the exact planner JSON-to-native journey.

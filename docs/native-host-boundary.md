@@ -13,9 +13,9 @@ typed router.
   mode-0600 temporary file, full sync, and same-filesystem atomic rename.
 - `native_host/process` owns argv-only subprocess execution for tools such as
   `ffmpeg` and `ffprobe`. It provides timeout cancellation and bounded retained
-  stdout/stderr; it never passes commands through a shell.
+  stdout/stderr. It never passes commands through a shell.
 - `native_host/transport` owns certificate-verified outbound HTTPS JSON with
-  timeout and response-size limits. Callers pass headers at runtime; no
+  timeout and response-size limits. Callers pass headers at runtime, no
   credential is bundled.
 - `native_host/runtime` owns environment secret references, OS-random IDs,
   wall-clock access, platform status, and the public runtime descriptor.
@@ -34,7 +34,7 @@ provided by the already-pinned `vectie/moonlib/fsx` native wrapper.
   real static root. Encoded and parent-traversal paths are rejected.
 - Static responses include SHA-256 ETags, single-range support,
   `Cross-Origin-Resource-Policy: same-origin`, and `nosniff`.
-- Store keys are flat ASCII identifiers; callers cannot inject path separators.
+- Store keys are flat ASCII identifiers. Callers cannot inject path separators.
 - Secret references name uppercase environment variables. Resolved values are
   never included in runtime metadata or identifier generation.
 - Subprocesses receive an executable and argv array. NUL-containing values are
@@ -53,7 +53,7 @@ The entrypoint is `cmd/studio`. It serves:
 - the compiled release under `ui/rabbita-mooncast/dist`
 
 Configuration is by `MOONCAST_HOST`, `MOONCAST_PORT`,
-`MOONCAST_RABBITA_ROOT`, and `MOONCAST_RABBITA_DIST`; canonical native records
+`MOONCAST_RABBITA_ROOT`, and `MOONCAST_RABBITA_DIST`. Canonical native records
 use `MOONCAST_DATA_ROOT`. Defaults are `127.0.0.1`, `8765`,
 `ui/rabbita-mooncast`, its `dist` subdirectory, and `var/native`.
 
@@ -69,14 +69,14 @@ not silently overwrite a canonical revision.
 
 Provider execute/resume/cancel URLs are composed from the pack-local execution
 application. Exact authorization is still required before the application can
-use the native HTTPS and artifact-store ports; no provider action grants
+use the native HTTPS and artifact-store ports, no provider action grants
 publication authority.
 
 The pack-local `studio_service` also composes the MoonBit editor application.
 It owns `/api/editor/*`, durable workspace and job adapters, media analysis and
 the typed ffmpeg render boundary. These are application/domain concerns and do
 not move into `native_host/*`. Execution, commerce and handoff application
-packages mount through async prefix extensions; their reducers and storage are
+packages mount through async prefix extensions. Their reducers and storage are
 not imported into the host or duplicated in the studio router.
 
 macOS and Linux are supported. Windows reports an explicit unsupported status

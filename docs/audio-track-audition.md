@@ -16,7 +16,7 @@ Solo is session-local monitor state, not an editorial command: it neither saves 
 track mix nor changes history, a rendered preview, or an export. Changing project,
 removing the soloed track, or switching program surfaces restores the full mix.
 The rendered-preview surface disables audition controls. Busy/loading and
-cross-project state reject new solo requests; Restore full mix remains available.
+cross-project state reject new solo requests. Restore full mix remains available.
 
 ## Implementation and checks
 
@@ -30,7 +30,7 @@ They cover switching, cancelling, master/track mute, gain, stale project guards,
 removed tracks, project revisits, surface changes, and rendered controls.
 
 Real-browser audible playback, native host HTTP integration, and exported-media
-inspection remain unrun; a DOM adapter is not browser or acoustic qualification.
+inspection remain unrun. A DOM adapter is not browser or acoustic qualification.
 The pre-existing proxy's approximate dB-to-gain mapping is unchanged.
 
 During scope research, `studio_service/editor_legacy.mbt` was found to ignore

@@ -23,7 +23,7 @@ entering it from a timeline report.
    saved `screening-authored-chapters.ffmetadata` before closing. There is no
    automatic persistence or reopen/import control for this session editor.
 
-Markers are sorted by start. One marker ends at the next marker's start; the
+Markers are sorted by start. One marker ends at the next marker's start. The
 last ends at the screening plan's duration, even if a faulty media load reports
 another duration. Leading time before the first marker has no chapter. Removing
 one marker extends the preceding interval to the following marker or duration.
@@ -35,8 +35,8 @@ Capture rounds playback seconds to the nearest millisecond. A rounded position
 at the final endpoint is refused instead of clamped. Capture requires loaded
 finite media duration, no media error, no pending seek and a stable position
 inside both the loaded media and screening duration. After a media failure,
-applied markers can still be downloaded; marker values and editor input remain
-available. Preview seeks beyond the loaded media are refused rather than silently
+applied markers can still be downloaded. Marker values and editor input remain
+available. Preview seeks beyond the loaded media are refused instead of silently
 clamped. The preview list highlights half-open intervals as playback moves.
 
 The export is UTF-8 `;FFMETADATA1` with explicit `TIMEBASE=1/1000` on each chapter,
@@ -45,7 +45,7 @@ distinct starts from zero through one millisecond before the positive screening
 duration (maximum two hours). One-millisecond intervals are legal. Titles must
 be nonblank, valid Unicode, single-line and at most 200 UTF-16 units. Control
 characters, Unicode line separators and trailing backslashes are refused. Plain
-literal HTML is displayed as text; `\\`, `=`, `;` and `#` are escaped in the file.
+literal HTML is displayed as text. `\\`, `=`, `;` and `#` are escaped in the file.
 
 This creates an ordinary FFmetadata sidecar only. It invents no project,
 timeline or marker IDs and does not reconstruct an editable native chapter
@@ -88,4 +88,4 @@ Release blockers: MoonBit `check`/build, native screening HTML generation,
 native chapter import against matching and incompatible clocks, and real-browser
 playback/download/accessibility qualification have not been run for this change.
 The edit is confined to embedded JavaScript and literal HTML in the existing
-MoonBit wrapper; native module logic and dependency versions are unchanged.
+MoonBit wrapper. Native module logic and dependency versions are unchanged.

@@ -24,7 +24,7 @@ See `docs/contract-quote-capacity-intake.md` for lifecycle and authority boundar
 
 ## Multi-project production control tower
 
-The systematic MoonFlow adapter is available independently of the UI:
+The structured MoonFlow adapter is available independently of the UI:
 
 - `GET /api/moonflow/adapter/v2/declaration` returns the 34-operation selected
   production/control declaration.
@@ -61,7 +61,7 @@ remain compatibility aliases to this declaration and health state.
   below the host data root and returns a five-minute
   `moonflow.adapter-health.v1` with a workspace-relative `evidence_ref`.
 - `GET /api/control-tower/adapter/health/evidence` is a human inspection view
-  of the current handler/projection evidence; MoonFlow verifies the
+  of the current handler/projection evidence. MoonFlow verifies the
   materialized bytes named by the attestation instead.
 
 Operating actuals and assignments are idempotent, optimistic and durable across
@@ -95,21 +95,21 @@ Inputs must contain one supported video stream and at most one audio stream.
 
 The Program monitor has two deliberately different surfaces. **Interactive proxy** is an immediate, browser-native timeline player driven from the canonical editor snapshot. It applies trims, cuts, track order, clip transforms, opacity, color controls, keyframes, text/image/logo/subtitle overlays, and track/clip audio gain and pan. Its clock, loop range, drift measurement, hidden media elements, and Web Audio graph are ephemeral browser state and never become editor authority.
 
-Interactive media is served only by the existing same-origin, digest-bound take source endpoint. Video and audio are available there only after the responsive preview cache has registered a valid `mooncast-review-source-proxy@1.0.0`; rights-attested image/logo originals are the only direct visual exception. Missing or loading proxies produce an explicit blank/still range. The monitor never substitutes the procedural fixture renderer.
+Interactive media is served only by the existing same-origin, digest-bound take source endpoint. Video and audio are available there only after the responsive preview cache has registered a valid `mooncast-review-source-proxy@1.0.0`. Rights-attested image/logo originals are the only direct visual exception. Missing or loading proxies produce an explicit blank/still range. The monitor never substitutes the procedural fixture renderer.
 
-Opening a timeline can enqueue the authoritative low-resolution review render in the background when proxies are absent. That job remains the source of cached review segments and the **Approval render** surface. Neither surface autoplays; playback starts only from a user gesture. The interactive surface is labelled “not an approval master,” and G4/G5 decisions continue to bind to the frozen server render plan and authoritative review artifact.
+Opening a timeline can enqueue the authoritative low-resolution review render in the background when proxies are absent. That job remains the source of cached review segments and the **Approval render** surface. Neither surface autoplays. Playback starts only from a user gesture. The interactive surface is labelled “not an approval master,” and G4/G5 decisions continue to bind to the frozen server render plan and authoritative review artifact.
 
-If a canonical revision changes—including reconciliation after a `409`—the browser pauses all hidden media, discards its clock/media graph, and rebuilds from the returned snapshot. It does not merge stale browser edits into the new revision.
+If a canonical revision changes, including reconciliation after a `409`, the browser pauses all hidden media, discards its clock/media graph, and rebuilds from the returned snapshot. It does not merge stale browser edits into the new revision.
 
 ## Edit-point transitions
 
-Transitions are durable timeline objects, not visual preferences stored on an individual clip. `configure_transition` binds one transition ID to two adjacent, contiguous clips on the same video or audio track; `remove_transition` removes it through the normal revisioned command log. Moving, trimming, splitting, or deleting either clip must leave the binding valid or the command fails closed. Undo and replay therefore preserve the transition and its provenance in exactly the same way as other edits.
+Transitions are durable timeline objects, not visual preferences stored on an individual clip. `configure_transition` binds one transition ID to two adjacent, contiguous clips on the same video or audio track. `remove_transition` removes it through the normal revisioned command log. Moving, trimming, splitting, or deleting either clip must leave the binding valid or the command fails closed. Undo and replay therefore preserve the transition and its provenance in exactly the same way as other edits.
 
-Video tracks accept cut, cross-dissolve, black/white fade-through-color, wipe-left, and wipe-right. Audio tracks accept cut and equal-power crossfade. Non-cut transitions are limited to three seconds. Their outgoing post-edit handle and incoming pre-edit handle must both exist in the immutable source media, must sum to the transition duration, and may not overlap another transition region inside the same clip. The normalized object carries `transition_digest`; the frozen render plan adds its absolute cut and range without changing those parameters.
+Video tracks accept cut, cross-dissolve, black/white fade-through-color, wipe-left, and wipe-right. Audio tracks accept cut and equal-power crossfade. Non-cut transitions are limited to three seconds. Their outgoing post-edit handle and incoming pre-edit handle must both exist in the immutable source media, must sum to the transition duration, and may not overlap another transition region inside the same clip. The normalized object carries `transition_digest`. The frozen render plan adds its absolute cut and range without changing those parameters.
 
 The preview cache places segment boundaries at transition edges and removes clip boundaries inside that range. A transition edit consequently changes the transition segment key while preserving unrelated cached shot segments. FFmpeg consumes the frozen transition range for `xfade` or equal-power `acrossfade` and remains the approval pixel authority.
 
-The interactive monitor consumes the same timeline object. WebGL2 performs geometry, brightness, contrast, saturation, gamma, opacity, and transition blending. If WebGL2 or shader compilation is unavailable, the badge explicitly reports Canvas fallback; that fallback is editorial guidance only and never becomes an approval artifact.
+The interactive monitor consumes the same timeline object. WebGL2 performs geometry, brightness, contrast, saturation, gamma, opacity, and transition blending. If WebGL2 or shader compilation is unavailable, the badge explicitly reports Canvas fallback. That fallback is editorial guidance only and never becomes an approval artifact.
 
 Start from the repository root:
 
@@ -126,7 +126,7 @@ The native host never downloads runtime tools. Approved ffmpeg/ffprobe and
 provider executable paths are supplied explicitly through deployment/provider
 configuration.
 
-The Studio UI is available at `/` and `/apps/mooncast/studio`; Editor and
+The Studio UI is available at `/` and `/apps/mooncast/studio`. Editor and
 Client Review are served by the same Rabbita release bundle.
 
 ## Endpoints
@@ -154,14 +154,14 @@ Request:
 }
 ```
 
-The duration must be 1–12 seconds. A successful new render returns `201`; an
+The duration must be 1–12 seconds. A successful new render returns `201`. An
 identical brief reuses the immutable output and returns `200`. The response
 includes the mount-relative playable `video_url`, output and request SHA-256, provider, model,
 prompt, bounded CNY cost, media probe, rights, safety, labels, pending human
 review, and an explicitly non-published publication state.
 
 The endpoint accepts either bounded `Content-Length` framing or bounded
-`Transfer-Encoding: chunked` framing. Both are capped at 16 KiB; combining the
+`Transfer-Encoding: chunked` framing. Both are capped at 16 KiB. Combining the
 two framing headers is rejected.
 
 ### `GET /api/assets` and `GET /api/assets/{asset_id}`
@@ -230,8 +230,8 @@ exact artifact version/digest. `human_confirmed` must be true. A client
 ```
 
 Revising, rejecting, or requesting revision invalidates dependent approvals
-and affected gate receipts. Script binds to the current IP bible; claims and
-storyboard bind to the current script; animatic binds to the current storyboard
+and affected gate receipts. Script binds to the current IP bible. Claims and
+storyboard bind to the current script. Animatic binds to the current storyboard
 and records expected duration and cost.
 
 ### `POST /api/v2/projects/{id}/advance`
@@ -255,7 +255,7 @@ receipts and appends an invalidation record.
 
 `GET /api/v2/projects/{id}/governance` returns the complete immutable lineage
 and current project revision. Every mutation below requires
-`expected_project_revision`; exact target version/digest fields are also
+`expected_project_revision`. Exact target version/digest fields are also
 required where applicable.
 
 G3 uses:
@@ -279,7 +279,7 @@ G4 uses:
 Attempts are append-only and bind to the current model-routing digest. Findings
 bind to the exact successful attempt. A named-human QC decision binds to both
 that attempt and the digest of the complete current finding set. Every shot
-must have an exact `pass` in all five dimensions; generation alone never
+must have an exact `pass` in all five dimensions. Generation alone never
 passes G4.
 
 ### Heterogeneous routed Provider Jobs
@@ -332,10 +332,10 @@ running and adopting pending outputs. The second binds one explicit named-human
 confirmation to the complete current shot/output set and records the five exact
 QC findings and decisions required for G4. Neither route grants publication or
 payment authority. Production automation is exposed only through
-`/production-coordinator/...`; agent execution remains owned by MoonClaw.
+`/production-coordinator/...`. Agent execution remains owned by MoonClaw.
 
 Every action submits `expected_execution_revision` and
-`expected_execution_digest`; cancel also submits its named `actor_id`. Planning
+`expected_execution_digest`. Cancel also submits its named `actor_id`. Planning
 and Job authorization do not call a provider. If transport or host secret
 resolution is absent, execute/resume returns
 `routed_execution_host_not_ready` and leaves the durable Job resumable. No
@@ -346,7 +346,7 @@ atomically commits the project asset, budget cost, shot attachment, canonical
 generation-attempt lineage, and G4+ invalidation in one project revision. The
 lineage binds Job binding/config/request-plan/provider-attempt/response,
 artifact/output/cost-receipt, routing-plan/route, provider/model, and timestamps.
-Replaying the same `job_id:attempt_id` is idempotent; conflicting evidence,
+Replaying the same `job_id:attempt_id` is idempotent. Conflicting evidence,
 project/shot/routing mismatches, stale unrelated project revisions, or stale
 prior-attempt lineage fail before attachment.
 
@@ -374,17 +374,17 @@ After G5 passes, the local customer delivery factory turns the exact promoted
 editor master into saleable delivery files. It does not edit the production
 timeline and it has no publication authority. A build profile may request:
 
-- the accepted source master;
-- deterministic horizontal or vertical crop, pad, or scale variants;
-- up to twelve channel cuts, each no longer than 180 seconds;
-- cover frames;
-- subtitle and metadata sidecars;
-- a provenance, rights, and AI-label manifest; and
+- the accepted source master.
+- deterministic horizontal or vertical crop, pad, or scale variants.
+- up to twelve channel cuts, each no longer than 180 seconds.
+- cover frames.
+- subtitle and metadata sidecars.
+- a provenance, rights, and AI-label manifest, and
 - checksums plus one immutable ZIP archive.
 
 The profile is bound to the project revision, master SHA-256, delivery-package
 version and digest, and profile version and digest. Their canonical combination
-is the immutable build digest. Outputs are content-addressed; API projections
+is the immutable build digest. Outputs are content-addressed. API projections
 contain artifact digests and a download URL, never local filesystem paths.
 
 The endpoints are:
@@ -399,7 +399,7 @@ The endpoints are:
 
 Mutable actions require the displayed build revision and record digest. Durable
 states are `queued`, `building`, `completed`, `failed`, `cancelled`, and
-`invalidated`; a host restart returns an interrupted local build to `queued`.
+`invalidated`. A host restart returns an interrupted local build to `queued`.
 Changing the upstream master, delivery package, or G5 authority invalidates the
 old build. Build execution uses local ffmpeg and ZIP only, records bounded local
 time/cost economics, and never calls a publication provider.
@@ -411,10 +411,10 @@ artifact evidence, ZIP download, and exact build acceptance.
 
 The subsequent customer handoff is implemented by the pack-local Customer
 Delivery & Commercial Portal. It creates hashed-token, expiring/revocable links
-for one exact master and build; provides a separate safe client review page;
-records timecode annotations and exact client decisions; unlocks ZIP download
-only after acceptance; records milestone billing without processing payment;
-and creates clean repeat-order drafts without carrying approval. See
+for one exact master and build. Provides a separate safe client review page.
+Records timecode annotations and exact client decisions. Unlocks ZIP download
+only after acceptance. Records milestone billing without processing payment.
+And creates clean repeat-order drafts without carrying approval. See
 `docs/customer-delivery-commercial-portal.md` for its endpoints and authority
 boundary.
 
@@ -423,7 +423,7 @@ G6 uses `POST
 authorization is required for every destination in the exact delivery package.
 Every authorization also binds the accepted completed delivery-build digest
 and its acceptance receipt. The receipt always says
-`external_effect_performed: false`; this API never publishes, uploads, or calls
+`external_effect_performed: false`. This API never publishes, uploads, or calls
 a network provider. The pack no longer declares a publishing tool as part of
 this lifecycle.
 
@@ -444,7 +444,7 @@ After G7 is recorded, `POST
 pack-local immutable outbox records: `mooncast.production-outcome-evidence.v1`,
 `mooncast.external-handoff-request.v1`, and
 `mooncast.bookkeeper-ingress-bundle.v1`. The outcome binds the exact
-client-accepted `mooncast.final-deliverable-evidence.v1`; the request and bundle
+client-accepted `mooncast.final-deliverable-evidence.v1`. The request and bundle
 are inert transport inputs only. This route does not invoke MoonFlow, mutate
 Bookkeeper, publish, or authorize payment. `GET /api/v2/projects/{id}` exposes
 the candidates and prepared records under `outcome_handoff` for the Delivery UI.
@@ -455,28 +455,28 @@ The static studio consumes the governance and delivery-build projections and
 provides:
 
 1. a G3 route/budget table with per-shot coverage and separate producer and
-   finance signature controls;
+   finance signature controls.
 2. a G4 shot board showing attempt history, findings, and one decision control
-   for each of the five QC dimensions;
+   for each of the five QC dimensions.
 3. a G5 master review surface with four independent decision cards, delivery
    package version/digest, client milestone acceptance, and a delivery factory
-   for channel assets plus an immutable ZIP;
+   for channel assets plus an immutable ZIP.
 4. a G6 destination matrix bound to the accepted ZIP build that creates authorization receipts and never shows
-   authorization as successful publication; and
+   authorization as successful publication, and
 5. a G7 review form for observed/unavailable/waived performance, economics,
    founder-hours, and repeat-purchase outcome, followed by an explicit inert
    outcome-outbox action bound to accepted final-deliverable evidence.
 
 Every mutation form must submit the currently displayed project revision plus
 the exact target version/digest. On HTTP `409`, the UI must reload governance
-state rather than retrying a stale decision.
+state instead of retrying a stale decision.
 
 For routed execution, the UI adds a G3 execution drawer showing one resolved
 adapter and ceiling per shot, aggregate committed/remaining budget, sanitized
 Job state, attempts, errors, and attachment receipt. It offers Create plan,
-Execute, Resume, and Cancel independently per shot; disables execution when
-the exact G3 digest changes; renders `host-not-ready` as setup state rather
-than a failed creative asset; and never renders or requests secret values. A
+Execute, Resume, and Cancel independently per shot. Disables execution when
+the exact G3 digest changes. Renders `host-not-ready` as setup state rather
+than a failed creative asset, and never renders or requests secret values. A
 completed Job remains `pending QC` until all five G4 decision cards pass.
 
 ### `POST /api/v2/projects/{id}/generate` (local fixture)
@@ -484,7 +484,7 @@ completed Job remains `pending QC` until all five G4 decision cards pass.
 Routes unique shots through the authorized provider, rejects estimated work
 over the remaining budget, writes immutable attempt lineage, and attaches each
 selected asset to every timeline shot. It leaves all five QC dimensions
-pending; it cannot advance G4.
+pending. It cannot advance G4.
 
 ### `POST /api/v2/projects/{id}/assemble`
 
@@ -495,7 +495,7 @@ labels, ffprobe QC, master SHA-256, and complete shot lineage.
 
 The normal path is Production G4 → Cut Editor → exact editor export → reviewed
 promotion into the canonical G5 master. Production import revalidates the latest
-successful attempt and all five current QC decisions per shot; legacy
+successful attempt and all five current QC decisions per shot. Legacy
 `shot.status`/`shot.qc.status` flags are not authority. Attempt, provider,
 model-routing, prompt, source, output, artifact, attachment, and QC digests are
 retained in editor production provenance.
@@ -511,7 +511,7 @@ dedicated governance endpoint.
 ### `POST /api/v2/projects/{id}/delivery-plan` and `/deliver`
 
 `delivery-plan` is a compatibility alias for the strict versioned delivery
-package mutation. `/deliver` only materializes an already accepted package; it
+package mutation. `/deliver` only materializes an already accepted package. It
 cannot create or approve one and has no publication effect.
 
 ### `POST /api/v2/projects/{id}/analytics`
@@ -541,7 +541,7 @@ Accepts only `application/octet-stream` with a declared length of at most 64
 MiB. Mooncast verifies exact length and SHA-256, stores the bytes in the
 pack-local content-addressed registry, preserves immutable source and rights
 metadata, and exposes the result in the asset bin on the correct existing track
-kind: voice/music/SFX are audio; subtitle/image/logo are overlays. It performs
+kind: voice/music/SFX are audio. Subtitle/image/logo are overlays. It performs
 no provider or external-network call and grants no publication authority.
 
 Subtitle intake accepts bounded, plain-text UTF-8 SRT or VTT cues. The parser
@@ -571,7 +571,7 @@ The review profile creates at most one immutable 640×360 H.264/AAC video proxy
 or AAC audio proxy for each exact original registry digest and proxy-profile
 version. Proxy records retain the original digest, source provenance, and rights
 references. A missing or mismatched proxy is invalidated explicitly and rebuilt
-from the verified original; source assets and accepted masters are never cache
+from the verified original. Source assets and accepted masters are never cache
 deletion targets.
 
 The frozen timeline is divided at canonical video-clip boundaries. Each segment
@@ -585,7 +585,7 @@ overlay clips crossing a segment boundary are source-trimmed, and their
 keyframes are deterministically rebased before rendering.
 
 The durable content-addressed index survives restart. Every hit rechecks file
-size and SHA-256; missing or changed bytes become a miss. Misses rebuild only
+size and SHA-256. Missing or changed bytes become a miss. Misses rebuild only
 their exact ranges, then cached segments are concatenated into the complete
 preview. The cache is capped at 2 GiB and 2,000 rendered segments and evicts
 least-recently-used unprotected segment outputs only. Preview status exposes hit,
@@ -647,7 +647,7 @@ operational routes are:
 
 Graph writes are revision checked. Run requests freeze the exact saved graph,
 and the host owns ids and timestamps for runs, comments, presence and shares.
-Share creation returns the raw capability token once; storage retains only its
+Share creation returns the raw capability token once. Storage retains only its
 SHA-256 digest. Asset deletion is a reference-checked soft deletion of library
 metadata and never erases immutable artifact evidence.
 

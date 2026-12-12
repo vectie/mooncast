@@ -3,8 +3,8 @@
 `cmd/review_sheet` turns an actual local MP4 or Matroska video into an offline
 contact sheet: timestamped frame images, chapter titles when supplied, caption
 excerpts and space for handwritten review notes. Open `index.html` locally or
-print it using your browser. Every image and link lives inside the output folder;
-move the whole folder together. The source video is not copied or changed.
+print it using your browser. Every image and link lives inside the output folder.
+Move the whole folder together. The source video is not copied or changed.
 
 This helps an editor scan a cut, compare the visual progression with the script,
 and take timestamped notes before a full playback review. It complements the
@@ -59,8 +59,8 @@ The two positional draft inputs are the existing native formats:
   no captions should appear. The supplied draft is copied unchanged into the
   output, and every cue overlapping a card's interval appears with its original
   number, complete words and original timing. Overlapping speakers remain
-  separate; a cue spanning two cards repeats on both. The excerpt describes
-  the entire interval, not just the pictured instant. No supplied captions and
+  separate. A cue spanning two cards repeats on both. The excerpt describes
+  the entire interval, beyond the pictured instant. No supplied captions and
   a gap in supplied captions have different visible labels.
 
 Draft duration must be within 50 ms of the probed container duration. This
@@ -75,7 +75,7 @@ The new folder contains:
 
 - `index.html`: a responsive, scriptless contact sheet with ordinary keyboard
   links, sample navigation, semantic headings and print styling
-- `frames/frame-N.png`: real 640 × 360 frame images; original aspect ratio is
+- `frames/frame-N.png`: real 640 × 360 frame images. Original aspect ratio is
   letterboxed, not cropped. Each image is linked for direct opening
 - `captions.json` and/or `chapters.json`: exact selected sidecar bytes, when used
 - `plan.json`: sampling intervals, titles, excerpts and input identity
@@ -86,15 +86,15 @@ The new folder contains:
 
 The HTML displays only the source basename and digest, not an absolute source
 path. The optional copied drafts preserve whatever labels or source references
-the drafts already contain; inspect them before any later authorized sharing.
+the drafts already contain. Inspect them before any later authorized sharing.
 Generated source clips, sidecars, image pixels and relative HTML resources were
 checked locally. No browser or physical print-engine acceptance is claimed by
 these focused checks. The design supplies navigation and descriptive image
-labels; it does not generate visual descriptions of scene content or certify
+labels. It does not generate visual descriptions of scene content or certify
 accessibility compliance.
 
 The displayed timestamp is a seek request. FFmpeg returns the first eligible
-decoded frame at or after it; a variable-frame-rate or sparse stream can differ
+decoded frame at or after it. A variable-frame-rate or sparse stream can differ
 by one frame or more. These are approximate review references, not frame-accurate
 edit decisions. A static PNG cannot expose motion, audio defects, complete
 caption timing, HDR fidelity or continuity between samples.
@@ -103,7 +103,7 @@ caption timing, HDR fidelity or continuity between samples.
 
 - Local regular files only, 1 byte to 2 GiB. No source symlink, URL, device,
   provider, network fetch or hardware capture is accepted. The selected source
-  and its containing directories must be trusted and quiescent; canonical path
+  and its containing directories must be trusted and quiescent. Canonical path
   checks are not an operating-system sandbox against concurrent changes.
 - The existing bounded media inspector requires one actual video stream in an
   MP4 or Matroska container starting at zero, at most 17 A/V/subtitle tracks and
@@ -111,7 +111,7 @@ caption timing, HDR fidelity or continuity between samples.
   (apart from MP4 chapter navigation data) are outside the profile. The selected
   video itself must start at zero, have dimensions of 16–8192 pixels, and have
   square or unspecified sample aspect ratio. Explicit anamorphic media and
-  identified PQ/HLG HDR are refused; prepare a suitable SDR review copy first.
+  identified PQ/HLG HDR are refused. Prepare a suitable SDR review copy first.
 - Duration is at most two hours. Each frame operation has a two-minute timeout.
   Sidecars are at most 16 MiB, with their existing format validation. Caption
   excerpts across the complete sheet are limited to 1,000,000 characters and
@@ -120,11 +120,11 @@ caption timing, HDR fidelity or continuity between samples.
   new, and FFmpeg is told not to overwrite. Validation failures before output
   creation leave no folder. A later I/O, decode or concurrent-input failure
   retains the new partial folder and its diagnostic logs. It has no successful
-  `result.json`; don't present it as complete. No cleanup or overwrite occurs.
+  `result.json`. Don't present it as complete. No cleanup or overwrite occurs.
   Resolve the cause and use a fresh folder for the next attempt.
 - A container can have audio longer than its video. If a requested frame does
   not exist, export fails instead of substituting a previous frame. A source that cannot decode a requested frame fails. Sampling is not an
-  exhaustive corruption check; the full video still needs playback review.
+  exhaustive corruption check. The full video still needs playback review.
 - Source video and optional drafts are checked again before the completion
   receipt. This detects ordinary input changes but cannot guarantee absence of
   a concurrent change-and-restore race.
@@ -132,7 +132,7 @@ caption timing, HDR fidelity or continuity between samples.
 The utility does not edit the cut, render or approve a master, apply visual QC,
 record client feedback/acceptance, deliver externally, publish or grant rights.
 Use source media and captions you have permission to inspect. Local synthetic
-acceptance is not real-provider production; cumulative qualification remains
+acceptance is not real-provider production. Cumulative qualification remains
 R50, with this round limited to the recorded focused workflow.
 
 ## Reproduce focused acceptance

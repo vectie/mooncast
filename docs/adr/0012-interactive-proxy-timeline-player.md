@@ -8,4 +8,4 @@ The server snapshot and frozen render plan remain canonical. Cached whole-timeli
 
 Video and audio originals are never exposed as an implicit fallback. Until a registered proxy exists, the affected timeline range is shown as missing/loading and renders blank. Rights-attested local images and logos can use their immutable digest-addressed original bytes because the browser does not transcode them. Subtitle cues come from their validated local-media binding.
 
-Playback is synchronized to an explicit `performance.now()` timeline clock. Media elements resync when absolute drift exceeds 120 ms, and manual resync, frame-step, scrub, and loop in/out are available. Audio starts only after a user gesture creates or resumes Web Audio; there is no muted-autoplay path.
+Playback is synchronized to an explicit `performance.now()` timeline clock. Media elements resync when absolute drift exceeds 120 ms, and manual resync, frame-step, scrub, and loop in/out are available. Audio starts only after a user gesture creates or resumes Web Audio. There is no muted-autoplay path.

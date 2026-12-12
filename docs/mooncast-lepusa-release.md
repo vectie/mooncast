@@ -57,17 +57,17 @@ The app uses port 4312 independently of the browser development server on 4302.
 
 Player's **Live captions** toggle samples playback audio in bounded four-second
 windows, without importing the media into a project. **Translate to** selects
-English, Chinese, Japanese, Korean, French, German, Spanish, Russian or Arabic;
+English, Chinese, Japanese, Korean, French, German, Spanish, Russian or Arabic.
 Off keeps source-language captions only. Play the media after enabling captions.
 Both source and translated text appear above the video controls, with processing
 delay. Stop captions does not stop playback. These previews are not saved or
-exported; the HTML overlay is not shown in native video full-screen mode.
+exported. The HTML overlay is not shown in native video full-screen mode.
 
 The Player backend calls local Qwen ASR at `127.0.0.1:18731` and Index Translate
-at `127.0.0.1:18732`. Those services must run on the same Mac as Mooncast; no
+at `127.0.0.1:18732`. Those services must run on the same Mac as Mooncast, no
 cloud fallback or LAN model endpoint is used. The cluster Mac's models remain
 on `/Volumes/Vectie/MoonSuite/models`. Missing services produce a retryable
-Player error rather than silently using another provider. The Editor's earlier
+Player error instead of silently using another provider. The Editor's earlier
 Whisper controls remain independent.
 
 For a macOS 15 build on a newer development Mac, set
@@ -103,7 +103,7 @@ The finalizer installs the native runtime as the declared application executable
 and applies an ad-hoc signature. This keeps the window process associated with
 Mooncast in LaunchServices. The original shell launcher caused native window
 discovery failures during this verification. The runtime changes live in
-`../lepusa/cmd/runtime/main.mbt` and its `moon.pkg`; they must accompany the
+`../lepusa/cmd/runtime/main.mbt` and its `moon.pkg`. They must accompany the
 Mooncast changes when reproducing this build.
 
 The installed app was verified through its native window: Studio → Player,
@@ -132,5 +132,5 @@ file-dialog/localhost grants plus the Studio, Rabbita, ffmpeg, and ffprobe
 bundle resources.
 
 Lepusa's strict verifier is the authoritative parser and release-readiness
-gate. If it fails before launch, keep the failure in the handoff log; do not
+gate. If it fails before launch, keep the failure in the handoff log. Do not
 replace the portable `mooncast-studio` command with an absolute build path.

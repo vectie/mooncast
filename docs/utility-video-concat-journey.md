@@ -16,7 +16,7 @@ recorded here.
 - approximately 625 MiB of source media
 - approximately 132 minutes total duration
 - portrait 720×1280 HEVC video
-- HE-AAC stereo audio; 40 sources at 44.1 kHz and four at 48 kHz
+- HE-AAC stereo audio. 40 sources at 44.1 kHz and four at 48 kHz
 - 43 sources at 30 fps and one source at 60 fps
 
 The source inspection is evidence for implementation bounds only. The final
@@ -55,7 +55,7 @@ workspace.
 
 Resolution:
 
-- utility concat must be available without a production project;
+- utility concat must be available without a production project.
 - failed production imports must remain typed errors and must not be presented
   as workspace-contract incompatibility.
 
@@ -63,10 +63,10 @@ Resolution:
 
 The existing local-media drawer:
 
-- offered only voice, music, SFX, subtitle, image, and logo roles;
-- accepted only audio, image, and text file types;
-- allowed one file;
-- recorded the browser file input's display value;
+- offered only voice, music, SFX, subtitle, image, and logo roles.
+- accepted only audio, image, and text file types.
+- allowed one file.
+- recorded the browser file input's display value.
 - uploaded the text-area value instead of the selected Blob bytes.
 
 Resolution: add a MoonBit/Rabbita multi-file video picker, retain the selected
@@ -79,17 +79,17 @@ ordered progress, and expose the completed artifact as a UI download.
 non-overlay local media to an audio track.
 
 Resolution: add explicit video MIME validation and video-track binding. Keep
-rights/source evidence requirements for governed editor intake; utility concat
+rights/source evidence requirements for governed editor intake. Utility concat
 uses its own narrower immutable source manifest.
 
 ### 6. Governed export is intentionally unsuitable for this source set
 
 The existing production export requires:
 
-- 180–480 seconds;
-- audio;
-- subtitle cues;
-- a governed production source;
+- 180–480 seconds.
+- audio.
+- subtitle cues.
+- a governed production source.
 - a render path with a 30-minute process timeout.
 
 The requested source set is roughly 7,924 seconds with mixed audio sample
@@ -131,7 +131,7 @@ HE-AAC audio with two sample rates, and their compatible HEVC streams reported
 different codec extradata sizes. The initial implementation rejected the audio
 before concat.
 
-Resolution: compare stable video decode parameters rather than extradata byte
+Resolution: compare stable video decode parameters instead of extradata byte
 count, preserve video with `-c:v copy`, normalize every audible input to AAC-LC
 48 kHz stereo, synthesize canonical silence only when a mixed job needs it, and
 verify the final video, audio, and aggregate duration. Mixed 30/60 fps,
@@ -155,7 +155,7 @@ browser, and its download-event bridge did not expose a host path for the
 
 Resolution: the media route now sends an explicit attachment filename and the
 header is covered by the HTTP range test. For this run, Finder's UI copied the
-verified artifact into `~/Downloads`; no command-line media or file-copy
+verified artifact into `~/Downloads`, no command-line media or file-copy
 operation was used.
 
 ### 12. Long media execution held the Studio-wide mutation lock
@@ -185,18 +185,18 @@ cover the non-contiguous and fully uploaded cases.
 
 Utility concat may:
 
-- accept an ordered set of user-selected local video files;
-- persist immutable source names, sizes, MIME types, and SHA-256 digests;
-- build and verify one local combined artifact;
+- accept an ordered set of user-selected local video files.
+- persist immutable source names, sizes, MIME types, and SHA-256 digests.
+- build and verify one local combined artifact.
 - provide a local download.
 
 Utility concat may not:
 
-- claim G0–G7 readiness;
-- promote a production master;
-- approve rights beyond the operator's local utility request;
-- create a delivery acceptance;
-- publish, pay, email, or transmit the artifact;
+- claim G0–G7 readiness.
+- promote a production master.
+- approve rights beyond the operator's local utility request.
+- create a delivery acceptance.
+- publish, pay, email, or transmit the artifact.
 - infer Bookkeeper or MoonFlow closure.
 
 ## Final handoff
@@ -211,6 +211,6 @@ Utility concat may not:
 - output SHA-256:
   `b2c39e5246afd5477cbadd61435488eeb06ed7e9bd1cc4d275dea8488010e331`
 - probed duration: 7,924.186333 seconds (`02:12:04`)
-- output streams: HEVC Main 720×1280 video; AAC-LC 48 kHz stereo audio
+- output streams: HEVC Main 720×1280 video. AAC-LC 48 kHz stereo audio
 - output access: range-capable UI media route with explicit attachment filename
 - authority: publication and provider authority are both false

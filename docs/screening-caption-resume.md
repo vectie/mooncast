@@ -13,7 +13,7 @@ Example: change cue 1 from `First 🌙`, 0–1000 ms, to `Resumed & literal 🌖
 ## Matching and boundaries
 
 - Accepts the existing `mooncast.caption-draft.v1` corrected export, up to 16 MiB. The exact recorded media SHA-256 source string, duration and cue count must match.
-- Cue order remains fixed. All starts must be nondecreasing, whole nonnegative milliseconds; every end must follow its start and fit the screening duration. Existing overlapping-end semantics remain supported.
+- Cue order remains fixed. All starts must be nondecreasing, whole nonnegative milliseconds. Every end must follow its start and fit the screening duration. Existing overlapping-end semantics remain supported.
 - Plain-text validation matches the caption editor. Invalid cues reject the entire draft. Added/deleted cues, arbitrary unbound JSON and WebVTT are not supported here.
 - A matching recorded digest is not a fresh media hash or proof that captions describe the speech. Same-media/same-count drafts require editorial review of the complete preview.
 - Single-caption unsaved edits block loading/applying. Changes during reading or after preview require selecting the file again. A newer selected file or cancellation supersedes an older read.

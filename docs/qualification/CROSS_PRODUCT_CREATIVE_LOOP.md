@@ -1,7 +1,7 @@
 # MoonVis → MoonCast creative loop
 
 This is the currently honest creative cross-product path. MoonVis resolves and
-visually inspects a reviewed brand asset; MoonCast freezes the exact compatible
+visually inspects a reviewed brand asset. MoonCast freezes the exact compatible
 bytes, rights evidence, edit decisions, rendered master, and client review.
 The products do not import each other's source packages.
 
@@ -89,11 +89,11 @@ A production-backed MoonCast editor project is required before media intake.
    `/Users/kq/Workspace/moonvis/src/imports/moonsuite-mark-transparent.png`.
 5. Confirm the automatically computed SHA-256 exactly matches MoonVis.
 6. Enter:
-   - Rights owner: the named product owner;
-   - Rights basis: the reviewed distribution/production basis;
-   - Territory and channels: the contracted delivery scope;
-   - Rights reference: the durable decision/rights-ledger reference;
-   - Source kind: `moonvis-bundle`;
+   - Rights owner: the named product owner.
+   - Rights basis: the reviewed distribution/production basis.
+   - Territory and channels: the contracted delivery scope.
+   - Rights reference: the durable decision/rights-ledger reference.
+   - Source kind: `moonvis-bundle`.
    - Source reference:
      `moonvis://bundle/<bundle-digest>#asset=moonsuite.mark.video-overlay.transparent`.
 7. Choose **Create intake and upload exact bytes**.
@@ -105,7 +105,7 @@ A production-backed MoonCast editor project is required before media intake.
 2. Move the playhead and choose **Add at playhead**.
 3. Set position, scale, opacity, and any required keyframes in the Inspector.
 4. Request an authoritative review preview.
-5. Inspect the logo against actual moving pixels; MoonVis explicitly leaves
+5. Inspect the logo against actual moving pixels. MoonVis explicitly leaves
    this contrast check runtime-bound.
 6. Export and promote only the frozen approved render plan.
 7. In Studio Delivery, create a portal for the exact completed build.
@@ -116,14 +116,14 @@ A production-backed MoonCast editor project is required before media intake.
 
 The final chain should retain:
 
-1. MoonVis bundle digest and catalog version;
-2. MoonVis asset ID, digest, byte length, provenance, and license class;
-3. MoonCast local-media intake request and receipt;
-4. product/episode/scene/shot identity;
-5. rights attestation and named rights reference;
-6. editor command-log revision and logo clip settings/keyframes;
-7. frozen render-plan digest;
-8. preview/export/master SHA-256;
+1. MoonVis bundle digest and catalog version.
+2. MoonVis asset ID, digest, byte length, provenance, and license class.
+3. MoonCast local-media intake request and receipt.
+4. product/episode/scene/shot identity.
+5. rights attestation and named rights reference.
+6. editor command-log revision and logo clip settings/keyframes.
+7. frozen render-plan digest.
+8. preview/export/master SHA-256.
 9. client annotation/decision bound to the exact master and build.
 
 The source reference makes lineage reviewable, but MoonCast remains responsible
@@ -140,14 +140,14 @@ handoff. Recover by updating the consumer expectation and returning to
 ### Incompatible SVG
 
 Select either MoonVis SVG in MoonCast while role is `logo`. MoonCast must reject
-the MIME/format boundary. Recover by selecting the cataloged transparent PNG;
-do not weaken the validator or rename SVG bytes to `.png`.
+the MIME/format boundary. Recover by selecting the cataloged transparent PNG.
+Do not weaken the validator or rename SVG bytes to `.png`.
 
 ### Digest or byte mismatch
 
 If MoonCast's browser-computed digest differs from the MoonVis card, stop. Check
-that the exact canonical file—not a screenshot, resized export, or browser
-download conversion—was selected. Re-resolve MoonVis and choose the exact bytes
+that the exact canonical file, not a screenshot, resized export, or browser
+download conversion, was selected. Re-resolve MoonVis and choose the exact bytes
 again.
 
 ### Missing rights
@@ -180,7 +180,7 @@ Qualification date: 2026-07-31.
   asset rendering, context adaptation, and stale-binding recovery.
 - MoonCast was changed to hash and upload the selected browser Blob instead of
   uploading text-area content under binary metadata.
-- The exact PNG was durably ingested; its follow-up analysis now handles the
+- The exact PNG was durably ingested. Its follow-up analysis now handles the
   valid ffprobe still-image response with no container duration and produces a
   review thumbnail.
 - The final visible MoonVis → MoonCast replay passed at editor revision `r3`.

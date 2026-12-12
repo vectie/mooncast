@@ -13,7 +13,7 @@ From the repository root, using the native MoonBit toolchain (qualified here:
 moon 0.1.20260920, moonc 0.10.14), with the module's declared dependencies
 available: `moonbitlang/async@0.19.4`, `moonbitlang/x@0.4.50`, and
 `vectie/moonlib@0.1.19`. A fresh checkout needs its ordinary dependency setup
-first (`moon install --target-dir ../mooncast-relink-build`; this compiler
+first (`moon install --target-dir ../mooncast-relink-build`. This compiler
 still supports dependency installation without arguments, although deprecated).
 Then build with a frozen graph and an external target:
 
@@ -27,7 +27,7 @@ moon build --frozen --target native --strip -j 1 --target-dir ../mooncast-relink
 ```
 
 Inventory reads only the project JSON. It lists each media ID, declared locator,
-SHA-256, byte size and the timeline clips that use it; it does not open those
+SHA-256, byte size and the timeline clips that use it. It does not open those
 locators or decide that the files exist. `seed` similarly does not read media.
 The project must already have real lowercase SHA-256 values and known sizes.
 The repository's older `edit-decisions.project.json` is metadata-only and has
@@ -50,13 +50,13 @@ Keep media IDs and source binding unchanged. You can remove unchanged rows for
 a partial map, but at least one row is required. Omitted references keep their
 existing locator. Reordering rows does not reorder the media library or cut.
 Two media IDs may point to one file only when that file satisfies both declared
-hashes and sizes; neither ID is merged or deleted.
+hashes and sizes. Neither ID is merged or deleted.
 
 `MEDIA_ROOT` is an explicit existing local directory. Every resulting locator,
 including an omitted/unchanged one, is resolved under this root. Therefore a
 successful preview shows the whole snapshot's media can be found there. Missing
 files or an incorrect candidate fail the command. Preview writes no files.
-Apply rereads and hashes every candidate; an earlier preview is never used as
+Apply rereads and hashes every candidate. An earlier preview is never used as
 proof that its bytes are still correct.
 
 ## Outputs and opening the draft
@@ -65,7 +65,7 @@ Apply writes `relocated.project.json` and `relocated.relink.json` only after all
 resulting media pass. The first is the existing `mooncast.editor-project.v1`
 format, accepted by `@domain.snapshot_from_json`, `EditorSession::dispatch`,
 render-plan freezing, EDL export and chapter authoring. It is not a new project
-schema. Project revision increases once if any URI changed; timeline revision,
+schema. Project revision increases once if any URI changed. Timeline revision,
 timing, effects, audio settings, production identities, artifacts, media IDs,
 metadata and intent references are unchanged. A no-op map keeps the revision.
 Input bytes and media bytes are never modified.
@@ -97,14 +97,14 @@ integrity evidence, not signatures, client acceptance or authorization.
   Use a trusted, quiescent local folder: path checks and file reads are not an
   operating-system sandbox against concurrent hostile filesystem changes.
 - Up to 1000 media references, 16 MiB project JSON, 2 MiB map JSON, 256 MiB per
-  media file and 4 GiB aggregate declared media size. Hashing uses 1 MiB chunks;
-  larger sources need a separate workflow rather than an implicit partial hash.
+  media file and 4 GiB aggregate declared media size. Hashing uses 1 MiB chunks.
+  Larger sources need a separate workflow instead of an implicit partial hash.
   Each media ID is verified independently, including shared paths.
 - All output paths must be new and their parent directory must exist. Both
   output names are checked without following symlinks, so dangling symlinks,
   directories and other existing entries reject the whole pair before writing.
   Exclusive creation also prevents
-  overwrite. A later filesystem failure can leave a partial new pair; retain
+  overwrite. A later filesystem failure can leave a partial new pair. Retain
   it, resolve the failure and choose a new prefix. No files are removed.
 - Typed native snapshots are supported, not unknown extension fields or a
   session/event-log file. No media decoding, source search, codec conversion,
@@ -125,7 +125,7 @@ current typed native codec and actual consumers, not that older JSON schema.
 The accompanying kit contains actual inputs and outputs under
 `workflow-preflight/`. After building the CLI above, set `KIT` to its extracted
 absolute location. These preview commands work without the original cloud
-paths; receipts retain their original run paths as evidence.
+paths. Receipts retain their original run paths as evidence.
 
 ```sh
 KIT=/absolute/path/to/kit
@@ -135,8 +135,8 @@ KIT=/absolute/path/to/kit
 ```
 
 Choose a new output prefix for each apply. `original-media.mp4` and
-`media café space/relocated/shot-a.mp4` are the same generated ten-second video;
-the two existing clip/media identities intentionally share that content.
+`media café space/relocated/shot-a.mp4` are the same generated ten-second video.
+The two existing clip/media identities intentionally share that content.
 The additional `chunks.bin` scenario is a byte-hashing test, not decodable
 media. Production use needs genuine snapshot hashes and media you may edit.
 

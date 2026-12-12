@@ -8,7 +8,7 @@ Use a newly generated screening folder to get the new controls.
 1. Open the screening's `index.html` and find **Synchronize the caption track**
    below its transcript. Finish or cancel any single-caption edit first.
 2. For a constant mismatch choose **Constant offset** and enter milliseconds.
-   `250` delays every caption by a quarter second; `-250` advances it.
+   `250` delays every caption by a quarter second. `-250` advances it.
 3. For drift choose **Two speech anchors**. Enter two increasing source times
    from the currently applied captions. Seek to each corresponding spoken
    moment and capture its target time from the player, or type it directly.
@@ -26,12 +26,12 @@ The resulting clock is `750 + (time - 500) * 1.1`. A 500–1500 ms caption becom
 Both methods apply to all captions, including hidden transcript search results.
 Anchors refer to the current session clock, so applying again uses the latest
 timings. Download the current draft first if you want a restore point. Cancel
-discards only the un-applied clock proposal; it does not undo an applied change.
+discards only the un-applied clock proposal. It does not undo an applied change.
 
 The two-anchor calculation uses the same integer formula as
 `editor/captions/timing.mbt`: nearest millisecond, exact halves upward. It maps
 all boundaries, including those outside the two anchors. Existing gaps and
-overlaps follow that clock; wording and cue count remain intact. The entire
+overlaps follow that clock. Wording and cue count remain intact. The entire
 proposal fails if any cue falls outside the known duration or collapses below
 one millisecond. It never clips or deletes a caption to fit. Changing captions
 or inputs after preview requires a fresh preview before applying.
