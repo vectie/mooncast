@@ -43,7 +43,7 @@ fn speech_panel(send:@rabbita.Emit[CutAction],room:CutRoom,target:String)->@rabb
        @html.option(value="qwen",selected=room.engine=="qwen","Qwen ASR"),
      ]),
      @html.span("Translation: "+target),
-     if room.job.action!="" {
+     if room.job.action=="render" {@html.small("Wait for export to finish.")}else if room.job.action!="" {
        @html.div(class="cut-tools",[
          @html.span(room.job.progress),
          @html.button(on_click=send(CancelTask),"Pause"),
@@ -59,7 +59,7 @@ fn speech_panel(send:@rabbita.Emit[CutAction],room:CutRoom,target:String)->@rabb
    ]),
    if pass is Some(p) {
     @html.div([
-     @html.p(film_time(p.start)+" – "+film_time(p.cursor)+" of "+film_time(p.end)+" · "+p.blanks.length().to_string()+" windows without text"),
+     @html.p(film_time(p.start)+" – "+film_time(p.cursor)+" of "+film_time(p.end)+" · "+p.blanks.length().to_string()+(if p.blanks.length()==1 {" window without text"}else{" windows without text"})),
      if !p.blanks.is_empty() {
       @html.div(class="cut-tools",p.blanks.iter().take(20).map(t=>@html.button(on_click=send(ListenLine({id:0,start:t,end:(t+8000).min(p.end),text:"",translation:""})),"Check "+film_time(t))).to_array())
      }else{@html.nothing},

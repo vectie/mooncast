@@ -19,3 +19,15 @@ test "long captions, whisper and regions" {
  assert_eq(parse_lines("0.2\t0.52\tok",600)[0].end,520)
  assert_eq(parse_lines("{\"segments\":[{\"start\":0,\"end\":0.5,\"text\":\"hi\"}]}",600)[0].end,500)
 }
+
+///|
+test "select a continuous range, correct terminology and undo without disturbing unrelated translations" {
+ let lines=parse_lines("0\t1\tMoon\n2\t3\tSun",3000)
+ let r=CutRoom::new().edit(LinesLoaded("",Ok(lines))).edit(Correct(1,"月",true)).edit(Correct(2,"日",true))
+ let edit=r.edit(StartRange(lines[0])).edit(EndRange(lines[1]))
+ assert_eq(edit.draft.parts.length(),1)
+ assert_eq(edit.draft.parts[0].end,3000)
+ let corrected=edit.edit(FindLine("Moon")).edit(ReplaceWith("Earth")).edit(ReplaceTerms)
+ assert_eq(corrected.draft.cues.map(c=>c.translation),["","日"])
+ assert_eq(corrected.edit(UndoCut).draft,edit.draft)
+}

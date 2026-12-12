@@ -46,12 +46,12 @@ fn story_view(dispatch:@rabbita.Emit[Msg],story:Story)->@rabbita.Html{
      @html.div(class="cut-rows",board.scenes.mapi((i,s)=>{
       @html.div([
         @html.div(class="cut-tools",[
-          @html.input(value=s.title,attrs=@html.Attrs::build().aria_label("Title card"),on_change=send.map(v=>EditScene(i,"title",v))),
-          @html.label([@html.span("Min seconds"),@html.input(value=s.seconds.to_string(),on_change=send.map(v=>EditScene(i,"seconds",v)))]),
+          @html.input(value=s.title,attrs=@html.Attrs::build().aria_label("Title card"),on_input=send.map(v=>EditScene(i,"title",v))),
+          @html.label([@html.span("Min seconds"),@html.input(input_type=@html.Number,value=s.seconds.to_string(),on_input=send.map(v=>EditScene(i,"seconds",v)))]),
           @html.button(disabled=i==0,on_click=send(ReorderScene(i,i-1)),"Earlier"),
           @html.button(disabled=i+1==board.scenes.length(),on_click=send(ReorderScene(i,i+1)),"Later"),
         ]),
-        @html.textarea(value=s.narration,attrs=@html.Attrs::build().aria_label("Narration"),on_change=send.map(v=>EditScene(i,"narration",v)),""),
+        @html.textarea(value=s.narration,attrs=@html.Attrs::build().aria_label("Narration"),on_input=send.map(v=>EditScene(i,"narration",v)),""),
         @html.div(class="cut-tools",[
          if s.image!="" && s.image.has_prefix("/9j/") {@html.img(src="data:image/jpeg;base64,"+s.image,alt=s.title)}else{@html.nothing},
          ..[false,true].map(audio=>@html.label(class="player-open-file",[

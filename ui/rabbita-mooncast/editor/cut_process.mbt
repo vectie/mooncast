@@ -19,6 +19,7 @@ fn processing_error(model:Model,message:String) -> (@rabbita.Cmd,Model) {
 ///|
 fn process_cut(dispatch : @rabbita.Emit[Msg],model : Model,event : CutAction) -> (@rabbita.Cmd,Model) {
  let room=model.room
+ guard room.key!="" else {return (@rabbita.none,model)}
  let file=room.file
  let source=if file is Some(_) {room.key[5:].to_owned()}else{model.player_file_url}
  let job=match event {
@@ -72,7 +73,7 @@ fn request_window(dispatch:@rabbita.Emit[Msg],model:Model,job:CutJob,p:SpeechPas
 ///|
 fn cut_export(send:@rabbita.Emit[CutAction],room:CutRoom)->@rabbita.Html {
  @html.div(class="cut-tools",[
-   if room.job.action!="" {
+   if room.job.action=="speech" { @html.nothing }else if room.job.action!="" {
     @html.div(class="cut-tools",[
       @html.span(room.job.progress),
       @html.button(on_click=send(CancelTask),"Stop waiting"),

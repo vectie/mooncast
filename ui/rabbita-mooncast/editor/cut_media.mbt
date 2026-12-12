@@ -1,4 +1,17 @@
 ///|
+struct PreviousSource {
+ name:String
+ url:String
+ file:@dom.Blob?
+ speed:String
+ target:String
+}
+
+///|
+extern "js" fn reset_file_input()->Unit =
+ #|()=>{const f=globalThis.document?.getElementById("standalone-player-file");if(f) f.value=""}
+
+///|
 extern "js" fn object_url(blob : @dom.Blob) -> String =
   #|blob => URL.createObjectURL(blob)
 
@@ -43,6 +56,6 @@ extern "js" fn audition(json : String) -> Unit =
   #|   if(!v.seeking&&v.currentTime*1000>=parts[i].end){next();return}
   #|   state.frame=requestAnimationFrame(tick)};
   #| const next=()=>{cancelAnimationFrame(state.frame);
-  #|   if(++i>=parts.length){v.pause();v.removeEventListener("ended",next);v._cut=null;v.currentTime=prior;return}
+  #|   if(parts[0].repeat)i=-1;if(++i>=parts.length){v.pause();v.removeEventListener("ended",next);v._cut=null;v.currentTime=prior;return}
   #|   v.currentTime=parts[i].start/1000;v.play().catch(()=>{});state.frame=requestAnimationFrame(tick)};
   #| const state=v._cut={prior,next};v.addEventListener("ended",next);next()}

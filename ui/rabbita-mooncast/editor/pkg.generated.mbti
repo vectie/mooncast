@@ -102,8 +102,13 @@ type Passage
 
 type PendingAction
 
+type PreviousSource
+
 #derive(Eq)
 type ProgramSurface
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type SeriesMethod
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type SpeechPass

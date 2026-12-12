@@ -42,6 +42,11 @@ a { color: var(--accent); }
 .player-video-frame { position: relative; }
 .cut-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; font-variant-numeric: tabular-nums; padding-block: 4px; }
 .cut-tools :is(input, select) { width: auto; min-width: 0; max-width: 100%; }
+.standalone-player ::placeholder { color: #a7b1ca; opacity: 1; }
+.standalone-player input[type=search] { width: min(228px, 100%); }
+.standalone-player .error-text { color: var(--danger); }
+.cut-tools > span { min-width: 0; overflow-wrap: anywhere; }
+.standalone-player .player-open-file { max-width: 100%; min-width: 0; }
 .cut-tools small, .cut-panel small { color: #b1bcd4; font-size: 12px; }
 .cut-tools p { overflow-wrap: anywhere; }
 .cut-panel { margin-top: 12px; font-size: 14px; }
@@ -386,7 +391,16 @@ a { color: var(--accent); }
 .monitor-panel:fullscreen .program-canvas-stack, .monitor-panel:fullscreen #authoritative-preview { max-height: 65vh; }
 .standalone-player { max-width: 1440px; margin: 0 auto; padding: 24px; }
 .player-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
-.player-toolbar h1 { margin: 0 auto 0 0; font-size: 22px; }
+.player-toolbar h1 { margin: 0 auto 0 0; font-size: 17px; font-weight: 500; overflow-wrap: anywhere; }
+.player-return { max-width: 100%; overflow-wrap: anywhere; }
+.standalone-player .player-toolbar .player-open-file { position: relative; display: inline-flex; align-items: center; cursor: pointer; border: 1px solid var(--line-strong); padding: 8px 12px; border-radius: 7px; font-size: 14px; }
+.player-toolbar .player-open-file:focus-within, .player-toolbar .player-open-file:hover { border-color: var(--accent); }
+.standalone-player .player-toolbar .player-open-file input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; opacity: 0; cursor: pointer; }
+@media (max-width: 640px) {
+  .mooncast-editor:has(.standalone-player) .project-controls { flex-wrap: nowrap; gap: 4px; }
+  .mooncast-editor:has(.standalone-player) .project-controls :is(a,button) { font-size: 13px; padding: 8px 7px; }
+  .standalone-player .player-toolbar { gap: 8px; margin-bottom: 8px; }
+}
 .player-open-file { display: grid; gap: 4px; font-size: 12px; }
 .player-open-file input { width: 260px; min-height: 44px; }
 .standalone-player-screen { background: #000; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }

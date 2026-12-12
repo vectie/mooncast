@@ -28,6 +28,8 @@ struct CutRoom {
   error : String
   expanded : Bool
   search : String
+  replacement : String
+  anchor : LineCue?
   page : Int
   job : CutJob
   output : String
@@ -41,12 +43,13 @@ struct CutRoom {
 
 ///|
 fn CutRoom::new() -> CutRoom {
-  { key:"", file:None, mark:None, draft:{ next:1, parts:[],cues:[],speech:None }, history:[], error:"", expanded:false, search:"",page:0,job:CutJob::idle(0),output:"",shape:"source",engine:"whisper",versions:[],comment:"",series_name:"",methods:[] }
+  { key:"", file:None, mark:None, draft:{ next:1, parts:[],cues:[],speech:None }, history:[], error:"", expanded:false, search:"",replacement:"",anchor:None,page:0,job:CutJob::idle(0),output:"",shape:"source",engine:"whisper",versions:[],comment:"",series_name:"",methods:[] }
 }
 
 ///|
 enum CutAction {
   OpenResult(String, String)
+  ReturnToSource
   Identified(String, Result[String, Error])
   Mark
   Take
@@ -63,6 +66,13 @@ enum CutAction {
   LoadLines
   LinesLoaded(String, Result[Array[LineCue],Error])
   FindLine(String)
+  StartRange(LineCue)
+  EndRange(LineCue)
+  ReplaceWith(String)
+  ReplaceTerms
+  NudgeLine(Int,Int)
+  CurrentLine
+  LoopLine(LineCue)
   PageLines(Int)
   ListenLine(LineCue)
   TakeLine(LineCue)
@@ -138,6 +148,44 @@ fn CutRoom::edit(self : CutRoom, event : CutAction) -> CutRoom {
     }
     Expand => return { ..self, expanded: !self.expanded }
     FindLine(search) => return {..self,search,page:0}
+    StartRange(c)=>return {..self,anchor:Some(c)}
+    EndRange(c)=>{
+      guard self.anchor is Some(a) else {return self}
+      return {..self.commit_edit(self.draft.append(a.start.min(c.start),a.end.max(c.end))),anchor:None}
+    }
+    ReplaceWith(replacement)=>return {..self,replacement}
+    ReplaceTerms=>{
+      guard !self.search.is_blank() && !self.replacement.is_blank() else {return self}
+      let cues=self.draft.cues.map(c=>{
+        if !c.text.contains(self.search){c}else{
+          {..c,text:c.text.replace_all(old=self.search,new=self.replacement),translation:""}
+        }
+      })
+      return {..self.commit_edit({..self.draft,cues}),search:"",replacement:"",page:0}
+    }
+    CurrentLine=>{
+      let t=media_ms(false)
+      let index=self.draft.cues.iter().take_while(c=>c.end<=t).count()
+      return {..self,page:index/20,search:""}
+    }
+    NudgeLine(id,delta)=>{
+      let cues=self.draft.cues.copy()
+      let limit=media_ms(true)
+      for i,c in cues {
+       if c.id!=id {continue}
+       let start=c.start+delta
+       if start<0 || (i>0 && start<cues[i-1].start) || (i+1<cues.length() && start>cues[i+1].start) || (limit>0 && c.end+delta>limit) {
+         return {..self,error:"Keep captions inside the source and in start order."}
+       }
+       cues[i]={..c,start,end:c.end+delta}
+       break
+      }
+      return self.commit_edit({..self.draft,cues})
+    }
+    LoopLine(c)=>{
+      audition(Json([{"start":c.start,"end":c.end,"repeat":1}]).stringify())
+      return self
+    }
     PageLines(page) => return {..self,page}
     DownloadLines(cut,vtt) => {
       save_text((if cut {"rough-cut"}else{"transcript"})+(if vtt {".vtt"}else{".srt"}),subtitles(if cut {self.draft.conform()} else {self.draft.cues},vtt))
@@ -168,13 +216,13 @@ fn CutRoom::edit(self : CutRoom, event : CutAction) -> CutRoom {
     }
     LinesLoaded(_,Ok(cues)) => {
       let draft = {..self.draft,cues,speech:None, parts:parts.map(p=>{ {..p,overrides:{}} })}
-      return {..self.commit_edit(draft),page:0,search:""}
+      return {..self.commit_edit(draft),page:0,search:"",anchor:None}
     }
     LinesLoaded(_,Err(e)) => return {..self,error:e.to_string()}
     UndoCut => {
       let history = self.history.copy()
       guard history.pop() is Some(draft) else { return self }
-      return { ..self, history,draft,error:"" }
+      return { ..self, history,draft,error:"",anchor:None }
     }
     MovePart(i,j) if parts.get(i) is Some(part) && parts.get(j) is Some(_) => {
       ignore(parts.remove(i))
@@ -207,12 +255,17 @@ fn save_room(room : CutRoom) -> CutRoom {
 
 ///|
 fn open_source(dispatch : @rabbita.Emit[Msg], model : Model,url : String,name : String,file : @dom.Blob?) -> (@rabbita.Cmd, Model) {
+  let previous_source=if model.player_file_url!="" && model.player_file_url!=url {
+    Some(PreviousSource::{name:model.player_file_name,url:model.player_file_url,file:model.room.file,speed:model.playback_speed,target:model.player_captions.target})
+  }else{model.previous_source}
+  reset_file_input()
   standalone_player_release(model.player_file_url)
   player_audio_stop()
   standalone_player_location(true)
   let identify = @rabbita.attempt(r=>dispatch(Cut(Identified(url,r))), async fn(){
     guard file is Some(blob) else {return "url:"+url}
-    let chunks : Array[String] = []
+      guard blob.get_size()>0 && blob.get_size()<=2000000000 else {fail("Choose a file up to 2 GB.")}
+      let chunks : Array[String] = []
     for offset = 0; offset < blob.get_size(); offset = offset + 4194304 {
       let hash = digest_slice(blob,offset).wait()
       guard hash != "" else {fail("Cannot read media")}
@@ -220,8 +273,8 @@ fn open_source(dispatch : @rabbita.Emit[Msg], model : Model,url : String,name : 
     }
     "file:"+@crypto.bytes_to_hex_string(@crypto.sha256(@utf8.encode(chunks.join(""))))
   })
-  (identify,{ ..model,workspace_lens:PlayerLens,player_file_url:url,player_file_name:name,
-    room:{ ..CutRoom::new(),file },player_captions:{ ..model.player_captions.invalidate(),enabled:false } })
+  (identify,{ ..model,workspace_lens:PlayerLens,player_file_url:url,player_file_name:name,previous_source,
+    room:{ ..CutRoom::new(),file,job:CutJob::idle(model.room.job.token+1) },player_captions:{ ..model.player_captions.invalidate(),enabled:false } })
 }
 
 ///|
@@ -229,6 +282,12 @@ fn update_cut(dispatch : @rabbita.Emit[Msg], action : CutAction, model : Model) 
   let room = model.room
   match action {
     OpenResult(url,name) => open_source(dispatch,model,url,name,None)
+    ReturnToSource=>{
+      guard model.previous_source is Some(p) else {return (@rabbita.none,model)}
+      let url=if p.file is Some(f){object_url(f)}else{p.url}
+      let (cmd,next)=open_source(dispatch,model,url,p.name,p.file)
+      (cmd,{..next,playback_speed:p.speed,player_captions:{..next.player_captions,target:p.target}})
+    }
     StartSpeech(marked) => {
       let start=if marked {room.mark.unwrap_or(0)}else{0}
       let end=media_ms(!marked)

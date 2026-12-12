@@ -8,7 +8,7 @@ fn cut_toolbar(dispatch : @rabbita.Emit[Msg],room : CutRoom) -> @rabbita.Html {
         if room.mark is Some(t) {
           @html.button(class="primary",on_click=send(Take),"Add from "+film_time(t))
         } else { @html.button(on_click=send(Whole),"Use full length") },
-        @html.button(on_click=send(Expand),if room.expanded {"Hide draft"} else {"Rough cut ("+room.draft.parts.length().to_string()+")"}),
+        @html.button(on_click=send(Expand),if room.expanded {"Hide draft"} else {"Transcript & rough cut ("+room.draft.parts.length().to_string()+")"}),
         if !room.history.is_empty(){@html.button(on_click=send(UndoCut),"Undo")} else {@html.nothing},
         if room.file is Some(_) && room.draft.parts.is_empty(){@html.small("Draft saves references here. Reopen the same file to resume.")} else {@html.nothing},
       ])
@@ -38,7 +38,7 @@ fn cut_panel(dispatch : @rabbita.Emit[Msg],room : CutRoom,target:String) -> @rab
     @html.div(class="cut-rows",parts.mapi((i,p)=>{
       @html.div(class="cut-tools",[
         @html.button(on_click=send(Listen(i)),film_time(p.start)+" – "+film_time(p.end)),
-        @html.input(value=p.note,placeholder="Note",on_change=send.map(v=>Annotate(i,v))),
+        @html.input(value=p.note,placeholder="Note",on_input=send.map(v=>Annotate(i,v))),
         @html.button(disabled=i==0,on_click=send(MovePart(i,i-1)),"Earlier"),
         @html.button(disabled=i+1==parts.length(),on_click=send(MovePart(i,i+1)),"Later"),
         @html.button(on_click=send(RepeatPart(i)),"Repeat"),

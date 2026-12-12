@@ -42,7 +42,7 @@ fn standalone_player_view(
     attrs=@html.Attrs::build().aria_label("Player"),
     [
       @html.div(class="player-toolbar", [
-        @html.h1("Player"),
+        @html.h1(if model.player_file_name!="" {model.player_file_name}else{"Player"}),
         @html.label(class="player-open-file", [
           @html.span("Open video or audio"),
           @html.input(
@@ -52,7 +52,10 @@ fn standalone_player_view(
             on_change=dispatch.map(_ => OpenPlayerFile),
           ),
         ]),
-        if model.player_file_url != "" && render_url != "" {
+        if model.previous_source is Some(p) {
+          @html.button(on_click=dispatch(Cut(ReturnToSource)),class="player-return","Return to "+p.name)
+        } else { @html.nothing },
+        if model.player_file_url != "" && render_url != "" && render_url!=model.player_file_url {
           @html.button(
             on_click=dispatch(ClosePlayerFile),
             "Latest project render",
@@ -127,16 +130,7 @@ fn standalone_player_view(
         )
       },
       if model.room.expanded {cut_panel(dispatch,model.room,model.player_captions.target)} else {@html.nothing},
-      @html.p(
-        class="standalone-player-name",
-        if model.player_file_name != "" {
-          model.player_file_name
-        } else if url != "" {
-          "Latest project render"
-        } else {
-          "Local files stay on this computer."
-        },
-      ),
+      if model.player_file_name=="" { @html.p(class="standalone-player-name", if url!="" {"Latest project render"}else{"Local files stay on this computer."}) }else{@html.nothing},
     ],
   )
 }

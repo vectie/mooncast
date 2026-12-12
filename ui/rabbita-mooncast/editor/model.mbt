@@ -930,6 +930,7 @@ struct Model {
   player_file_url : String
   player_file_name : String
   room : CutRoom
+  previous_source : PreviousSource?
   story : Story
   player_captions : PlayerCaptions
   preview_height : Int32
@@ -1116,6 +1117,7 @@ fn initial_model() -> Model {
     player_file_url: "",
     player_file_name: "",
     room: CutRoom::new(),
+    previous_source:None,
     story: Story::new(),
     player_captions: PlayerCaptions::new(),
     preview_height: 540,
