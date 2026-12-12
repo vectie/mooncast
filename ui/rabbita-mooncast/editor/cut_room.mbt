@@ -28,11 +28,14 @@ struct CutRoom {
   expanded : Bool
   search : String
   page : Int
+  job : CutJob
+  output : String
+  shape : String
 }
 
 ///|
 fn CutRoom::new() -> CutRoom {
-  { key:"", file:None, mark:None, draft:{ next:1, parts:[],cues:[] }, history:[], error:"", expanded:false, search:"",page:0 }
+  { key:"", file:None, mark:None, draft:{ next:1, parts:[],cues:[] }, history:[], error:"", expanded:false, search:"",page:0,job:CutJob::idle(0),output:"",shape:"source" }
 }
 
 ///|
@@ -60,6 +63,9 @@ enum CutAction {
   Correct(Int,String,Bool)
   Override(Int,Int,String)
   DownloadLines(Bool,Bool)
+  RunTask(String)
+  CancelTask
+  TaskReply(Int,String,String,Result[Json,Error])
 }
 
 ///|
@@ -188,6 +194,7 @@ fn update_cut(dispatch : @rabbita.Emit[Msg], action : CutAction, model : Model) 
   let room = model.room
   match action {
     OpenResult(url,name) => open_source(dispatch,model,url,name,None)
+    RunTask(_) | TaskReply(_,_,_,_) | CancelTask => process_cut(dispatch,model,action)
     LoadLines => {
       guard selected_video_blobs("cut-import").get(0) is Some(blob) else {return (@rabbita.none,model)}
       let duration=media_ms(true)
@@ -215,7 +222,7 @@ fn update_cut(dispatch : @rabbita.Emit[Msg], action : CutAction, model : Model) 
       let saved = if next.draft == room.draft { next } else {
         audition("[]")
         if next.draft.cues!=room.draft.cues { show_track(Json(next.draft.cues).stringify()) }
-        save_room(next)
+        save_room({..next,job:CutJob::idle(next.job.token),output:""})
       }
       (@rabbita.none,{ ..model,room:saved })
     }

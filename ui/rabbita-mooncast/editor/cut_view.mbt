@@ -27,6 +27,7 @@ fn cut_panel(dispatch : @rabbita.Emit[Msg],room : CutRoom) -> @rabbita.Html {
       @html.div(class="cut-tools",[
         @html.button(class="primary",on_click=send(PreviewAll),"Play rough cut"),
         @html.button(on_click=send(StopPreview),"Return to source"),
+        cut_export(send,room),
         @html.span(film_time(parts.fold(init=0,fn(t,p){t+p.end-p.start}))),
       ])
     },

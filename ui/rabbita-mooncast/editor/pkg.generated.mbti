@@ -18,6 +18,8 @@ type AssetFilters
 
 type CutAction
 
+type CutJob
+
 type CutRoom
 
 #derive(@json.FromJson)
@@ -43,6 +45,9 @@ type ImmutableRecordView
 type InspectorDraft
 
 type IntakeDraft
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type LineCue
 
 type LocalMediaSelection
 
