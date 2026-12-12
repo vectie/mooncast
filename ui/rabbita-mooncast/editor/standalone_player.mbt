@@ -6,13 +6,10 @@ extern "js" fn standalone_player_route() -> Bool =
 extern "js" fn standalone_player_location(player : Bool) -> Unit =
   #|player => { if (!globalThis.location || !globalThis.history) return; const prefix = location.pathname.startsWith('/apps/mooncast/') ? '/apps/mooncast' : ''; history.replaceState(null, '', prefix + (player ? '/editor/player' : '/editor')); }
 
-///|
-extern "js" fn standalone_player_file(previous : String) -> String =
-  #|previous => { const file = document.getElementById('standalone-player-file')?.files?.[0]; if (!file) return ''; document.getElementById('standalone-video')?.pause(); if (previous.startsWith('blob:')) URL.revokeObjectURL(previous); return JSON.stringify({url: URL.createObjectURL(file), name: file.name}); }
 
 ///|
 extern "js" fn standalone_player_release(url : String) -> Unit =
-  #|url => { document.getElementById('standalone-video')?.pause(); if (url.startsWith('blob:')) URL.revokeObjectURL(url); }
+  #|url => { globalThis.document?.getElementById('standalone-video')?.pause(); if (url.startsWith('blob:')) URL.revokeObjectURL(url); }
 
 ///|
 extern "js" fn standalone_player_pause() -> Unit =
@@ -82,6 +79,9 @@ fn standalone_player_view(
         ),
       ]),
       player_caption_controls(dispatch, model, url != ""),
+      if model.player_file_url != "" { cut_toolbar(dispatch,model.room) }
+      else if render_url != "" { @html.button(on_click=dispatch(Cut(OpenResult(render_url,"Project render"))),"Edit this render") }
+      else { @html.nothing },
       if model.player_captions.error != "" {
         @html.p(
           class="error-text",
@@ -125,6 +125,7 @@ fn standalone_player_view(
           ]),
         )
       },
+      if model.room.expanded {cut_panel(dispatch,model.room)} else {@html.nothing},
       @html.p(
         class="standalone-player-name",
         if model.player_file_name != "" {

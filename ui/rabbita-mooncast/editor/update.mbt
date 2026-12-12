@@ -443,8 +443,11 @@ fn update_project(
     SwitchWorkspaceLens(workspace_lens) => {
       standalone_player_location(workspace_lens == PlayerLens)
       if workspace_lens != PlayerLens {
+        audition("[]")
         player_audio_stop()
         standalone_player_pause()
+      } else if model.room.key != "" {
+        bind_position(model.player_file_url,model.room.key,playback_rate(model))
       }
       (
         @rabbita.none,
@@ -2749,22 +2752,10 @@ fn update_project(
       player_fullscreen()
       (@rabbita.none, model)
     }
+    Cut(action) => update_cut(raw_dispatch,action,model)
     OpenPlayerFile => {
-      let raw = standalone_player_file(model.player_file_url)
-      let result = @json.parse(raw) catch { _ => Json::null() }
-      match result {
-        { "url": String(url), "name": String(name), .. } =>
-          (
-            @rabbita.none,
-            {
-              ..model,
-              player_file_url: url,
-              player_file_name: name,
-              player_captions: model.player_captions.invalidate(),
-            },
-          )
-        _ => (@rabbita.none, model)
-      }
+      guard selected_video_blobs("standalone-player-file").get(0) is Some(blob) else {return (@rabbita.none,model)}
+      open_source(raw_dispatch,model,object_url(blob),selected_blob_name(blob),Some(blob))
     }
     ClosePlayerFile => {
       standalone_player_release(model.player_file_url)
@@ -2774,6 +2765,7 @@ fn update_project(
         {
           ..model,
           player_file_url: "",
+          room:CutRoom::new(),
           player_file_name: "",
           player_captions: model.player_captions.invalidate(),
         },

@@ -251,6 +251,9 @@ fn production_handoff_view(
         @html.nothing
       },
       if state.download_url != "" {
+        @html.button(on_click=dispatch(Cut(OpenResult(state.download_url,state.job_id))),"Open in Player")
+      } else {@html.nothing},
+      if state.download_url != "" {
         @html.a(
           href=state.download_url,
           escape=true,

@@ -221,6 +221,9 @@ fn utility_concat_view(
           "Download combined video",
         )
       },
+      if state.media_url != "" {
+        @html.button(on_click=dispatch(Cut(OpenResult(state.media_url,state.job_id+".mp4"))),"Open in Player")
+      } else { @html.nothing },
       if state.output_digest == "" {
         @html.nothing
       } else {

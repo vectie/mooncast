@@ -1,0 +1,48 @@
+///|
+extern "js" fn object_url(blob : @dom.Blob) -> String =
+  #|blob => URL.createObjectURL(blob)
+
+///|
+extern "js" fn digest_slice(blob : @dom.Blob, offset : Int) -> @js.Promise[String] =
+  #|(b,i) => b.slice(i,i+4194304).arrayBuffer().then(buf => crypto.subtle.digest("SHA-256",buf))
+  #| .then(h=>Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,"0")).join("")).catch(()=>"")
+
+///|
+extern "js" fn media_ms(duration : Bool) -> Int =
+  #|d => { const v=globalThis.document?.getElementById("standalone-video"); return Math.round((d?v?.duration:v?.currentTime)*1000)||0 }
+
+///|
+extern "js" fn room_store(key : String, data : String) -> Bool =
+  #|(k,s) => {try {localStorage.setItem("mooncast.cut.v1:"+k,s);return true} catch {return false}}
+
+ ///|
+extern "js" fn room_read(key : String) -> String =
+  #|k => {try {return localStorage.getItem("mooncast.cut.v1:"+k)||""} catch {return ""}}
+
+///|
+extern "js" fn bind_position(url : String,key : String,rate : Double) -> Unit =
+  #|(url,key,rate)=>{ if (!globalThis.document) return;
+  #| requestAnimationFrame(()=>{
+  #|   const v=document.getElementById("standalone-video"); if(!v||v.getAttribute("src")!==url||v.dataset.binding===key)return;
+  #|   v.dataset.binding=key; v.playbackRate=rate; let last=-1;
+  #|   const k="mooncast.position:"+key;
+  #|   const restore=()=>{try{const pos=Number(localStorage.getItem(k));if(!v.currentTime&&pos>0&&pos<v.duration) v.currentTime=pos}catch{}};
+  #|   if(v.readyState)restore();else v.addEventListener("loadedmetadata",restore,{once:true});
+  #|   const save=()=>{if(!v.duration||v._cut)return;try{localStorage.setItem(k,String(v.currentTime))}catch{}};
+  #|   v.addEventListener("pause",save);v.addEventListener("timeupdate",()=>{const t=Math.floor(v.currentTime/2);if(t!==last){save();last=t}});
+  #| })}
+
+///|
+extern "js" fn audition(json : String) -> Unit =
+  #|json=>{const v=globalThis.document?.getElementById("standalone-video");if(!v)return;
+  #| const parts=JSON.parse(json), prior=v._cut?.prior??v.currentTime;
+  #| if(v._cut){cancelAnimationFrame(v._cut.frame);v.removeEventListener("ended",v._cut.next);v._cut=null;v.pause();v.currentTime=prior}
+  #| if(!parts.length)return;
+  #| let i=-1;
+  #| const tick=()=>{if(v._cut!==state||!v.isConnected)return;
+  #|   if(!v.seeking&&v.currentTime*1000>=parts[i].end){next();return}
+  #|   state.frame=requestAnimationFrame(tick)};
+  #| const next=()=>{cancelAnimationFrame(state.frame);
+  #|   if(++i>=parts.length){v.pause();v.removeEventListener("ended",next);v._cut=null;v.currentTime=prior;return}
+  #|   v.currentTime=parts[i].start/1000;v.play().catch(()=>{});state.frame=requestAnimationFrame(tick)};
+  #| const state=v._cut={prior,next};v.addEventListener("ended",next);next()}

@@ -123,6 +123,7 @@ enum Msg {
   SetOutputHeight(String)
   PlayerFullscreen
   OpenPlayerFile
+  Cut(CutAction)
   ClosePlayerFile
   TogglePlayerCaptions
   SetPlayerTranslation(String)

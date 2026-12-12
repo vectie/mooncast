@@ -1110,6 +1110,9 @@ fn workspace_specialized_editor(
           selected.map(entry => {
             @html.div <| [
               workspace_asset_preview(entry.artifact, false),
+              if !entry.artifact.preview_uri.is_blank() && entry.artifact.kind is (VideoArtifact | AudioArtifact | TimelineArtifact | DeliveryPackageArtifact) {
+                @html.button(on_click=dispatch(Cut(OpenResult(entry.artifact.preview_uri,entry.artifact.artifact_id))),"Open in Player")
+              } else { @html.nothing },
               @html.strong(entry.artifact.artifact_id),
               @html.span(entry.artifact.digest),
             ]

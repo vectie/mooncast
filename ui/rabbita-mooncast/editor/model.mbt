@@ -929,6 +929,7 @@ struct Model {
   playback_speed : String
   player_file_url : String
   player_file_name : String
+  room : CutRoom
   player_captions : PlayerCaptions
   preview_height : Int32
   output_height : Int32
@@ -1113,6 +1114,7 @@ fn initial_model() -> Model {
     playback_speed: "1",
     player_file_url: "",
     player_file_name: "",
+    room: CutRoom::new(),
     player_captions: PlayerCaptions::new(),
     preview_height: 540,
     output_height: 1080,
