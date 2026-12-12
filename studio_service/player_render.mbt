@@ -100,6 +100,7 @@ async fn StudioService::player_operation(self : StudioService,segments : Array[S
    match segments {
     ["api","player","source",id,size,offset] => self.stage_player_source(id,@string.parse_int(size),@string.parse_int(offset),body)
     ["api","player","render"] => self.render_player_cut(body)
+    ["api","player","window"] => self.player_window(body)
     _=>return @host_http.not_found()
    }
  } catch { e => {"error":e.to_string()} }

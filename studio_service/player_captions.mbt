@@ -110,6 +110,21 @@ async fn StudioService::player_caption_response(
       ignore(self.editor_render_files.remove(key))
     })
     ignore(self.editor_render_files.put_blob(key, wav))
+    let (text,translation)=recognize_player_wav(path,language)
+    let response : Json = { "text": text, "translation": translation }
+    @host_http.json_response(200, "OK", response.stringify())
+  } catch {
+    error =>
+      @host_http.json_response(
+        422,
+        "Unprocessable Content",
+        ({ "error": error.to_string() } : Json).stringify(),
+      )
+  }
+}
+
+///|
+async fn recognize_player_wav(path:String,language:String) -> (String,String) {
     let asr = player_model_call(
       [
         "http://127.0.0.1:18731/v1/audio/transcriptions",
@@ -126,7 +141,12 @@ async fn StudioService::player_caption_response(
       fail("Local ASR returned an invalid response.")
     }
     let text = player_asr_text(raw)
-    let translation = if language == "" || text.is_blank() {
+    (text,translate_player_text(text,language))
+}
+
+///|
+async fn translate_player_text(text:String,language:String) -> String {
+    if language == "" || text.is_blank() {
       ""
     } else {
       let body : Json = {
@@ -163,14 +183,4 @@ async fn StudioService::player_caption_response(
         _ => fail("Local translation returned an invalid response.")
       }
     }
-    let response : Json = { "text": text, "translation": translation }
-    @host_http.json_response(200, "OK", response.stringify())
-  } catch {
-    error =>
-      @host_http.json_response(
-        422,
-        "Unprocessable Content",
-        ({ "error": error.to_string() } : Json).stringify(),
-      )
-  }
 }

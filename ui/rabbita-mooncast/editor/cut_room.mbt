@@ -15,6 +15,7 @@ struct Assembly {
   next : Int
   parts : Array[Passage]
   cues : Array[LineCue]
+  speech : SpeechPass?
 }
 
 ///|
@@ -31,11 +32,12 @@ struct CutRoom {
   job : CutJob
   output : String
   shape : String
+  engine : String
 }
 
 ///|
 fn CutRoom::new() -> CutRoom {
-  { key:"", file:None, mark:None, draft:{ next:1, parts:[],cues:[] }, history:[], error:"", expanded:false, search:"",page:0,job:CutJob::idle(0),output:"",shape:"source" }
+  { key:"", file:None, mark:None, draft:{ next:1, parts:[],cues:[],speech:None }, history:[], error:"", expanded:false, search:"",page:0,job:CutJob::idle(0),output:"",shape:"source",engine:"whisper" }
 }
 
 ///|
@@ -64,6 +66,8 @@ enum CutAction {
   Override(Int,Int,String)
   DownloadLines(Bool,Bool)
   RunTask(String)
+  Engine(String)
+  StartSpeech(Bool)
   CancelTask
   TaskReply(Int,String,String,Result[Json,Error])
 }
@@ -99,6 +103,7 @@ fn CutRoom::edit(self : CutRoom, event : CutAction) -> CutRoom {
   let parts = self.draft.parts.copy()
   match event {
     Mark => return { ..self, mark:Some(media_ms(false)),error:"" }
+    Engine(engine) => return {..self,engine}
     Take | Whole => {
       let start = if event is Whole { 0 } else { self.mark.unwrap_or(0) }
       let end = media_ms(event is Whole)
@@ -132,7 +137,7 @@ fn CutRoom::edit(self : CutRoom, event : CutAction) -> CutRoom {
       parts[i]={..p,overrides}
     }
     LinesLoaded(_,Ok(cues)) => {
-      let draft = {..self.draft,cues, parts:parts.map(p=>{ {..p,overrides:{}} })}
+      let draft = {..self.draft,cues,speech:None, parts:parts.map(p=>{ {..p,overrides:{}} })}
       return {..self.commit_edit(draft),page:0,search:""}
     }
     LinesLoaded(_,Err(e)) => return {..self,error:e.to_string()}
@@ -194,6 +199,14 @@ fn update_cut(dispatch : @rabbita.Emit[Msg], action : CutAction, model : Model) 
   let room = model.room
   match action {
     OpenResult(url,name) => open_source(dispatch,model,url,name,None)
+    StartSpeech(marked) => {
+      let start=if marked {room.mark.unwrap_or(0)}else{0}
+      let end=media_ms(!marked)
+      guard end>start else {return processing_error(model,"Wait for the media duration or seek past the mark.")}
+      let speech=Some(SpeechPass::begin(start,end,room.engine,model.player_captions.target))
+      let next=room.commit_edit({..room.draft,speech})
+      process_cut(dispatch,{..model,room:next},RunTask("speech"))
+    }
     RunTask(_) | TaskReply(_,_,_,_) | CancelTask => process_cut(dispatch,model,action)
     LoadLines => {
       guard selected_video_blobs("cut-import").get(0) is Some(blob) else {return (@rabbita.none,model)}

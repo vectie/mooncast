@@ -125,7 +125,7 @@ fn standalone_player_view(
           ]),
         )
       },
-      if model.room.expanded {cut_panel(dispatch,model.room)} else {@html.nothing},
+      if model.room.expanded {cut_panel(dispatch,model.room,model.player_captions.target)} else {@html.nothing},
       @html.p(
         class="standalone-player-name",
         if model.player_file_name != "" {

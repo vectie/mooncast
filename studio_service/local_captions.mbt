@@ -65,10 +65,30 @@ async fn StudioService::local_caption_response(
       fail("Choose a video or audio source for captions.")
     }
     let source = self.materialize_media(take.media_digest, ".media")
+    let (text,srt)=self.recognize_window(source,project_id+take_id,input.start_ms,duration_ms,input.translate)
+    let body : Json = {
+      "text": text,
+      "srt": srt,
+      "start_ms": input.start_ms,
+      "duration_ms": duration_ms,
+      "translated": input.translate,
+    }
+    @host_http.json_response(200, "OK", body.stringify())
+  } catch {
+    error => {
+      let body : Json = { "error": error.to_string() }
+      @host_http.json_response(422, "Unprocessable Content", body.stringify())
+    }
+  }
+}
+
+///|
+async fn StudioService::recognize_window(self:StudioService,source:String,identity:String,start_ms:Int,duration_ms:Int,translate:Bool) -> (String,String) {
+    let model_path=local_caption_model()
     let key = "local-caption-" +
       @async.now().to_string() +
       "-" +
-      sha256_text(project_id + take_id + input.start_ms.to_string())[:12].to_owned()
+      sha256_text(identity + start_ms.to_string())[:12].to_owned()
     let wav_key = key + ".wav"
     let wav = self.editor_render_files.prepare_owned_path(wav_key)
     let output = self.editor_render_files.prepare_owned_path(key)
@@ -85,7 +105,8 @@ async fn StudioService::local_caption_response(
         "error",
         "-y",
         "-ss",
-        (input.start_ms.to_double() / 1000.0).to_string(),
+        seconds_text(start_ms),
+        "-protocol_whitelist","file",
         "-i",
         source,
         "-t",
@@ -110,7 +131,7 @@ async fn StudioService::local_caption_response(
       "-m", model_path, "-f", wav, "-l", "auto", "-osrt", "-otxt", "-of", output,
       "-np", "-t", "4",
     ]
-    if input.translate {
+    if translate {
       arguments.push("-tr")
     }
     let executable = local_caption_executable()
@@ -146,18 +167,5 @@ async fn StudioService::local_caption_response(
       .get_blob(key + ".srt")
       .map(blob => @utf8.decode(blob.bytes))
       .unwrap_or("")
-    let body : Json = {
-      "text": text,
-      "srt": srt,
-      "start_ms": input.start_ms,
-      "duration_ms": duration_ms,
-      "translated": input.translate,
-    }
-    @host_http.json_response(200, "OK", body.stringify())
-  } catch {
-    error => {
-      let body : Json = { "error": error.to_string() }
-      @host_http.json_response(422, "Unprocessable Content", body.stringify())
-    }
-  }
+    (text,srt)
 }
