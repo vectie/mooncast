@@ -448,6 +448,7 @@ fn update_project(
         standalone_player_pause()
       } else if model.room.key != "" {
         bind_position(model.player_file_url,model.room.key,playback_rate(model))
+        if !model.room.draft.cues.is_empty(){show_track(Json(model.room.draft.cues).stringify())}
       }
       (
         @rabbita.none,

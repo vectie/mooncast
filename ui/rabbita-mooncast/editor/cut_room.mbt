@@ -6,6 +6,7 @@ struct Passage {
   end : Int
   note : String
   locked : Bool
+  overrides : Map[String,String]
 }
 
 ///|
@@ -13,6 +14,7 @@ struct Passage {
 struct Assembly {
   next : Int
   parts : Array[Passage]
+  cues : Array[LineCue]
 }
 
 ///|
@@ -24,11 +26,13 @@ struct CutRoom {
   history : Array[Assembly]
   error : String
   expanded : Bool
+  search : String
+  page : Int
 }
 
 ///|
 fn CutRoom::new() -> CutRoom {
-  { key:"", file:None, mark:None, draft:{ next:1, parts:[] }, history:[], error:"", expanded:false }
+  { key:"", file:None, mark:None, draft:{ next:1, parts:[],cues:[] }, history:[], error:"", expanded:false, search:"",page:0 }
 }
 
 ///|
@@ -47,6 +51,15 @@ enum CutAction {
   PreviewAll
   StopPreview
   Annotate(Int, String)
+  LoadLines
+  LinesLoaded(String, Result[Array[LineCue],Error])
+  FindLine(String)
+  PageLines(Int)
+  ListenLine(LineCue)
+  TakeLine(LineCue)
+  Correct(Int,String,Bool)
+  Override(Int,Int,String)
+  DownloadLines(Bool,Bool)
 }
 
 ///|
@@ -63,8 +76,8 @@ fn film_time(ms : Int) -> String {
 ///|
 fn Assembly::append(self : Assembly, start : Int, end : Int, note~ : String = "") -> Assembly {
   if start < 0 || end - start < 100 { return self }
-  let part : Passage = {id:self.next, start, end, note, locked:false}
-  {next:self.next+1,parts:[..self.parts,part]}
+  let part : Passage = {id:self.next, start, end, note, locked:false, overrides:{}}
+  {..self,next:self.next+1,parts:[..self.parts,part]}
 }
 
 ///|
@@ -89,6 +102,34 @@ fn CutRoom::edit(self : CutRoom, event : CutAction) -> CutRoom {
       return { ..self.commit_edit(self.draft.append(start,end)), mark:None }
     }
     Expand => return { ..self, expanded: !self.expanded }
+    FindLine(search) => return {..self,search,page:0}
+    PageLines(page) => return {..self,page}
+    DownloadLines(cut,vtt) => {
+      save_text((if cut {"rough-cut"}else{"transcript"})+(if vtt {".vtt"}else{".srt"}),subtitles(if cut {self.draft.conform()} else {self.draft.cues},vtt))
+      return self
+    }
+    ListenLine(c) => {
+      audition(Json([{..c,start:(c.start-1200).max(0),end:c.end+1200}]).stringify())
+      return self
+    }
+    TakeLine(c) => return self.commit_edit(self.draft.append(c.start,c.end))
+    Correct(id,text,translation) => {
+      let cues=self.draft.cues.map(c=>{
+        if id!=c.id {c} else if translation {{..c,translation:text}} else if text.is_blank() || text==c.text {c}
+        else {{..c,text,translation:""}}
+      })
+      return self.commit_edit({..self.draft,cues})
+    }
+    Override(i,id,text) if parts.get(i) is Some(p) => {
+      let overrides=p.overrides.copy()
+      if text.is_blank() {overrides.remove(id.to_string())} else {overrides[id.to_string()]=text}
+      parts[i]={..p,overrides}
+    }
+    LinesLoaded(_,Ok(cues)) => {
+      let draft = {..self.draft,cues, parts:parts.map(p=>{ {..p,overrides:{}} })}
+      return {..self.commit_edit(draft),page:0,search:""}
+    }
+    LinesLoaded(_,Err(e)) => return {..self,error:e.to_string()}
     UndoCut => {
       let history = self.history.copy()
       guard history.pop() is Some(draft) else { return self }
@@ -147,6 +188,15 @@ fn update_cut(dispatch : @rabbita.Emit[Msg], action : CutAction, model : Model) 
   let room = model.room
   match action {
     OpenResult(url,name) => open_source(dispatch,model,url,name,None)
+    LoadLines => {
+      guard selected_video_blobs("cut-import").get(0) is Some(blob) else {return (@rabbita.none,model)}
+      let duration=media_ms(true)
+      (@rabbita.attempt(r=>dispatch(Cut(LinesLoaded(room.key,r))),async fn(){
+        guard blob.get_size()<=8388608 else {fail("Choose timed text under 8 MiB.")}
+        parse_lines(blob.text(),duration)
+      }),model)
+    }
+    LinesLoaded(key,_) if room.key!=key => (@rabbita.none,model)
     Identified(url,result) => {
       guard url == model.player_file_url else { return (@rabbita.none,model) }
       guard result is Ok(key) else {
@@ -157,12 +207,14 @@ fn update_cut(dispatch : @rabbita.Emit[Msg], action : CutAction, model : Model) 
         @json.from_json(@json.parse(saved)) catch { _ => room.draft }
       }
       bind_position(url,key,playback_rate(model))
+      if !draft.cues.is_empty(){show_track(Json(draft.cues).stringify())}
       (@rabbita.none,{ ..model,room:{ ..room,key,draft,expanded:!draft.parts.is_empty() } })
     }
     _ => {
       let next = room.edit(action)
       let saved = if next.draft == room.draft { next } else {
         audition("[]")
+        if next.draft.cues!=room.draft.cues { show_track(Json(next.draft.cues).stringify()) }
         save_room(next)
       }
       (@rabbita.none,{ ..model,room:saved })

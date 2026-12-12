@@ -22,6 +22,7 @@ fn cut_panel(dispatch : @rabbita.Emit[Msg],room : CutRoom) -> @rabbita.Html {
   let send = dispatch.map(a=>Cut(a))
   let parts = room.draft.parts
   @html.section(class="cut-panel",[
+    transcript_panel(send,room),
     if parts.is_empty(){@html.p("Mark the start, then seek to the end and add the selection.")}else{
       @html.div(class="cut-tools",[
         @html.button(class="primary",on_click=send(PreviewAll),"Play rough cut"),
@@ -37,6 +38,7 @@ fn cut_panel(dispatch : @rabbita.Emit[Msg],room : CutRoom) -> @rabbita.Html {
         @html.button(disabled=i+1==parts.length(),on_click=send(MovePart(i,i+1)),"Later"),
         @html.button(on_click=send(RepeatPart(i)),"Repeat"),
         @html.button(on_click=send(RemovePart(i)),"Remove"),
+        occurrence_words(send,room.draft,i,p),
       ])
     })),
   ])
