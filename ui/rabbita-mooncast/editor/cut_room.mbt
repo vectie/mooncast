@@ -62,6 +62,9 @@ enum CutAction {
   PageLines(Int)
   ListenLine(LineCue)
   TakeLine(LineCue)
+  AuditionChoice(Array[LineCue])
+  UseChoice(Array[LineCue],Bool)
+  LockPart(Int)
   Correct(Int,String,Bool)
   Override(Int,Int,String)
   DownloadLines(Bool,Bool)
@@ -124,6 +127,12 @@ fn CutRoom::edit(self : CutRoom, event : CutAction) -> CutRoom {
       return self
     }
     TakeLine(c) => return self.commit_edit(self.draft.append(c.start,c.end))
+    AuditionChoice(cues) => {
+      audition(Json(cues).stringify())
+      return self
+    }
+    UseChoice(cues,replace)=>return self.commit_edit(self.draft.propose(cues,replace))
+    LockPart(i) if parts.get(i) is Some(p) => parts[i]={..p,locked:!p.locked}
     Correct(id,text,translation) => {
       let cues=self.draft.cues.map(c=>{
         if id!=c.id {c} else if translation {{..c,translation:text}} else if text.is_blank() || text==c.text {c}
