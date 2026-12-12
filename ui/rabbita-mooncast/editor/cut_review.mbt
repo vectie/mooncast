@@ -91,6 +91,13 @@ fn review_panel(send:@rabbita.Emit[CutAction],room:CutRoom)->@rabbita.Html{
        @html.button(disabled=room.comment.is_blank(),on_click=send(AddNote),"Add note"),
        @html.button(disabled=v.notes.any(n=>!n.resolved),on_click=send(AcceptCut),if v.accepted {"Reopen review"}else{"Accept locally"}),
        @html.button(on_click=send(SaveReview),"Save review"),
+       if v.accepted {
+         @html.div(class="cut-tools",[
+          @html.input(value=room.series_name,placeholder="Series name",on_input=send.map(t=>SeriesName(t))),
+          @html.button(disabled=room.series_name.is_blank(),on_click=send(SaveMethod),
+          if room.methods.any(m=>m.name==room.series_name.trim().to_owned()) {"Replace timing preset"}else{"Save timing and frame"}),
+         ])
+       }else{@html.nothing},
        @html.a(href=v.url,download="cut-"+v.shape+".mp4",escape=true,"Download version"),
        if v.draft!=room.draft {@html.button(on_click=send(RestoreCut),"Restore this edit")}else{@html.nothing},
      ]),

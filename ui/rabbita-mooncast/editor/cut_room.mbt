@@ -35,11 +35,13 @@ struct CutRoom {
   engine : String
   versions : Array[CutVersion]
   comment : String
+  series_name:String
+  methods:Array[SeriesMethod]
 }
 
 ///|
 fn CutRoom::new() -> CutRoom {
-  { key:"", file:None, mark:None, draft:{ next:1, parts:[],cues:[],speech:None }, history:[], error:"", expanded:false, search:"",page:0,job:CutJob::idle(0),output:"",shape:"source",engine:"whisper",versions:[],comment:"" }
+  { key:"", file:None, mark:None, draft:{ next:1, parts:[],cues:[],speech:None }, history:[], error:"", expanded:false, search:"",page:0,job:CutJob::idle(0),output:"",shape:"source",engine:"whisper",versions:[],comment:"",series_name:"",methods:[] }
 }
 
 ///|
@@ -81,6 +83,10 @@ enum CutAction {
   ResolveNote(Int)
   AcceptCut
   SaveReview
+  SaveMethod
+  SeriesName(String)
+  TryMethod(SeriesMethod,Bool)
+  DropMethod(String)
   RestoreCut
   SeekNote(CutNote,Bool)
   TaskReply(Int,String,String,Result[Json,Error])
@@ -119,6 +125,7 @@ fn CutRoom::edit(self : CutRoom, event : CutAction) -> CutRoom {
     Mark => return { ..self, mark:Some(media_ms(false)),error:"" }
     Engine(engine) => return {..self,engine}
     Shape(shape)=>return {..self,shape}
+    SaveMethod | SeriesName(_) | TryMethod(_,_) | DropMethod(_) => return self.series_action(event)
     SelectVersion(output)=>return {..self,output,comment:""}
     NoteText(_) | AddNote | ResolveNote(_) | AcceptCut | SaveReview | RestoreCut | SeekNote(_,_) => return self.review(event)
     Take | Whole => {
@@ -246,13 +253,14 @@ fn update_cut(dispatch : @rabbita.Emit[Msg], action : CutAction, model : Model) 
         return (@rabbita.none,{..model,room:{ ..room,error:"Cannot verify this file. Reopen it to edit." }})
       }
       let saved = room_read(key)
+      let methods:Array[SeriesMethod]=@json.from_json(@json.parse(room_read("series"))) catch {_=>[]}
       let versions:Array[CutVersion]=@json.from_json(@json.parse(room_read("versions:"+key))) catch {_=>[]}
       let draft : Assembly = if saved == "" && model.story.result==url && url!="" {model.story.assembly()} else if saved == "" {room.draft} else {
         @json.from_json(@json.parse(saved)) catch { _ => room.draft }
       }
       bind_position(url,key,playback_rate(model))
       if !draft.cues.is_empty(){show_track(Json(draft.cues).stringify())}
-      (@rabbita.none,{ ..model,room:{ ..room,key,draft,versions,expanded:!draft.parts.is_empty() || !draft.cues.is_empty() || !versions.is_empty() } })
+      (@rabbita.none,{ ..model,room:{ ..room,key,draft,versions,methods,expanded:!draft.parts.is_empty() || !draft.cues.is_empty() || !versions.is_empty() } })
     }
     _ => {
       let next = room.edit(action)

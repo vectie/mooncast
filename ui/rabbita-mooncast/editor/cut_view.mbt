@@ -26,6 +26,7 @@ fn cut_panel(dispatch : @rabbita.Emit[Msg],room : CutRoom,target:String) -> @rab
     speech_panel(send,room,target),
     choice_panel(send,room),
     review_panel(send,room),
+    preset_panel(send,room),
     if parts.is_empty(){@html.p("Mark the start, then seek to the end and add the selection.")}else{
       @html.div(class="cut-tools",[
         @html.button(class="primary",on_click=send(PreviewAll),"Play rough cut"),
