@@ -84,57 +84,67 @@ fn cut_panel(
     },
     @html.div(
       class="cut-rows",
-      parts.mapi((i, p) => {
-        let attrs = @html.Attrs::build()
-          .draggable("true")
-          .on_dragstart(_ => send(DragPart(Some(i))))
-          .on_dragover(event => {
-            event.prevent_default()
-            @rabbita.none
-          })
-          .on_dragend(_ => send(DragPart(None)))
-          .on_drop(event => {
-            event.prevent_default()
-            send(DropPart(i))
-          })
-        @html.div(class="cut-tools cut-occurrence", attrs~, [
-          @html.button(
-            on_click=send(Listen(i)),
-            film_time(p.start) + " – " + film_time(p.end),
-          ),
-          @html.input(
-            value=p.note,
-            placeholder="Note",
-            on_input=send.map(v => Annotate(i, v)),
-          ),
-          @html.button(
-            disabled=i == 0,
-            on_click=send(MovePart(i, i - 1)),
-            "Earlier",
-          ),
-          @html.button(
-            disabled=i + 1 == parts.length(),
-            on_click=send(MovePart(i, i + 1)),
-            "Later",
-          ),
-          @html.details([
-            @html.summary(if p.locked { "Locked" } else { "Options" }),
-            @html.div(class="cut-tools", [
-              @html.button(on_click=send(RepeatPart(i)), "Repeat"),
-              @html.button(
-                on_click=send(LockPart(i)),
-                if p.locked {
-                  "Unlock"
-                } else {
-                  "Lock for suggestions"
-                },
+      Map::from_array(
+        parts.mapi((i, p) => {
+          let attrs = @html.Attrs::build()
+            .draggable("true")
+            .on_dragstart(_ => send(DragPart(Some(i))))
+            .on_dragover(event => {
+              event.prevent_default()
+              @rabbita.none
+            })
+            .on_dragend(_ => send(DragPart(None)))
+            .on_drop(event => {
+              event.prevent_default()
+              send(DropPart(i))
+            })
+          (
+            p.id.to_string(),
+            @html.div(class="cut-tools cut-occurrence", attrs~, [
+              @html.span(
+                class="cut-position",
+                attrs=@html.Attrs::build().title("Drag to reorder"),
+                (i + 1).to_string(),
               ),
-              @html.button(on_click=send(RemovePart(i)), "Remove"),
+              @html.button(
+                on_click=send(Listen(i)),
+                film_time(p.start) + " – " + film_time(p.end),
+              ),
+              @html.input(
+                value=p.note,
+                placeholder="Note",
+                on_input=send.map(v => Annotate(i, v)),
+              ),
+              @html.button(
+                disabled=i == 0,
+                on_click=send(MovePart(i, i - 1)),
+                "Earlier",
+              ),
+              @html.button(
+                disabled=i + 1 == parts.length(),
+                on_click=send(MovePart(i, i + 1)),
+                "Later",
+              ),
+              @html.details([
+                @html.summary(if p.locked { "Locked" } else { "Options" }),
+                @html.div(class="cut-tools", [
+                  @html.button(on_click=send(RepeatPart(i)), "Repeat"),
+                  @html.button(
+                    on_click=send(LockPart(i)),
+                    if p.locked {
+                      "Unlock"
+                    } else {
+                      "Lock for suggestions"
+                    },
+                  ),
+                  @html.button(on_click=send(RemovePart(i)), "Remove"),
+                ]),
+              ]),
+              occurrence_words(send, room.draft, i, p),
             ]),
-          ]),
-          occurrence_words(send, room.draft, i, p),
-        ])
-      }),
+          )
+        }),
+      ),
     ),
   ])
 }

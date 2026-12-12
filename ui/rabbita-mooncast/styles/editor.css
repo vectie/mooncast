@@ -54,6 +54,8 @@ a { color: var(--accent); }
 .cut-rows > div { padding-block: 8px; border-bottom: 1px solid var(--line); }
 .cut-rows input { flex: 1 1 180px; }
 .cut-occurrence { cursor: grab; }
+.cut-position { color: #b1bcd4; text-align: center; padding: 8px; min-width: 30px; user-select: none; }
+.cut-occurrence:hover .cut-position { color: var(--accent); }
 .cut-occurrence:active { cursor: grabbing; }
 .cut-occurrence details[open] { flex-basis: 100%; }
 .cut-panel details[open] > summary { color: var(--accent); }
