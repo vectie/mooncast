@@ -110,7 +110,7 @@ async fn StudioService::player_caption_response(
       ignore(self.editor_render_files.remove(key))
     })
     ignore(self.editor_render_files.put_blob(key, wav))
-    let (text,translation)=recognize_player_wav(path,language)
+    let (text, translation) = recognize_player_wav(path, language)
     let response : Json = { "text": text, "translation": translation }
     @host_http.json_response(200, "OK", response.stringify())
   } catch {
@@ -124,63 +124,66 @@ async fn StudioService::player_caption_response(
 }
 
 ///|
-async fn recognize_player_wav(path:String,language:String) -> (String,String) {
-    let asr = player_model_call(
-      [
-        "http://127.0.0.1:18731/v1/audio/transcriptions",
-        "-F",
-        "file=@" + path + ";type=audio/wav",
-        "-F",
-        "model=qwen3-asr-1.7b",
-        "-F",
-        "response_format=json",
-      ],
-      "Qwen ASR on port 18731",
-    )
-    guard asr is { "text": String(raw), .. } else {
-      fail("Local ASR returned an invalid response.")
-    }
-    let text = player_asr_text(raw)
-    (text,translate_player_text(text,language))
+async fn recognize_player_wav(
+  path : String,
+  language : String,
+) -> (String, String) {
+  let asr = player_model_call(
+    [
+      "http://127.0.0.1:18731/v1/audio/transcriptions",
+      "-F",
+      "file=@" + path + ";type=audio/wav",
+      "-F",
+      "model=qwen3-asr-1.7b",
+      "-F",
+      "response_format=json",
+    ],
+    "Qwen ASR on port 18731",
+  )
+  guard asr is { "text": String(raw), .. } else {
+    fail("Local ASR returned an invalid response.")
+  }
+  let text = player_asr_text(raw)
+  (text, translate_player_text(text, language))
 }
 
 ///|
-async fn translate_player_text(text:String,language:String) -> String {
-    if language == "" || text.is_blank() {
-      ""
-    } else {
-      let body : Json = {
-        "model": "index-translate-2b",
-        "messages": [
-          {
-            "role": "user",
-            "content": "请将以下文本翻译为" +
-            language +
-            "，直接输出翻译结果，不要进行任何解释。\n\n" +
-            text,
-          },
-        ],
-        "temperature": 0,
-        "max_tokens": 512,
-        "stream": false,
-        "chat_template_kwargs": { "enable_thinking": false },
-      }
-      let result = player_model_call(
-        [
-          "http://127.0.0.1:18732/v1/chat/completions",
-          "-H",
-          "Content-Type: application/json",
-          "--data-binary",
-          body.stringify(),
-        ],
-        "Index translation on port 18732",
-      )
-      match result {
+async fn translate_player_text(text : String, language : String) -> String {
+  if language == "" || text.is_blank() {
+    ""
+  } else {
+    let body : Json = {
+      "model": "index-translate-2b",
+      "messages": [
         {
-          "choices": [{ "message": { "content": String(content), .. }, .. }, ..],
-          ..
-        } => content.trim().to_owned()
-        _ => fail("Local translation returned an invalid response.")
-      }
+          "role": "user",
+          "content": "请将以下文本翻译为" +
+          language +
+          "，直接输出翻译结果，不要进行任何解释。\n\n" +
+          text,
+        },
+      ],
+      "temperature": 0,
+      "max_tokens": 512,
+      "stream": false,
+      "chat_template_kwargs": { "enable_thinking": false },
     }
+    let result = player_model_call(
+      [
+        "http://127.0.0.1:18732/v1/chat/completions",
+        "-H",
+        "Content-Type: application/json",
+        "--data-binary",
+        body.stringify(),
+      ],
+      "Index translation on port 18732",
+    )
+    match result {
+      {
+        "choices": [{ "message": { "content": String(content), .. }, .. }, ..],
+        ..
+      } => content.trim().to_owned()
+      _ => fail("Local translation returned an invalid response.")
+    }
+  }
 }

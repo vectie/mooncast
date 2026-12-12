@@ -64,6 +64,7 @@ async fn send_response(
   conn : @async_http.ServerConnection,
   response : @host_http.Response,
   head_only : Bool,
+  stream? : @fs.File,
 ) -> Unit noraise {
   let headers = response.headers
   headers["Cross-Origin-Resource-Policy"] = match
@@ -82,7 +83,9 @@ async fn send_response(
       response.reason,
       extra_headers=http_headers,
     )
-    if !head_only && !response.body.is_empty() {
+    if !head_only && stream is Some(file) {
+      conn.write_reader(file)
+    } else if !head_only && !response.body.is_empty() {
       conn.write(response.body)
     }
     conn.end_response()
@@ -221,6 +224,28 @@ async fn handle_request(
   let path = direct_mount_path(raw_path)
   let http_method = request_method(request.meth)
   let head_only = http_method is @host_http.Head
+  // Browser downloads without a Range header should not materialize a
+  // feature-length MP4 in the service heap. Keep seeks on the normal route.
+  let cuts = "/api/player/cuts/"
+  if http_method is @host_http.Get &&
+    path.has_prefix(cuts) &&
+    request_headers.get("range") is None {
+    guard service.open_player_export(path[cuts.length():].to_owned())
+      is Some(file) else {
+      send_response(conn, @host_http.not_found(), false)
+      return
+    }
+    defer file.close()
+    send_response(
+      conn,
+      @host_http.response(200, "OK", b"", content_type="video/mp4", headers={
+        "Accept-Ranges": "bytes",
+      }),
+      false,
+      stream=file,
+    )
+    return
+  }
   if http_method is (@host_http.Get | @host_http.Head) &&
     !path.has_prefix("/api/") &&
     !path.has_prefix("/media/") &&
@@ -246,7 +271,7 @@ async fn handle_request(
     max_editor_media_body
   } else if path.has_prefix("/api/player/source/") {
     4194304
-  } else if path=="/api/player/render" || path=="/api/player/story" {
+  } else if path == "/api/player/render" || path == "/api/player/story" {
     16777216
   } else {
     max_request_body

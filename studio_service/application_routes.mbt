@@ -1639,8 +1639,10 @@ pub async fn StudioService::dispatch_application_http(
   match (request.request_method, segments) {
     (Post, ["api", "player", "captions"]) =>
       Some(self.player_caption_response(request))
-    (Post, ["api","player",..]) => Some(self.player_operation(segments,request.body))
-    (Get | Head, ["api","player","cuts",id]) => Some(self.player_media(id,request))
+    (Post, ["api", "player", ..]) =>
+      Some(self.player_operation(segments, request.body))
+    (Get | Head, ["api", "player", "cuts", id]) =>
+      Some(self.player_media(id, request))
     (
       Post,
       [

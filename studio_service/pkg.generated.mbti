@@ -2,6 +2,7 @@
 package "vectie/mooncast/studio_service"
 
 import {
+  "moonbitlang/async/fs",
   "moonbitlang/async/semaphore",
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
@@ -750,6 +751,8 @@ pub struct StudioService {
   root : String
   store : @vectie/mooncast/native_host/store.AtomicStore
   mutation_lock : @semaphore.Semaphore
+  player_stage_lock : @semaphore.Semaphore
+  player_render_slot : @semaphore.Semaphore
   editor_repository : @vectie/mooncast/editor/store.EditorRepository
   editor_media : @media.MediaRegistry
   editor_render_files : @vectie/mooncast/native_host/store.AtomicStore
@@ -844,6 +847,7 @@ pub async fn StudioService::list_workspace_graphs(Self, String) -> WorkspaceGrap
 pub async fn StudioService::list_workspace_proposals(Self, String) -> WorkspaceProposalProjection
 pub async fn StudioService::list_workspace_runs(Self, String, String, Int32, Int32) -> WorkspaceRunListProjection
 pub fn StudioService::new(String, provider_catalog? : @vectie/mooncast/application/execution.ProviderCatalog) -> Self
+pub async fn StudioService::open_player_export(Self, String) -> @fs.File?
 pub async fn StudioService::plan_routed_execution(Self, String, RoutedPlanRequest) -> RoutedExecutionRecord
 pub async fn StudioService::prepare_editor_intake(Self, String, EditorPrepareIntakeRequest) -> EditorPreparedIntake
 pub async fn StudioService::prepare_workspace_dispatch(Self, String, String, WorkspaceDispatchPrepareRequest) -> @workspace.WorkspaceDispatch
