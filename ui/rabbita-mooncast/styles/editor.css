@@ -48,6 +48,10 @@ a { color: var(--accent); }
 .cut-rows { max-height: 36vh; overflow: auto; }
 .cut-rows > div { padding-block: 8px; border-bottom: 1px solid var(--line); }
 .cut-rows input { flex: 1 1 180px; }
+.standalone-player summary { cursor: pointer; color: #b1bcd4; font-size: 13px; padding-block: 8px; }
+.story-board img { width: 112px; }
+.story-board p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.story-board label input:not([type=file]) { width: 68px; margin-inline-start: 8px; }
 .standalone-player:has(.cut-panel) video { height: min(42vh, 460px); }
 .standalone-player-name { overflow-wrap: anywhere; }
 .standalone-player :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

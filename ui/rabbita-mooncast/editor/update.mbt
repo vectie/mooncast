@@ -2754,6 +2754,7 @@ fn update_project(
       (@rabbita.none, model)
     }
     Cut(action) => update_cut(raw_dispatch,action,model)
+    Compose(action) => update_story(raw_dispatch,action,model)
     OpenPlayerFile => {
       guard selected_video_blobs("standalone-player-file").get(0) is Some(blob) else {return (@rabbita.none,model)}
       open_source(raw_dispatch,model,object_url(blob),selected_blob_name(blob),Some(blob))

@@ -246,7 +246,7 @@ async fn handle_request(
     max_editor_media_body
   } else if path.has_prefix("/api/player/source/") {
     4194304
-  } else if path=="/api/player/render" {
+  } else if path=="/api/player/render" || path=="/api/player/story" {
     16777216
   } else {
     max_request_body

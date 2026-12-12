@@ -79,6 +79,7 @@ fn standalone_player_view(
         ),
       ]),
       player_caption_controls(dispatch, model, url != ""),
+      story_view(dispatch,model.story),
       if model.player_file_url != "" { cut_toolbar(dispatch,model.room) }
       else if render_url != "" { @html.button(on_click=dispatch(Cut(OpenResult(render_url,"Project render"))),"Edit this render") }
       else { @html.nothing },

@@ -124,6 +124,7 @@ enum Msg {
   PlayerFullscreen
   OpenPlayerFile
   Cut(CutAction)
+  Compose(StoryAction)
   ClosePlayerFile
   TogglePlayerCaptions
   SetPlayerTranslation(String)

@@ -223,7 +223,7 @@ fn update_cut(dispatch : @rabbita.Emit[Msg], action : CutAction, model : Model) 
         return (@rabbita.none,{..model,room:{ ..room,error:"Cannot verify this file. Reopen it to edit." }})
       }
       let saved = room_read(key)
-      let draft : Assembly = if saved == "" {room.draft} else {
+      let draft : Assembly = if saved == "" && model.story.result==url && url!="" {model.story.assembly()} else if saved == "" {room.draft} else {
         @json.from_json(@json.parse(saved)) catch { _ => room.draft }
       }
       bind_position(url,key,playback_rate(model))
