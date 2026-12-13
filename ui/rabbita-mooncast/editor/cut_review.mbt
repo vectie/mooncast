@@ -43,12 +43,23 @@ fn CutVersion::annotate(
 }
 
 ///|
-extern "js" fn review_ms() -> Int32 =
-  #|()=>Math.round((document.querySelector("#cut-review")?.currentTime||0)*1000)
+fn review_ms() -> Int32 {
+@bridge.call(@bridge.global("Math"),"round",[@bridge.value(@bridge.number(@bridge.alternative(@bridge.get(@bridge.call(@bridge.global("document"),"querySelector",[@bridge.value("#cut-review")]),"currentTime"),()=>@bridge.value(0))) * @bridge.number(@bridge.value(1000)))]).cast()
+}
 
 ///|
-extern "js" fn seek_review(t : Int32) -> Unit =
-  #|t=>{const v=document.getElementById("cut-review");if(v){v.pause();v.currentTime=t/1000}}
+fn seek_review(t : Int32) -> Unit {
+let t = @bridge.value(t)
+({
+let v : @bridge.V = @bridge.call(@bridge.global("document"),"getElementById",[@bridge.value("cut-review")])
+if @bridge.truth(v) {
+@bridge.call(v,"pause",[]) |> ignore
+@bridge.put(v,"currentTime",@bridge.value(@bridge.number(t) / @bridge.number(@bridge.value(1000)))) |> ignore
+}
+@bridge.missing
+
+}) |> ignore
+}
 
 ///|
 fn CutRoom::record(self : CutRoom, version : CutVersion) -> CutRoom {
@@ -190,7 +201,7 @@ fn review_panel(
               escape=true,
               "Download version",
             ),
-            if v.draft != room.draft {
+            if v.shape != room.shape || v.draft != room.draft {
               @html.button(on_click=send(RestoreCut), "Restore this edit")
             } else {
               @html.nothing

@@ -95,24 +95,23 @@ MC-W07, whose edge explicitly mentions caption defects blocking delivery. It
 does not complete the graph-revision workflow, accessible delivery package,
 recipient-access verification, named client acceptance or publication gates.
 
-With existing Node, from any directory:
+From the repository root with Node and MoonBit installed, run
 
 ```sh
-node --test /absolute/mooncast/source/scripts/test-screening-*.cjs
+npm --prefix ui/rabbita-mooncast run test:screening
 ```
 
-Seventeen new tests execute the exact literal production JavaScript through
-`screening-player-harness.cjs`, inspect the shipped HTML declarations, and drive
+Seventeen new tests execute the compiled MoonBit player through
+`screening_tests/screening_player_harness.mbt`, inspect the shipped HTML declarations, and drive
 the actual controls. They cover preview/apply/cancel, both presentation modes,
 invalid inputs, neighboring order, legal overlaps/equal starts, boundary clocks,
 capture, repeated edits, switching, stale previews, interrupted media, repeat,
 notebook independence, no-caption screens and failed downloads. Real Blob JSON
 and VTT bytes are written and reopened, independently checked against the
 ordinary native draft contract, and supplied to another player instance.
-The 84 previous named tests and the repeat test file (two caption profiles)
-also run: 102 passing test-runner entries in total.
+The same command runs the surrounding screening regressions.
 
-DOM, media and native cue APIs are doubles. No MoonBit compilation, native
+DOM, media and native cue APIs are doubles. No native
 screening exporter, native caption CLI, actual browser rendering, codec,
 physical playback device, assistive technology, provider or full-product
 qualification is claimed. R50 remains the last fully verified cumulative

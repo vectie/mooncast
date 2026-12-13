@@ -25,22 +25,73 @@ fn audition_model() -> Model raise {
 }
 
 ///|
-extern "js" fn install_audition_dom() -> Unit =
-  #| () => {
-  #| globalThis.__auditionOld = Object.fromEntries(['document','HTMLMediaElement'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
-  #| class Media { constructor(){this.muted=false;this.volume=1;this.currentTime=0;this.loads=0;this.pauses=0;} load(){this.loads++;} pause(){this.pauses++;} }
-  #| globalThis.__auditionMedia = Object.fromEntries(['a','b','c','voice','music','sfx'].map(k=>['program-media-'+k,new Media()]));
-  #| Object.defineProperty(globalThis,'HTMLMediaElement',{configurable:true,value:Media});
-  #| Object.defineProperty(globalThis,'document',{configurable:true,value:{getElementById:id=>globalThis.__auditionMedia[id]||null}});
-  #| }
+fn install_audition_dom() -> Unit {
+({
+@bridge.put(@bridge.global("globalThis"),"__auditionOld",@bridge.call(@bridge.global("Object"),"fromEntries",[@bridge.call(@bridge.list([@bridge.value("document"),@bridge.value("HTMLMediaElement")]),"map",[@bridge.value((k : @bridge.V)=>{
+@bridge.list([k,@bridge.call(@bridge.global("Object"),"getOwnPropertyDescriptor",[@bridge.global("globalThis"),k])])
+})])])) |> ignore
+let media : @bridge.V = @bridge.factory(arguments=>{let instance_6282 = @bridge.call(@bridge.global("Object"),"create",[@bridge.get(@bridge.global("Object"),"prototype")])
+@bridge.put(instance_6282,"load",@bridge.value(()=>{
+({let prior = @bridge.get(instance_6282,"loads")
+@bridge.put(instance_6282,"loads",@bridge.add(@bridge.get(instance_6282,"loads"),@bridge.value(1))) |> ignore
+prior}) |> ignore
+@bridge.missing
+
+})) |> ignore
+@bridge.put(instance_6282,"pause",@bridge.value(()=>{
+({let prior = @bridge.get(instance_6282,"pauses")
+@bridge.put(instance_6282,"pauses",@bridge.add(@bridge.get(instance_6282,"pauses"),@bridge.value(1))) |> ignore
+prior}) |> ignore
+@bridge.missing
+
+})) |> ignore
+@bridge.invoke(@bridge.value(()=>{
+@bridge.put(instance_6282,"muted",@bridge.value(false)) |> ignore
+@bridge.put(instance_6282,"volume",@bridge.value(1)) |> ignore
+@bridge.put(instance_6282,"currentTime",@bridge.value(0)) |> ignore
+@bridge.put(instance_6282,"loads",@bridge.value(0)) |> ignore
+@bridge.put(instance_6282,"pauses",@bridge.value(0)) |> ignore
+@bridge.missing
+
+}),arguments) |> ignore
+instance_6282})
+@bridge.put(@bridge.global("globalThis"),"__auditionMedia",@bridge.call(@bridge.global("Object"),"fromEntries",[@bridge.call(@bridge.list([@bridge.value("a"),@bridge.value("b"),@bridge.value("c"),@bridge.value("voice"),@bridge.value("music"),@bridge.value("sfx")]),"map",[@bridge.value((k : @bridge.V)=>{
+@bridge.list([@bridge.add(@bridge.value("program-media-"),k),@bridge.construct(media,[])])
+})])])) |> ignore
+@bridge.call(@bridge.global("Object"),"defineProperty",[@bridge.global("globalThis"),@bridge.value("HTMLMediaElement"),@bridge.object([("configurable",@bridge.value(true)),("value",media)])]) |> ignore
+@bridge.call(@bridge.global("Object"),"defineProperty",[@bridge.global("globalThis"),@bridge.value("document"),@bridge.object([("configurable",@bridge.value(true)),("value",@bridge.object([("getElementById",@bridge.value((id : @bridge.V)=>{
+@bridge.alternative(@bridge.get(@bridge.get(@bridge.global("globalThis"),"__auditionMedia"),@bridge.text(id)),()=>@bridge.null_value)
+}))]))])]) |> ignore
+@bridge.missing
+
+}) |> ignore
+}
 
 ///|
-extern "js" fn audition_media_state(id : String) -> String =
-  #| id => JSON.stringify(globalThis.__auditionMedia['program-media-'+id])
+fn audition_media_state(id : String) -> String {
+let id = @bridge.value(id)
+@bridge.call(@bridge.global("JSON"),"stringify",[@bridge.get(@bridge.get(@bridge.global("globalThis"),"__auditionMedia"),@bridge.text(@bridge.add(@bridge.value("program-media-"),id)))]).cast()
+}
 
 ///|
-extern "js" fn restore_audition_dom() -> Unit =
-  #| () => {for(const [k,v] of Object.entries(globalThis.__auditionOld)){if(v)Object.defineProperty(globalThis,k,v);else delete globalThis[k];}delete globalThis.__auditionMedia;delete globalThis.__auditionOld;}
+fn restore_audition_dom() -> Unit {
+({
+for item_6871 in @bridge.entries(@bridge.call(@bridge.global("Object"),"entries",[@bridge.get(@bridge.global("globalThis"),"__auditionOld")])) {
+let group_6881 : @bridge.V = item_6871
+let k : @bridge.V = @bridge.get(group_6881,"0")
+let v : @bridge.V = @bridge.get(group_6881,"1")
+if @bridge.truth(v) {
+@bridge.call(@bridge.global("Object"),"defineProperty",[@bridge.global("globalThis"),k,v]) |> ignore
+} else {
+@bridge.call(@bridge.global("Reflect"),"deleteProperty",[@bridge.global("globalThis"),@bridge.value(@bridge.text(k))]) |> ignore
+}
+}
+@bridge.call(@bridge.global("Reflect"),"deleteProperty",[@bridge.global("globalThis"),@bridge.value("__auditionMedia")]) |> ignore
+@bridge.call(@bridge.global("Reflect"),"deleteProperty",[@bridge.global("globalThis"),@bridge.value("__auditionOld")]) |> ignore
+@bridge.missing
+
+}) |> ignore
+}
 
 ///|
 test "solo switches actual program media audibility live and restores saved gain mute and timing" {

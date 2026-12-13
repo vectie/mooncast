@@ -1,14 +1,61 @@
 ///|
-extern "js" fn player_fullscreen() -> Unit =
-  #|() => { const el = document.querySelector('.monitor-panel'); if (!el) return; if (document.fullscreenElement) { document.exitFullscreen?.().catch(() => {}); } else { el.requestFullscreen?.().catch(() => {}); } }
+fn player_fullscreen() -> Unit {
+({fn perform() -> @bridge.V {
+let el : @bridge.V = @bridge.call(@bridge.global("document"),"querySelector",[@bridge.value(".monitor-panel")])
+if @bridge.truth(@bridge.value(!@bridge.truth(el))) {
+return @bridge.missing
+}
+if @bridge.truth(@bridge.get(@bridge.global("document"),"fullscreenElement")) {
+@bridge.method_if(@bridge.method_if(@bridge.global("document"),"exitFullscreen",[]),"catch",[@bridge.value(()=>{
+@bridge.missing
+
+})]) |> ignore
+} else {
+@bridge.method_if(@bridge.method_if(el,"requestFullscreen",[]),"catch",[@bridge.value(()=>{
+@bridge.missing
+
+})]) |> ignore
+}
+@bridge.missing
+
+}
+perform()}) |> ignore
+}
 
 ///|
-extern "js" fn player_media_rate(rate : Double) -> Unit =
-  #|rate => { for (const media of document.querySelectorAll?.('.monitor-panel video, .monitor-panel audio, .standalone-player video') || []) { media.playbackRate = rate; } }
+fn player_media_rate(rate : Double) -> Unit {
+let rate = @bridge.value(rate)
+({
+for item_5805 in @bridge.entries(@bridge.alternative(@bridge.method_if(@bridge.global("document"),"querySelectorAll",[@bridge.value(".monitor-panel video, .monitor-panel audio, .standalone-player video")]),()=>@bridge.list([]))) {
+let media : @bridge.V = item_5805
+@bridge.put(media,"playbackRate",rate) |> ignore
+}
+@bridge.missing
+
+}) |> ignore
+}
 
 ///|
-extern "js" fn player_render_play(playing : Bool) -> Unit =
-  #|playing => { const media = document.getElementById('authoritative-preview'); if (!media) return; if (playing) media.play().catch(() => {}); else media.pause(); }
+fn player_render_play(playing : Bool) -> Unit {
+let playing = @bridge.value(playing)
+({fn perform() -> @bridge.V {
+let media : @bridge.V = @bridge.call(@bridge.global("document"),"getElementById",[@bridge.value("authoritative-preview")])
+if @bridge.truth(@bridge.value(!@bridge.truth(media))) {
+return @bridge.missing
+}
+if @bridge.truth(playing) {
+@bridge.call(@bridge.call(media,"play",[]),"catch",[@bridge.value(()=>{
+@bridge.missing
+
+})]) |> ignore
+} else {
+@bridge.call(media,"pause",[]) |> ignore
+}
+@bridge.missing
+
+}
+perform()}) |> ignore
+}
 
 ///|
 fn playback_rate(model : Model) -> Double {

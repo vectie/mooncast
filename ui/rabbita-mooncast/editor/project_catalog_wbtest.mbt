@@ -127,29 +127,47 @@ test "newly imported production retains its explicit open retry before catalog r
 }
 
 ///|
-extern "js" fn install_catalog_http_fixture() -> Unit =
-  #| () => {
-  #|   globalThis.__castCatalogFixture = { oldFetch: globalThis.fetch, requests: [], callbacks: [] };
-  #|   globalThis.fetch = (url, options) => {
-  #|     const state = globalThis.__castCatalogFixture;
-  #|     state.requests.push({url: new URL(url, location.href).pathname, method: options.method});
-  #|     const pending = { success: null, failure: null };
-  #|     state.callbacks.push(pending);
-  #|     return { then(success, failure) { Object.assign(pending, {success, failure}); } };
-  #|   };
-  #| }
+fn install_catalog_http_fixture() -> Unit {
+({fn perform() -> @bridge.V {
+@bridge.put(@bridge.global("globalThis"),"__castCatalogFixture",@bridge.object([("oldFetch",@bridge.get(@bridge.global("globalThis"),"fetch")),("requests",@bridge.list([])),("callbacks",@bridge.list([]))])) |> ignore
+@bridge.put(@bridge.global("globalThis"),"fetch",@bridge.value((url : @bridge.V,options : @bridge.V)=>{
+let state : @bridge.V = @bridge.get(@bridge.global("globalThis"),"__castCatalogFixture")
+@bridge.call(@bridge.get(state,"requests"),"push",[@bridge.object([("url",@bridge.get(@bridge.construct(@bridge.global("URL"),[url,@bridge.get(@bridge.global("location"),"href")]),"pathname")),("method",@bridge.get(options,"method"))])]) |> ignore
+let pending : @bridge.V = @bridge.object([("success",@bridge.null_value),("failure",@bridge.null_value)])
+@bridge.call(@bridge.get(state,"callbacks"),"push",[pending]) |> ignore
+return @bridge.object([("then",@bridge.value((success : @bridge.V,failure : @bridge.V)=>{
+@bridge.call(@bridge.global("Object"),"assign",[pending,@bridge.object([("success",success),("failure",failure)])]) |> ignore
+@bridge.missing
+
+}))])
+
+})) |> ignore
+@bridge.missing
+
+}
+perform()}) |> ignore
+}
 
 ///|
-extern "js" fn resolve_catalog_fixture_request(
+fn resolve_catalog_fixture_request(
   index : Int32,
   body : String,
   fail : Bool,
-) -> Unit =
-  #| (index, body, fail) => {
-  #|   const pending = globalThis.__castCatalogFixture.callbacks[index];
-  #|   if (fail) pending.failure(new Error('offline fixture'));
-  #|   else pending.success(new Response(body));
-  #| }
+) -> Unit {
+let index = @bridge.value(index)
+let body = @bridge.value(body)
+let fail = @bridge.value(fail)
+({
+let pending : @bridge.V = @bridge.get(@bridge.get(@bridge.get(@bridge.global("globalThis"),"__castCatalogFixture"),"callbacks"),@bridge.text(index))
+if @bridge.truth(fail) {
+@bridge.call(pending,"failure",[@bridge.construct(@bridge.global("Error"),[@bridge.value("offline fixture")])]) |> ignore
+} else {
+@bridge.call(pending,"success",[@bridge.construct(@bridge.global("Response"),[body])]) |> ignore
+}
+@bridge.missing
+
+}) |> ignore
+}
 
 ///|
 async fn catalog_fixture_reply(
@@ -165,10 +183,19 @@ async fn catalog_fixture_reply(
 }
 
 ///|
-extern "js" fn catalog_fixture_requests() -> String = "() => JSON.stringify(globalThis.__castCatalogFixture.requests)"
+fn catalog_fixture_requests() -> String {
+@bridge.call(@bridge.global("JSON"),"stringify",[@bridge.get(@bridge.get(@bridge.global("globalThis"),"__castCatalogFixture"),"requests")]).cast()
+}
 
 ///|
-extern "js" fn restore_catalog_http_fixture() -> Unit = "() => { globalThis.fetch = globalThis.__castCatalogFixture.oldFetch; delete globalThis.__castCatalogFixture; }"
+fn restore_catalog_http_fixture() -> Unit {
+({
+@bridge.put(@bridge.global("globalThis"),"fetch",@bridge.get(@bridge.get(@bridge.global("globalThis"),"__castCatalogFixture"),"oldFetch")) |> ignore
+@bridge.call(@bridge.global("Reflect"),"deleteProperty",[@bridge.global("globalThis"),@bridge.value("__castCatalogFixture")]) |> ignore
+@bridge.missing
+
+}) |> ignore
+}
 
 ///|
 async fn check_catalog_retry_http() -> Unit {

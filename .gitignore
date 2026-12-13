@@ -10,3 +10,5 @@
 /ui/rabbita-mooncast/_build/
 /ui/rabbita-mooncast/dist/
 /ui/rabbita-mooncast/node_modules/
+
+/editor/screening/player.generated.mbt

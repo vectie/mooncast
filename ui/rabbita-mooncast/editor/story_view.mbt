@@ -1,20 +1,70 @@
 ///|
-extern "js" fn scene_attachment(
+fn scene_attachment(
   blob : @dom.Blob,
   audio : Bool,
-) -> @js.Promise[String] =
-  #|(blob,audio)=>audio?new Promise(resolve=>{const f=new FileReader();f.onload=()=>resolve(f.result.split(",")[1]);f.onerror=()=>resolve("");f.readAsDataURL(blob)}):
-  #| createImageBitmap(blob).then(im=>{const c=document.createElement("canvas");c.width=1280;c.height=720;
-  #| const ctx=c.getContext("2d"),s=Math.min(c.width/im.width,c.height/im.height),w=im.width*s,h=im.height*s;
-  #| ctx.drawImage(im,(1280-w)/2,(720-h)/2,w,h);im.close();return c.toDataURL("image/jpeg",.86).split(",")[1]}).catch(()=>"")
+) -> @js.Promise[String] {
+let blob = @bridge.value(blob)
+let audio = @bridge.value(audio)
+({fn perform() -> @bridge.V {
+(if @bridge.truth(audio) { @bridge.construct(@bridge.global("Promise"),[@bridge.value((resolve : @bridge.V)=>{
+let f : @bridge.V = @bridge.construct(@bridge.global("FileReader"),[])
+@bridge.put(f,"onload",@bridge.value(()=>{
+@bridge.invoke(resolve,[@bridge.get(@bridge.call(@bridge.get(f,"result"),"split",[@bridge.value(",")]),@bridge.text(@bridge.value(1)))])
+})) |> ignore
+@bridge.put(f,"onerror",@bridge.value(()=>{
+@bridge.invoke(resolve,[@bridge.value("")])
+})) |> ignore
+@bridge.call(f,"readAsDataURL",[blob]) |> ignore
+@bridge.missing
+
+})]) } else { @bridge.call(@bridge.call(@bridge.invoke(@bridge.global("createImageBitmap"),[blob]),"then",[@bridge.value((im : @bridge.V)=>{
+let c : @bridge.V = @bridge.call(@bridge.global("document"),"createElement",[@bridge.value("canvas")])
+@bridge.put(c,"width",@bridge.value(1280)) |> ignore
+@bridge.put(c,"height",@bridge.value(720)) |> ignore
+let ctx : @bridge.V = @bridge.call(c,"getContext",[@bridge.value("2d")])
+let s : @bridge.V = @bridge.call(@bridge.global("Math"),"min",[@bridge.value(@bridge.number(@bridge.get(c,"width")) / @bridge.number(@bridge.get(im,"width"))),@bridge.value(@bridge.number(@bridge.get(c,"height")) / @bridge.number(@bridge.get(im,"height")))])
+let w : @bridge.V = @bridge.value(@bridge.number(@bridge.get(im,"width")) * @bridge.number(s))
+let h : @bridge.V = @bridge.value(@bridge.number(@bridge.get(im,"height")) * @bridge.number(s))
+@bridge.call(ctx,"drawImage",[im,@bridge.value(@bridge.number(@bridge.value(@bridge.number(@bridge.value(1280)) - @bridge.number(w))) / @bridge.number(@bridge.value(2))),@bridge.value(@bridge.number(@bridge.value(@bridge.number(@bridge.value(720)) - @bridge.number(h))) / @bridge.number(@bridge.value(2))),w,h]) |> ignore
+@bridge.call(im,"close",[]) |> ignore
+return @bridge.get(@bridge.call(@bridge.call(c,"toDataURL",[@bridge.value("image/jpeg"),@bridge.value(0.86)]),"split",[@bridge.value(",")]),@bridge.text(@bridge.value(1)))
+
+})]),"catch",[@bridge.value(()=>{
+@bridge.value("")
+})]) })
+}
+perform()}).cast()
+}
 
 ///|
-extern "js" fn title_image(title : String) -> String =
-  #|title=>{const c=document.createElement("canvas");c.width=1280;c.height=720;const ctx=c.getContext("2d");
-  #|ctx.fillStyle="#101626";ctx.fillRect(0,0,1280,720);ctx.font="500 54px system-ui";ctx.fillStyle="#eef2ff";ctx.textAlign="center";
-  #|const lines=[""];for(const ch of title){if(ctx.measureText(lines.at(-1)+ch).width>1080)lines.push("");lines[lines.length-1]+=ch}
-  #|lines.forEach((l,i)=>ctx.fillText(l,640,380+(i-(lines.length-1)/2)*70,1080));
-  #|return c.toDataURL("image/jpeg",.9).split(",")[1]}
+fn title_image(title : String) -> String {
+let title = @bridge.value(title)
+({fn perform() -> @bridge.V {
+let c : @bridge.V = @bridge.call(@bridge.global("document"),"createElement",[@bridge.value("canvas")])
+@bridge.put(c,"width",@bridge.value(1280)) |> ignore
+@bridge.put(c,"height",@bridge.value(720)) |> ignore
+let ctx : @bridge.V = @bridge.call(c,"getContext",[@bridge.value("2d")])
+@bridge.put(ctx,"fillStyle",@bridge.value("#101626")) |> ignore
+@bridge.call(ctx,"fillRect",[@bridge.value(0),@bridge.value(0),@bridge.value(1280),@bridge.value(720)]) |> ignore
+@bridge.put(ctx,"font",@bridge.value("500 54px system-ui")) |> ignore
+@bridge.put(ctx,"fillStyle",@bridge.value("#eef2ff")) |> ignore
+@bridge.put(ctx,"textAlign",@bridge.value("center")) |> ignore
+let lines : @bridge.V = @bridge.list([@bridge.value("")])
+for item_5336 in @bridge.entries(title) {
+let ch : @bridge.V = item_5336
+if @bridge.truth(@bridge.value(@bridge.number(@bridge.get(@bridge.call(ctx,"measureText",[@bridge.add(@bridge.call(lines,"at",[@bridge.value(-@bridge.number(@bridge.value(1)))]),ch)]),"width")) > @bridge.number(@bridge.value(1080)))) {
+@bridge.call(lines,"push",[@bridge.value("")]) |> ignore
+}
+@bridge.put(lines,@bridge.text(@bridge.value(@bridge.number(@bridge.get(lines,"length")) - @bridge.number(@bridge.value(1)))),@bridge.add(@bridge.get(lines,@bridge.text(@bridge.value(@bridge.number(@bridge.get(lines,"length")) - @bridge.number(@bridge.value(1))))),ch)) |> ignore
+}
+@bridge.call(lines,"forEach",[@bridge.value((l : @bridge.V,i : @bridge.V)=>{
+@bridge.call(ctx,"fillText",[l,@bridge.value(640),@bridge.add(@bridge.value(380),@bridge.value(@bridge.number(@bridge.value(@bridge.number(i) - @bridge.number(@bridge.value(@bridge.number(@bridge.value(@bridge.number(@bridge.get(lines,"length")) - @bridge.number(@bridge.value(1)))) / @bridge.number(@bridge.value(2)))))) * @bridge.number(@bridge.value(70)))),@bridge.value(1080)])
+})]) |> ignore
+return @bridge.get(@bridge.call(@bridge.call(c,"toDataURL",[@bridge.value("image/jpeg"),@bridge.value(0.9)]),"split",[@bridge.value(",")]),@bridge.text(@bridge.value(1)))
+
+}
+perform()}).cast()
+}
 
 ///|
 fn scene_input_id(i : Int32, audio : Bool) -> String {

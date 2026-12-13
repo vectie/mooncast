@@ -109,7 +109,7 @@ Reports contain local paths and draft identities. Review them before sharing.
 Container chapter support varies by player. No browser or external-player UI,
 accessibility certification, deployed host or real customer was qualified.
 
-`scripts/verify_chapter_media.py --source SOURCE --target TARGET --output NEW_DIR`
+`moon run cmd/verify_media -- chapter_media --source SOURCE --target TARGET --output NEW_DIR`
 exercises actual MP4/MKV outputs, two audio languages, retained Unicode captions,
 chapter replacement, extraction, existing authoring and byte-preserved media
 packet payloads. Native package tests cover timing, source/stream selection,

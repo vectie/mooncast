@@ -1,0 +1,36 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+async fn main {
+  let args = @env.args()
+  guard args.length() == 3 else {
+    fail("usage: verify_version.mbtx DIRECTORY VERSION")
+  }
+  let root = args[1] + "/moon.mod"
+  let version = if @fs.exists(root + ".json") {
+    guard @json.parse(@fs.read_file(root + ".json").text())
+      is { "version": String(value), .. } else {
+      fail("Missing module version")
+    }
+    value
+  } else {
+    let mut found = ""
+    for line in @fs.read_file(root).text().split("\n") {
+      if line.split_once("=") is Some((key, rhs)) && key.trim() == "version" {
+        guard @json.parse(rhs.trim()) is String(value) else {
+          fail("Invalid module version")
+        }
+        found = value
+        break
+      }
+    }
+    found
+  }
+  assert_eq(version, args[2], msg=root)
+}

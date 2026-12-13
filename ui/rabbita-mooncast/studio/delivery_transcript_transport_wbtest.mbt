@@ -1,11 +1,15 @@
 ///|
-extern "js" fn delivery_transcript_native_wire(name : String) -> String =
-  #| name => {
-  #|   const fs=process.getBuiltinModule("node:fs");
-  #|   const variable=name==="builds" ? "MOONCAST_NATIVE_DELIVERY_BUILDS" : "MOONCAST_NATIVE_DELIVERY_CAPTION";
-  #|   const filename=name==="builds" ? "delivery-builds.native.json" : "delivery-caption.native.json";
-  #|   return fs.readFileSync(process.env[variable] || "studio/fixtures/"+filename,"utf8");
-  #| }
+fn delivery_transcript_native_wire(name : String) -> String {
+let name = @bridge.value(name)
+({fn perform() -> @bridge.V {
+let fs : @bridge.V = @bridge.call(@bridge.global("process"),"getBuiltinModule",[@bridge.value("node:fs")])
+let variable : @bridge.V = (if @bridge.truth(@bridge.value(@bridge.equal(name,@bridge.value("builds")))) { @bridge.value("MOONCAST_NATIVE_DELIVERY_BUILDS") } else { @bridge.value("MOONCAST_NATIVE_DELIVERY_CAPTION") })
+let filename : @bridge.V = (if @bridge.truth(@bridge.value(@bridge.equal(name,@bridge.value("builds")))) { @bridge.value("delivery-builds.native.json") } else { @bridge.value("delivery-caption.native.json") })
+return @bridge.call(fs,"readFileSync",[@bridge.alternative(@bridge.get(@bridge.get(@bridge.global("process"),"env"),@bridge.text(variable)),()=>@bridge.add(@bridge.value("studio/fixtures/"),filename)),@bridge.value("utf8")])
+
+}
+perform()}).cast()
+}
 
 ///|
 test "native trimmed caption wire flows into compiled transcript and event bridge at output zero" {

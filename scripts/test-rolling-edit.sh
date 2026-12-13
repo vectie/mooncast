@@ -9,15 +9,7 @@ source "$ENVIRONMENT"
 RABBITA="${MOONCAST_RABBITA_CACHE:-/workspace/scratch/665adc5202cf/.moonsuite-background/release-blockers-20261012T095200/sources/moonproj/.mooncakes/moonbit-community/rabbita}"
 X="${MOONCAST_X_CACHE:-/workspace/scratch/665adc5202cf/.moonsuite-background/role-workflows-r571-575-20261012T134405/r572/source/.mooncakes/moonbitlang/x}"
 verify_version() {
-  python3 - "$1" "$2" <<'CHECK'
-import json, pathlib, re, sys
-p = pathlib.Path(sys.argv[1])
-if (p / "moon.mod.json").exists():
-    actual = json.loads((p / "moon.mod.json").read_text())["version"]
-else:
-    actual = re.search(r'version\s*=\s*"([^"]+)"', (p / "moon.mod").read_text()).group(1)
-assert actual == sys.argv[2], (p, actual, sys.argv[2])
-CHECK
+  moon run "$ROOT/scripts/verify_version.mbtx" -- "$1" "$2"
 }
 verify_version "$RABBITA" 0.12.4
 verify_version "$X" 0.4.40

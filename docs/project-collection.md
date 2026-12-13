@@ -104,7 +104,7 @@ access, acceptance or publication. Sharing the folder remains a separate action.
 
 ## Focused reproducible acceptance
 
-`scripts/verify_project_collection.py` accepts `--source`, `--target`, and a
+`moon run cmd/verify_media -- project_collection` accepts `--source`, `--target`, and a
 fresh `--output` path. Build `cmd/project_collect` and `cmd/chapters` first. The
 script generates a tiny synthetic H.264 video and a multi-chunk WAV, collects two
 video IDs plus unused audio/captions into three actual files, relocates the
@@ -112,7 +112,7 @@ folder and removes the old root from its original path by renaming it. It then
 verifies the moved collection, reopens it in chapter authoring, inspects copied
 media with FFprobe and checks no-overwrite, missing/changed media, symlinks,
 manifest omissions and incomplete output. Every input, output and failure log
-is retained. It uses Python's standard library and existing FFmpeg/FFprobe.
+is retained. It uses MoonBit and existing FFmpeg/FFprobe.
 
 Native package tests cover deduplication without ID merging, suffix retention,
 unused media, basename collisions, snapshot/manifest round trip, transform and

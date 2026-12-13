@@ -62,14 +62,13 @@ It does not establish hosted identity, client acceptance or commercial delivery.
 
 ## Verification
 
-From the repository root, using the existing Node runtime without dependencies:
+With MoonBit and Node installed, run from the repository root
 
 ```sh
-node --test scripts/test-screening-notebook.cjs scripts/test-screening-merge.cjs scripts/test-screening-triage.cjs
-node scripts/test-screening-repeat.cjs
+npm --prefix ui/rabbita-mooncast run test:screening
 ```
 
-The 11 triage tests execute the literal production embedded player JavaScript
+The 11 triage tests execute the compiled MoonBit player
 and verify its HTML control wiring through the shared DOM/media/file/download
 harness. They cover a merged-feedback→filtered queue→resolve→download→reopen
 journey, equal-time issue ordering and no-wrap navigation, chapter intersections
@@ -77,8 +76,7 @@ and end points, chapterless cuts, combined literal Unicode search, frozen drafts
 pending merge previews, edits, repeat cancellation, paused/playing behavior,
 unchanged full notebook serialization, replacement reset and metadata-delayed
 seeking. The existing 28 notebook/merge tests and repeat-player regressions also
-run. This is focused JavaScript functional evidence with API doubles: no MoonBit
-compilation, native bundle generation, graphical browser, actual media decoding,
+run. The tests use API doubles. No native bundle generation, graphical browser, actual media decoding,
 accessibility-device, provider or full-product qualification is claimed.
 
 ## Prepare a readable feedback handoff

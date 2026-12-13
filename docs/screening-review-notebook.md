@@ -155,15 +155,14 @@ delivery, payment or publication permission.
 
 ## Focused executable checks
 
-From the repository root, with the existing Node runtime and no dependencies:
+With MoonBit and Node installed, run from the repository root
 
 ```sh
-node --test scripts/test-screening-notebook.cjs scripts/test-screening-merge.cjs
-node scripts/test-screening-repeat.cjs
+npm --prefix ui/rabbita-mooncast run test:screening
 ```
 
 The 12 existing notebook tests and 16 merge tests share a harness that extracts
-every literal line of the exact production `player_script` and verifies its
+the embedded `player.generated.js` compiler output and verifies its
 connection to the actual HTML controls. The notebook regressions cover
 capture/edit/cancel/jump, frozen range notes, resolve/reopen/filter, actual Blob
 serialization and a reopened session, wrong-cut rejection, partial read ordering,
@@ -175,7 +174,7 @@ preservation, cancellation and stale selections, all-or-nothing batches, combine
 capacity, ten-file/total-byte bounds, inert text, and restore by replacement.
 
 These are production JavaScript executions using DOM/media/file/download API
-doubles. MoonBit compilation, native bundle generation, a real browser engine,
+doubles. Native bundle generation, a real browser engine,
 codec playback, accessibility devices, external clients and commercial outcomes
 were not executed for this addition. It is not a full-product qualification.
 

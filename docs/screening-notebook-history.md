@@ -58,21 +58,20 @@ The actual DOCX PRD keeps these larger release requirements separate.
 
 ## Focused checks
 
-From this repository root with the existing Node runtime:
+With MoonBit and Node installed, run from the repository root
 
 ```sh
-node --test scripts/test-screening-notebook.cjs scripts/test-screening-merge.cjs scripts/test-screening-triage.cjs scripts/test-screening-brief.cjs scripts/test-screening-revisions.cjs scripts/test-screening-history.cjs
-node scripts/test-screening-repeat.cjs
+npm --prefix ui/rabbita-mooncast run test:screening
 ```
 
-Twelve new history journeys execute the literal production player JavaScript and
+Twelve new history journeys execute the compiled MoonBit player and
 check its actual HTML controls. They cover local edits, merge conflicts,
 replacement, selected revisions, branching, draft blocking, pending imports,
 byte/step limits, selected anchors and real Blob-to-file reopening. The 60 prior
 notebook tests and both repeat profiles are regressed. Retained roundtrip output
 is printed. Set `MOONCAST_EVIDENCE_DIR` to an existing directory to choose it.
 
-DOM/media/download APIs are doubles. No MoonBit compilation, native exporter,
+DOM/media/download APIs are doubles. The focused harness covers the compiled player. No native exporter,
 real browser/rendering/playback, accessibility device, provider or full-product
-execution was performed. No dependency installation or network is required.
+execution was performed.
 R50 remains the last fully verified cumulative checkpoint. R51–55 are separate.

@@ -396,29 +396,52 @@ test "late decision cannot close a new portal or clear its annotation draft" {
 }
 
 ///|
-extern "js" fn install_annotation_http_fixture() -> Unit =
-  #| () => {
-  #|   globalThis.__castAnnotationFixture = { oldFetch: globalThis.fetch, requests: [], callbacks: [] };
-  #|   globalThis.fetch = (url, options) => {
-  #|     const state = globalThis.__castAnnotationFixture;
-  #|     state.requests.push({url: new URL(url, location.href).pathname, method: options.method, body: options.body ? JSON.parse(new TextDecoder().decode(options.body)) : null});
-  #|     const pending = { success: null, failure: null };
-  #|     state.callbacks.push(pending);
-  #|     return { then(success, failure) { Object.assign(pending, {success, failure}); } };
-  #|   };
-  #| }
+fn install_annotation_http_fixture() -> Unit {
+({fn perform() -> @bridge.V {
+@bridge.put(@bridge.global("globalThis"),"__castAnnotationFixture",@bridge.object([("oldFetch",@bridge.get(@bridge.global("globalThis"),"fetch")),("requests",@bridge.list([])),("callbacks",@bridge.list([]))])) |> ignore
+@bridge.put(@bridge.global("globalThis"),"fetch",@bridge.value((url : @bridge.V,options : @bridge.V)=>{
+let state : @bridge.V = @bridge.get(@bridge.global("globalThis"),"__castAnnotationFixture")
+@bridge.call(@bridge.get(state,"requests"),"push",[@bridge.object([("url",@bridge.get(@bridge.construct(@bridge.global("URL"),[url,@bridge.get(@bridge.global("location"),"href")]),"pathname")),("method",@bridge.get(options,"method")),("body",(if @bridge.truth(@bridge.get(options,"body")) { @bridge.call(@bridge.global("JSON"),"parse",[@bridge.call(@bridge.construct(@bridge.global("TextDecoder"),[]),"decode",[@bridge.get(options,"body")])]) } else { @bridge.null_value }))])]) |> ignore
+let pending : @bridge.V = @bridge.object([("success",@bridge.null_value),("failure",@bridge.null_value)])
+@bridge.call(@bridge.get(state,"callbacks"),"push",[pending]) |> ignore
+return @bridge.object([("then",@bridge.value((success : @bridge.V,failure : @bridge.V)=>{
+@bridge.call(@bridge.global("Object"),"assign",[pending,@bridge.object([("success",success),("failure",failure)])]) |> ignore
+@bridge.missing
+
+}))])
+
+})) |> ignore
+@bridge.missing
+
+}
+perform()}) |> ignore
+}
 
 ///|
-extern "js" fn annotation_fixture_reply(index : Int32, body : String) -> Unit =
-  #| (index, body) => {
-  #|   globalThis.__castAnnotationFixture.callbacks[index].success(new Response(body));
-  #| }
+fn annotation_fixture_reply(index : Int32, body : String) -> Unit {
+let index = @bridge.value(index)
+let body = @bridge.value(body)
+({
+@bridge.call(@bridge.get(@bridge.get(@bridge.get(@bridge.global("globalThis"),"__castAnnotationFixture"),"callbacks"),@bridge.text(index)),"success",[@bridge.construct(@bridge.global("Response"),[body])]) |> ignore
+@bridge.missing
+
+}) |> ignore
+}
 
 ///|
-extern "js" fn annotation_fixture_requests() -> String = "() => JSON.stringify(globalThis.__castAnnotationFixture.requests)"
+fn annotation_fixture_requests() -> String {
+@bridge.call(@bridge.global("JSON"),"stringify",[@bridge.get(@bridge.get(@bridge.global("globalThis"),"__castAnnotationFixture"),"requests")]).cast()
+}
 
 ///|
-extern "js" fn restore_annotation_http_fixture() -> Unit = "() => { globalThis.fetch = globalThis.__castAnnotationFixture.oldFetch; delete globalThis.__castAnnotationFixture; }"
+fn restore_annotation_http_fixture() -> Unit {
+({
+@bridge.put(@bridge.global("globalThis"),"fetch",@bridge.get(@bridge.get(@bridge.global("globalThis"),"__castAnnotationFixture"),"oldFetch")) |> ignore
+@bridge.call(@bridge.global("Reflect"),"deleteProperty",[@bridge.global("globalThis"),@bridge.value("__castAnnotationFixture")]) |> ignore
+@bridge.missing
+
+}) |> ignore
+}
 
 ///|
 async test "actual annotation HTTP command submits A once and delayed completion preserves B" {

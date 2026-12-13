@@ -1,4 +1,5 @@
 import {
+  "vectie/mooncast-rabbita/bridge",
   "moonbit-community/rabbita/cmd",
   "moonbit-community/rabbita",
   "moonbit-community/rabbita/common",

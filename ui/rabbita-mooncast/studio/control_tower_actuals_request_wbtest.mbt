@@ -1,9 +1,16 @@
 ///|
-extern "js" fn export_actuals_fixture(name : String, payload : String) -> Unit =
-  #| (name, payload) => {
-  #|   const path = process.env.MOONCAST_ACTUALS_UI_PAYLOAD_ROOT;
-  #|   if (path) process.getBuiltinModule("node:fs").writeFileSync(path + "/" + name + ".json", payload);
-  #| }
+fn export_actuals_fixture(name : String, payload : String) -> Unit {
+let name = @bridge.value(name)
+let payload = @bridge.value(payload)
+({
+let path : @bridge.V = @bridge.get(@bridge.get(@bridge.global("process"),"env"),"MOONCAST_ACTUALS_UI_PAYLOAD_ROOT")
+if @bridge.truth(path) {
+@bridge.call(@bridge.call(@bridge.global("process"),"getBuiltinModule",[@bridge.value("node:fs")]),"writeFileSync",[@bridge.add(@bridge.add(@bridge.add(path,@bridge.value("/")),name),@bridge.value(".json")),payload]) |> ignore
+}
+@bridge.missing
+
+}) |> ignore
+}
 
 ///|
 fn actuals_ui_fixture_model() -> Model {

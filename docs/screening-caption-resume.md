@@ -22,4 +22,4 @@ Example: change cue 1 from `First 🌙`, 0–1000 ms, to `Resumed & literal 🌖
 
 ## Focused verification
 
-`node --test scripts/test-screening-caption-resume.cjs` exercises the actual embedded production script with DOM/media/download doubles. `node --test scripts/test-screening-*.cjs` runs the surrounding regression tests. These do not establish a real browser, media decoder, native product build or release qualification.
+`npm --prefix ui/rabbita-mooncast run test:screening` exercises the compiled MoonBit player with DOM/media/download doubles and runs the surrounding regression tests. These do not establish a real browser, media decoder, native product build or release qualification.

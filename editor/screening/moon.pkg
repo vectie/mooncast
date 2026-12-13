@@ -12,3 +12,13 @@ import {
   "vectie/mooncast/editor/chapters",
   "vectie/mooncast/editor/caption_media" @media,
 } for "test"
+
+options(
+  "pre-build": [
+    {
+      "input": "player.generated.js",
+      "output": "player.generated.mbt",
+      "command": "moon tool embed --text --name compiled_player --input $input --output $output",
+    },
+  ],
+)

@@ -1,0 +1,18 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/mooncast/editor/caption_import"
+
+// Values
+pub async fn run(Profile) -> Unit
+
+// Errors
+
+// Types and methods
+pub(all) enum Profile {
+  Sbv
+  Json3
+  Ttml
+}
+
+// Type aliases
+
+// Traits

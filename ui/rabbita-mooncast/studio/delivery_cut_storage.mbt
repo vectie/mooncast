@@ -1,26 +1,59 @@
 ///|
-extern "js" fn delivery_cut_storage_read(key : String) -> String =
-  #| key => {
-  #|   try {
-  #|     if (!globalThis.localStorage) return JSON.stringify({error:"Browser storage is unavailable; cuts remain only in this tab."});
-  #|     const value = globalThis.localStorage.getItem(key);
-  #|     return JSON.stringify(value === null ? {missing:true} : {value});
-  #|   } catch (_) { return JSON.stringify({error:"Saved cuts could not be read. Existing bytes will not be replaced; edits remain only in this tab."}); }
-  #| }
+fn delivery_cut_storage_read(key : String) -> String {
+let key = @bridge.value(key)
+({fn perform() -> @bridge.V {
+{
+match @bridge.attempt(()=>{
+if @bridge.truth(@bridge.value(!@bridge.truth(@bridge.get(@bridge.global("globalThis"),"localStorage")))) {
+return Some(@bridge.call(@bridge.global("JSON"),"stringify",[@bridge.object([("error",@bridge.value("Browser storage is unavailable; cuts remain only in this tab."))])]))
+}
+let value : @bridge.V = @bridge.call(@bridge.get(@bridge.global("globalThis"),"localStorage"),"getItem",[key])
+return Some(@bridge.call(@bridge.global("JSON"),"stringify",[(if @bridge.truth(@bridge.value(@bridge.equal(value,@bridge.null_value))) { @bridge.object([("missing",@bridge.value(true))]) } else { @bridge.object([("value",value)]) })]))
+}) {
+Ok(Some(result)) => return result
+Ok(None) => ()
+Err(_) => {
+return @bridge.call(@bridge.global("JSON"),"stringify",[@bridge.object([("error",@bridge.value("Saved cuts could not be read. Existing bytes will not be replaced; edits remain only in this tab."))])])
+}
+}
+}
+@bridge.missing
+
+}
+perform()}).cast()
+}
 
 ///|
-extern "js" fn delivery_cut_storage_write(
+fn delivery_cut_storage_write(
   key : String,
   value : String,
-) -> String =
-  #| (key, value) => {
-  #|   try {
-  #|     if (!globalThis.localStorage) return "Browser storage is unavailable; cuts remain only in this tab.";
-  #|     globalThis.localStorage.setItem(key, value);
-  #|     if (globalThis.localStorage.getItem(key) !== value) return "Saved cuts could not be verified. Keep this tab open and retry saving.";
-  #|     return "";
-  #|   } catch (_) { return "Cut autosave failed. Edits remain in this tab; retry saving before closing it."; }
-  #| }
+) -> String {
+let key = @bridge.value(key)
+let value = @bridge.value(value)
+({fn perform() -> @bridge.V {
+{
+match @bridge.attempt(()=>{
+if @bridge.truth(@bridge.value(!@bridge.truth(@bridge.get(@bridge.global("globalThis"),"localStorage")))) {
+return Some(@bridge.value("Browser storage is unavailable; cuts remain only in this tab."))
+}
+@bridge.call(@bridge.get(@bridge.global("globalThis"),"localStorage"),"setItem",[key,value]) |> ignore
+if @bridge.truth(@bridge.value(!@bridge.equal(@bridge.call(@bridge.get(@bridge.global("globalThis"),"localStorage"),"getItem",[key]),value))) {
+return Some(@bridge.value("Saved cuts could not be verified. Keep this tab open and retry saving."))
+}
+return Some(@bridge.value(""))
+}) {
+Ok(Some(result)) => return result
+Ok(None) => ()
+Err(_) => {
+return @bridge.value("Cut autosave failed. Edits remain in this tab; retry saving before closing it.")
+}
+}
+}
+@bridge.missing
+
+}
+perform()}).cast()
+}
 
 ///|
 fn delivery_cut_storage_key(project_id : String) -> String {

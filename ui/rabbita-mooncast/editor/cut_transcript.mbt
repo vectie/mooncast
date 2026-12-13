@@ -162,19 +162,53 @@ fn subtitles(cues : Array[LineCue], vtt : Bool) -> String {
 }
 
 ///|
-extern "js" fn save_text(name : String, text : String) -> Unit =
-  #|(name,text)=>{const a=document.createElement("a");a.download=name;a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+fn save_text(name : String, text : String) -> Unit {
+let name = @bridge.value(name)
+let text = @bridge.value(text)
+({
+let a : @bridge.V = @bridge.call(@bridge.global("document"),"createElement",[@bridge.value("a")])
+@bridge.put(a,"download",name) |> ignore
+@bridge.put(a,"href",@bridge.call(@bridge.global("URL"),"createObjectURL",[@bridge.construct(@bridge.global("Blob"),[@bridge.list([text]),@bridge.object([("type",@bridge.value("text/plain;charset=utf-8"))])])])) |> ignore
+@bridge.call(a,"click",[]) |> ignore
+@bridge.invoke(@bridge.global("setTimeout"),[@bridge.value(()=>{
+@bridge.call(@bridge.global("URL"),"revokeObjectURL",[@bridge.get(a,"href")])
+}),@bridge.value(2000)]) |> ignore
+@bridge.missing
+
+}) |> ignore
+}
 
 ///|
-extern "js" fn show_track(raw : String) -> Unit =
-  #|raw=>{if(!globalThis.document)return;requestAnimationFrame(()=>{
-  #| const v=document.getElementById("standalone-video");if(!v||!globalThis.VTTCue)return;
-  #| const track=v._transcript??=v.addTextTrack("subtitles","Transcript");
-  #| track.mode="hidden";for(const old of Array.from(track.cues))track.removeCue(old);
-  #| v._cueById=new Map();
-  #| for(const c of JSON.parse(raw)){
-  #|   const cue=new VTTCue(c.start/1000,c.end/1000,(c.text+(c.translation?"\n"+c.translation:"")).replaceAll("<","&lt;"));
-  #|   v._cueById.set(String(c.id),cue);track.addCue(cue);
-  #| }
-  #| track.mode="showing";
-  #|})}
+fn show_track(raw : String) -> Unit {
+let raw = @bridge.value(raw)
+({fn perform() -> @bridge.V {
+if @bridge.truth(@bridge.value(!@bridge.truth(@bridge.get(@bridge.global("globalThis"),"document")))) {
+return @bridge.missing
+}
+@bridge.invoke(@bridge.global("requestAnimationFrame"),[@bridge.value(()=>{
+let v : @bridge.V = @bridge.call(@bridge.global("document"),"getElementById",[@bridge.value("standalone-video")])
+if @bridge.truth(@bridge.alternative(@bridge.value(!@bridge.truth(v)),()=>@bridge.value(!@bridge.truth(@bridge.get(@bridge.global("globalThis"),"VTTCue"))))) {
+return @bridge.missing
+}
+let track : @bridge.V = @bridge.put(v,"_transcript",@bridge.or_else(@bridge.get(v,"_transcript"),()=>@bridge.call(v,"addTextTrack",[@bridge.value("subtitles"),@bridge.value("Transcript")])))
+@bridge.put(track,"mode",@bridge.value("hidden")) |> ignore
+for item_453 in @bridge.entries(@bridge.call(@bridge.global("Array"),"from",[@bridge.get(track,"cues")])) {
+let old : @bridge.V = item_453
+@bridge.call(track,"removeCue",[old]) |> ignore
+}
+@bridge.put(v,"_cueById",@bridge.construct(@bridge.global("Map"),[])) |> ignore
+for item_539 in @bridge.entries(@bridge.call(@bridge.global("JSON"),"parse",[raw])) {
+let c : @bridge.V = item_539
+let cue : @bridge.V = @bridge.construct(@bridge.global("VTTCue"),[@bridge.value(@bridge.number(@bridge.get(c,"start")) / @bridge.number(@bridge.value(1000))),@bridge.value(@bridge.number(@bridge.get(c,"end")) / @bridge.number(@bridge.value(1000))),@bridge.call(@bridge.add(@bridge.get(c,"text"),(if @bridge.truth(@bridge.get(c,"translation")) { @bridge.add(@bridge.value("\n"),@bridge.get(c,"translation")) } else { @bridge.value("") })),"replaceAll",[@bridge.value("<"),@bridge.value("&lt;")])])
+@bridge.call(@bridge.get(v,"_cueById"),"set",[@bridge.invoke(@bridge.global("String"),[@bridge.get(c,"id")]),cue]) |> ignore
+@bridge.call(track,"addCue",[cue]) |> ignore
+}
+@bridge.put(track,"mode",@bridge.value("showing")) |> ignore
+@bridge.missing
+
+})]) |> ignore
+@bridge.missing
+
+}
+perform()}) |> ignore
+}

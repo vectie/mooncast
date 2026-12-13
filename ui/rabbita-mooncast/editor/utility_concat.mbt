@@ -1,12 +1,18 @@
 ///|
-extern "js" fn selected_video_blobs(input_id : String) -> FixedArray[@dom.Blob] =
-  #|(inputId) => Array.from(document.getElementById(inputId)?.files || []).sort((left, right) =>
-  #|  String(left.name || "").localeCompare(String(right.name || ""), "en")
-  #|)
+fn selected_video_blobs(input_id : String) -> FixedArray[@dom.Blob] {
+let input_id = @bridge.value(input_id)
+({
+@bridge.call(@bridge.call(@bridge.global("Array"),"from",[@bridge.alternative(@bridge.get(@bridge.call(@bridge.global("document"),"getElementById",[input_id]),"files"),()=>@bridge.list([]))]),"sort",[@bridge.value((left : @bridge.V,right : @bridge.V)=>{
+@bridge.call(@bridge.invoke(@bridge.global("String"),[@bridge.alternative(@bridge.get(left,"name"),()=>@bridge.value(""))]),"localeCompare",[@bridge.invoke(@bridge.global("String"),[@bridge.alternative(@bridge.get(right,"name"),()=>@bridge.value(""))]),@bridge.value("en")])
+})])
+}).cast()
+}
 
 ///|
-extern "js" fn selected_blob_name(blob : @dom.Blob) -> String =
-  #|(blob) => String(blob.name || "video.mp4")
+fn selected_blob_name(blob : @dom.Blob) -> String {
+let blob = @bridge.value(blob)
+@bridge.invoke(@bridge.global("String"),[@bridge.alternative(@bridge.get(blob,"name"),()=>@bridge.value("video.mp4"))]).cast()
+}
 
 ///|
 fn selected_utility_concat_files() -> Array[UtilityConcatInput] {

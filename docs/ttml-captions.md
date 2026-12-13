@@ -1,17 +1,17 @@
 # Saved TTML captions into native correction
 
-This offline Node companion reads a deliberately bounded **plain-caption TTML
+This offline MoonBit command reads a deliberately bounded **plain-caption TTML
 subset** into the unchanged `mooncast.caption-draft.v1` contract. It does not
 download captions, render TTML, claim IMSC interoperability or approve delivery.
-No dependency installation or MoonBit build is needed.
+It builds with the project's native dependencies.
 
 ## Preview, import, correct and reopen
 
-From this source root, using Node.js 24:
+From this source root, using the MoonBit toolchain, run
 
 ```
-node cmd/ttml_captions/main.mjs preview fixtures/ttml-captions.ttml 6000 en
-node cmd/ttml_captions/main.mjs import fixtures/ttml-captions.ttml 6000 en /absolute/new-caption-bundle
+moon run cmd/ttml_captions -- preview fixtures/ttml-captions.ttml 6000 en
+moon run cmd/ttml_captions -- import fixtures/ttml-captions.ttml 6000 en /absolute/new-caption-bundle
 ```
 
 Duration is the operator's known media duration in integer milliseconds. Language
@@ -74,10 +74,12 @@ byte ranges of each original p element. Source/draft hashes stay distinct.
 
 ## Evidence boundary
 
-The focused test executes the real new CLI and hash-pinned retained native
+Build the CLI with `moon build --debug --target native cmd/ttml_captions`.
+Choose a fresh output directory directly inside the evidence directory.
+The focused test executes the CLI and hash-pinned retained native
 show/set/show/export/SRT-reimport, checks the native application's local package
 source-input closure against the frozen R633 manifest, and checks unchanged
-original bytes. Run `node --test cmd/ttml_captions/import.test.mjs` with
+original bytes. Run `moon run cmd/verify_media -- ttml_captions --source "$PWD" --target "$PWD/_build" --output /absolute/existing-private-evidence-directory/new-journey` with
 `MOONCAST_CAPTION_EDIT`, `MOONCAST_CAPTION_FROZEN_ROOT` (R633 directory), and
 `MOONCAST_TTML_EVIDENCE` (existing retained output directory). Missing native
 inputs fail the test instead of skipping. The fixture is synthetic. There is no

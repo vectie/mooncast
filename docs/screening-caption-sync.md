@@ -41,7 +41,7 @@ screening, change supplied feedback context, or grant QC/client acceptance.
 
 ## Focused verification
 
-`node --test scripts/test-screening-caption-sync.cjs` executes the shipped
+`npm --prefix ui/rabbita-mooncast run test:screening` executes the shipped
 embedded script with the established DOM/media/download harness. It covers
 offset, captured two-anchor drift, a download/resume roundtrip, native-track
 presentation doubles, and BigInt checks of the native integer clock formula.

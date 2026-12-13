@@ -1,20 +1,52 @@
 ///|
-extern "js" fn install_cut_storage(mode : String) -> Unit =
-  #| mode => {
-  #|   globalThis.__cutOldStorage = Object.getOwnPropertyDescriptor(globalThis,"localStorage");
-  #|   globalThis.__cutValues = new Map(); globalThis.__cutMode = mode;
-  #|   Object.defineProperty(globalThis,"localStorage",{configurable:true,value:{
-  #|     getItem(key) { if(globalThis.__cutMode === "read-error") throw new Error("blocked"); return globalThis.__cutValues.get(key) ?? null; },
-  #|     setItem(key,value) { if(globalThis.__cutMode === "write-error") throw new Error("quota"); globalThis.__cutValues.set(key,value); }
-  #|   }});
-  #| }
+fn install_cut_storage(mode : String) -> Unit {
+let mode = @bridge.value(mode)
+({fn perform() -> @bridge.V {
+@bridge.put(@bridge.global("globalThis"),"__cutOldStorage",@bridge.call(@bridge.global("Object"),"getOwnPropertyDescriptor",[@bridge.global("globalThis"),@bridge.value("localStorage")])) |> ignore
+@bridge.put(@bridge.global("globalThis"),"__cutValues",@bridge.construct(@bridge.global("Map"),[])) |> ignore
+@bridge.put(@bridge.global("globalThis"),"__cutMode",mode) |> ignore
+@bridge.call(@bridge.global("Object"),"defineProperty",[@bridge.global("globalThis"),@bridge.value("localStorage"),@bridge.object([("configurable",@bridge.value(true)),("value",@bridge.object([("getItem",@bridge.value((key : @bridge.V)=>{
+if @bridge.truth(@bridge.value(@bridge.equal(@bridge.get(@bridge.global("globalThis"),"__cutMode"),@bridge.value("read-error")))) {
+return @bridge.throw_error(@bridge.construct(@bridge.global("Error"),[@bridge.value("blocked")]))
+}
+return @bridge.or_else(@bridge.call(@bridge.get(@bridge.global("globalThis"),"__cutValues"),"get",[key]),()=>@bridge.null_value)
+
+})),("setItem",@bridge.value((key : @bridge.V,value : @bridge.V)=>{
+if @bridge.truth(@bridge.value(@bridge.equal(@bridge.get(@bridge.global("globalThis"),"__cutMode"),@bridge.value("write-error")))) {
+return @bridge.throw_error(@bridge.construct(@bridge.global("Error"),[@bridge.value("quota")]))
+}
+@bridge.call(@bridge.get(@bridge.global("globalThis"),"__cutValues"),"set",[key,value]) |> ignore
+@bridge.missing
+
+}))]))])]) |> ignore
+@bridge.missing
+
+}
+perform()}) |> ignore
+}
 
 ///|
-extern "js" fn restore_cut_storage() -> Unit =
-  #| () => { if(globalThis.__cutOldStorage) Object.defineProperty(globalThis,"localStorage",globalThis.__cutOldStorage); else delete globalThis.localStorage; }
+fn restore_cut_storage() -> Unit {
+({
+if @bridge.truth(@bridge.get(@bridge.global("globalThis"),"__cutOldStorage")) {
+@bridge.call(@bridge.global("Object"),"defineProperty",[@bridge.global("globalThis"),@bridge.value("localStorage"),@bridge.get(@bridge.global("globalThis"),"__cutOldStorage")]) |> ignore
+} else {
+@bridge.call(@bridge.global("Reflect"),"deleteProperty",[@bridge.global("globalThis"),@bridge.value("localStorage")]) |> ignore
+}
+@bridge.missing
+
+}) |> ignore
+}
 
 ///|
-extern "js" fn cut_storage_mode(mode : String) -> Unit = "mode => { globalThis.__cutMode = mode; }"
+fn cut_storage_mode(mode : String) -> Unit {
+let mode = @bridge.value(mode)
+({
+@bridge.put(@bridge.global("globalThis"),"__cutMode",mode) |> ignore
+@bridge.missing
+
+}) |> ignore
+}
 
 ///|
 test "cut field limits and worst-case escaped drafts remain bounded and round trippable" {

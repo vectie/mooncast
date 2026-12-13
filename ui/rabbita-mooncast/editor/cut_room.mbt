@@ -180,7 +180,12 @@ fn CutRoom::edit(self : CutRoom, event : CutAction) -> CutRoom {
   match event {
     Mark => return { ..self, mark: Some(media_ms(false)), error: "", }
     Engine(engine) => return { ..self, engine, }
-    Shape(shape) => return { ..self, shape, }
+    Shape(shape) => {
+      if shape == self.shape {
+        return self
+      }
+      return { ..self.commit_edit(self.draft), shape, }
+    }
     SaveMethod | SeriesName(_) | TryMethod(_, _) | DropMethod(_) =>
       return self.series_action(event)
     SelectVersion(output) => return { ..self, output, comment: "", }
@@ -362,8 +367,28 @@ fn CutRoom::edit(self : CutRoom, event : CutAction) -> CutRoom {
 }
 
 ///|
+// Keep the original assembly fields at the top level for older Players.
+fn CutRoom::encode_draft(self : CutRoom) -> String {
+  let data = Json(self.draft)
+  if data is Object(fields) {
+    fields["shape"] = Json(self.shape)
+  }
+  data.stringify()
+}
+
+///|
+fn decode_draft(saved : String) -> (Assembly, String) raise {
+  let data = @json.parse(saved)
+  let shape = match data {
+    { "shape": String(shape), .. } => shape
+    _ => "source"
+  }
+  (@json.from_json(data), shape)
+}
+
+///|
 fn save_room(room : CutRoom) -> CutRoom {
-  if room.key != "" && !room_store(room.key, Json(room.draft).stringify()) {
+  if room.key != "" && !room_store(room.key, room.encode_draft()) {
     return {
       ..room,
       error: "Local storage full or unavailable. Keep this window open and export your work.",
@@ -509,16 +534,14 @@ fn update_cut(
       ) catch {
         _ => []
       }
-      let draft : Assembly = if saved == "" &&
-        model.story.result == url &&
-        url != "" {
-        model.story.assembly()
-      } else if saved == "" {
-        room.draft
-      } else {
-        @json.from_json(@json.parse(saved)) catch {
-          _ => room.draft
+      let (draft, shape) = if saved != "" {
+        decode_draft(saved) catch {
+          _ => (room.draft, room.shape)
         }
+      } else if model.story.result == url && url != "" {
+        (model.story.assembly(), room.shape)
+      } else {
+        (room.draft, room.shape)
       }
       bind_position(url, key, playback_rate(model))
       if !draft.cues.is_empty() {
@@ -532,6 +555,7 @@ fn update_cut(
             ..room,
             key,
             draft,
+            shape,
             versions,
             methods,
             expanded: !draft.parts.is_empty() ||
@@ -543,7 +567,7 @@ fn update_cut(
     }
     _ => {
       let next = room.edit(action)
-      let saved = if next.draft == room.draft {
+      let saved = if next.shape == room.shape && next.draft == room.draft {
         next
       } else {
         audition("[]")

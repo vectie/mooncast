@@ -97,15 +97,13 @@ is complete and inert, including multiline Unicode and literal markup.
 
 ## Focused verification
 
-From the repository root, using the existing Node runtime with no dependencies:
+With MoonBit and Node installed, run from the repository root
 
 ```sh
-node --test scripts/test-screening-notebook.cjs scripts/test-screening-merge.cjs scripts/test-screening-triage.cjs scripts/test-screening-brief.cjs scripts/test-screening-revisions.cjs
-node scripts/test-screening-repeat.cjs
+npm --prefix ui/rabbita-mooncast run test:screening
 ```
 
-The 12 revision tests execute every literal line of the production embedded
-player and assert its actual HTML control wiring, along with the 48 existing
+The 12 revision tests execute the compiled MoonBit player and assert its actual HTML control wiring, along with the 48 existing
 notebook/merge/triage/brief tests. They cover a returned-copy comparison,
 per-issue selection, exact field replacement, additions, current-only retention,
 a real Blob-to-file-to-reopened-notebook roundtrip, status reversals, media and
@@ -116,9 +114,7 @@ The roundtrip notebook file is retained and its path printed. Set
 Otherwise a fresh directory under the operating system temporary folder is used.
 
 DOM, media and file-picker/download APIs are test doubles. Real Blob
-serialization and a local filesystem roundtrip are exercised. MoonBit
-compilation, native bundle export, real browser rendering or playback,
+serialization and a local filesystem roundtrip are exercised. Native bundle export, real browser rendering or playback,
 accessibility-device operation, deployed identity, external clients, providers
-and the full product were not exercised by this change. No dependency install,
-network call or Moon command is required for the focused checks. R50 remains the
+and the full product were not exercised by this change. R50 remains the
 last fully verified cumulative product qualification. R51–55 remain separate.

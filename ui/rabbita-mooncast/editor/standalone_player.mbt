@@ -1,18 +1,40 @@
 ///|
-extern "js" fn standalone_player_route() -> Bool =
-  #|() => location.pathname.endsWith('/player')
+fn standalone_player_route() -> Bool {
+@bridge.call(@bridge.get(@bridge.global("location"),"pathname"),"endsWith",[@bridge.value("/player")]).cast()
+}
 
 ///|
-extern "js" fn standalone_player_location(player : Bool) -> Unit =
-  #|player => { if (!globalThis.location || !globalThis.history) return; const prefix = location.pathname.startsWith('/apps/mooncast/') ? '/apps/mooncast' : ''; history.replaceState(null, '', prefix + (player ? '/editor/player' : '/editor')); }
+fn standalone_player_location(player : Bool) -> Unit {
+let player = @bridge.value(player)
+({fn perform() -> @bridge.V {
+if @bridge.truth(@bridge.alternative(@bridge.value(!@bridge.truth(@bridge.get(@bridge.global("globalThis"),"location"))),()=>@bridge.value(!@bridge.truth(@bridge.get(@bridge.global("globalThis"),"history"))))) {
+return @bridge.missing
+}
+let prefix : @bridge.V = (if @bridge.truth(@bridge.call(@bridge.get(@bridge.global("location"),"pathname"),"startsWith",[@bridge.value("/apps/mooncast/")])) { @bridge.value("/apps/mooncast") } else { @bridge.value("") })
+@bridge.call(@bridge.global("history"),"replaceState",[@bridge.null_value,@bridge.value(""),@bridge.add(prefix,(if @bridge.truth(player) { @bridge.value("/editor/player") } else { @bridge.value("/editor") }))]) |> ignore
+@bridge.missing
+
+}
+perform()}) |> ignore
+}
 
 ///|
-extern "js" fn standalone_player_release(url : String) -> Unit =
-  #|url => { globalThis.document?.getElementById('standalone-video')?.pause(); if (url.startsWith('blob:')) URL.revokeObjectURL(url); }
+fn standalone_player_release(url : String) -> Unit {
+let url = @bridge.value(url)
+({
+@bridge.method_if(@bridge.method_if(@bridge.get(@bridge.global("globalThis"),"document"),"getElementById",[@bridge.value("standalone-video")]),"pause",[]) |> ignore
+if @bridge.truth(@bridge.call(url,"startsWith",[@bridge.value("blob:")])) {
+@bridge.call(@bridge.global("URL"),"revokeObjectURL",[url]) |> ignore
+}
+@bridge.missing
+
+}) |> ignore
+}
 
 ///|
-extern "js" fn standalone_player_pause() -> Unit =
-  #|() => globalThis.document?.getElementById('standalone-video')?.pause()
+fn standalone_player_pause() -> Unit {
+@bridge.method_if(@bridge.method_if(@bridge.get(@bridge.global("globalThis"),"document"),"getElementById",[@bridge.value("standalone-video")]),"pause",[]) |> ignore
+}
 
 ///|
 fn standalone_player_render_url(model : Model) -> String {

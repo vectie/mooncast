@@ -45,6 +45,11 @@ jobs:
       - name: Test MoonBit contracts
         run: moon test --target native --strip --jobs 2
 
+      - name: Verify local caption import and correction
+        run: |
+          moon build --target native --debug cmd/verify_media cmd/caption_edit cmd/ttml_captions cmd/json3_captions cmd/sbv_captions
+          moon run cmd/verify_media -- local_caption_import --source "$PWD" --target "$PWD/_build" --output "$RUNNER_TEMP/caption-import"
+
       - name: Build native studio host
         run: moon build --target native cmd/studio
 
@@ -60,3 +65,13 @@ jobs:
       - name: Build Rabbita studio, editor, and client surfaces
         working-directory: ui/rabbita-mooncast
         run: npm run build
+
+      - name: Check generated HarmonyOS entrypoints
+        run: moon run scripts/harmony_contracts.mbtx -- --check
+
+      - name: Verify embedded MoonBit player
+        run: moon run scripts/build_screening_player.mbtx -- --check
+
+      - name: Test exported player interactions
+        working-directory: ui/rabbita-mooncast
+        run: npm run test:screening

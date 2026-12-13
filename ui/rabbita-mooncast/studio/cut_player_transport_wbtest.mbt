@@ -2,13 +2,17 @@
 /// Read the actual native HTTP response files in transport verification. Normal
 /// test runs use retained verbatim responses from the same synthetic fixture.
 /// No URL or digest is rewritten to agree with the UI's expectation.
-extern "js" fn cut_player_native_wire(name : String) -> String =
-  #| name => {
-  #|   const fs = process.getBuiltinModule("node:fs");
-  #|   const variable = name === "project" ? "MOONCAST_NATIVE_PROJECT_WIRE" : "MOONCAST_NATIVE_PLAYBACK_WIRE";
-  #|   const filename = name === "project" ? "promoted-master-project.native.json" : "promoted-master-playback.native.json";
-  #|   return fs.readFileSync(process.env[variable] || "studio/fixtures/" + filename, "utf8");
-  #| }
+fn cut_player_native_wire(name : String) -> String {
+let name = @bridge.value(name)
+({fn perform() -> @bridge.V {
+let fs : @bridge.V = @bridge.call(@bridge.global("process"),"getBuiltinModule",[@bridge.value("node:fs")])
+let variable : @bridge.V = (if @bridge.truth(@bridge.value(@bridge.equal(name,@bridge.value("project")))) { @bridge.value("MOONCAST_NATIVE_PROJECT_WIRE") } else { @bridge.value("MOONCAST_NATIVE_PLAYBACK_WIRE") })
+let filename : @bridge.V = (if @bridge.truth(@bridge.value(@bridge.equal(name,@bridge.value("project")))) { @bridge.value("promoted-master-project.native.json") } else { @bridge.value("promoted-master-playback.native.json") })
+return @bridge.call(fs,"readFileSync",[@bridge.alternative(@bridge.get(@bridge.get(@bridge.global("process"),"env"),@bridge.text(variable)),()=>@bridge.add(@bridge.value("studio/fixtures/"),filename)),@bridge.value("utf8")])
+
+}
+perform()}).cast()
+}
 
 ///|
 test "actual native project and playback wire open the released player and feed seek mark preview handlers" {

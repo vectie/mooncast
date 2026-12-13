@@ -1,0 +1,94 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/mooncast-rabbita/bridge"
+
+import {
+  "moonbit-community/rabbita/js",
+}
+
+// Values
+pub fn add(@js.Value, @js.Value) -> @js.Value
+
+pub fn alternative(@js.Value, () -> @js.Value) -> @js.Value
+
+pub fn and_then(@js.Value, () -> @js.Value) -> @js.Value
+
+pub fn attempt(() -> @js.Value?) -> Result[@js.Value?, @js.Value]
+
+pub async fn attempt_async(async () -> @js.Value?) -> Result[@js.Value?, @js.Value]
+
+pub fn call(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn checked(() -> @js.Value) -> @js.Value raise
+
+pub fn construct(@js.Value, FixedArray[@js.Value]) -> @js.Value
+
+pub fn defaulted(@js.Value, () -> @js.Value) -> @js.Value
+
+pub fn entries(@js.Value) -> Array[@js.Value]
+
+pub fn equal(@js.Value, @js.Value) -> Bool
+
+pub fn factory((FixedArray[@js.Value]) -> @js.Value) -> @js.Value
+
+pub fn fixture_command_dom_begin(@js.Value, (String) -> Unit, () -> Unit) -> () -> Unit
+
+pub fn fixture_command_flush() -> Unit
+
+pub fn get(@js.Value, String) -> @js.Value
+
+pub fn global(String) -> @js.Value
+
+pub fn invalid(@js.Value) -> @js.Value raise
+
+pub fn invoke(@js.Value, FixedArray[@js.Value]) -> @js.Value
+
+pub fn invoke_if(@js.Value, FixedArray[@js.Value]) -> @js.Value
+
+pub fn kind(@js.Value) -> String
+
+pub fn list(FixedArray[@js.Value]) -> @js.Value
+
+pub fn loader(String) -> @js.Value
+
+pub fn method_if(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub let missing : @js.Value
+
+pub let null_value : @js.Value
+
+pub fn number(@js.Value) -> Double
+
+pub fn object(Array[(String, @js.Value)]) -> @js.Value
+
+pub fn or_else(@js.Value, () -> @js.Value) -> @js.Value
+
+pub fn present(@js.Value) -> Bool
+
+pub fn promise(async () -> @js.Value) -> @js.Value
+
+pub fn put(@js.Value, String, @js.Value) -> @js.Value
+
+pub async fn resolve(@js.Value) -> @js.Value
+
+pub fn snapshot(@js.Value, (String) -> Unit) -> String
+
+pub fn spread(FixedArray[@js.Value]) -> FixedArray[@js.Value]
+
+pub fn text(@js.Value) -> String
+
+pub fn throw_error(@js.Value) -> @js.Value
+
+pub fn truth(@js.Value) -> Bool
+
+pub fn[T] value(T) -> @js.Value
+
+pub async fn wait(() -> @js.Value) -> @js.Value
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @js {type Value as V}
+
+// Traits

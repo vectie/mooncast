@@ -37,42 +37,225 @@ fn PlayerCaptions::invalidate(self : PlayerCaptions) -> PlayerCaptions {
 // One bounded four-second window and one latest pending window, never a full-file decode.
 
 ///|
-extern "js" fn player_audio_resume() -> Unit =
-  #|() => { try { const AC = globalThis.AudioContext || globalThis.webkitAudioContext; if (!AC) return; const s = globalThis.__mooncastPlayerAudio ||= {ctx:new AC(),nodes:new WeakMap()}; s.ctx.resume().catch(()=>{}); } catch (_) {} }
+fn player_audio_resume() -> Unit {
+({fn perform() -> @bridge.V {
+{
+match @bridge.attempt(()=>{
+let a_c : @bridge.V = @bridge.alternative(@bridge.get(@bridge.global("globalThis"),"AudioContext"),()=>@bridge.get(@bridge.global("globalThis"),"webkitAudioContext"))
+if @bridge.truth(@bridge.value(!@bridge.truth(a_c))) {
+return Some(@bridge.missing)
+}
+let s : @bridge.V = @bridge.put(@bridge.global("globalThis"),"__mooncastPlayerAudio",@bridge.alternative(@bridge.get(@bridge.global("globalThis"),"__mooncastPlayerAudio"),()=>@bridge.object([("ctx",@bridge.construct(a_c,[])),("nodes",@bridge.construct(@bridge.global("WeakMap"),[]))])))
+@bridge.call(@bridge.call(@bridge.get(s,"ctx"),"resume",[]),"catch",[@bridge.value(()=>{
+@bridge.missing
+
+})]) |> ignore
+None
+}) {
+Ok(Some(result)) => return result
+Ok(None) => ()
+Err(_) => {
+()
+}
+}
+}
+@bridge.missing
+
+}
+perform()}) |> ignore
+}
 
 ///|
-extern "js" fn player_audio_stop() -> Unit =
-  #|() => { const s=globalThis.__mooncastPlayerAudio; if(s){s.active=false;s.queue=null;s.samples=[];s.count=0;} }
+fn player_audio_stop() -> Unit {
+({
+let s : @bridge.V = @bridge.get(@bridge.global("globalThis"),"__mooncastPlayerAudio")
+if @bridge.truth(s) {
+@bridge.put(s,"active",@bridge.value(false)) |> ignore
+@bridge.put(s,"queue",@bridge.null_value) |> ignore
+@bridge.put(s,"samples",@bridge.list([])) |> ignore
+@bridge.put(s,"count",@bridge.value(0)) |> ignore
+}
+@bridge.missing
+
+}) |> ignore
+}
 
 ///|
-extern "js" fn player_audio_poll(
+fn player_audio_poll(
   generation : Int32,
   take_chunk : Bool,
-) -> String =
-  #|(generation,take) => {
-  #| const s=globalThis.__mooncastPlayerAudio, v=document.getElementById('standalone-video');
-  #| if(!s || !v) return JSON.stringify({error:'Audio capture is unavailable. Open media, then retry captions.'});
-  #| const reset=()=>{s.samples=[];s.count=0;s.queue=null;s.start=v.currentTime;};
-  #| if(s.video && s.video!==v){const old=s.nodes.get(s.video);if(old){old.source.disconnect();old.processor.disconnect();old.mute.disconnect();s.nodes.delete(s.video);}}
-  #| if(s.video!==v || s.generation!==generation){s.active=true;s.video=v;s.generation=generation;s.reset=false;reset();}
-  #| try {
-  #|  if(!s.nodes.has(v)){
-  #|   const source=s.ctx.createMediaElementSource(v), processor=s.ctx.createScriptProcessor(4096,1,1), mute=s.ctx.createGain(); mute.gain.value=0;
-  #|   source.connect(s.ctx.destination); source.connect(processor);processor.connect(mute);mute.connect(s.ctx.destination);
-  #|   const flush=()=>{if(s.count<1600)return; const data=new Float32Array(s.count);let n=0;for(const a of s.samples){data.set(a,n);n+=a.length;}
-  #|    const length=Math.min(64000,Math.floor(data.length*16000/s.ctx.sampleRate)), wav=new Uint8Array(44+length*2), d=new DataView(wav.buffer);
-  #|    const str=(p,t)=>{for(let i=0;i<t.length;i++)wav[p+i]=t.charCodeAt(i);};str(0,'RIFF');d.setUint32(4,wav.length-8,true);str(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,16000,true);d.setUint32(28,32000,true);d.setUint16(32,2,true);d.setUint16(34,16,true);str(36,'data');d.setUint32(40,length*2,true);
-  #|    let energy=0;for(let i=0;i<length;i++){const x=data[Math.min(data.length-1,Math.floor(i*s.ctx.sampleRate/16000))];energy+=x*x;d.setInt16(44+i*2,Math.max(-32768,Math.min(32767,Math.round(x*32767))),true);}
-  #|    if(energy/Math.max(1,length)>0.000001){let raw='';for(let i=0;i<wav.length;i+=8192)raw+=String.fromCharCode(...wav.subarray(i,i+8192));s.queue={audio:btoa(raw),key:generation+':'+s.start+':'+v.currentTime};}
-  #|    s.samples=[];s.count=0;s.start=v.currentTime;};
-  #|   processor.onaudioprocess=e=>{if(!s.active||s.video!==v||v.paused||v.seeking)return;const a=new Float32Array(e.inputBuffer.getChannelData(0));if(!s.count)s.start=v.currentTime;s.samples.push(a);s.count+=a.length;if(s.count>=s.ctx.sampleRate*4)flush();};
-  #|   v.addEventListener('seeking',()=>{if(s.video===v){reset();s.reset=true;}});v.addEventListener('ratechange',()=>{if(s.video===v){reset();s.reset=true;}});
-  #|   v.addEventListener('pause',()=>{if(s.active&&s.video===v)flush();});v.addEventListener('ended',()=>{if(s.active&&s.video===v)flush();});s.nodes.set(v,{source,processor,mute});
-  #|  }
-  #| }catch(e){return JSON.stringify({error:'This media cannot provide playback audio for captions: '+e.message});}
-  #| if(s.reset){s.reset=false;return JSON.stringify({reset:true});}
-  #| if(take&&s.queue){const q=s.queue;s.queue=null;return JSON.stringify(q);}return '';
-  #| }
+) -> String {
+let generation = @bridge.value(generation)
+let take = @bridge.value(take_chunk)
+({fn perform() -> @bridge.V {
+let s : @bridge.V = @bridge.get(@bridge.global("globalThis"),"__mooncastPlayerAudio")
+let v : @bridge.V = @bridge.call(@bridge.global("document"),"getElementById",[@bridge.value("standalone-video")])
+if @bridge.truth(@bridge.alternative(@bridge.value(!@bridge.truth(s)),()=>@bridge.value(!@bridge.truth(v)))) {
+return @bridge.call(@bridge.global("JSON"),"stringify",[@bridge.object([("error",@bridge.value("Audio capture is unavailable. Open media, then retry captions."))])])
+}
+let reset : @bridge.V = @bridge.value(()=>{
+@bridge.put(s,"samples",@bridge.list([])) |> ignore
+@bridge.put(s,"count",@bridge.value(0)) |> ignore
+@bridge.put(s,"queue",@bridge.null_value) |> ignore
+@bridge.put(s,"start",@bridge.get(v,"currentTime")) |> ignore
+@bridge.missing
+
+})
+if @bridge.truth(@bridge.and_then(@bridge.get(s,"video"),()=>@bridge.value(!@bridge.equal(@bridge.get(s,"video"),v)))) {
+let old : @bridge.V = @bridge.call(@bridge.get(s,"nodes"),"get",[@bridge.get(s,"video")])
+if @bridge.truth(old) {
+@bridge.call(@bridge.get(old,"source"),"disconnect",[]) |> ignore
+@bridge.call(@bridge.get(old,"processor"),"disconnect",[]) |> ignore
+@bridge.call(@bridge.get(old,"mute"),"disconnect",[]) |> ignore
+@bridge.call(@bridge.get(s,"nodes"),"delete",[@bridge.get(s,"video")]) |> ignore
+}
+}
+if @bridge.truth(@bridge.alternative(@bridge.value(!@bridge.equal(@bridge.get(s,"video"),v)),()=>@bridge.value(!@bridge.equal(@bridge.get(s,"generation"),generation)))) {
+@bridge.put(s,"active",@bridge.value(true)) |> ignore
+@bridge.put(s,"video",v) |> ignore
+@bridge.put(s,"generation",generation) |> ignore
+@bridge.put(s,"reset",@bridge.value(false)) |> ignore
+@bridge.invoke(reset,[]) |> ignore
+}
+{
+match @bridge.attempt(()=>{
+if @bridge.truth(@bridge.value(!@bridge.truth(@bridge.call(@bridge.get(s,"nodes"),"has",[v])))) {
+let source : @bridge.V = @bridge.call(@bridge.get(s,"ctx"),"createMediaElementSource",[v])
+let processor : @bridge.V = @bridge.call(@bridge.get(s,"ctx"),"createScriptProcessor",[@bridge.value(4096),@bridge.value(1),@bridge.value(1)])
+let mute : @bridge.V = @bridge.call(@bridge.get(s,"ctx"),"createGain",[])
+@bridge.put(@bridge.get(mute,"gain"),"value",@bridge.value(0)) |> ignore
+@bridge.call(source,"connect",[@bridge.get(@bridge.get(s,"ctx"),"destination")]) |> ignore
+@bridge.call(source,"connect",[processor]) |> ignore
+@bridge.call(processor,"connect",[mute]) |> ignore
+@bridge.call(mute,"connect",[@bridge.get(@bridge.get(s,"ctx"),"destination")]) |> ignore
+let flush : @bridge.V = @bridge.value(()=>{
+let length : Ref[@bridge.V] = Ref(@bridge.missing)
+if @bridge.truth(@bridge.value(@bridge.number(@bridge.get(s,"count")) < @bridge.number(@bridge.value(1600)))) {
+return @bridge.missing
+}
+let data : @bridge.V = @bridge.construct(@bridge.global("Float32Array"),[@bridge.get(s,"count")])
+let mut n : @bridge.V = @bridge.value(0)
+for item_20512 in @bridge.entries(@bridge.get(s,"samples")) {
+let a : @bridge.V = item_20512
+@bridge.call(data,"set",[a,n]) |> ignore
+({ n = @bridge.add(n,@bridge.get(a,"length"))
+n }) |> ignore
+}
+length.val = @bridge.call(@bridge.global("Math"),"min",[@bridge.value(64000),@bridge.call(@bridge.global("Math"),"floor",[@bridge.value(@bridge.number(@bridge.value(@bridge.number(@bridge.get(data,"length")) * @bridge.number(@bridge.value(16000)))) / @bridge.number(@bridge.get(@bridge.get(s,"ctx"),"sampleRate")))])])
+let wav : @bridge.V = @bridge.construct(@bridge.global("Uint8Array"),[@bridge.add(@bridge.value(44),@bridge.value(@bridge.number(length.val) * @bridge.number(@bridge.value(2))))])
+let d : @bridge.V = @bridge.construct(@bridge.global("DataView"),[@bridge.get(wav,"buffer")])
+let str : @bridge.V = @bridge.value((p : @bridge.V,t : @bridge.V)=>{
+for i = @bridge.value(0); @bridge.truth(@bridge.value(@bridge.number(i) < @bridge.number(@bridge.get(t,"length")))); i = @bridge.add(i,@bridge.value(1)) {
+@bridge.put(wav,@bridge.text(@bridge.add(p,i)),@bridge.call(t,"charCodeAt",[i])) |> ignore
+}
+@bridge.missing
+
+})
+@bridge.invoke(str,[@bridge.value(0),@bridge.value("RIFF")]) |> ignore
+@bridge.call(d,"setUint32",[@bridge.value(4),@bridge.value(@bridge.number(@bridge.get(wav,"length")) - @bridge.number(@bridge.value(8))),@bridge.value(true)]) |> ignore
+@bridge.invoke(str,[@bridge.value(8),@bridge.value("WAVEfmt ")]) |> ignore
+@bridge.call(d,"setUint32",[@bridge.value(16),@bridge.value(16),@bridge.value(true)]) |> ignore
+@bridge.call(d,"setUint16",[@bridge.value(20),@bridge.value(1),@bridge.value(true)]) |> ignore
+@bridge.call(d,"setUint16",[@bridge.value(22),@bridge.value(1),@bridge.value(true)]) |> ignore
+@bridge.call(d,"setUint32",[@bridge.value(24),@bridge.value(16000),@bridge.value(true)]) |> ignore
+@bridge.call(d,"setUint32",[@bridge.value(28),@bridge.value(32000),@bridge.value(true)]) |> ignore
+@bridge.call(d,"setUint16",[@bridge.value(32),@bridge.value(2),@bridge.value(true)]) |> ignore
+@bridge.call(d,"setUint16",[@bridge.value(34),@bridge.value(16),@bridge.value(true)]) |> ignore
+@bridge.invoke(str,[@bridge.value(36),@bridge.value("data")]) |> ignore
+@bridge.call(d,"setUint32",[@bridge.value(40),@bridge.value(@bridge.number(length.val) * @bridge.number(@bridge.value(2))),@bridge.value(true)]) |> ignore
+let mut energy : @bridge.V = @bridge.value(0)
+for i = @bridge.value(0); @bridge.truth(@bridge.value(@bridge.number(i) < @bridge.number(length.val))); i = @bridge.add(i,@bridge.value(1)) {
+let x : @bridge.V = @bridge.get(data,@bridge.text(@bridge.call(@bridge.global("Math"),"min",[@bridge.value(@bridge.number(@bridge.get(data,"length")) - @bridge.number(@bridge.value(1))),@bridge.call(@bridge.global("Math"),"floor",[@bridge.value(@bridge.number(@bridge.value(@bridge.number(i) * @bridge.number(@bridge.get(@bridge.get(s,"ctx"),"sampleRate")))) / @bridge.number(@bridge.value(16000)))])])))
+({ energy = @bridge.add(energy,@bridge.value(@bridge.number(x) * @bridge.number(x)))
+energy }) |> ignore
+@bridge.call(d,"setInt16",[@bridge.add(@bridge.value(44),@bridge.value(@bridge.number(i) * @bridge.number(@bridge.value(2)))),@bridge.call(@bridge.global("Math"),"max",[@bridge.value(-@bridge.number(@bridge.value(32768))),@bridge.call(@bridge.global("Math"),"min",[@bridge.value(32767),@bridge.call(@bridge.global("Math"),"round",[@bridge.value(@bridge.number(x) * @bridge.number(@bridge.value(32767)))])])]),@bridge.value(true)]) |> ignore
+}
+if @bridge.truth(@bridge.value(@bridge.number(@bridge.value(@bridge.number(energy) / @bridge.number(@bridge.call(@bridge.global("Math"),"max",[@bridge.value(1),length.val])))) > @bridge.number(@bridge.value(0.000001)))) {
+let mut raw : @bridge.V = @bridge.value("")
+for i = @bridge.value(0); @bridge.truth(@bridge.value(@bridge.number(i) < @bridge.number(@bridge.get(wav,"length")))); i = @bridge.add(i,@bridge.value(8192)) {
+({ raw = @bridge.add(raw,@bridge.call(@bridge.global("String"),"fromCharCode",@bridge.spread([@bridge.call(@bridge.global("Array"),"from",[@bridge.call(wav,"subarray",[i,@bridge.add(i,@bridge.value(8192))])])])))
+raw }) |> ignore
+}
+@bridge.put(s,"queue",@bridge.object([("audio",@bridge.invoke(@bridge.global("btoa"),[raw])),("key",@bridge.add(@bridge.add(@bridge.add(@bridge.add(generation,@bridge.value(":")),@bridge.get(s,"start")),@bridge.value(":")),@bridge.get(v,"currentTime")))])) |> ignore
+}
+@bridge.put(s,"samples",@bridge.list([])) |> ignore
+@bridge.put(s,"count",@bridge.value(0)) |> ignore
+@bridge.put(s,"start",@bridge.get(v,"currentTime")) |> ignore
+@bridge.missing
+
+})
+@bridge.put(processor,"onaudioprocess",@bridge.value((e : @bridge.V)=>{
+if @bridge.truth(@bridge.alternative(@bridge.alternative(@bridge.alternative(@bridge.value(!@bridge.truth(@bridge.get(s,"active"))),()=>@bridge.value(!@bridge.equal(@bridge.get(s,"video"),v))),()=>@bridge.get(v,"paused")),()=>@bridge.get(v,"seeking"))) {
+return @bridge.missing
+}
+let a : @bridge.V = @bridge.construct(@bridge.global("Float32Array"),[@bridge.call(@bridge.get(e,"inputBuffer"),"getChannelData",[@bridge.value(0)])])
+if @bridge.truth(@bridge.value(!@bridge.truth(@bridge.get(s,"count")))) {
+@bridge.put(s,"start",@bridge.get(v,"currentTime")) |> ignore
+}
+@bridge.call(@bridge.get(s,"samples"),"push",[a]) |> ignore
+@bridge.put(s,"count",@bridge.add(@bridge.get(s,"count"),@bridge.get(a,"length"))) |> ignore
+if @bridge.truth(@bridge.value(@bridge.number(@bridge.get(s,"count")) >= @bridge.number(@bridge.value(@bridge.number(@bridge.get(@bridge.get(s,"ctx"),"sampleRate")) * @bridge.number(@bridge.value(4)))))) {
+@bridge.invoke(flush,[]) |> ignore
+}
+@bridge.missing
+
+})) |> ignore
+@bridge.call(v,"addEventListener",[@bridge.value("seeking"),@bridge.value(()=>{
+if @bridge.truth(@bridge.value(@bridge.equal(@bridge.get(s,"video"),v))) {
+@bridge.invoke(reset,[]) |> ignore
+@bridge.put(s,"reset",@bridge.value(true)) |> ignore
+}
+@bridge.missing
+
+})]) |> ignore
+@bridge.call(v,"addEventListener",[@bridge.value("ratechange"),@bridge.value(()=>{
+if @bridge.truth(@bridge.value(@bridge.equal(@bridge.get(s,"video"),v))) {
+@bridge.invoke(reset,[]) |> ignore
+@bridge.put(s,"reset",@bridge.value(true)) |> ignore
+}
+@bridge.missing
+
+})]) |> ignore
+@bridge.call(v,"addEventListener",[@bridge.value("pause"),@bridge.value(()=>{
+if @bridge.truth(@bridge.and_then(@bridge.get(s,"active"),()=>@bridge.value(@bridge.equal(@bridge.get(s,"video"),v)))) {
+@bridge.invoke(flush,[]) |> ignore
+}
+@bridge.missing
+
+})]) |> ignore
+@bridge.call(v,"addEventListener",[@bridge.value("ended"),@bridge.value(()=>{
+if @bridge.truth(@bridge.and_then(@bridge.get(s,"active"),()=>@bridge.value(@bridge.equal(@bridge.get(s,"video"),v)))) {
+@bridge.invoke(flush,[]) |> ignore
+}
+@bridge.missing
+
+})]) |> ignore
+@bridge.call(@bridge.get(s,"nodes"),"set",[v,@bridge.object([("source",source),("processor",processor),("mute",mute)])]) |> ignore
+}
+None
+}) {
+Ok(Some(result)) => return result
+Ok(None) => ()
+Err(failure) => {
+let e : @bridge.V = failure
+return @bridge.call(@bridge.global("JSON"),"stringify",[@bridge.object([("error",@bridge.add(@bridge.value("This media cannot provide playback audio for captions: "),@bridge.get(e,"message")))])])
+}
+}
+}
+if @bridge.truth(@bridge.get(s,"reset")) {
+@bridge.put(s,"reset",@bridge.value(false)) |> ignore
+return @bridge.call(@bridge.global("JSON"),"stringify",[@bridge.object([("reset",@bridge.value(true))])])
+}
+if @bridge.truth(@bridge.and_then(take,()=>@bridge.get(s,"queue"))) {
+let q : @bridge.V = @bridge.get(s,"queue")
+@bridge.put(s,"queue",@bridge.null_value) |> ignore
+return @bridge.call(@bridge.global("JSON"),"stringify",[q])
+}
+return @bridge.value("")
+
+}
+perform()}).cast()
+}
 
 ///|
 fn player_caption_controls(

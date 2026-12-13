@@ -96,13 +96,16 @@ sample-accurate audio looping. It does not modify the video or any caption draft
   or failed seek stops repeat. Search, chapters, speed and caption controls stay
   available. A chapter outside the range exits repeat.
 
-The R447 focused check is `node scripts/test-screening-repeat.cjs`. It extracts
-all lines of the exact production `player_script` JavaScript, verifies the HTML
-calls that function and includes the controls, then exercises its handlers using
+Edit the MoonBit player in `ui/rabbita-mooncast/screening_player`. With the
+Rabbita npm dependencies installed, regenerate the embedded artifact with
+`moon run scripts/build_screening_player.mbtx`. Append `-- --check` for a
+byte comparison. The native exporter embeds that artifact at build time.
+Run `npm --prefix ui/rabbita-mooncast run test:screening` from the repository
+root to test the compiled player's control wiring and registered handlers using
 DOM/media doubles. It covers native-caption and fallback modes, repeated range
 selection, boundary/overshoot, pause, manual seek, changed duration, clear, media
 errors and rejected or stale repeat-playback promises, plus existing controls.
-This source-level check does not qualify MoonBit compilation, native HTML export,
+This harness alone does not qualify native HTML export,
 real codecs, browser rendering, actual playback or external client review.
 
 ## Clocks and source selection

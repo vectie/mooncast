@@ -1,7 +1,9 @@
 ///|
-#module("node:module")
-extern "js" fn test_dom_loader(path : String) -> @js.Value = "createRequire"
+fn test_dom_loader(path : String) -> @js.Value {
+@bridge.loader(path)
+}
 
 ///|
-extern "js" fn test_dom_package_path() -> String =
-  #| () => process.cwd() + '/package.json'
+fn test_dom_package_path() -> String {
+@bridge.add(@bridge.call(@bridge.global("process"),"cwd",[]),@bridge.value("/package.json")).cast()
+}

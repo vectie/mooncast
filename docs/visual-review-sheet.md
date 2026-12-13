@@ -140,10 +140,10 @@ R50, with this round limited to the recorded focused workflow.
 Build the native executable above, then choose a fresh output directory:
 
 ```sh
-python3 scripts/verify_review_sheet.py --source /absolute/mooncast --target /absolute/external/mooncast-build --output /absolute/new-review-sheet-check
+moon run cmd/verify_media -- review_sheet --source /absolute/mooncast --target /absolute/external/mooncast-build --output /absolute/new-review-sheet-check
 ```
 
-The harness uses Python's standard library and installed FFmpeg/FFprobe. It
+The harness uses MoonBit and installed FFmpeg/FFprobe. It
 creates real red/green/blue cuts, verifies the native uniform and chapter
 outputs, decodes every acceptance frame to check its dimensions and expected
 color, checks exact caption overlap/Unicode, resolves all HTML links after

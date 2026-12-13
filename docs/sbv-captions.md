@@ -1,16 +1,16 @@
 # Saved SBV captions into native correction
 
-This offline Node companion imports a deliberately bounded plain-text SBV
+This offline MoonBit command imports a deliberately bounded plain-text SBV
 subset into the unchanged `mooncast.caption-draft.v1` contract. It does not
-download, translate or align captions. No dependencies or native build needed.
+download, translate or align captions. The command builds with the project's native dependencies.
 
 ## Preview, import and correct
 
-From this source root, using Node.js 24:
+From this source root, using the MoonBit toolchain, run
 
 ```
-node cmd/sbv_captions/main.mjs preview fixtures/sbv-captions.sbv 6000
-node cmd/sbv_captions/main.mjs import fixtures/sbv-captions.sbv 6000 /absolute/new-bundle
+moon run cmd/sbv_captions -- preview fixtures/sbv-captions.sbv 6000
+moon run cmd/sbv_captions -- import fixtures/sbv-captions.sbv 6000 /absolute/new-bundle
 caption_edit show /absolute/new-bundle/captions.json
 caption_edit set /absolute/new-bundle/captions.json 2 2400 4100 "Revised caption." /absolute/revised.json
 caption_edit show /absolute/revised.json
@@ -57,16 +57,16 @@ these ranges but remain in the original. Source and draft hashes are distinct.
 
 ## Verification and limits
 
-Run `node --test cmd/sbv_captions/import.test.mjs` with `MOONCAST_CAPTION_EDIT`
+Build the CLI with `moon build --debug --target native cmd/sbv_captions`.
+Choose a fresh output directory directly inside the evidence directory.
+Run `moon run cmd/verify_media -- sbv_captions --source "$PWD" --target "$PWD/_build" --output /absolute/existing-private-evidence-directory/new-journey` with `MOONCAST_CAPTION_EDIT`
 set to the retained R633 executable, `MOONCAST_CAPTION_FROZEN_ROOT` to the R633
 directory, and `MOONCAST_SBV_EVIDENCE` to an existing evidence directory. Missing
 native inputs fail instead of skipping. Tests verify the executable hash and exact
 local application package source-input closure against frozen R633 before and
-after real CLI/native show/set/show/export/SRT-reimport. TTML and JSON3 native
-regressions also pass. A separate mixed-newline/BOM fixture proves preserved
+after real CLI/native show/set/show/export/SRT-reimport. A separate mixed-newline/BOM fixture proves preserved
 draft/export spaces versus trimmed native SRT reimport, including literal
-entity-shaped text. No MoonBit code or public interface was changed, so no
-MoonBit build/check/fmt/info was run in this low-disk companion-only change.
+entity-shaped text.
 
 Fixtures are synthetic, not a real-world export corpus. This supports bounded
 editing toward MOONCAST-B08 and caption preparation toward MOONCAST-R02, without

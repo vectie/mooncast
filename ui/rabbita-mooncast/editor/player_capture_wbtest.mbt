@@ -1,24 +1,85 @@
 ///|
-extern "js" fn capture_fixture_install() -> Unit =
-  #|() => {
-  #| const f={saved:{document:globalThis.document,AudioContext:globalThis.AudioContext,state:globalThis.__mooncastPlayerAudio},events:{}};
-  #| f.video={paused:false,seeking:false,currentTime:0,addEventListener:(name,fn)=>f.events[name]=fn};
-  #| globalThis.document={getElementById:()=>f.video};delete globalThis.__mooncastPlayerAudio;
-  #| globalThis.AudioContext=class{constructor(){this.sampleRate=16000;this.destination={};}resume(){return Promise.resolve();}createMediaElementSource(){return {connect(){}};}createGain(){return {gain:{value:1},connect(){}};}createScriptProcessor(){return f.processor={connect(){}};}};
-  #| globalThis.__mooncastCaptureFixture=f;
-  #| }
+fn capture_fixture_install() -> Unit {
+({fn perform() -> @bridge.V {
+let f : @bridge.V = @bridge.object([("saved",@bridge.object([("document",@bridge.get(@bridge.global("globalThis"),"document")),("AudioContext",@bridge.get(@bridge.global("globalThis"),"AudioContext")),("state",@bridge.get(@bridge.global("globalThis"),"__mooncastPlayerAudio"))])),("events",@bridge.object([]))])
+@bridge.put(f,"video",@bridge.object([("paused",@bridge.value(false)),("seeking",@bridge.value(false)),("currentTime",@bridge.value(0)),("addEventListener",@bridge.value((name : @bridge.V,fn_value : @bridge.V)=>{
+@bridge.put(@bridge.get(f,"events"),@bridge.text(name),fn_value)
+}))])) |> ignore
+@bridge.put(@bridge.global("globalThis"),"document",@bridge.object([("getElementById",@bridge.value(()=>{
+@bridge.get(f,"video")
+}))])) |> ignore
+@bridge.call(@bridge.global("Reflect"),"deleteProperty",[@bridge.global("globalThis"),@bridge.value("__mooncastPlayerAudio")]) |> ignore
+@bridge.put(@bridge.global("globalThis"),"AudioContext",@bridge.factory(arguments=>{let instance_7431 = @bridge.call(@bridge.global("Object"),"create",[@bridge.get(@bridge.global("Object"),"prototype")])
+@bridge.put(instance_7431,"resume",@bridge.value(()=>{
+return @bridge.call(@bridge.global("Promise"),"resolve",[])
+
+})) |> ignore
+@bridge.put(instance_7431,"createMediaElementSource",@bridge.value(()=>{
+return @bridge.object([("connect",@bridge.value(()=>{
+@bridge.missing
+
+}))])
+
+})) |> ignore
+@bridge.put(instance_7431,"createGain",@bridge.value(()=>{
+return @bridge.object([("gain",@bridge.object([("value",@bridge.value(1))])),("connect",@bridge.value(()=>{
+@bridge.missing
+
+}))])
+
+})) |> ignore
+@bridge.put(instance_7431,"createScriptProcessor",@bridge.value(()=>{
+return @bridge.put(f,"processor",@bridge.object([("connect",@bridge.value(()=>{
+@bridge.missing
+
+}))]))
+
+})) |> ignore
+@bridge.invoke(@bridge.value(()=>{
+@bridge.put(instance_7431,"sampleRate",@bridge.value(16000)) |> ignore
+@bridge.put(instance_7431,"destination",@bridge.object([])) |> ignore
+@bridge.missing
+
+}),arguments) |> ignore
+instance_7431})) |> ignore
+@bridge.put(@bridge.global("globalThis"),"__mooncastCaptureFixture",f) |> ignore
+@bridge.missing
+
+}
+perform()}) |> ignore
+}
 
 ///|
-extern "js" fn capture_fixture_feed(samples : Int32) -> Unit =
-  #|n => {const f=globalThis.__mooncastCaptureFixture;f.video.currentTime+=n/16000;f.processor.onaudioprocess({inputBuffer:{getChannelData:()=>new Float32Array(n).fill(.2)}});}
+fn capture_fixture_feed(samples : Int32) -> Unit {
+let n = @bridge.value(samples)
+({
+let f : @bridge.V = @bridge.get(@bridge.global("globalThis"),"__mooncastCaptureFixture")
+@bridge.put(@bridge.get(f,"video"),"currentTime",@bridge.add(@bridge.get(@bridge.get(f,"video"),"currentTime"),@bridge.value(@bridge.number(n) / @bridge.number(@bridge.value(16000))))) |> ignore
+@bridge.call(@bridge.get(f,"processor"),"onaudioprocess",[@bridge.object([("inputBuffer",@bridge.object([("getChannelData",@bridge.value(()=>{
+@bridge.call(@bridge.construct(@bridge.global("Float32Array"),[n]),"fill",[@bridge.value(0.2)])
+}))]))])]) |> ignore
+@bridge.missing
+
+}) |> ignore
+}
 
 ///|
-extern "js" fn capture_fixture_seek() -> Unit =
-  #|() => globalThis.__mooncastCaptureFixture.events.seeking()
+fn capture_fixture_seek() -> Unit {
+@bridge.call(@bridge.get(@bridge.get(@bridge.global("globalThis"),"__mooncastCaptureFixture"),"events"),"seeking",[]) |> ignore
+}
 
 ///|
-extern "js" fn capture_fixture_restore() -> Unit =
-  #|() => {const f=globalThis.__mooncastCaptureFixture;globalThis.document=f.saved.document;globalThis.AudioContext=f.saved.AudioContext;globalThis.__mooncastPlayerAudio=f.saved.state;delete globalThis.__mooncastCaptureFixture;}
+fn capture_fixture_restore() -> Unit {
+({
+let f : @bridge.V = @bridge.get(@bridge.global("globalThis"),"__mooncastCaptureFixture")
+@bridge.put(@bridge.global("globalThis"),"document",@bridge.get(@bridge.get(f,"saved"),"document")) |> ignore
+@bridge.put(@bridge.global("globalThis"),"AudioContext",@bridge.get(@bridge.get(f,"saved"),"AudioContext")) |> ignore
+@bridge.put(@bridge.global("globalThis"),"__mooncastPlayerAudio",@bridge.get(@bridge.get(f,"saved"),"state")) |> ignore
+@bridge.call(@bridge.global("Reflect"),"deleteProperty",[@bridge.global("globalThis"),@bridge.value("__mooncastCaptureFixture")]) |> ignore
+@bridge.missing
+
+}) |> ignore
+}
 
 ///|
 test "playback capture uses bounded WAV windows retains only latest queued audio and clears on seek" {

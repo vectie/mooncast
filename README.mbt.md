@@ -254,9 +254,26 @@ and save/reopen through the existing native editor. EDL is a picture-only
 projection, while the native project retains audio. See [OTIO timeline import](docs/otio-timeline-import.md) for the explicit
 mapping, supported profile and four-file local handoff.
 
+## Import saved captions
+
+The MoonBit CLIs for [SBV](docs/sbv-captions.md), [JSON3](docs/json3-captions.md)
+and [TTML](docs/ttml-captions.md) share bounded validation, original-file
+preservation and the editable caption draft. For a local round trip including
+editing and exporting each profile, run these commands from the project root.
+Choose a fresh output directory for every run.
+
+```sh
+moon test --target native editor/caption_import
+moon build --target native --debug cmd/verify_media cmd/caption_edit cmd/ttml_captions cmd/json3_captions cmd/sbv_captions
+moon run cmd/verify_media -- local_caption_import --source "$PWD" --target "$PWD/_build" --output /absolute/new-evidence-folder
+```
+
+Local verification uses the current debug build. The format guides describe the
+separate retained-executable checks.
+
 ## Correct captions from a saved TTML track
 
-`cmd/ttml_captions/main.mjs` previews a bounded UTF-8 TTML plain-caption subset,
+`cmd/ttml_captions` previews a bounded UTF-8 TTML plain-caption subset,
 selects an explicit language, and imports exact source bytes with paragraph/cue
 mappings into the existing editable caption draft. Continue with native
 show/set/export and SRT reopen. Unsupported timing/layout semantics reject, and

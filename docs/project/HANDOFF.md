@@ -1,5 +1,30 @@
 # Mooncast project handoff
 
+## Keeping the portable player and caption imports reproducible
+
+Edit the player under `ui/rabbita-mooncast/screening_player`. Rebuild it with
+`moon run scripts/build_screening_player.mbtx` before testing native exports.
+The native prebuild embeds the checked-in compiler output. An unchanged
+artifact can hide a broken player change. Use the script's `-- --check` mode
+and run `npm --prefix ui/rabbita-mooncast run test:screening` to cover both.
+Caption mappings use UTF-8 byte offsets. MoonBit option values in untyped JSON
+can serialize as arrays, so emit optional TTML fields as a scalar or null.
+The fixture hashes in `editor/caption_import` cover the complete draft and report.
+
+## Player draft output frame — fixed 2026-12-13
+
+On `37fc3f2`, changing only the frame did not save the draft. Reopening
+a square cut and exporting again yielded the original 640×360 dimensions.
+Player now saves `shape` alongside the assembly fields under the same source
+key. Frame changes are undoable and clear the previous download link.
+Older drafts without a frame open at Original size. In Review exports,
+select the desired version and use Restore this edit even if only the frame
+differs. The saved version and its review notes remain intact.
+
+Verified by reloading Player, reopening two synthetic sources and exporting
+again at 1080×1080, 720×1280, 1280×720 and original size. Check the new
+MP4 dimensions, not just playback of a previously selected version.
+
 ## Player creation — 2026-12-13
 
 See [eight creation slices](PLAYER_CREATION.md). The browser and service

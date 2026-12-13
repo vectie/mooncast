@@ -4,17 +4,17 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "test:screening": "moon build --target js --release --deny-warn screening_tests && node --test --test-reporter=tap _build/js/release/build/screening_tests/screening_tests.js",
     "predev": "moon build --target js --release",
-    "dev": "vite",
+    "dev": "vite --config _build/js/release/build/vite_config/vite_config.js",
     "prebuild": "moon build --target js --release",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "vite build --config _build/js/release/build/vite_config/vite_config.js",
+    "prepreview": "moon build --target js --release vite_config",
+    "preview": "vite preview --config _build/js/release/build/vite_config/vite_config.js"
   },
   "devDependencies": {
+    "esbuild": "0.25.12",
     "vite": "^6.1.0",
     "jsdom": "30.0.0"
-  },
-  "imports": {
-    "#test-dom": "./test-dom-harness.mjs"
   }
 }

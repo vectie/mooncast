@@ -122,6 +122,6 @@ share files, publish, record client acceptance or certify accessibility. No
 browser/player UI or real customer was qualified. Local paths appear in reports.
 Review them before sharing. Cumulative fully verified qualification remains R50.
 
-`scripts/verify_caption_media.py --source SOURCE --target TARGET --output NEW_DIR`
+`moon run cmd/verify_media -- caption_media --source SOURCE --target TARGET --output NEW_DIR`
 regenerates small synthetic fixtures and verifies the entire workflow. See the
 round's BUILD.md for exact pinned reproduction and focused acceptance commands.

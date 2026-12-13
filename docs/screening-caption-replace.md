@@ -14,4 +14,4 @@ Finish or cancel an unsaved single-caption edit first. If captions or replacemen
 
 ## Focused evidence and limits
 
-`node --test scripts/test-screening-caption-replace.cjs` exercises the exact embedded production player script with DOM/media/download doubles, including before/after preview, literal replacement, Unicode, hidden cues, stale changes, edited selection, unchanged timing, and existing JSON/WebVTT output. Existing screening script tests remain the regression path. No real browser, native build, client review or live media decoder qualification is implied.
+`npm --prefix ui/rabbita-mooncast run test:screening` exercises the exact embedded production player script with DOM/media/download doubles, including before/after preview, literal replacement, Unicode, hidden cues, stale changes, edited selection, unchanged timing, and existing JSON/WebVTT output. Existing screening script tests remain the regression path. No real browser, native build, client review or live media decoder qualification is implied.

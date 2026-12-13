@@ -155,11 +155,16 @@ fn receive_cut_player(
 ///|
 /// Marks round half up to the nearest millisecond. Manual decimal strings are
 /// never normalized; only the explicitly marked boundary is replaced.
-extern "js" fn cut_player_mark_text(seconds : Double) -> String =
-  #| seconds => Number.isFinite(seconds) && seconds >= 0 && seconds <= 2147483.647 ? (Math.round(seconds * 1000) / 1000).toFixed(3) : ""
+fn cut_player_mark_text(seconds : Double) -> String {
+let seconds = @bridge.value(seconds)
+(if @bridge.truth(@bridge.and_then(@bridge.and_then(@bridge.call(@bridge.global("Number"),"isFinite",[seconds]),()=>@bridge.value(@bridge.number(seconds) >= @bridge.number(@bridge.value(0)))),()=>@bridge.value(@bridge.number(seconds) <= @bridge.number(@bridge.value(2147483.647))))) { @bridge.call(@bridge.value(@bridge.number(@bridge.call(@bridge.global("Math"),"round",[@bridge.value(@bridge.number(seconds) * @bridge.number(@bridge.value(1000)))])) / @bridge.number(@bridge.value(1000))),"toFixed",[@bridge.value(3)]) } else { @bridge.value("") }).cast()
+}
 
 ///|
-extern "js" fn cut_player_finite(value : Double) -> Bool = "value => Number.isFinite(value)"
+fn cut_player_finite(value : Double) -> Bool {
+let value = @bridge.value(value)
+@bridge.call(@bridge.global("Number"),"isFinite",[value]).cast()
+}
 
 ///|
 fn receive_cut_player_event(

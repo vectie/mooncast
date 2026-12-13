@@ -1,0 +1,15 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/mooncast/cmd/verify_media"
+
+// Values
+
+// Errors
+
+// Types and methods
+type Page
+
+type Verification
+
+// Type aliases
+
+// Traits

@@ -32,3 +32,12 @@ HTTPS origin. For emulator development, forward the service port and enter
 the loopback origin. Set `MOONCAST_API_ONLY=1` when starting `cmd/studio` to run
 the service without desktop UI assets.
 
+
+## HarmonyOS descriptors
+
+DevEco reads the project descriptors before the first build. Keep the generated
+entrypoints and type declarations in the project. Edit the typed manifest in
+`scripts/harmony_contracts.mbtx` when changing the native bridge and run
+`moon run scripts/harmony_contracts.mbtx` from the repository root.
+Run `moon run scripts/harmony_contracts.mbtx -- --check` to verify them.
+

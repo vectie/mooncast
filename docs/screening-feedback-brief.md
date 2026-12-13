@@ -86,14 +86,13 @@ verification are separate actions.
 
 ## Focused executable verification
 
-From the repository root using the existing Node runtime without dependencies:
+With MoonBit and Node installed, run from the repository root
 
 ```sh
-node --test scripts/test-screening-notebook.cjs scripts/test-screening-merge.cjs scripts/test-screening-triage.cjs scripts/test-screening-brief.cjs
-node scripts/test-screening-repeat.cjs
+npm --prefix ui/rabbita-mooncast run test:screening
 ```
 
-Nine new brief tests execute every literal line of the actual production player
+Nine new brief tests execute the compiled MoonBit player
 script through the shared DOM/media/file/download API harness and verify real
 HTML control wiring. They cover merged feedback to a filtered readable report,
 local file write/reopen, full-notebook reopening, all-saved scope and stable
@@ -102,8 +101,7 @@ markup/Unicode/multiline text, visible excerpt bounds, saved-vs-draft behavior,
 merge-preview/playback/queue preservation, subsequent exports and download
 failure. Existing 39 notebook/merge/triage tests and both repeat-player profiles
 also pass. Tests use actual Blob serialization with API doubles. They do not
-qualify MoonBit compilation, native screening export, a graphical browser, print
+qualify native screening export, a graphical browser, print
 layout, media decoding, accessibility devices, external clients, providers,
-commercial delivery or the full product. No dependencies or Moon commands are
-needed for this focused lane. R50 remains the last fully verified cumulative
+commercial delivery or the full product. R50 remains the last fully verified cumulative
 product qualification. R51–55 remain separate.

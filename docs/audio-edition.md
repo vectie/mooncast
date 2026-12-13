@@ -139,7 +139,7 @@ describe the underlying format and mapping behavior.
 
 ## Focused evidence
 
-`scripts/verify_audio_edition.py --source SOURCE --target ABSOLUTE_EXTERNAL_TARGET
+`moon run cmd/verify_media -- audio_edition --source SOURCE --target ABSOLUTE_EXTERNAL_TARGET
 --output NEW_ABSOLUTE_FOLDER` builds no software and deletes nothing. It uses
 already-built CLI binaries and retains all synthetic fixtures, decoded WAVs,
 output editions and per-command logs. It exercises explicit two-language track

@@ -124,3 +124,11 @@ by `MOONCAST_LEDGER_FIXTURE_ROOT`.
 - The Android 15 ARM64 emulator passed the project-free and existing-project flows, system Back, Client Review video and timecoded annotations, local media playback, and an export saved through the system picker. The saved file matched the server bytes. All ten Studio workspaces fit the 412 CSS-pixel viewport with a populated test project.
 - The iPhone SDK build and iPhone simulator launch passed. The simulator loaded the Studio screen from a local Mooncast service.
 - The public API 20 OpenHarmony package ran Studio and Cut Editor on the ARM64 phone emulator. A touch drag moved a graph node and marked the draft dirty. Huawei DevEco packaging needs the complete vendor SDK. The local SDK is missing a required component.
+
+## HarmonyOS descriptors
+
+DevEco reads the project descriptors before the first build. Keep the generated
+entrypoints and type declarations in the project. Edit the typed manifest in
+`scripts/harmony_contracts.mbtx` when changing the native bridge and run
+`moon run scripts/harmony_contracts.mbtx` from the repository root.
+Run `moon run scripts/harmony_contracts.mbtx -- --check` to verify them.

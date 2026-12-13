@@ -520,8 +520,9 @@ fn render_gate_rail(
 }
 
 ///|
-extern "js" fn reveal_create_form() -> Unit =
-  #| () => globalThis.document?.getElementById("studio-create-project")?.scrollIntoView?.()
+fn reveal_create_form() -> Unit {
+@bridge.method_if(@bridge.method_if(@bridge.get(@bridge.global("globalThis"),"document"),"getElementById",[@bridge.value("studio-create-project")]),"scrollIntoView",[]) |> ignore
+}
 
 ///|
 fn render_create_project(

@@ -67,25 +67,20 @@ same edit. The importer, native draft editor and media mux are separate steps.
 Run the focused production-script suite from the repository root:
 
 ```sh
-node --test scripts/test-screening-chapter-author.cjs
+npm --prefix ui/rabbita-mooncast run test:screening
 ```
 
-The shared harness extracts every literal JavaScript line from the production
-MoonBit `player_script` function and invokes the actual registered handlers.
+The shared harness loads the compiled MoonBit player and invokes the registered handlers.
 Its DOM/media APIs are doubles, not a graphical browser. Tests cover capture,
 preview, apply, cancel, edits, removal, duplicate and invalid boundaries, 1000
 markers, title escaping, notebook/context preservation, media errors and no
 unsolicited playback. Existing screening regressions also run.
 
-The round's `run-focused.sh` creates private fresh output paths and additionally
-runs a real FFmpeg/FFprobe roundtrip from the actual downloaded sidecar through
+Set `R614_FORMAT_DIR` to a private empty directory for a real FFmpeg/FFprobe roundtrip from the actual downloaded sidecar through
 a tiny synthetic six-second Matroska file. This qualifies local output-format
 interoperability only. It does not exercise the native chapter importer or
 screening exporter. No recipient access, external acceptance or delivery is
 claimed. No original video is copied or modified by this feature.
 
-Release blockers: MoonBit `check`/build, native screening HTML generation,
-native chapter import against matching and incompatible clocks, and real-browser
-playback/download/accessibility qualification have not been run for this change.
-The edit is confined to embedded JavaScript and literal HTML in the existing
-MoonBit wrapper. Native module logic and dependency versions are unchanged.
+Verify native chapter import against matching and incompatible clocks separately.
+Real-browser playback, downloads and accessibility need additional qualification.

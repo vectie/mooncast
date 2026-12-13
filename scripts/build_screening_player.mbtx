@@ -1,0 +1,49 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+/// The native exporter embeds this compiler output without needing a Node
+/// runtime. Keep browser code in the Rabbita module and check byte parity in CI.
+async fn main {
+  let (build, check) = match @env.args() {
+    [_] => ("_build", false)
+    [_, "--check"] => ("_build", true)
+    [_, "--target-dir", dir] => (dir, false)
+    [_, "--target-dir", dir, "--check"] => (dir, true)
+    _ =>
+      fail(
+        "usage: build_screening_player.mbtx [--target-dir ABSOLUTE_PATH] [--check]",
+      )
+  }
+  let ui = "ui/rabbita-mooncast"
+  let player = "editor/screening/player.generated.js"
+  @shell.Cmd("moon", [
+    "-C", ui, "build", "--release", "--target", "js", "--target-dir", build, "--deny-warn",
+    "screening_player",
+  ]).run()
+  let dir = if build.has_prefix("/") { build } else { ui + "/" + build }
+  let bundle = dir + "/js/release/build/screening_player/screening_player.js"
+  let result = @shell.Cmd(ui + "/node_modules/.bin/esbuild", [
+    bundle, "--minify", "--charset=utf8",
+  ]).output()
+  result.check()
+  let script = "// Generated from ui/rabbita-mooncast/screening_player by scripts/build_screening_player.mbtx\n" +
+    result.stdout()
+  guard script.length() > 1000 && !script.to_lower().contains("</script") else {
+    fail("Invalid inline screening script")
+  }
+  if check {
+    assert_eq(
+      @fs.read_file(player).text() == script,
+      true,
+      msg="stale " + player,
+    )
+  } else {
+    @fs.write_file(player, script)
+  }
+}

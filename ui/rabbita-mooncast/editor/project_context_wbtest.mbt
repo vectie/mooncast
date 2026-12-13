@@ -184,11 +184,22 @@ test "in-flight action stays bound to A while B is selected and Open remains exp
 }
 
 ///|
-extern "js" fn association_dom_fixture(enable : Bool) -> Unit =
-  #| enable => {
-  #|   if (enable) { globalThis.__castAssociationOldDocument = globalThis.document; globalThis.document = { getElementById: () => null }; }
-  #|   else { globalThis.document = globalThis.__castAssociationOldDocument; delete globalThis.__castAssociationOldDocument; }
-  #| }
+fn association_dom_fixture(enable : Bool) -> Unit {
+let enable = @bridge.value(enable)
+({
+if @bridge.truth(enable) {
+@bridge.put(@bridge.global("globalThis"),"__castAssociationOldDocument",@bridge.get(@bridge.global("globalThis"),"document")) |> ignore
+@bridge.put(@bridge.global("globalThis"),"document",@bridge.object([("getElementById",@bridge.value(()=>{
+@bridge.null_value
+}))])) |> ignore
+} else {
+@bridge.put(@bridge.global("globalThis"),"document",@bridge.get(@bridge.global("globalThis"),"__castAssociationOldDocument")) |> ignore
+@bridge.call(@bridge.global("Reflect"),"deleteProperty",[@bridge.global("globalThis"),@bridge.value("__castAssociationOldDocument")]) |> ignore
+}
+@bridge.missing
+
+}) |> ignore
+}
 
 ///|
 async fn check_project_open_http() -> Unit {
