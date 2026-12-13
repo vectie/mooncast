@@ -1,5 +1,7 @@
 # MoonCast
 
+[中文文档](README_CN.md)
+
 > **Domain pack and studio · deterministic pipeline alpha.** Read the
 > [product contract](docs/PRODUCT_CONTRACT.md) for the cut-editor boundary,
 > provider truth, commercial acceptance and release gates.
