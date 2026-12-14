@@ -22,8 +22,8 @@ select the desired version and use Restore this edit even if only the frame
 differs. The saved version and its review notes remain intact.
 
 Verified by reloading Player, reopening two synthetic sources and exporting
-again at 1080×1080, 720×1280, 1280×720 and original size. Check the new
-MP4 dimensions, not just playback of a previously selected version.
+again at 1080×1080, 720×1280, 1280×720 and original size. Verify the new
+MP4 dimensions directly alongside playback of the selected version.
 
 ## Player creation — 2026-12-13
 
