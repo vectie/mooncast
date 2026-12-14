@@ -2,6 +2,10 @@
 
 - [Product contract](PRODUCT_CONTRACT.md): current maturity, cut-editor
   boundary and commercial gate.
+- [Architecture](ARCHITECTURE.md): package layers, production control flow,
+  editor pipelines and external boundaries.
+- [Engineering handoff](project/HANDOFF.md): operational notes, entry points
+  and verification commands.
 - [Player creation](project/PLAYER_CREATION.md): eight milestones and acceptance.
 - [Mooncast product review · 2026-12-13](project/MOONCAST_PRODUCT_REVIEW_2026-12-13.md):
   Player-to-cut and knowledge-to-video journeys. Context:
