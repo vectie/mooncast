@@ -1,3 +1,5 @@
+<img align="right" src="assets/mooncast.svg" width="88" height="88" alt="MoonCast" />
+
 # MoonCast
 
 [中文文档](README_CN.md)

@@ -1,3 +1,5 @@
+<img align="right" src="assets/mooncast.svg" width="88" height="88" alt="MoonCast" />
+
 # MoonCast
 
 [English](README.md)
