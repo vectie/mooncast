@@ -111,18 +111,41 @@ fn sidecar_command(
 }
 
 ///|
+fn live_interval(key : String) -> (Int32, Int32)? {
+  guard key.split(":").collect() is [_, a, b] else { return None }
+  let start = ((@string.parse_double(a) catch { _ => return None }) * 1000).to_int()
+  let end = ((@string.parse_double(b) catch { _ => return None }) * 1000).to_int()
+  guard end > start && start >= 0 else { return None }
+  Some((start, end))
+}
+
+///|
+fn translated_window(
+  cues : Array[LineCue],
+  key : String,
+  translation : String,
+) -> Array[LineCue] {
+  // Never recreate a cleared draft or replace a newer overlapping line.
+  guard !translation.is_blank() && live_interval(key) is Some((start, end)) else {
+    return cues
+  }
+  let i = cues.search_by(c => c.start == start && c.end == end)
+  guard i is Some(index) else { return cues }
+  let next = cues.copy()
+  next[index] = { ..cues[index], translation, }
+  next
+}
+
+///|
 fn live_window(
   cues : Array[LineCue],
   key : String,
   text : String,
   tr : String,
 ) -> Array[LineCue] {
-  guard key.split(":").collect() is [_, a, b] && !text.is_blank() else {
+  guard live_interval(key) is Some((start, end)) && !text.is_blank() else {
     return cues
   }
-  let start = ((@string.parse_double(a) catch { _ => 0.0 }) * 1000).to_int()
-  let end = ((@string.parse_double(b) catch { _ => 0.0 }) * 1000).to_int()
-  guard end > start && start >= 0 else { return cues }
   let next = cues.filter(c => c.end <= start || c.start >= end)
   next.push({ id: 0, start, end, text, translation: tr, })
   next.sort_by((x, y) => x.start.compare(y.start))

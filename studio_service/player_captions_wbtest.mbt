@@ -81,3 +81,31 @@ async test "Player caption route rejects malformed audio and unsupported languag
     assert_eq(response.status, 422)
   }
 }
+
+///|
+async test "live translation is public, text only and separate from the audio route" {
+  let service = StudioService::new(
+    "/tmp/mooncast-translate-" + @async.now().to_string(),
+  )
+  let invalid : Array[Json] = [
+    { "engine": "qwen", "text": "", "target_language": "zh" },
+    { "engine": "qwen", "text": "test", "target_language": "unknown" },
+    { "engine": "invalid", "text": "test", "target_language": "en" },
+    { "engine": "qwen", "text": "z".repeat(16385), "target_language": "en" },
+  ]
+  for body in invalid {
+    let reply = service.dispatch_http({
+      request_method: Post,
+      path: "/api/player/translate",
+      query: None,
+      headers: Map([]),
+      body: @utf8.encode(body.stringify()),
+    })
+    assert_eq(reply.status, 200)
+    guard @json.parse(@utf8.decode(reply.body))
+      is { "error": String(message), .. } else {
+      fail("Unexpected translation response")
+    }
+    assert_true(message.contains("translation language"))
+  }
+}

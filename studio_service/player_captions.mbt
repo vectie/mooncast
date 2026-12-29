@@ -74,6 +74,8 @@ async fn player_model_call(
       "--silent",
       "--show-error",
       "--fail",
+      "--noproxy",
+      "*",
       "--connect-timeout",
       "3",
       "--max-time",
@@ -119,7 +121,8 @@ async fn StudioService::player_caption_response(
     })
     ignore(self.editor_render_files.put_blob(key, wav))
     let (text, translation) = if input.engine == Some("whisper-local") {
-      let (spoken, _) = self.recognize_window(path, key, 0, 4000, false)
+      let duration_ms = (wav.length() - 44 + 31) / 32
+      let (spoken, _) = self.recognize_window(path, key, 0, duration_ms, false)
       let text = spoken.trim().to_owned()
       (text, local_player_translation(text, language))
     } else {
@@ -132,9 +135,50 @@ async fn StudioService::player_caption_response(
       @host_http.json_response(
         422,
         "Unprocessable Content",
-        ({ "error": error.to_string() } : Json).stringify(),
+        (
+          {
+            "error": error
+            .to_string()
+            .split(" FAILED: ")
+            .last()
+            .unwrap()
+            .to_owned(),
+          } : Json).stringify(),
       )
   }
+}
+
+///|
+// A translation must never hold the speech slot. The combined captions API
+// remains available for callers that need both results in one response.
+let player_translation_slot : @semaphore.Semaphore = @semaphore.Semaphore(1)
+
+///|
+async fn player_translate_line(body : Bytes) -> Json {
+  guard body.length() <= 16384 &&
+    @json.parse(@utf8.decode(body))
+    is {
+      "engine": String(engine),
+      "target_language": String(target),
+      "text": String(text),
+      ..
+    } &&
+    engine is ("qwen" | "whisper-local") &&
+    player_translation_language(target) is Some(language) &&
+    language != "" &&
+    !text.is_blank() else {
+    fail("Choose a live model, caption and translation language.")
+  }
+  guard player_translation_slot.try_acquire() else {
+    fail("Local translation is busy.")
+  }
+  defer player_translation_slot.release()
+  let translation = if engine == "whisper-local" {
+    local_player_translation(text, language)
+  } else {
+    translate_player_text(text, language)
+  }
+  { "translation": translation }
 }
 
 ///|

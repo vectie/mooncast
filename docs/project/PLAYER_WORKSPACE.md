@@ -71,9 +71,12 @@ verified Player controls. A generated draft is not a release decision.
    foreground, background and placement. Delay and sentence navigation
    affect timed playback, not source timestamps. Keep partial draft merges
    detected windows into uncovered intervals; existing text wins overlaps.
-   For coverage use Generate transcript and review gaps. The live pipeline
-   samples four-second windows, can skip windows under load and is not a
-   synchronized interpretation guarantee.
+   For coverage use Generate transcript and review gaps. Live captions split
+   at brief pauses (100 ms of quiet after at least 600 ms), or at about
+   2.7 seconds of continuous audio. The original appears before translation.
+   Changing the target preserves the current speech window. Long silences
+   clear the overlay, not the partial draft. The two stages independently
+   keep the newest waiting line; either can skip work under load.
 6. **Moments.** B or Save last keeps 15, 20 or 30 s, including a small
    still, intersecting quotes and translations. Add notes and search them
    across sources. The time button returns to an available original.

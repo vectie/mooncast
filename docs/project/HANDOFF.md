@@ -456,3 +456,49 @@ own deadline. A live preview is sparse, even when audio is continuous. For a
 complete pass select Generate transcript instead. File chooser automation can
 report “nothing happens” on the transparent native input; verify the actual
 chooser, mounted media and dimensions, not only the page's text delta.
+
+## Cluster Player live latency — 2026-12-29
+
+Built the service for macOS 15 in an isolated tree from main `783471f`
+plus the live-caption changes. The cluster app uses the existing Lepusa
+shell, tools, icon and external Vectie models. Verify the running process,
+served Editor asset and executable hashes, not just the unchanged 0.2.3
+bundle version. A clean checkout needs the approved binaries at
+`.tools/ffmpeg/darwin_arm64` as well as the media environment variables.
+Otherwise native Player/utility tests can fail to spawn the tools.
+
+Both loopback services reported healthy before the first playback, but
+Qwen died with SIGBUS in a 2 GiB file mapping on the first real request.
+The launch agent recovered. On this installation of llama.cpp b12669 the
+Qwen agent now uses `--load-mode none` to load weights from Vectie at startup
+instead of relying on the file mapping at inference. The next four-second
+WAV completed in 0.64 s. A healthy port alone is not an inference check.
+The Index agent was not changed. Disk disconnection was not simulated.
+
+Measure playback time when the source and translated lines first become
+visible, not just model-server timing. Used the installed app's Player via
+loopback forwarding, a local browser and two synthetic 1× clips without
+sidecars. Inference ran on the cluster Mac. This does not measure the
+remote native WKWebView. First-line times in seconds:
+
+| Speech → target | Previous, both together | Installed source, 3 runs | Installed translation, 3 runs |
+| --- | --- | --- | --- |
+| English → Chinese | 5.41, 5.49 | 1.90, 1.81, 1.89 | 2.22, 2.06, 2.01 |
+| Mandarin → English | 5.34 | 0.96, 0.98, 0.99 | 1.18, 1.23, 1.12 |
+
+First lines are shorter now. For a better measure, compare each displayed
+line with its own phrase end (FFmpeg silence detection at −38 dB). Across
+three English and four Mandarin phrases, the source followed by about
+0.46–0.70 s and translation by 0.67–1.02 s. Clear synthetic speech with
+pauses and warm models is not a continuous-speech guarantee. Both versions
+heard 字幕 as 字母 in 今天我们测试字幕, producing “letters.” Review before use.
+
+Live ASR posts with translation off. The separate /api/player/translate
+request must not hold the ASR slot. A target-only change keeps the active
+speech window; resetting it lost half the next sentence in UI testing.
+Guard translations by generation, interval and target. Clear the overlay
+after sustained silence without clearing captured lines. Verified language
+switching, seeking, partial draft retention and silence on the staged
+build and both translation directions on the launched installation.
+Rollback: the remote user's `mooncast-update.Dr9hme0x` directory holds
+`previous.bundle` and the previous Qwen LaunchAgent plist.

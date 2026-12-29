@@ -55,13 +55,16 @@ in the workspace header and is also reachable from Studio. Its direct route is
 URLs without uploading them, and can play the current completed project render.
 The app uses port 4312 independently of the browser development server on 4302.
 
-Player's **Live captions** toggle samples playback audio in bounded four-second
-windows, without importing the media into a project. **Translate to** selects
+Open media in Player and choose **Captions**. **Live captions** samples playback
+audio at pauses or after about 2.7 seconds of continuous speech, without
+importing the media into a project. **Translate to** selects
 English, Chinese, Japanese, Korean, French, German, Spanish, Russian or Arabic.
 Off keeps source-language captions only. Play the media after enabling captions.
-Both source and translated text appear above the video controls, with processing
-delay. Stop captions does not stop playback. These previews are not saved or
-exported. The HTML overlay is not shown in native video full-screen mode.
+The original appears above the video controls first. Translation runs separately
+and does not block the next recognition. Stop captions does not stop playback.
+Use **Keep partial draft** to save captured lines. For complete coverage use
+**Generate transcript**. Use in-window full screen to keep the HTML overlay;
+native video full-screen mode does not show it.
 
 The Player backend calls local Qwen ASR at `127.0.0.1:18731` and Index Translate
 at `127.0.0.1:18732`. Those services must run on the same Mac as Mooncast, no

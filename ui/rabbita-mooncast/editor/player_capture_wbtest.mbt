@@ -50,13 +50,13 @@ perform()}) |> ignore
 }
 
 ///|
-fn capture_fixture_feed(samples : Int32) -> Unit {
+fn capture_fixture_feed(samples : Int32, volume? : Double = 0.2) -> Unit {
 let n = @bridge.value(samples)
 ({
 let f : @bridge.V = @bridge.get(@bridge.global("globalThis"),"__mooncastCaptureFixture")
 @bridge.put(@bridge.get(f,"video"),"currentTime",@bridge.add(@bridge.get(@bridge.get(f,"video"),"currentTime"),@bridge.value(@bridge.number(n) / @bridge.number(@bridge.value(16000))))) |> ignore
 @bridge.call(@bridge.get(f,"processor"),"onaudioprocess",[@bridge.object([("inputBuffer",@bridge.object([("getChannelData",@bridge.value(()=>{
-@bridge.call(@bridge.construct(@bridge.global("Float32Array"),[n]),"fill",[@bridge.value(0.2)])
+@bridge.call(@bridge.construct(@bridge.global("Float32Array"),[n]),"fill",[@bridge.value(volume)])
 }))]))])]) |> ignore
 @bridge.missing
 
@@ -97,11 +97,22 @@ test "playback capture uses bounded WAV windows retains only latest queued audio
   }
   assert_true(audio.has_prefix("UklGR"))
   assert_true(audio.length() < 180000)
-  assert_eq(key, "1:8:8")
+  assert_eq(key, "1:4:8")
   assert_eq(player_audio_poll(1, true), "")
   capture_fixture_feed(64000)
   capture_fixture_seek()
   assert_eq(player_audio_poll(1, true), "{\"reset\":true}")
+  assert_eq(player_audio_poll(2, true), "")
+  capture_fixture_feed(16000)
+  capture_fixture_feed(2000, volume=0.0)
+  guard @json.parse(player_audio_poll(2, true)) is { "key": String(k), .. } else {
+    fail("Missing pause-bounded speech")
+  }
+  assert_eq(k, "2:12:13.125")
+  for _ in 0..<4 {
+    capture_fixture_feed(9600, volume=0.0)
+  }
+  assert_eq(player_audio_poll(2, true), "{\"silence\":true}")
   assert_eq(player_audio_poll(2, true), "")
   player_audio_stop()
   capture_fixture_feed(64000)

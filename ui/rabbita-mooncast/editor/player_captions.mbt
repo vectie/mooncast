@@ -5,6 +5,8 @@ priv struct PlayerCaptions {
   target : String
   generation : Int32
   pending : String
+  displayed : String
+  translating : String
   text : String
   translation : String
   error : String
@@ -18,6 +20,8 @@ fn PlayerCaptions::new() -> PlayerCaptions {
     target: "off",
     generation: 0,
     pending: "",
+    displayed: "",
+    translating: "",
     text: "",
     translation: "",
     error: "",
@@ -29,6 +33,7 @@ fn PlayerCaptions::invalidate(self : PlayerCaptions) -> PlayerCaptions {
   {
     ..self,
     generation: self.generation + 1,
+    displayed: "",
     text: "",
     translation: "",
     error: "",
@@ -36,7 +41,28 @@ fn PlayerCaptions::invalidate(self : PlayerCaptions) -> PlayerCaptions {
 }
 
 // Browser audio I/O only. Routing, requests, generation guards and UI state stay in MoonBit.
-// One bounded four-second window and one latest pending window, never a full-file decode.
+// Cut on speech pauses, with a bounded fallback for continuous speech.
+
+///|
+fn caption_boundary(seconds : Double, quiet : Double) -> Bool {
+  seconds >= 2.7 || (seconds >= 0.6 && quiet >= 0.1)
+}
+
+///|
+fn caption_quiet_tail(
+  samples : FixedArray[Float],
+  rate : Double,
+  prior : Double,
+) -> Double {
+  // Inspect every fourth sample. Count the quiet tail across callbacks;
+  // a short pause inside a syllable should not generate another request.
+  for i = samples.length() - 1; i >= 0; i = i - 4 {
+    if samples[i].to_double().abs() > 0.01 {
+      return (samples.length() - 1 - i).to_double() / rate
+    }
+  }
+  prior + samples.length().to_double() / rate
+}
 
 ///|
 fn player_audio_resume() -> Unit {
@@ -96,6 +122,8 @@ if @bridge.truth(@bridge.alternative(@bridge.value(!@bridge.truth(s)),()=>@bridg
 return @bridge.call(@bridge.global("JSON"),"stringify",[@bridge.object([("error",@bridge.value("Audio capture is unavailable. Open media, then retry captions."))])])
 }
 let reset : @bridge.V = @bridge.value(()=>{
+@bridge.put(s,"quiet",@bridge.value(0)) |> ignore
+@bridge.put(s,"clearLine",@bridge.value(false)) |> ignore
 @bridge.put(s,"samples",@bridge.list([])) |> ignore
 @bridge.put(s,"count",@bridge.value(0)) |> ignore
 @bridge.put(s,"queue",@bridge.null_value) |> ignore
@@ -123,7 +151,7 @@ if @bridge.truth(@bridge.alternative(@bridge.value(!@bridge.equal(@bridge.get(s,
 match @bridge.attempt(()=>{
 if @bridge.truth(@bridge.value(!@bridge.truth(@bridge.call(@bridge.get(s,"nodes"),"has",[v])))) {
 let source : @bridge.V = @bridge.call(@bridge.get(s,"ctx"),"createMediaElementSource",[v])
-let processor : @bridge.V = @bridge.call(@bridge.get(s,"ctx"),"createScriptProcessor",[@bridge.value(4096),@bridge.value(1),@bridge.value(1)])
+let processor : @bridge.V = @bridge.call(@bridge.get(s,"ctx"),"createScriptProcessor",[@bridge.value(2048),@bridge.value(1),@bridge.value(1)])
 let mute : @bridge.V = @bridge.call(@bridge.get(s,"ctx"),"createGain",[])
 @bridge.put(@bridge.get(mute,"gain"),"value",@bridge.value(0)) |> ignore
 @bridge.call(source,"connect",[@bridge.get(@bridge.get(s,"ctx"),"destination")]) |> ignore
@@ -178,7 +206,7 @@ for i = @bridge.value(0); @bridge.truth(@bridge.value(@bridge.number(i) < @bridg
 ({ raw = @bridge.add(raw,@bridge.call(@bridge.global("String"),"fromCharCode",@bridge.spread([@bridge.call(@bridge.global("Array"),"from",[@bridge.call(wav,"subarray",[i,@bridge.add(i,@bridge.value(8192))])])])))
 raw }) |> ignore
 }
-@bridge.put(s,"queue",@bridge.object([("audio",@bridge.invoke(@bridge.global("btoa"),[raw])),("key",@bridge.add(@bridge.add(@bridge.add(@bridge.add(generation,@bridge.value(":")),@bridge.get(s,"start")),@bridge.value(":")),@bridge.get(v,"currentTime")))])) |> ignore
+@bridge.put(s,"queue",@bridge.object([("audio",@bridge.invoke(@bridge.global("btoa"),[raw])),("key",@bridge.add(@bridge.add(@bridge.add(@bridge.add(@bridge.get(s,"generation"),@bridge.value(":")),@bridge.get(s,"start")),@bridge.value(":")),@bridge.get(v,"currentTime")))])) |> ignore
 }
 @bridge.put(s,"samples",@bridge.list([])) |> ignore
 @bridge.put(s,"count",@bridge.value(0)) |> ignore
@@ -191,12 +219,16 @@ if @bridge.truth(@bridge.alternative(@bridge.alternative(@bridge.alternative(@br
 return @bridge.missing
 }
 let a : @bridge.V = @bridge.construct(@bridge.global("Float32Array"),[@bridge.call(@bridge.get(e,"inputBuffer"),"getChannelData",[@bridge.value(0)])])
-if @bridge.truth(@bridge.value(!@bridge.truth(@bridge.get(s,"count")))) {
-@bridge.put(s,"start",@bridge.get(v,"currentTime")) |> ignore
-}
 @bridge.call(@bridge.get(s,"samples"),"push",[a]) |> ignore
 @bridge.put(s,"count",@bridge.add(@bridge.get(s,"count"),@bridge.get(a,"length"))) |> ignore
-if @bridge.truth(@bridge.value(@bridge.number(@bridge.get(s,"count")) >= @bridge.number(@bridge.value(@bridge.number(@bridge.get(@bridge.get(s,"ctx"),"sampleRate")) * @bridge.number(@bridge.value(4)))))) {
+let rate = @bridge.number(@bridge.get(@bridge.get(s,"ctx"),"sampleRate"))
+let previous = @bridge.number(@bridge.get(s,"quiet"))
+let quiet = caption_quiet_tail(a.cast(), rate, previous)
+@bridge.put(s,"quiet",@bridge.value(quiet)) |> ignore
+if previous < 2.4 && quiet >= 2.4 {
+  @bridge.put(s,"clearLine",@bridge.value(true)) |> ignore
+}
+if caption_boundary(@bridge.number(@bridge.get(s,"count")) / rate, quiet) {
 @bridge.invoke(flush,[]) |> ignore
 }
 @bridge.missing
@@ -247,6 +279,10 @@ return @bridge.call(@bridge.global("JSON"),"stringify",[@bridge.object([("error"
 if @bridge.truth(@bridge.get(s,"reset")) {
 @bridge.put(s,"reset",@bridge.value(false)) |> ignore
 return @bridge.call(@bridge.global("JSON"),"stringify",[@bridge.object([("reset",@bridge.value(true))])])
+}
+if @bridge.truth(@bridge.get(s,"clearLine")) {
+  @bridge.put(s,"clearLine",@bridge.value(false)) |> ignore
+  return @bridge.call(@bridge.global("JSON"),"stringify",[@bridge.object([("silence",@bridge.value(true))])])
 }
 if @bridge.truth(@bridge.and_then(take,()=>@bridge.get(s,"queue"))) {
 let q : @bridge.V = @bridge.get(s,"queue")
@@ -309,6 +345,8 @@ fn player_caption_controls(
         attrs=@html.Attrs::build().role("status"),
         if state.pending != "" {
           "Transcribing locally…"
+        } else if state.translating != "" {
+          "Translating locally…"
         } else {
           "Listening during playback…"
         },
@@ -319,7 +357,7 @@ fn player_caption_controls(
     @html.details([
       @html.summary("Local model details"),
       @html.p(
-        "Audio stays on this computer. Four-second previews run behind playback. Keep a draft to save captured lines.",
+        "Speech is recognized locally at pauses. Translations follow each line. Keep a draft to save captured lines.",
       ),
     ]),
   ])
@@ -365,16 +403,16 @@ fn player_caption_reply(
   guard state.enabled && generation == state.generation else { return next }
   match result {
     Ok({ "text": String(text), "translation": String(translation), .. }) =>
-      { ..next, text, translation, }
+      { ..next, displayed: key, text, translation, }
     Ok({ "error": String(error), .. }) => { ..next, enabled: false, error, }
     _ =>
       {
         ..next,
         enabled: false,
         error: if state.engine == "whisper-local" {
-          "Check local Whisper and Ollama qwen3:4b-instruct, then retry."
+          "Check local Whisper and retry captions."
         } else {
-          "Local captions unavailable. Check Qwen ASR (18731) and Index Translate (18732), then retry."
+          "Local captions unavailable. Check Qwen ASR (18731) and retry."
         },
       }
   }

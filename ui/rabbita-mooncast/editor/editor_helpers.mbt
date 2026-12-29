@@ -1036,7 +1036,7 @@ fn editor_subscriptions(
     @sub.on_url_request(request => dispatch(UrlRequested(request))),
   ]
   if model.workspace_lens == PlayerLens && model.player_captions.enabled {
-    subscriptions.push(@sub.every(250, dispatch(PollPlayerCaptions)))
+    subscriptions.push(@sub.every(100, dispatch(PollPlayerCaptions)))
   }
   if model.playing {
     subscriptions.push(

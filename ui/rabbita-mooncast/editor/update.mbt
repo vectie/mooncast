@@ -2763,7 +2763,8 @@ fn update_project(
     | TogglePlayerCaptions
     | SetPlayerTranslation(_)
     | PollPlayerCaptions
-    | PlayerCaptionsLoaded(_, _, _) => update_player(raw_dispatch, msg, model)
+    | PlayerCaptionsLoaded(_, _, _)
+    | PlayerLineTranslated(_, _, _, _) => update_player(raw_dispatch, msg, model)
     ToggleLocalCaptions =>
       (
         @rabbita.none,

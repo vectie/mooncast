@@ -131,6 +131,7 @@ enum Msg {
   SetPlayerTranslation(String)
   PollPlayerCaptions
   PlayerCaptionsLoaded(Int32, String, Result[Json, Error])
+  PlayerLineTranslated(Int32, String, String, Result[Json, Error])
   ToggleLocalCaptions
   ToggleCaptionTranslation
   GenerateLocalCaptions
