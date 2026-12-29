@@ -502,3 +502,34 @@ switching, seeking, partial draft retention and silence on the staged
 build and both translation directions on the launched installation.
 Rollback: the remote user's `mooncast-update.Dr9hme0x` directory holds
 `previous.bundle` and the previous Qwen LaunchAgent plist.
+
+## Player intelligence — follow-up, 2026-12-29
+
+See [Player intelligence](PLAYER_INTELLIGENCE.md) for the eight paths and their
+limits. Keep the unmodified local media host and the visual/chat endpoint
+separate: LunaFlux in cfe65d9d targets CUDA. Its chat schema is usable from
+MoonBit, but Qwen3-ASR, Index Translate and M4 Metal are not interchangeable
+with a running LunaFlux service. Test text *and* image input on a real endpoint
+before claiming that deployment. Qwen3-VL weights and projector for the M4
+came directly from ModelScope. Verified SHA-256:
+
+- Qwen3-VL-2B-Instruct-Q8_0.gguf: b7802e29f71a9e5b5e3f83f613df898a2204342dcea71a231ea501d481813c39
+- mmproj-Qwen3-VL-2B-Instruct-Q8_0.gguf: 69066c8f279ec85ff48ab4059f6ebba0d2932ca57667f2bbdac7d9805bca9e7b
+
+Regression fixtures worth keeping:
+
+- Whisper -ml 1 -sow can emit an empty 10 ms onset before the first word.
+  Parse each word block independently; do not weaken manual SRT import.
+- A small VL model appended two neighboring phrases to one correction.
+  Exclude the current line from its own context and reject pasted neighbors.
+- Valid citation indices are not evidence. On a moon/night clip the model
+  answered an unrelated football question with a country and valid IDs.
+  Plain Ask must verify a literal excerpt. Summaries are generated drafts.
+- A timecode was readable to VL but the optional English Tesseract executable
+  returned non-empty noise on the same frame. Prefer the multilingual reading.
+- A catalog collapsed by digest must also remember duplicate path stamps;
+  otherwise a second copy is hashed in full on every 20 s folder tick.
+- For the standalone app keep macOS 15 as the build floor with a fresh target
+  directory. Compare the bundled service and hashed editor JS to the actual
+  build, not just the bundle signature. A transparent file input looks inert to
+  a viewport checker; exercise the real chooser before concluding it is broken.

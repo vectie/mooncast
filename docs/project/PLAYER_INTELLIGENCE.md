@@ -27,3 +27,63 @@
 获取并放在 Vectie。LunaFlux 的部署接口与具体设备能力分开验证；不能把 Metal
 服务的结果写成 LunaFlux 的实测。沿用现有 MoonBit 服务和 Rabbita。
 对比时用相同文件、音轨、语速和目标语言，分别记录字幕生成与已缓存字幕的显示。
+
+## 使用路径与本轮实现边界
+
+1. 打开 Player → Captions，选 Translate to，再选 **Pre-read captions**。
+   与 Live captions 互斥。按 12 秒分块，下一次请求优先当前播放点和后面三块，
+   再补其他空白。换语言复用同一源、引擎和区间的识别。长文件第一次需要传给
+   本机服务，不是流式上传即播即算；强噪声、连读和跨块断句可能影响对齐。
+   已有人工稿优先于新识别。Keep missing lines 才写入草稿。
+2. **Review current line** 可回听、重识别、按上下文给建议、重译、输入说话人和
+   点击 Whisper 对齐的词。Apply & remember 记住这整句的替换，下次只预填候选。
+   不是通用术语词典。声高和高低声部分组只是提示，不是同人识别或说话人分离。
+   说话人标记、纠错、剪辑草稿、收藏和配方保存在当前浏览器或应用的本地存储中。
+3. **Playback** 调整画面、语音增强、低频噪声过滤、低高频均衡和正向音频延时。
+   监看设置不写入导出。Smart 加速字幕间隙，Skip gaps 跳过间隙，不判定其中
+   是否有音乐或其他重要声音。Pause after line 依赖字幕结束点。A–B 区间可单独
+   倍速。悬停字幕配合原有双语、位置、速度、拖动、快捷键和系统画中画。
+   没有神经网络降噪、自由拖放双语轨或系统级窗口置顶。
+4. **Library → Folder → Watch folder**：服务默认根目录为
+   `/Volumes/Vectie/MoonSuite/Media`，可填它或其子目录，部署者可在启动前用
+   `MOONCAST_LIBRARY_ROOT` 更改根。单一活动目录。后台每 20 秒遍历；关闭
+   Mooncast 服务就停止。Stop watching 保留上一次目录清单。MoonCatch 等可把
+   成片放入这个目录。未修改文件按路径和大小、修改时间复用；新路径按完整
+   分块摘要认片。封面灰度平均哈希只用于相似候选，不代表片段级重复检测。
+   位置每约 12 秒写回同一个服务，不是各自独立安装之间的云同步。
+5. **Index videos** 可批量选声音、镜头或两者；单片展开文件名选 Index video。
+   文件自动发现与昂贵的模型分析分开，后者由用户触发，在当前 Player 会话中
+   逐块执行，中断可重跑。模型索引当前保留一个翻译目标。每个 12 秒区间
+   在缩小画面上以 5 fps 找切点，取代表帧做视觉描述和 OCR，不是逐帧识别。
+   Find 对原文、译文、标签、说话人和镜头描述作文本匹配，空格组合多个条件；
+   这是描述检索，不是向量相似度。界面展示前 40 条，缩小范围可继续查。
+6. **Ask library** 在筛选范围内选最多 60 条、约 15 KB 的素材，不保证覆盖
+   一部长片。普通 Ask 只展示有逐字匹配的答案；时间和文件来自本地索引，
+   模型只选编号。相符不等于答对，请点回原片。摘要、比较、矛盾、术语及
+   创作任务是生成式草案，仍可能有误。没有转录或画面索引时先建立索引。
+7. **Add to reel** 或选择 15/30/60 秒上限，再在 Reel 中调整顺序、入出点、
+   比较版本和导出。剪辑建议基于已有片段，排除整句口头禅、重复和重叠，
+   不自动删掉句中停顿。Portrait MP4 按每个片段开头的主体横坐标裁切，
+   无分析时居中，不是帧间跟踪。封面从文件详情下载；章节标记取自引用时间。
+8. **Workflows** 可保存模板名、任务、语言和主题，换源重跑已索引材料。
+   包括双语库、采访笔记、候选短片、课程章节、专题摘要。引用可输出
+   Markdown 和含 heading/paragraphs 的 JSON；Create from an article 复用
+   现有文章转分镜、配音和成片路径。属于文件交接，不代表已连接 MoonBook、
+   MoonFind 或其他应用的在线任务队列，也不会自动发布。
+
+## 推理服务与复现
+
+- M4 默认沿用本机 18731 的 Qwen3-ASR 和 18732 的 Index Translate。
+  本轮只新增 ModelScope `ggml-org/Qwen3-VL-2B-Instruct-GGUF` 的
+  `Qwen3-VL-2B-Instruct-Q8_0.gguf` 和同版本 `mmproj-` 文件，
+  位于 Vectie 的 MoonSuite/models。视觉、问答、纠错使用用户 LaunchAgent
+  `dev.vectie.mooncast.vision` 的 127.0.0.1:18733。服务由本机已有
+  llama-server 提供，别名 mooncast-vision；GGUF 不随应用分发。
+- LunaFlux 不是这个 M4 的 Metal 推理内核。对照本地 LunaFlux cfe65d9d 的
+  MiniCPM-V 媒体聊天测试，服务端支持将图文聊天指定到已有的 LunaFlux 服务：
+  启动应用前在**服务进程环境**设置 `MOONCAST_LUNAFLUX_URL`（HTTPS 基地址
+  或本机转发地址，不含 /v1、末尾无斜线）、`MOONCAST_LUNAFLUX_MODEL`
+  和可选的 `MOONCAST_LUNAFLUX_HEADERS`（操作员提供的 curl header 文件路径）。
+  启用后会将所选摘录及分析帧发送到该地址，需确认数据边界。配置失败不改走
+  其他模型。没有配置时使用本机服务。配置只路由图文推理及本地文本助手，
+  不改变 ASR、Whisper 对齐和 Index。未连接 CUDA 节点做端到端实测。
