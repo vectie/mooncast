@@ -116,6 +116,8 @@ fn process_cut(
         },
       )
     }
+    TaskReply(_, _, "tracks", Ok(reply)) =>
+      return track_reply(dispatch,model,job.action,reply)
     RunTask(_) => -1
     _ => return processing_error(model, "Unexpected reply. Retry processing.")
   }
@@ -143,6 +145,10 @@ fn process_cut(
   }
   if job.action == "speech" && room.draft.speech is Some(pass) {
     return request_window(dispatch, model, job, pass)
+  }
+  if job.action!="render" {
+    return next(@http.post("/api/player/tracks").with_json({"source":job.source,"task":job.action}).expect_json(r=>send("tracks",r)),
+      if job.action=="tracks" {"Reading tracks…"} else {"Processing locally…"})
   }
   let body : Json = {
     "source": job.source,

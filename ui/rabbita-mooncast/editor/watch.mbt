@@ -2,16 +2,21 @@
 struct Watch {
   panel : String
   back : Int?
+  info : Json
+  proxy : String
+  audio : String
+  pending : (Int,Bool)?
+  failed : Bool
 }
 
 ///|
 fn Watch::new() -> Watch {
-  { panel: "", back: None }
+  { panel: "", back: None,info:Json::null(),proxy:"",audio:"",pending:None,failed:false }
 }
 
 ///|
-fn Watch::source_changed(self : Watch) -> Watch {
-  { panel: "", back: None }
+fn Watch::source_changed(_self : Watch) -> Watch {
+  Watch::new()
 }
 
 ///|
@@ -19,6 +24,8 @@ enum WatchAction {
   Panel(String)
   Shortcut(String, Bool)
   Jump(Int)
+  Direct
+  MediaEvent(String)
 }
 
 ///|
@@ -31,6 +38,7 @@ fn video_el() -> @bridge.V { watch_el("standalone-video") }
 
 ///|
 fn watch_url(m : Model) -> String {
+  if m.watch.proxy!="" {return m.watch.proxy}
   if m.player_file_url != "" { m.player_file_url } else { standalone_player_render_url(m) }
 }
 
@@ -112,9 +120,23 @@ fn watch_events(dispatch : @rabbita.Emit[Msg]) -> @sub.Sub {
       }
     })
     let args : FixedArray[@bridge.V] = [@bridge.value("keydown"),keydown,@bridge.value(true)]
+    let listener = @bridge.value(fn(e : @bridge.V) {
+      if @bridge.equal(@bridge.get(e,"target"),video_el()) {
+        scheduler.add(send(Watch(MediaEvent(@bridge.text(@bridge.get(e,"type"))))))
+      }
+    })
+    let events = ["loadedmetadata","error","ended"]
+    for name in events {
+      @bridge.call(doc,"addEventListener",[@bridge.value(name),listener,@bridge.value(true)]) |> ignore
+    }
     @bridge.call(doc,"addEventListener",args) |> ignore
     Some({
-      unload: _ => { @bridge.call(doc,"removeEventListener",args) |> ignore },
+      unload: _ => {
+        for name in events {
+          @bridge.call(doc,"removeEventListener",[@bridge.value(name),listener,@bridge.value(true)]) |> ignore
+        }
+        @bridge.call(doc,"removeEventListener",args) |> ignore
+      },
       update_tagger: payload => {
         if payload is WatchSubscription::WatchEvents(next) { send = next }
       }
@@ -140,8 +162,22 @@ fn update_watch(send : @rabbita.Emit[Msg], a : WatchAction, m : Model) -> (@rabb
   let w = m.watch
   let v = video_el()
   match a {
+    Direct => return apply_proxy(m,"","")
+    MediaEvent("error") => return watch_set(m,{..w,failed:true})
+    MediaEvent("loadedmetadata") => {
+      if m.room.key!="" {
+        bind_position(watch_url(m),m.room.key,playback_rate(m))
+        if !m.room.draft.cues.is_empty() {show_track(Json(m.room.draft.cues).stringify())}
+      }
+      if w.pending is Some((t,play)) {
+        watch_seek(t)
+        if play {@bridge.call(v,"play",[]) |> ignore}
+      }
+      return watch_set(m,{..w,pending:None,failed:false})
+    }
+    MediaEvent(_) => ()
     Panel(p) => {
-      let next = if w.panel==p { "" } else { p }
+      let next = if w.panel==p && !m.room.expanded { "" } else { p }
       return watch_set({..m,room:{..m.room,expanded:false}}, {..w,panel:next})
     }
     Jump(t) => {

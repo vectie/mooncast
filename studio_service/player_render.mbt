@@ -181,6 +181,7 @@ async fn StudioService::player_operation(
           body,
         )
       ["api", "player", "render"] => self.render_player_cut(body)
+      ["api", "player", "tracks"] => self.player_tracks(body)
       ["api", "player", "story"] => self.render_story(body)
       ["api", "player", "window"] => self.player_window(body)
       _ => return @host_http.not_found()

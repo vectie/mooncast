@@ -32,6 +32,7 @@ fn watch_tab(send : @rabbita.Emit[Msg],m : Model,name : String) -> @rabbita.Html
 fn watch_transport(send : @rabbita.Emit[Msg],m : Model,url : String) -> @rabbita.Html {
   @html.div(class="watch-bar",[
     watch_tab(send,m,"Captions"),
+    if m.player_file_url!="" {watch_tab(send,m,"Tracks")} else {@html.nothing},
     if url!="" { @html.button(on_click=send(Watch(Shortcut("f",false))),"Full screen") } else {@html.nothing},
     if url!="" && (@bridge.truth(@bridge.get(@bridge.global("document"),"pictureInPictureEnabled")) || @bridge.truth(@bridge.get(video_el(),"webkitSetPresentationMode"))) {
       @html.button(on_click=send(Watch(Shortcut("pip",false))),"Picture in picture")
@@ -62,6 +63,7 @@ fn watch_rail(send : @rabbita.Emit[Msg],m : Model,url : String) -> @rabbita.Html
         cut_panel(send,m.room,m.player_captions.target),
         story_view(send,m.story),
       ])
+      "Tracks" => watch_tracks(send,m)
       "Shortcuts" => @html.div([
         @html.p("Space · Play or pause"),
         @html.p("J / K / L · Shuttle backward, pause, play"),

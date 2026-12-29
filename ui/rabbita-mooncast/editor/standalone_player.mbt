@@ -137,6 +137,13 @@ fn standalone_player_view(
             )]))
           },
           watch_transport(dispatch,model,url),
+          if model.watch.failed {
+            @html.div(class="cut-tools",[
+              @html.span("This format cannot play directly."),
+              track_task(dispatch,model,"compatible","Convert locally"),
+              @html.span(model.room.job.progress),
+            ])
+          } else {@html.nothing},
           if model.player_captions.error!="" {
             @html.p(class="error-text",attrs=@html.Attrs::build().role("alert"),model.player_captions.error)
           } else {@html.nothing},
