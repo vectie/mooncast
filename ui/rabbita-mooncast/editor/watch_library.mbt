@@ -190,7 +190,7 @@ fn browse_update(
       let items : Array[FilmItem] = @json.from_json(data) catch {
         _ => return set({ ..l, error: "Incompatible catalog.", })
       }
-      set({
+      let updated = {
         ..l,
         folder,
         items,
@@ -202,7 +202,21 @@ fn browse_update(
         } else {
           ""
         },
-      })
+      }
+      if m.watch.workflow.pending && m.watch.research.queue.is_empty() {
+        let (cmd, next) = ask_update(send, shelf_set(m, updated), Submit)
+        return (
+          cmd,
+          {
+            ..next,
+            watch: {
+              ..next.watch,
+              workflow: { ..m.watch.workflow, pending: false, },
+            },
+          },
+        )
+      }
+      set(updated)
     }
   }
 }
@@ -240,6 +254,7 @@ fn library_view(send : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
     } else {
       @html.nothing
     },
+    workflow_view(send, m),
     if !l.items.is_empty() {
       @html.div(
         [

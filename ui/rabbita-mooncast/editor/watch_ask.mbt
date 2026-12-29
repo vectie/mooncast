@@ -27,6 +27,11 @@ fn inquiry_sources(m : Model, a : Inquiry) -> Array[Evidence] {
   let t = media_ms(false)
   let items = evidence(m, m.watch.research.channel, m.watch.library.query)
   let chosen = items.filter(e => {
+    if m.watch.workflow.pending &&
+      m.watch.workflow.source != "" &&
+      m.watch.workflow.source != e.film.id {
+      return false
+    }
     match a.task {
       "Last 30 seconds" =>
         film_url_prefix + e.film.id == m.player_file_url &&
@@ -178,7 +183,15 @@ fn ask_view(send : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
   let a = m.watch.ask
   let go = send.map(e => Watch(Ask(e)))
   @html.details([
-    @html.summary("Ask library"),
+    @html.summary(
+      if a.busy {
+        "Ask library · Reading…"
+      } else if a.answer != "" {
+        "Ask library · View result"
+      } else {
+        "Ask library"
+      },
+    ),
     @html.label(class="player-setting", [
       @html.span("Task"),
       @html.select(
@@ -215,6 +228,10 @@ fn ask_view(send : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
       @html.div(
         [
           @html.button(on_click=go(Notes), "Export cited notes"),
+          @html.button(
+            on_click=send(Watch(Automate(Brief))),
+            "Export article JSON",
+          ),
           @html.div(
             class="cut-tools",
             [15, 30, 60].map(n => {

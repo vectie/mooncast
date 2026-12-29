@@ -69,12 +69,21 @@ fn research_update(
     Stop =>
       return browse_update(
         send,
-        set_research(m, {
-          ..r,
-          token: r.token + 1,
-          queue: [],
-          status: "Stopped. Indexed ranges are kept.",
-        }),
+        set_research(
+          {
+            ..m,
+            watch: {
+              ..m.watch,
+              workflow: { ..m.watch.workflow, pending: false, },
+            },
+          },
+          {
+            ..r,
+            token: r.token + 1,
+            queue: [],
+            status: "Stopped. Indexed ranges are kept.",
+          },
+        ),
         Fetch("list"),
       )
     Run(mode, id) => {
@@ -108,7 +117,11 @@ fn research_update(
         } else {
           "Could not index this range."
         }
-        return set({ ..r, queue: [], status, })
+        return watch_set(m, {
+          ..m.watch,
+          workflow: { ..m.watch.workflow, pending: false, },
+          research: { ..r, queue: [], status, },
+        })
       }
       let queue = r.queue.copy()
       if done == Json(true) && !queue.is_empty() {

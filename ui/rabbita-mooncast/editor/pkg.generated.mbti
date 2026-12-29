@@ -78,6 +78,8 @@ type FilmItem
 
 type FilmShelf
 
+type FlowAction
+
 #derive(@json.FromJson)
 type ImmutablePutView
 
@@ -161,6 +163,9 @@ type Reading
 #derive(@json.FromJson, @json.ToJson)
 type RecentFile
 
+#derive(@json.FromJson, @json.ToJson)
+type Recipe
+
 type Reel
 
 type ReelAction
@@ -212,6 +217,8 @@ type UtilityConcatState
 type Watch
 
 type WatchAction
+
+type Workflow
 
 #derive(@json.FromJson)
 type WorkspaceAgentAssistPayload
