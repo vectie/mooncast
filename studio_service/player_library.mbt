@@ -205,7 +205,7 @@ async fn StudioService::scan_films(
   defer scan_slot.release()
   let root = media_folder(folder)
   let previous = self.catalog()
-  let known : Map[String, LibraryFilm] = Map([],capacity=32)
+  let known : Map[String, LibraryFilm] = Map([], capacity=32)
   if previous.folder == folder {
     for f in previous.films {
       known[f.path] = f
@@ -214,7 +214,7 @@ async fn StudioService::scan_films(
   let files = []
   collect_media(root, "", files)
   let films : Array[LibraryFilm] = []
-  let positions : Map[String, Int32] = Map([],capacity=32)
+  let positions : Map[String, Int32] = Map([], capacity=32)
   let mut skipped = 0
   for path in files {
     let file = root + "/" + path
