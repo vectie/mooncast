@@ -1,6 +1,7 @@
 ///|
 #derive(FromJson)
 priv struct PlayerSpan {
+  focus : Int32?
   source : String?
   start : Int32
   end : Int32
@@ -93,7 +94,7 @@ async fn StudioService::render_player_cut(
     }
   }
   let audio = paths.any(p => data[p].1)
-  let fit = player_fit(input.shape)
+  let fit = if input.shape == "subject" { "" } else { player_fit(input.shape) }
   let args = []
   let filters = []
   let tracks = StringBuilder()
@@ -124,6 +125,12 @@ async fn StudioService::render_player_cut(
       "-i",
       path,
     ])
+    let fit = if input.shape == "subject" {
+      let x = span.focus.unwrap_or(50).max(0).min(100)
+      "scale=720:1280:force_original_aspect_ratio=increase:force_divisible_by=2,crop=720:1280:'clip(iw*\{x}/100-360,0,iw-720)':(ih-1280)/2,setsar=1"
+    } else {
+      fit
+    }
     filters.push(
       "[\{i}:v:0]setpts=PTS-STARTPTS,\{fit},fps=30,tpad=stop_mode=clone:stop=3,trim=end_frame=\{frames}[v\{i}]",
     )

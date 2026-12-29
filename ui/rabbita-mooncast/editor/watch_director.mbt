@@ -43,6 +43,9 @@ fn Brief::budget(b : Brief) -> Int32 {
 
 ///|
 fn director_candidates(m : Model, scope : String) -> Array[Moment] {
+  if scope == "Library" {
+    return evidence(m, "All", m.watch.library.query).map(e => e.excerpt())
+  }
   if scope == "Moments" {
     return m.watch.shelf.items
   }
@@ -333,9 +336,10 @@ fn director_view(dispatch : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
           @html.span("From"),
           @html.select(
             on_change=send.map(v => Change("scope", v)),
-            ["Moments", "Current transcript", "Recent transcripts"].map(v => {
-              @html.option(value=v, selected=b.scope == v, v)
-            }),
+            ["Moments", "Current transcript", "Recent transcripts", "Library"].map(v => {
+                @html.option(value=v, selected=b.scope == v, v)
+              },
+            ),
           ),
         ]),
         @html.label(class="player-setting", [

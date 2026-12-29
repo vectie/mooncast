@@ -35,7 +35,18 @@ fn process_cut(
   event : CutAction,
 ) -> (@rabbita.Cmd, Model) {
   let room = model.room
-  guard room.key != "" else { return (@rabbita.none, model) }
+  let library_reel = !model.watch.reel.parts.is_empty() &&
+    model.watch.reel.parts.all(p => p.key.has_prefix("url:" + film_url_prefix))
+  guard room.key != "" ||
+    (
+      library_reel &&
+      (
+        event is RunTask("copy" | "precise" | "vertical") ||
+        room.job.action != ""
+      )
+    ) else {
+    return (@rabbita.none, model)
+  }
   let file = room.file
   let source = if file is Some(_) {
     room.key[5:].to_owned()
@@ -45,7 +56,7 @@ fn process_cut(
   let mut job = match event {
     RunTask(action) =>
       CutJob::{
-        reel: if action == "copy" || action == "precise" {
+        reel: if action == "copy" || action == "precise" || action == "vertical" {
           model.watch.reel.parts
         } else {
           []
@@ -165,7 +176,7 @@ fn process_cut(
     if job.cursor >= ids.length() {
       return next(
         @http.post("/api/player/render")
-        .with_json(reel_body(job.reel, job.action))
+        .with_json(reel_body(job.reel, job.action, model.watch.library.items))
         .expect_json(r => send("reel", r)),
         if job.action == "copy" {
           "Copying streams…"

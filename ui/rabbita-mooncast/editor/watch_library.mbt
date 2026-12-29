@@ -305,6 +305,13 @@ fn library_view(send : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
                     go.map(v => Tag(f.id, v)),
                   ),
                   button(Fetch(f.id), "Save tags"),
+                  @html.node(
+                    "a",
+                    @html.Attrs::build()
+                    .href("data:image/jpeg;base64," + f.cover)
+                    .download(f.path + ".jpg"),
+                    "Download cover",
+                  ),
                   @html.button(
                     on_click=send(Watch(Researching(Run("both", f.id)))),
                     disabled=!m.watch.research.queue.is_empty(),

@@ -70,7 +70,11 @@ fn reel_lines(parts : Array[Moment]) -> Array[LineCue] {
 }
 
 ///|
-fn reel_body(parts : Array[Moment], mode : String) -> Json {
+fn reel_body(
+  parts : Array[Moment],
+  mode : String,
+  items : Array[FilmItem],
+) -> Json {
   let sources = parts.map(p => {
     if p.key.has_prefix("url:") {
       p.key[4:].to_owned()
@@ -80,14 +84,34 @@ fn reel_body(parts : Array[Moment], mode : String) -> Json {
   })
   let spans : Array[Json] = parts.mapi((i, p) => {
     "source": sources[i],
+    "focus": if items
+      .iter()
+      .find_first(x => film_url_prefix + x.film.id == sources[i])
+      is Some(item) &&
+      item.index.shots
+      .iter()
+      .find_first(s => s.start <= p.start && s.end > p.start)
+      is Some(shot) {
+      shot.focus
+    } else {
+      50
+    },
     "start": p.start,
     "end": p.end,
   })
   {
     "source": sources[0],
     "parts": Json(spans),
-    "mode": mode,
-    "shape": "wide",
+    "mode": if mode == "vertical" {
+      "precise"
+    } else {
+      mode
+    },
+    "shape": if mode == "vertical" {
+      "subject"
+    } else {
+      "wide"
+    },
     "srt": subtitles(reel_lines(parts), false),
   }
 }
@@ -372,7 +396,8 @@ fn watch_reel(dispatch : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
             @html.span(m.room.job.progress),
             @html.button(on_click=dispatch(Cut(CancelTask)), "Stop waiting"),
           ])
-        } else if m.room.key == "" {
+        } else if m.room.key == "" &&
+          !parts.all(p => p.key.has_prefix("url:" + film_url_prefix)) {
           @html.p("Reopen your sources before rendering.")
         } else {
           @html.div(class="cut-tools", [
@@ -380,6 +405,10 @@ fn watch_reel(dispatch : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
               class="primary",
               on_click=dispatch(Cut(RunTask("precise"))),
               "Precise MP4",
+            ),
+            @html.button(
+              on_click=dispatch(Cut(RunTask("vertical"))),
+              "Portrait MP4",
             ),
             if parts.all(p => p.start == 0 && p.end == p.duration) {
               @html.button(on_click=dispatch(Cut(RunTask("copy"))), "Fast copy")

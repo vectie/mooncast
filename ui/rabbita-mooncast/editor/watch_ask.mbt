@@ -19,6 +19,7 @@ enum AskAction {
   Submit
   Answer(Array[Evidence], Result[Json, Error])
   Notes
+  Assemble(Int32)
 }
 
 ///|
@@ -97,6 +98,11 @@ fn ask_update(
       let body : Json = {
         "task": a.task,
         "question": a.question,
+        "previous": if a.task.has_prefix("Edit") {
+          a.answer
+        } else {
+          ""
+        },
         "sources": Json(sources),
       }
       (
@@ -129,6 +135,13 @@ fn ask_update(
         return set(empty)
       }
       set({ ..a, citations, busy: false, answer, })
+    }
+    Assemble(seconds) => {
+      let parts = proposal(a.citations, seconds)
+      if parts.is_empty() {
+        return set({ ..a, answer: "Nothing fits that duration.", })
+      }
+      save_sequence(m, m.watch.reel.parts + parts)
     }
     Notes => {
       let notes = a.citations.map(e => {
@@ -173,7 +186,9 @@ fn ask_view(send : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
         disabled=a.busy,
         [
           "Ask", "Last 30 seconds", "Summary", "Explain terms", "Compare sources",
-          "Find contradictions", "Bookmarks", "Theme across videos",
+          "Find contradictions", "Bookmarks", "Theme across videos", "Edit highlights",
+          "Edit to match script", "Edit B-roll", "Title, description and chapters",
+          "Edit refinement",
         ].map(t => @html.option(value=t, selected=t == a.task, t)),
       ),
     ]),
@@ -200,6 +215,17 @@ fn ask_view(send : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
       @html.div(
         [
           @html.button(on_click=go(Notes), "Export cited notes"),
+          @html.div(
+            class="cut-tools",
+            [15, 30, 60].map(n => {
+              let parts = proposal(a.citations, n)
+              @html.button(
+                disabled=parts.is_empty(),
+                on_click=go(Assemble(n)),
+                "Add ≤\{n}s · \{parts.length()} clips",
+              )
+            }),
+          ),
           ..a.citations.map(e => evidence_row(send, e)),
         ],
       )
@@ -207,4 +233,15 @@ fn ask_view(send : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
       @html.nothing
     },
   ])
+}
+
+///|
+fn proposal(items : Array[Evidence], seconds : Int32) -> Array[Moment] {
+  let picks = items
+    .map(e => e.excerpt())
+    .filter(p => {
+      let text = p.words().to_lower().trim().to_owned()
+      !["um", "uh", "erm", "嗯", "呃", "那个", "um.", "uh."].contains(text)
+    })
+  director_limit(picks.map(p => (p, p.note)), seconds * 1000).map(item => item.0)
 }
