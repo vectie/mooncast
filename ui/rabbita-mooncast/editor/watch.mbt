@@ -147,11 +147,29 @@ fn watch_reverse(v : @bridge.V) -> Unit {
 fn watch_window(v : @bridge.V, pip : Bool) -> Unit {
   let doc = @bridge.global("document")
   let frame = watch_el("watch-frame")
+  let theater = fn() {
+    @bridge.call(frame, "setAttribute", [
+      @bridge.value("data-theater"),
+      @bridge.value("true"),
+    ])
+    |> ignore
+  }
   if pip {
     if @bridge.truth(@bridge.get(doc, "pictureInPictureElement")) {
       @bridge.method_if(doc, "exitPictureInPicture", []) |> ignore
     } else if @bridge.truth(@bridge.get(v, "requestPictureInPicture")) {
-      @bridge.call(v, "requestPictureInPicture", []) |> ignore
+      let request = @bridge.call(v, "requestPictureInPicture", [])
+      @bridge.method_if(request, "catch", [
+        @bridge.value(fn(_reason : @bridge.V) {
+          @bridge.put(
+            watch_el("watch-window-message"),
+            "textContent",
+            @bridge.value("Picture in picture is unavailable in this window."),
+          )
+          |> ignore
+        }),
+      ])
+      |> ignore
     } else {
       let mode = if @bridge.text(@bridge.get(v, "webkitPresentationMode")) ==
         "picture-in-picture" {
@@ -162,16 +180,23 @@ fn watch_window(v : @bridge.V, pip : Bool) -> Unit {
       @bridge.method_if(v, "webkitSetPresentationMode", [@bridge.value(mode)])
       |> ignore
     }
+  } else if @bridge.truth(@bridge.get(@bridge.get(frame, "dataset"), "theater")) {
+    @bridge.call(frame, "removeAttribute", [@bridge.value("data-theater")])
+    |> ignore
   } else if @bridge.truth(@bridge.get(doc, "fullscreenElement")) {
     @bridge.call(doc, "exitFullscreen", []) |> ignore
   } else if @bridge.truth(@bridge.get(doc, "webkitFullscreenElement")) {
     @bridge.call(doc, "webkitExitFullscreen", []) |> ignore
   } else if @bridge.truth(@bridge.get(frame, "requestFullscreen")) {
-    @bridge.call(frame, "requestFullscreen", []) |> ignore
+    let request = @bridge.call(frame, "requestFullscreen", [])
+    @bridge.method_if(request, "catch", [
+      @bridge.value(fn(_reason : @bridge.V) { theater() }),
+    ])
+    |> ignore
   } else if @bridge.truth(@bridge.get(frame, "webkitRequestFullscreen")) {
     @bridge.call(frame, "webkitRequestFullscreen", []) |> ignore
   } else {
-    @bridge.method_if(v, "webkitEnterFullscreen", []) |> ignore
+    theater()
   }
 }
 
@@ -189,6 +214,16 @@ fn watch_events(dispatch : @rabbita.Emit[Msg]) -> @sub.Sub {
       let target = @bridge.get(e, "target")
       let key = lower(@bridge.text(@bridge.get(e, "key")))
       let shift = @bridge.truth(@bridge.get(e, "shiftKey"))
+      if key == "escape" &&
+        @bridge.truth(
+          @bridge.get(
+            @bridge.get(watch_el("watch-frame"), "dataset"),
+            "theater",
+          ),
+        ) {
+        watch_window(video_el(), false)
+        return
+      }
       if !@bridge.truth(video_el()) ||
         @bridge.truth(watch_el("reel-a")) ||
         ["ctrlKey", "metaKey", "altKey", "isComposing"].any(k => {

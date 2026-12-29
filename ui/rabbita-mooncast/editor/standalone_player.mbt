@@ -139,29 +139,26 @@ fn standalone_player_view(
             "Player"
           },
         ),
-        @html.label(class="player-open-file", [
-          @html.span("Open video or audio"),
-          @html.input(
-            id="standalone-player-file",
-            input_type=@html.File,
-            multiple=true,
-            accept="video/*,audio/*,.mkv,.flv,.avi,.m2ts,.ts,.wmv,.srt,.vtt",
-            on_change=dispatch.map(_ => OpenPlayerFile),
-          ),
-        ]),
-        @html.label(class="player-open-file", [
-          @html.span("Open folder"),
-          @html.input(
-            id="watch-folder",
-            multiple=true,
-            input_type=@html.File,
-            attrs=@html.Attrs::build().attribute("webkitdirectory", ""),
-            on_change=dispatch.map(_ => {
-              Watch(Queue(ImportFiles("watch-folder")))
-            }),
-          ),
-        ]),
-        watch_tab(dispatch, model, "Queue"),
+        if url != "" {
+          watch_open(dispatch)
+        } else {
+          @html.nothing
+        },
+        if url != "" || !watch_history().is_empty() {
+          watch_tab(dispatch, model, "Queue")
+        } else {
+          @html.nothing
+        },
+        if url == "" && !model.watch.shelf.items.is_empty() {
+          watch_tab(dispatch, model, "Moments")
+        } else {
+          @html.nothing
+        },
+        if url == "" {
+          watch_tab(dispatch, model, "Reel")
+        } else {
+          @html.nothing
+        },
         if model.previous_source is Some(p) {
           @html.button(
             on_click=dispatch(Cut(ReturnToSource)),
@@ -181,33 +178,31 @@ fn standalone_player_view(
         } else {
           @html.nothing
         },
-        @html.label(class="player-setting", [
-          @html.span("Playback speed"),
-          @html.select(
-            on_change=dispatch.map(value => SetPlaybackSpeed(value)),
-            watch_rates.map(value => {
-              @html.option(
-                value~,
-                selected=value == model.playback_speed,
-                value + "×",
-              )
-            }),
-          ),
-        ]),
-        @html.button(
-          on_click=dispatch(SwitchWorkspaceLens(EditorLens)),
-          "Back to editing",
-        ),
+        if url != "" {
+          @html.label(class="player-setting", [
+            @html.span("Playback speed"),
+            @html.select(
+              on_change=dispatch.map(value => SetPlaybackSpeed(value)),
+              watch_rates.map(value => {
+                @html.option(
+                  value~,
+                  selected=value == model.playback_speed,
+                  value + "×",
+                )
+              }),
+            ),
+          ])
+        } else {
+          @html.nothing
+        },
       ]),
       @html.div(class="watch-body", [
         @html.div(class="watch-main", [
           reel_compare(model),
           if url == "" {
             @html.div(class="standalone-player-empty", [
-              @html.h2("Open something to watch"),
-              @html.p(
-                "Drop a video or audio file here, or open a project render.",
-              ),
+              @html.h2("Drop files or a folder here"),
+              watch_open(dispatch),
               story_view(dispatch, model.story),
             ])
           } else {
@@ -249,6 +244,11 @@ fn standalone_player_view(
                       "This media format could not be played.",
                     ),
                     player_caption_output(model),
+                    @html.button(
+                      class="watch-exit",
+                      on_click=dispatch(Watch(Shortcut("f", false))),
+                      "Exit full screen",
+                    ),
                   ]),
                 ),
               ]),
@@ -259,7 +259,11 @@ fn standalone_player_view(
           } else {
             @html.nothing
           },
-          watch_transport(dispatch, model, url),
+          if url != "" {
+            watch_transport(dispatch, model, url)
+          } else {
+            @html.nothing
+          },
           if model.watch.failed {
             @html.div(class="cut-tools", [
               @html.span("This format cannot play directly."),
@@ -269,6 +273,11 @@ fn standalone_player_view(
           } else {
             @html.nothing
           },
+          @html.span(
+            id="watch-window-message",
+            attrs=@html.Attrs::build().role("status"),
+            "",
+          ),
           if model.player_captions.error != "" {
             @html.p(
               class="error-text",
@@ -292,4 +301,30 @@ fn standalone_player_view(
       ]),
     ],
   )
+}
+
+///|
+fn watch_open(dispatch : @rabbita.Emit[Msg]) -> @rabbita.Html {
+  @html.div(class="player-toolbar watch-open", [
+    @html.label(class="player-open-file", [
+      @html.span("Open video or audio"),
+      @html.input(
+        id="standalone-player-file",
+        input_type=@html.File,
+        multiple=true,
+        accept="video/*,audio/*,.mkv,.flv,.avi,.m2ts,.ts,.wmv,.srt,.vtt",
+        on_change=dispatch.map(_ => OpenPlayerFile),
+      ),
+    ]),
+    @html.label(class="player-open-file", [
+      @html.span("Open folder"),
+      @html.input(
+        id="watch-folder",
+        multiple=true,
+        input_type=@html.File,
+        attrs=@html.Attrs::build().attribute("webkitdirectory", ""),
+        on_change=dispatch.map(_ => Watch(Queue(ImportFiles("watch-folder")))),
+      ),
+    ]),
+  ])
 }

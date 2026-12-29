@@ -2,6 +2,14 @@
 let watch_styles : String =
   #|.mooncast-editor .standalone-player{max-width:none;padding:14px 20px;font-size:13px;--screen:calc(100dvh - 232px)}
   #|.standalone-player .player-toolbar{gap:8px;margin-bottom:12px}
+  #|.standalone-player .watch-open{margin:0;justify-content:center}
+  #|.standalone-player-empty .watch-open{margin:18px 0 12px}
+  #|.standalone-player-empty .watch-open .player-open-file:first-child{background:var(--accent);color:#101820;border-color:var(--accent);font-weight:600}
+  #|.standalone-player-empty .watch-open .player-open-file{min-height:40px}
+  #|.watch-main .standalone-player-empty:has(.story-board[open]){height:auto;min-height:var(--screen);text-align:left}
+  #|.watch-main .standalone-player-empty:has(.story-board[open]) :is(h2,.watch-open){display:none}
+  #|.watch-main .standalone-player-empty .story-board{max-width:100%;overflow-wrap:anywhere}
+  #|.standalone-player-empty .story-board summary{cursor:pointer}
   #|.standalone-player .player-toolbar .player-setting{flex-wrap:nowrap;white-space:nowrap}
   #|.standalone-player .player-toolbar .player-setting select{width:82px}
   #|.standalone-player .player-toolbar .player-open-file{font-size:13px;padding:6px 10px}
@@ -22,8 +30,17 @@ let watch_styles : String =
   #|#watch-thumbnail{display:none;position:absolute;bottom:100%;width:160px;pointer-events:none;background:#101722;color:#f0f6ff;text-align:center;z-index:4;font-variant-numeric:tabular-nums}
   #|#watch-map:hover #watch-thumbnail{display:block}#watch-thumbnail #watch-peek{width:160px;height:90px;object-fit:contain;min-height:0}
   #|.watch-pin{position:absolute;top:0;width:2px;height:100%;background:#ffca79}
-  #|.watch-main #standalone-video,.watch-main .standalone-player-empty{height:max(260px,var(--screen));max-height:none;min-height:0}
+  #|.watch-main #standalone-video,.watch-main .standalone-player-empty{height:max(280px,var(--screen));max-height:none;min-height:0}
+  #|.watch-main .standalone-player-empty{height:max(360px,calc(100dvh - 166px))}
   #|#watch-frame:fullscreen #standalone-video{height:100vh}
+  #|#watch-frame[data-theater]{position:fixed;inset:0;z-index:1000;background:black}
+  #|#watch-frame[data-theater] #standalone-video{height:100dvh;width:100vw}
+  #|#watch-frame .watch-exit{display:none}
+  #|#watch-frame:is([data-theater],:fullscreen) .watch-exit{display:block;position:absolute;right:16px;top:16px;z-index:3;opacity:0;transition:opacity .15s ease-out}
+  #|#watch-frame .watch-exit:is(:hover,:focus-visible),#watch-frame:has(#standalone-video:hover) .watch-exit{opacity:1}
+  #|.standalone-player .watch-rail .player-open-file{position:relative;cursor:pointer;border:1px solid var(--line-strong);border-radius:7px;display:inline-flex}
+  #|.standalone-player .watch-rail .player-open-file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;min-height:0}
+  #|.standalone-player .watch-rail .player-open-file:is(:hover,:focus-within){border-color:var(--accent)}
   #|.watch-bar{margin-top:10px;gap:6px}
   #|.watch-bar button[aria-pressed=true],.watch-rail button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
   #|.watch-rail{width:clamp(350px,32vw,510px);max-width:100%;max-height:calc(var(--screen) + 60px);overflow:auto;padding:0 8px 12px 16px;border-left:1px solid var(--line);scrollbar-color:var(--line-strong) transparent;overflow-wrap:anywhere}
@@ -36,7 +53,7 @@ let watch_styles : String =
   #|.watch-rail p{line-height:1.6}
   #|.standalone-player :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   #|.standalone-player ::selection{background:var(--accent);color:#0b1318}
-  #|@media(max-width:940px){.watch-body:has(.watch-rail){--screen:min(54vh,56vw)}}
+  #|@media(max-width:940px){.watch-body:has(.watch-rail){--screen:min(54vh,56vw)}.watch-main .standalone-player-empty{height:clamp(300px,50vh,480px)}.watch-body:has(.watch-rail) .standalone-player-empty{height:280px}}
   #|@media(max-width:940px){.watch-body{flex-direction:column}.watch-main,.watch-rail{width:100%}.watch-rail{max-height:none;padding:12px 0;border:0;border-top:1px solid var(--line)}.mooncast-editor .standalone-player{--screen:min(54vh,56vw);padding:12px}.watch-main #standalone-video{height:var(--screen);min-height:180px}.standalone-player :is(button,select){min-height:40px}}
 
 ///|
