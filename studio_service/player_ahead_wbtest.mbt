@@ -40,3 +40,15 @@ test "LunaFlux chat: bind multimedia to the user and decode JSON suggestions" {
     model_object("Answer:\n{\"text\":\"字幕\"}") is { "text": "字幕", .. },
   )
 }
+
+///|
+test "citations are unique in range integers or no answer" {
+  assert_eq(
+    cited_answer({ "answer": "x", "ids": [2, 1, 2, 3, -1, 1.5, "0"] }, 3),
+    { "answer": "x", "ids": [2, 1] },
+  )
+  assert_eq(cited_answer({ "answer": "x", "ids": [2] }, 2), {
+    "answer": "",
+    "ids": [],
+  })
+}

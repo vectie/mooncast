@@ -244,6 +244,7 @@ fn library_view(send : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
       @html.div(
         [
           index_controls(send, m),
+          ask_view(send, m),
           field("Find", l.query, go.map(v => Query(v))),
           evidence_view(send, m),
           @html.div(

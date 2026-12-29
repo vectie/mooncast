@@ -1,5 +1,6 @@
 ///|
 struct Watch {
+  ask : Inquiry
   research : Research
   library : FilmShelf
   monitor : Monitor
@@ -25,6 +26,7 @@ struct Watch {
 ///|
 fn Watch::new() -> Watch {
   {
+    ask: Inquiry::new(),
     research: Research::new(),
     library: FilmShelf::new(),
     monitor: Monitor::new(),
@@ -71,6 +73,7 @@ fn Watch::source_changed(self : Watch) -> Watch {
 
 ///|
 enum WatchAction {
+  Ask(AskAction)
   Researching(ResearchAction)
   Browse(BrowseAction)
   Tune(TuneAction)
@@ -349,6 +352,7 @@ fn update_watch(
   let v = video_el()
   match a {
     Listen(event) => return listen_update(send, m, event)
+    Ask(event) => return ask_update(send, m, event)
     Researching(event) => return research_update(send, m, event)
     Browse(event) => return browse_update(send, m, event)
     Tune(event) => return tune_update(send, m, event)

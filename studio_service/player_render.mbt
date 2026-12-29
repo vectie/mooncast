@@ -266,6 +266,7 @@ async fn StudioService::player_operation(
       ["api", "player", "phrase"] => self.review_phrase(body)
       ["api", "player", "library"] => self.library(body)
       ["api", "player", "index"] => self.index_step(body)
+      ["api", "player", "ask"] => player_ask(body)
       ["api", "player", "translate"] => player_translate_line(body)
       _ => return @host_http.not_found()
     }
