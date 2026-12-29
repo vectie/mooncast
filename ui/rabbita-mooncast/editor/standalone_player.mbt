@@ -122,6 +122,7 @@ fn standalone_player_view(
       ]),
       @html.div(class="watch-body",[
         @html.div(class="watch-main",[
+          reel_compare(model),
           if url=="" {
             @html.div(class="standalone-player-empty",[
               @html.h2("Open something to watch"),

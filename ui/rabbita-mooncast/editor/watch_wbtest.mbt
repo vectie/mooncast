@@ -66,3 +66,25 @@ test "portable notes keep the source, translation, note and original clock" {
   assert_true(srt.contains("00:00:01,250 --> 00:00:03,456"))
   assert_true(srt.contains("你好"))
 }
+
+///|
+test "reel conforms trimmed lines on each occurrence including repeats" {
+  let p : Moment = {
+    key: "file:abc",
+    name: "clip.mp4",
+    start: 1200,
+    end: 2500,
+    duration: 6000,
+    note: "",
+    still: "",
+    lines: [
+      { id: 1, start: 1000, end: 3300, text: "Hello", translation: "你好", },
+    ],
+  }
+  let cues = reel_lines([p, p])
+  assert_eq(cues[0].start, 0)
+  assert_eq(cues[0].end, 1300)
+  assert_eq(cues[1].start, 1300)
+  assert_eq(cues[1].end, 2600)
+  assert_eq(cues[1].translation, "你好")
+}

@@ -7,6 +7,10 @@ let watch_styles : String =
   #|.standalone-player :is(button,select,.player-open-file){min-height:32px;padding:6px 10px;font-size:13px;line-height:18px}
   #|.watch-body{display:flex;gap:16px;align-items:flex-start}
   #|.watch-main{min-width:0;flex:1}
+  #|.watch-main:has(.reel-pair) :is(.standalone-player-screen,#watch-map,.watch-bar,.standalone-player-empty){display:none}
+  #|.reel-pair{display:grid;grid-template-columns:1fr 1fr;background:black}
+  #|.reel-pair video{width:100%;min-width:0;height:var(--screen);object-fit:contain}
+  #|.watch-rail a{color:var(--accent)}
   #|#watch-map{position:relative;margin-top:4px;background:var(--line);height:16px;cursor:crosshair}
   #|#watch-map:has(img){height:36px}#watch-map img{width:100%;height:100%}
   #|#watch-position{position:absolute;bottom:0;left:0;height:3px;background:var(--accent)}
@@ -42,6 +46,7 @@ fn watch_transport(send : @rabbita.Emit[Msg],m : Model,url : String) -> @rabbita
       @html.button(on_click=send(Watch(Collect(Capture("last")))),attrs=@html.Attrs::build().title("Save the last seconds · B"),"Save last "+m.watch.shelf.seconds.to_string()+" s")
     } else {@html.nothing},
     watch_tab(send,m,"Moments"),
+    watch_tab(send,m,"Reel"),
     if m.watch.shelf.saved!="" {@html.small(attrs=@html.Attrs::build().role("status"),m.watch.shelf.saved)} else {@html.nothing},
     if m.player_file_url!="" {watch_tab(send,m,"Tracks")} else {@html.nothing},
     if url!="" {watch_tab(send,m,"Navigate")} else {@html.nothing},
@@ -78,6 +83,7 @@ fn watch_rail(send : @rabbita.Emit[Msg],m : Model,url : String) -> @rabbita.Html
       ])
       "Tracks" => watch_tracks(send,m)
       "Moments" => watch_moments(send,m)
+      "Reel" => watch_reel(send,m)
       "Navigate" => watch_navigate(send,m)
       "Queue" => watch_queue(send,m)
       "Shortcuts" => @html.div([

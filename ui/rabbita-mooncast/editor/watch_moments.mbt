@@ -249,6 +249,10 @@ fn watch_moments(dispatch : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
             value=p.note,
             on_input=send.map(v => Note(i, v)),
           ),
+          @html.button(
+            on_click=dispatch(Watch(Sequence(Insert(p)))),
+            "Add to reel",
+          ),
           @html.button(on_click=send(Forget(i)), "Remove"),
         ]),
       ]),

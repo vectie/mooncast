@@ -88,3 +88,69 @@ async test "multi-chunk transfer resumes after first block and preserves its byt
   defer file.close()
   assert_eq(file.read_exactly_at(5, position=4194303L), b"atail")
 }
+
+///|
+async test "Player reel mixes silent sources, keeps timed text, and only copies full compatible streams" {
+  let service = StudioService::new(
+    "/tmp/mooncast-reel-" + @async.now().to_string(),
+  )
+  let files = service.editor_render_files
+  let a = sha256_text("a")
+  let b = sha256_text("b")
+  player_encode([
+    "-f",
+    "lavfi",
+    "-i",
+    "testsrc2=s=320x240:r=25:d=2",
+    "-f",
+    "lavfi",
+    "-i",
+    "sine=frequency=500:duration=2",
+    "-c:v",
+    "libx264",
+    "-c:a",
+    "aac",
+    "-f",
+    "mp4",
+    files.prepare_owned_path("player-" + a + ".media"),
+  ])
+  player_encode([
+    "-f",
+    "lavfi",
+    "-i",
+    "testsrc2=s=640x360:r=30:d=1",
+    "-c:v",
+    "libx264",
+    "-f",
+    "mp4",
+    files.prepare_owned_path("player-" + b + ".media"),
+  ])
+  let first : Json = { "source": a, "start": 0, "end": 2000 }
+  let second : Json = { "source": b, "start": 0, "end": 1000 }
+  async fn render(mode : String, p : Json) -> String {
+    let body : Json = {
+      "mode": mode,
+      "parts": [first, p],
+      "source": a,
+      "shape": "wide",
+      "srt": "1\n00:00:02,000 --> 00:00:02,900\nSecond\n\n",
+    }
+    let result = service.render_player_cut(@utf8.encode(body.stringify()))
+    guard result is { "url": String(url), .. } else { fail(result.stringify()) }
+    service.player_path(url)
+  }
+  let precise = probe_utility_concat_input(render("precise", second))
+  assert_eq(precise.video.width, 1280)
+  assert_true(precise.audio is Some(_))
+  assert_true((precise.duration_seconds - 3).abs() < 0.1)
+  let copied = probe_utility_concat_input(render("copy", first))
+  assert_eq(copied.video.width, 320)
+  assert_true((copied.duration_seconds - 4).abs() < 0.1)
+  let rejected = try {
+    ignore(render("copy", { "source": a, "start": 250, "end": 1750 }))
+    false
+  } catch {
+    e => e.to_string().contains("Fast copy")
+  }
+  assert_true(rejected)
+}

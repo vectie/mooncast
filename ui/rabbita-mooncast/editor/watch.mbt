@@ -12,16 +12,17 @@ struct Watch {
   reading : Reading
   live : Array[LineCue]
   shelf : Shelf
+  reel : Reel
 }
 
 ///|
 fn Watch::new() -> Watch {
-  { panel: "", back: None,info:Json::null(),proxy:"",audio:"",pending:None,failed:false,queue:[],nav:TimeMap::new(),reading:Reading::new(),live:[],shelf:Shelf::load() }
+  { panel: "", back: None,info:Json::null(),proxy:"",audio:"",pending:None,failed:false,queue:[],nav:TimeMap::new(),reading:Reading::new(),live:[],shelf:Shelf::load(),reel:Reel::load() }
 }
 
 ///|
 fn Watch::source_changed(self : Watch) -> Watch {
-  {..Watch::new(),queue:self.queue,reading:{..self.reading,delay:0},shelf:{..self.shelf,saved:""}}
+  {..Watch::new(),queue:self.queue,reading:{..self.reading,delay:0},shelf:{..self.shelf,saved:""},reel:{..self.reel,compare:false}}
 }
 
 ///|
@@ -34,6 +35,7 @@ enum WatchAction {
   Queue(QueueAction)
   DropPin(Int)
   Collect(CollectAction)
+  Sequence(ReelAction)
   Read(Reading)
   Sentence(String)
   Sidecar(String,Result[Array[LineCue],Error])
@@ -119,7 +121,7 @@ fn watch_events(dispatch : @rabbita.Emit[Msg]) -> @sub.Sub {
       let target = @bridge.get(e,"target")
       let key = lower(@bridge.text(@bridge.get(e,"key")))
       let shift = @bridge.truth(@bridge.get(e,"shiftKey"))
-      if !@bridge.truth(video_el()) ||
+      if !@bridge.truth(video_el()) || @bridge.truth(watch_el("reel-a")) ||
         ["ctrlKey","metaKey","altKey","isComposing"].any(k=>@bridge.truth(@bridge.get(e,k))) ||
         @bridge.truth(@bridge.method_if(target,"closest",[@bridge.value("input,textarea,select,[contenteditable]")])) ||
         (key==" " && @bridge.truth(@bridge.method_if(target,"closest",[@bridge.value("button,summary,a")]))) ||
@@ -132,12 +134,16 @@ fn watch_events(dispatch : @rabbita.Emit[Msg]) -> @sub.Sub {
     })
     let args : FixedArray[@bridge.V] = [@bridge.value("keydown"),keydown,@bridge.value(true)]
     let listener = @bridge.value(fn(e : @bridge.V) {
+      if @bridge.equal(@bridge.get(e,"target"),watch_el("reel-a")) {
+        link_review(@bridge.text(@bridge.get(e,"type")))
+        return
+      }
       if @bridge.equal(@bridge.get(e,"target"),video_el()) {
         let kind=@bridge.text(@bridge.get(e,"type"))
-        if kind=="timeupdate" { watch_tick() } else { scheduler.add(send(Watch(MediaEvent(kind)))) }
+        if kind=="timeupdate" { watch_tick() } else if ["loadedmetadata","error","ended"].contains(kind) { scheduler.add(send(Watch(MediaEvent(kind)))) }
       }
     })
-    let events = ["loadedmetadata","error","ended","timeupdate"]
+    let events = ["loadedmetadata","error","ended","timeupdate","play","pause","seeking","ratechange"]
     for name in events {
       @bridge.call(doc,"addEventListener",[@bridge.value(name),listener,@bridge.value(true)]) |> ignore
     }
@@ -178,6 +184,7 @@ fn update_watch(send : @rabbita.Emit[Msg], a : WatchAction, m : Model) -> (@rabb
     Queue(event) => return queue_update(send,m,event)
     DropPin(t) => return save_pin(m,t,false)
     Collect(event) => return collect_update(send,m,event)
+    Sequence(event) => return reel_update(send,m,event)
     Read(reading) => {
       display_lines(m.room.draft.cues,reading)
       return watch_set(m,{..w,reading})

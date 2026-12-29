@@ -1,5 +1,7 @@
 ///|
 struct CutJob {
+  reel : Array[Moment]
+  cursor : Int32
   action : String
   source : String
   progress : String
@@ -8,7 +10,7 @@ struct CutJob {
 
 ///|
 fn CutJob::idle(token : Int32) -> CutJob {
-  { action: "", source: "", progress: "", token, }
+  { action: "", source: "", progress: "", token, reel: [], cursor: 0, }
 }
 
 ///|
@@ -40,9 +42,15 @@ fn process_cut(
   } else {
     model.player_file_url
   }
-  let job = match event {
+  let mut job = match event {
     RunTask(action) =>
       CutJob::{
+        reel: if action == "copy" || action == "precise" {
+          model.watch.reel.parts
+        } else {
+          []
+        },
+        cursor: 0,
         action,
         source,
         progress: "Checking media…",
@@ -61,7 +69,7 @@ fn process_cut(
   let next = fn(cmd, progress) {
     (cmd, { ..model, room: { ..room, error: "", job: { ..job, progress, }, }, })
   }
-  let offset = match event {
+  let mut offset = match event {
     TaskReply(_, _, _, Err(_)) =>
       return processing_error(
         model, "Mooncast service unavailable. Retry on this computer.",
@@ -92,11 +100,13 @@ fn process_cut(
       let saved = save_room({ ..room, draft, })
       let updated = { ..model, room: saved, }
       if saved.error != "" || pass.cursor == pass.end {
-        display_lines(draft.cues,model.watch.reading)
+        display_lines(draft.cues, model.watch.reading)
         return processing_error(updated, saved.error)
       }
       return request_window(dispatch, updated, job, pass)
     }
+    TaskReply(_, _, "reel", Ok({ "url": String(url), .. })) =>
+      return reel_result(model, job, url)
     TaskReply(_, _, "render", Ok({ "url": String(url), .. })) => {
       let version = room.versions
         .iter()
@@ -117,14 +127,61 @@ fn process_cut(
       )
     }
     TaskReply(_, _, "tracks", Ok(reply)) =>
-      return track_reply(dispatch,model,job.action,reply)
+      return track_reply(dispatch, model, job.action, reply)
     RunTask(_) => -1
     _ => return processing_error(model, "Unexpected reply. Retry processing.")
   }
-  if file is Some(blob) && offset < blob.get_size() {
+  let mut upload_file = file
+  let mut upload_id = source
+  if !job.reel.is_empty() {
+    let ids : Array[String] = []
+    for p in job.reel {
+      if p.key.has_prefix("file:") && !ids.contains(p.key) {
+        ids.push(p.key)
+      }
+    }
+    while job.cursor < ids.length() {
+      let key = ids[job.cursor]
+      guard model.watch.queue.iter().find_first(item => item.key == key)
+        is Some(q) else {
+        let name = job.reel
+          .iter()
+          .find_first(p => p.key == key)
+          .map(p => p.name)
+          .unwrap_or("source")
+        return processing_error(
+          model,
+          "Reopen " + name + " in the queue to reconnect your reel.",
+        )
+      }
+      if offset < q.file.get_size() {
+        upload_file = Some(q.file)
+        upload_id = key[5:].to_owned()
+        break
+      }
+      job = { ..job, cursor: job.cursor + 1, }
+      offset = -1
+    }
+    if job.cursor >= ids.length() {
+      return next(
+        @http.post("/api/player/render")
+        .with_json(reel_body(job.reel, job.action))
+        .expect_json(r => send("reel", r)),
+        if job.action == "copy" {
+          "Copying streams…"
+        } else {
+          "Rendering reel…"
+        },
+      )
+    }
+  }
+  if upload_file is Some(blob) && offset < blob.get_size() {
     let size = blob.get_size()
     let req = @http.post(
-      "/api/player/source/" + source + "/\{size}/" + offset.max(0).to_string(),
+      "/api/player/source/" +
+      upload_id +
+      "/\{size}/" +
+      offset.max(0).to_string(),
     )
     let upload = if offset < 0 {
       req.with_text("")
@@ -146,9 +203,17 @@ fn process_cut(
   if job.action == "speech" && room.draft.speech is Some(pass) {
     return request_window(dispatch, model, job, pass)
   }
-  if job.action!="render" {
-    return next(@http.post("/api/player/tracks").with_json({"source":job.source,"task":job.action}).expect_json(r=>send("tracks",r)),
-      if job.action=="tracks" {"Reading tracks…"} else {"Processing locally…"})
+  if job.action != "render" {
+    return next(
+      @http.post("/api/player/tracks")
+      .with_json({ "source": job.source, "task": job.action })
+      .expect_json(r => send("tracks", r)),
+      if job.action == "tracks" {
+        "Reading tracks…"
+      } else {
+        "Processing locally…"
+      },
+    )
   }
   let body : Json = {
     "source": job.source,

@@ -121,6 +121,13 @@ type Reading
 #derive(@json.FromJson, @json.ToJson)
 type RecentFile
 
+type Reel
+
+type ReelAction
+
+#derive(@json.FromJson, @json.ToJson)
+type ReelOutput
+
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type SeriesMethod
 
