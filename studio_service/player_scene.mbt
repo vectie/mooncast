@@ -97,8 +97,10 @@ async fn StudioService::inspect_shots(
     } else {
       50
     }
-    if ocr == "" && answer is { "ocr": String(text), .. } {
-      ocr = text
+    // The optional English OCR tool cannot read all scripts. Keep the
+    // multilingual reading when present; Tesseract is the fallback.
+    if answer is { "ocr": String(text), .. } && !text.is_blank() {
+      ocr = text.trim().to_owned()
     }
     shots.push(Shot::{ start: a, end: b, description, ocr, focus, })
   }

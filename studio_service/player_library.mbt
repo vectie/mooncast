@@ -223,7 +223,18 @@ async fn StudioService::scan_films(
       if known.get(path) is Some(f) && stamp == f.stamp {
         { ..f, copies: 1, }
       } else {
-        inspect_film(file, path, stamp)
+        // The catalog only lists one path per digest. Cache other paths
+        // separately so a duplicate never triggers a full rehash every tick.
+        let cache = "location-" + sha256_text(file) + ".json"
+        if self.editor_render_files.get_json(cache) is Some(value) &&
+          value is { "stamp": String(saved), .. } &&
+          saved == stamp {
+          @json.from_json(value)
+        } else {
+          let entry = inspect_film(file, path, stamp)
+          ignore(self.editor_render_files.put_json(cache, Json(entry)))
+          entry
+        }
       }
     } catch {
       _ => {
