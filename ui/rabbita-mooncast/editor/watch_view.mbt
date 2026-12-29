@@ -47,6 +47,10 @@ let watch_styles : String =
   #|.watch-rail-head{justify-content:space-between;margin-bottom:12px}
   #|.watch-rail-head h2,.standalone-player-empty h2{margin:0;font-size:17px;font-weight:500}
   #|.watch-rail details{padding:8px 0;max-width:100%}
+  #|.watch-rail .film-shelf details{margin:0;padding:5px 0}
+  #|.watch-rail .film-shelf .player-setting,.watch-rail .film-shelf .cut-tools{margin:4px 0 8px;width:100%}
+  #|.watch-rail .film-shelf summary{font-weight:500}
+  #|.watch-rail .film-shelf img{border-radius:4px}
   #|.watch-rail summary{cursor:pointer;line-height:24px}
   #|.watch-rail :is(input,textarea,select){max-width:100%;min-width:0;caret-color:var(--accent)}
   #|.watch-rail .player-caption-controls details{margin:0}

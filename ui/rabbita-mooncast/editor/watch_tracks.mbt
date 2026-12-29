@@ -16,6 +16,7 @@ fn apply_proxy(
     ..m.watch,
     proxy: url,
     ahead: Ahead::new(),
+    proof: Proof::new(),
     audio,
     pending,
     failed: false,

@@ -71,7 +71,20 @@ fn as_cues(lines : Array[Phrase]) -> Array[LineCue] {
 ///|
 fn watch_lines(m : Model) -> Array[LineCue] {
   if m.watch.ahead.active {
-    merge_live(m.room.draft.cues, as_cues(m.watch.ahead.lines))
+    let draft = m.room.draft.cues
+    let source = m.watch.library.items
+      .iter()
+      .find_first(i => film_url_prefix + i.film.id == m.player_file_url)
+    let base = if source is Some(entry) && as_cues(entry.index.lines) == draft {
+      []
+    } else {
+      draft
+    }
+    if base.is_empty() {
+      as_cues(m.watch.ahead.lines)
+    } else {
+      merge_live(base, as_cues(m.watch.ahead.lines))
+    }
   } else {
     m.room.draft.cues
   }

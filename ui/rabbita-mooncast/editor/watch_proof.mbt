@@ -126,7 +126,9 @@ fn proof_update(
     }
     Request(action) => {
       let context = cues
-        .filter(x => x.end > c.start - 7000 && x.start < c.end + 7000)
+        .filter(x => {
+          x.start != c.start && x.end > c.start - 7000 && x.start < c.end + 7000
+        })
         .map(x => x.text)
         .join(" / ")
       let body : Json = {
@@ -154,9 +156,22 @@ fn proof_update(
       match r {
         Ok(
           { "text": String(candidate), "translation": String(translation), .. },
-        ) => set({ ..p, candidate, translation, })
+        ) =>
+          if cues.any(x => {
+              x.start != c.start &&
+              x.text.length() > 5 &&
+              candidate.contains(x.text) &&
+              !p.candidate.contains(x.text)
+            }) {
+            set({
+              ..p,
+              error: "The suggestion included another line. Kept the current text.",
+            })
+          } else {
+            set({ ..p, candidate, translation, })
+          }
         Ok({ "srt": String(srt), .. }) => {
-          let words = parse_lines(srt, c.end - c.start) catch { _ => [] }
+          let words = word_times(srt, c.end - c.start)
           set({
             ..p,
             words,
@@ -240,4 +255,23 @@ fn proof_controls(send : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
       @html.nothing
     },
   ])
+}
+
+///|
+// Whisper emits empty boundary tokens. Keep valid word offsets in the
+// source clock without weakening the stricter subtitle import path.
+fn word_times(srt : String, duration : Int32) -> Array[LineCue] {
+  let words = []
+  for block in srt.replace_all(old="\r", new="").split("\n\n") {
+    if !block.contains("-->") {
+      continue
+    }
+    let lines = parse_lines(block.trim().to_owned(), duration) catch {
+      _ => continue
+    }
+    for line in lines {
+      words.push({ ..line, id: words.length() + 1, })
+    }
+  }
+  words
 }

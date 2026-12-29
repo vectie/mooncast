@@ -31,3 +31,14 @@ test "cited article round trips back to a narrated scene; overlaps are not count
   assert_eq(proposal([e, e], 3).length(), 1)
   assert_eq(proposal([e], 2).length(), 0)
 }
+
+///|
+test "ignore empty whisper onset tokens without shifting the next word" {
+  let words = word_times(
+    "1\n00:00:00,000 --> 00:00:00,010\n\n\n2\n00:00:00,010 --> 00:00:00,370\n There\n\n",
+    2320,
+  )
+  assert_eq(words.length(), 1)
+  assert_eq(words[0].start, 10)
+  assert_eq(words[0].text, "There")
+}

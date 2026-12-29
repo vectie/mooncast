@@ -228,9 +228,9 @@ fn library_view(send : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
   let button = fn(a, label) {
     @html.button(on_click=go(a), disabled=l.busy, label)
   }
-  @html.div([
+  @html.div(class="film-shelf", [
+    field("Folder", l.folder, go.map(v => Folder(v))),
     @html.div(class="cut-tools", [
-      field("Folder", l.folder, go.map(v => Folder(v))),
       button(
         Fetch("scan"),
         if l.watching && !l.changed {
