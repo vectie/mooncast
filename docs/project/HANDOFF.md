@@ -436,3 +436,23 @@ projects, app bundles, models and runtime data remain untouched. MoonFish's raw
 research outputs/UI trajectories and MoonRobo's local slicer result are not
 source. MoonTown's active worktrees required preserving both handoff histories
 and the newer coffee release-size ceiling during integration.
+
+## Player workspace: media timing and local models
+
+See [Player workspace](PLAYER_WORKSPACE.md). In Rabbita, a response that
+replaces the keyed video can run before the new element mounts. Restoring
+position on just the next animation frame lost the playhead during an audio
+switch. Use the active element's captured `loadedmetadata` and keep explicit
+queue seeks (including zero) distinct from ordinary file resume. An original
+and its compatibility MP4 must share a source key, not a playback URL.
+
+Do not bind a form field to a captured copy of the whole brief. Consecutive
+events can arrive before the next paint: a source picker overwrote a newly
+entered duration. Apply the single field to the current model in update.
+
+Local Ollama cold load took about 35 seconds in the synthetic acceptance run,
+longer than the Qwen ASR/Index timeout. The optional local Qwen3 path has its
+own deadline. A live preview is sparse, even when audio is continuous. For a
+complete pass select Generate transcript instead. File chooser automation can
+report “nothing happens” on the transparent native input; verify the actual
+chooser, mounted media and dimensions, not only the page's text delta.

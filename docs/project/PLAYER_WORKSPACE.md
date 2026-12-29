@@ -33,8 +33,106 @@ features](PLAYER_CREATION.md), [screening player](../offline-screening.md),
 [multi-source recipes](../multi-source-transcript-reels.md) distinct from
 verified Player controls. A generated draft is not a release decision.
 
-## Verification
+## Using the eight phases
 
-Use synthetic local files with different frame rates, audio and subtitles.
-Keep model-dependent results separate from deterministic tests. Record the
-actual desktop UI paths, observed outputs and remaining limits below.
+1. **Watch.** Go to Player. Open video or audio, open a folder, or drop
+   media on the canvas. A saved draft stays closed. Use the native
+   auto-hiding controls, horizontal wheel/trackpad seek, or Shortcuts.
+   Space toggles, J shuttles back in steps, K pauses, L plays, Left/Right
+   skip 5 s (Shift: 1 s), Shift+Backspace reverses a Player jump, and
+   brackets change speed. F uses system full screen or a window-filling
+   fallback. Escape returns. Picture in picture depends on the host.
+   In a native PiP window HTML overlays may not appear.
+2. **Tracks.** Inspect the original or make a local compatible MP4. Select a
+   different audio stream for playback or import embedded text into the
+   editable transcript. Importing replaces the current transcript; Undo
+   restores it. Audio selection is for monitoring; renders use the first
+   original audio stream. The web engine chooses hardware decoding. There
+   is no forced GPU mode, optical-disc menu support or bitmap subtitle OCR.
+3. **Queue.** Files append in numeric filename order. Use Earlier, Later
+   or Remove. The continuous slider traverses individual clips without
+   an intermediate export. End of playback advances to the next item;
+   this is not gapless decoding. Recently watched keeps up to 30 references,
+   not permission to read a folder after restart. Reopen the same content
+   to restore its draft and position. Matching SRT/VTT files selected
+   alongside media fill an empty transcript.
+4. **Navigate.** Hover the strip for an independent preview, click to
+   seek. Read frame rate & chapters or generate a waveform locally. Comma
+   and period step by the average frame duration (30 fps estimate before
+   inspection, approximate for variable-rate video). M persists a bookmark,
+   A sets start/end/stops repeat, S captures a PNG. Navigate retains the last
+   capture for preview and download. I/O add a range to Transcript & cut.
+5. **Captions.** Choose a live model and target, start Live captions and
+   play. Qwen ASR + Index uses local ports 18731 and 18732. The alternate
+   Whisper + local Qwen3 path uses Mooncast's Whisper binary and model plus
+   an already installed Ollama `qwen3:4b-instruct` on loopback port 11434
+   for non-Off translation. No automatic model downloads or cloud fallback.
+   Choose Both, Original, Translation or Off. Appearance changes size,
+   foreground, background and placement. Delay and sentence navigation
+   affect timed playback, not source timestamps. Keep partial draft merges
+   detected windows into uncovered intervals; existing text wins overlaps.
+   For coverage use Generate transcript and review gaps. The live pipeline
+   samples four-second windows, can skip windows under load and is not a
+   synchronized interpretation guarantee.
+6. **Moments.** B or Save last keeps 15, 20 or 30 s, including a small
+   still, intersecting quotes and translations. Add notes and search them
+   across sources. The time button returns to an available original.
+   Export matching moments by source as Markdown for MoonBook or SRT for
+   MoonFind (up to 512 excerpts / 32 KiB per SRT). These are interoperable
+   files; no write to another product's library occurs.
+7. **Reel.** Append queue to reel or Add to reel from Moments. Adjust order,
+   trim boundaries in tenths of a second, remove, save sequence, or append
+   previously saved JSON. Reconnect saved reel verifies a reopened queue
+   without appending it. Precise MP4 normalizes to 1280×720, 30 fps, with
+   silence for missing sound and conformed selectable subtitles. Fast copy
+   keeps compatible complete clips at source quality; it refuses partial
+   cuts instead of silently rounding to keyframes. Watch, download, restore
+   or compare two outputs. A drives play/pause/seek/rate and B is muted.
+   Selection and comparison do not publish or approve anything.
+8. **Reel → Suggest a cut.** Set a goal, source scope and seconds. Match
+   keywords ranks local text. Ask local Qwen3 sends only the goal and
+   up to 60 candidate text records (including filename and times) to
+   loopback Ollama. It does not inspect pixels. Only supplied excerpt IDs
+   can become proposals. Duplicate quotes, overlapping source ranges and
+   over-budget items are skipped. Inspect reasons and source text, exclude
+   items, then explicitly append or replace. The last submitted brief and
+   the sequence are reusable. Save sequence contains references, not media.
+
+Files, streams and cached outputs stay on the machine running Studio. Use a
+local Studio host for local-only processing. Local storage is origin-specific
+and bounded. The existing service accepts files up to 2 GB each for editing
+and up to 64 selections in one render. Switching sources while processing
+abandons the current UI job. The agent and collection use the current
+browser's local history, not a global index.
+
+## Verification record
+
+Tested the production web build against a local MoonBit Studio host with a
+separate temporary data root and synthetic clips. These results describe the
+browser, not a newly packaged or installed macOS application.
+
+| Check | Observed result |
+|---|---|
+| Open / seek / edit / reopen | On a 25 fps MP4, moved to 5 s, changed to 1.25×, marked 5–6 s. Reopened at 6 s with rail closed and draft intact. |
+| Tracks | A 640×360 MKV exposed two AAC streams and SubRip. Switching to the second stream retained 5 s; importing SubRip gave three editable lines. |
+| Continuous timeline | Reordered 12 s + 7 s clips, jumped to 1.9 s and observed automatic playback of the next source. |
+| Folder to film | Selected a synthetic 44-file folder, appended the queue, ran Fast copy and opened the result through Watch A. H.264, 160×90, 25 fps, 1,100 frames, 44.000 s. Reopened the folder and reconnected the same saved sequence without duplicating clips. |
+| Navigation | At 2.960 s, hover decoded a separate frame at 7.514 s. Observed the audio waveform, 25 fps readout, step, bookmark and 2.960–3.960 s repeat. Captured PNG decoded at 640×360. Browser did not confirm a filesystem download. |
+| Captions | Matching SRT loaded; +100 ms put the next sentence at 5.100 s. Changed color and placement. With local Whisper + Qwen3, speech and Chinese translation were visible and became editable after keeping a partial draft. First translated result was observed around 19 s into playback. Qwen ASR / Index services were absent; verified their retry message only. |
+| Moments | Saved during playback, switched sources, searched a note, checked the retained frame and quote and the two export choices. Text and SRT payloads are covered by tests, not by imports in other apps. |
+| Render and review | Mismatched streams refused fast copy. Precise render produced a 19 s, 1280×720 output. Its first subtitle from the second file started at 7.100 s. A compatible copy retained 640×360. Compared both with linked playback and muted B. |
+| Direction | Qwen3 selected a 2.1 s quote with a source and reason for a 7 s brief. The previous 12 s reel remained until explicit replacement. Rendered and reopened the 2.1 s output. Rapid edits to all three fields respected an 8 s limit on retest. |
+| Layout | At 1280×720, the video measured 1238×488, or 812×460 next to the rail. System fullscreen was denied by the embedded host; the fallback filled 1280×720 and Escape restored the original size. A 390 px viewport stacked the rail without horizontal overflow. Native PiP was not verified. |
+
+The independent first-view review passed at 1440×900, 1280×720 and
+390×844. The static action check cannot see the OS chooser. Actual file and
+directory chooser events and mounted media were verified separately.
+The shared editor background is unchanged.
+
+Reproduce the checks with `moon check --target native` and
+`moon test --target native --strip -j 3` at the root (373 passed in the
+working tree). Use the project's FFmpeg and ffprobe builds for the media
+fixtures. In `ui/rabbita-mooncast`, run `moon check --target js`,
+`moon test --target js --strip -j 3` (184 passed) and `npm run build`.
+The native service format check passed. The full UI package format check
+still reports legacy bridge formatting; the new Player files are formatted.

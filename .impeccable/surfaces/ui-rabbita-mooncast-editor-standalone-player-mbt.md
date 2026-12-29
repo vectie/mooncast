@@ -15,6 +15,6 @@ STORY: Open a folder, browse like one film, save a moment without stopping, revi
 
 FIRST VIEWPORT: Existing MoonCast lens bar above one compact file row. Video dominates the center; transport sits at its edge. An optional right rail shares the height. On narrow screens the rail follows the video.
 
-FORM: seed: none (pinned) “document this and implement all 8 phases” following the approved Player layout. Hover previews do not move the playhead. Quiet controls in playback.
+FORM: seed: none (pinned) “document this and implement all 8 phases” following the approved Player layout. User choice: “优先观看，按需展开侧栏”. Hover previews do not move the playhead. Quiet controls in playback.
 
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+FINISH: Ship for this existing Player extension. Reviewed 1440, 1280 and 390 px first views against the incumbent control hierarchy. No new design system or artwork. Loaded playback evidence and limitations are recorded in docs/project/PLAYER_WORKSPACE.md.
