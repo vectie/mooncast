@@ -125,3 +125,27 @@
   在 1.05 / 1.27 秒可见。计时取浏览器第一次读到文字时的视频位置，不是单次
   推理耗时。预读普通话得到四句；Keep missing lines 进入 Transcript & cut。
   Library 的默认目录已显示，未替用户开启真实素材目录监听。
+
+## MoonSuite 统一入口 · 2026-12-29
+
+集群 Mac 使用 LunaFlux 的独立 MoonBit 服务 `cmd/local_inference`。
+在 Mooncast 宿主设置 `MOONSUITE_LUNAFLUX_PORT=18730`，不接受浏览器传入的
+服务器地址。按以下别名配置 LunaFlux：
+
+| 别名 | 实际模型 | 本机端口 |
+| --- | --- | --- |
+| transcription | qwen3-asr-1.7b | 18731 |
+| translation | index-translate-2b | 18732 |
+| chat | mooncast-vision | 18733 |
+| vision | mooncast-vision | 18733 |
+
+ASR 使用 multipart，其余使用聊天接口。需要鉴权的独立后端可由宿主设置
+`MOONSUITE_LUNAFLUX_HEADERS`，指向含 Bearer 请求头的私有文件。
+新端口优先于旧配置，不复用旧图文服务的凭证。移除新端口后恢复原有
+直连方式，旧的 `MOONCAST_LUNAFLUX_URL` 仍只覆盖图文，不能把它当成
+上传音频的授权。显式选择 Whisper 时转写和逐词对齐仍用本地工具。
+
+LunaFlux 负责入口和模型选择。Metal 运算仍由已有的 llama.cpp 进程执行；
+权重仍在 Vectie。CUDA 使用独立实例的兼容接口，不接管 LunaNexa。
+检查 `/readyz`，再比较操作前后 `/v1/models` 各别名的完成次数。
+不能仅凭界面显示服务名称或端口健康判断已使用模型。
