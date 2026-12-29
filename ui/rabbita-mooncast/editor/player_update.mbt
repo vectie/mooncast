@@ -9,18 +9,7 @@ fn update_player(
   match msg {
     Cut(action) => update_cut(dispatch, action, model)
     Compose(action) => update_story(dispatch, action, model)
-    OpenPlayerFile => {
-      guard selected_video_blobs("standalone-player-file").get(0) is Some(blob) else {
-        return (@rabbita.none, model)
-      }
-      open_source(
-        dispatch,
-        model,
-        object_url(blob),
-        selected_blob_name(blob),
-        Some(blob),
-      )
-    }
+    OpenPlayerFile => queue_update(dispatch,model,ImportFiles("standalone-player-file"))
     ClosePlayerFile => {
       standalone_player_release(model.player_file_url)
       player_audio_stop()

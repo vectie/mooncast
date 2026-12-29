@@ -119,6 +119,7 @@ return @bridge.missing
 let mut last : @bridge.V = @bridge.value(-@bridge.number(@bridge.value(1)))
 let k : @bridge.V = @bridge.add(@bridge.value("mooncast.position:"),key)
 let restore : @bridge.V = @bridge.value(()=>{
+if @bridge.truth(@bridge.get(v,"_explicitStart")) {return @bridge.missing}
 {
 match @bridge.attempt(()=>{
 let pos : @bridge.V = @bridge.invoke(@bridge.global("Number"),[@bridge.call(@bridge.global("localStorage"),"getItem",[k])])

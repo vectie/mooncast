@@ -107,6 +107,13 @@ type PreviousSource
 #derive(Eq)
 type ProgramSurface
 
+type QueueAction
+
+type QueueItem
+
+#derive(@json.FromJson, @json.ToJson)
+type RecentFile
+
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type SeriesMethod
 

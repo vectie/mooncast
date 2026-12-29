@@ -7,16 +7,17 @@ struct Watch {
   audio : String
   pending : (Int,Bool)?
   failed : Bool
+  queue : Array[QueueItem]
 }
 
 ///|
 fn Watch::new() -> Watch {
-  { panel: "", back: None,info:Json::null(),proxy:"",audio:"",pending:None,failed:false }
+  { panel: "", back: None,info:Json::null(),proxy:"",audio:"",pending:None,failed:false,queue:[] }
 }
 
 ///|
-fn Watch::source_changed(_self : Watch) -> Watch {
-  Watch::new()
+fn Watch::source_changed(self : Watch) -> Watch {
+  {..Watch::new(),queue:self.queue}
 }
 
 ///|
@@ -26,6 +27,7 @@ enum WatchAction {
   Jump(Int)
   Direct
   MediaEvent(String)
+  Queue(QueueAction)
 }
 
 ///|
@@ -163,6 +165,9 @@ fn update_watch(send : @rabbita.Emit[Msg], a : WatchAction, m : Model) -> (@rabb
   let v = video_el()
   match a {
     Direct => return apply_proxy(m,"","")
+    Queue(event) => return queue_update(send,m,event)
+    MediaEvent("ended") if queue_index(m)>=0 && !@bridge.truth(@bridge.get(v,"_cut")) =>
+      return queue_update(send,m,SelectItem(queue_index(m)+1,Some(0),true))
     MediaEvent("error") => return watch_set(m,{..w,failed:true})
     MediaEvent("loadedmetadata") => {
       if m.room.key!="" {
@@ -170,7 +175,10 @@ fn update_watch(send : @rabbita.Emit[Msg], a : WatchAction, m : Model) -> (@rabb
         if !m.room.draft.cues.is_empty() {show_track(Json(m.room.draft.cues).stringify())}
       }
       if w.pending is Some((t,play)) {
-        watch_seek(t)
+        if t>=0 {
+          @bridge.put(v,"_explicitStart",@bridge.value(true)) |> ignore
+          watch_seek(t)
+        }
         if play {@bridge.call(v,"play",[]) |> ignore}
       }
       return watch_set(m,{..w,pending:None,failed:false})

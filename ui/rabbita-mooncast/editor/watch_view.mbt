@@ -64,6 +64,7 @@ fn watch_rail(send : @rabbita.Emit[Msg],m : Model,url : String) -> @rabbita.Html
         story_view(send,m.story),
       ])
       "Tracks" => watch_tracks(send,m)
+      "Queue" => watch_queue(send,m)
       "Shortcuts" => @html.div([
         @html.p("Space · Play or pause"),
         @html.p("J / K / L · Shuttle backward, pause, play"),

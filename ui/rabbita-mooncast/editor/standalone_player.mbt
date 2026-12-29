@@ -56,7 +56,7 @@ fn standalone_player_view(
   let url = watch_url(model)
   @html.section(
     class="standalone-player",
-    attrs=@html.Attrs::build().aria_label("Player"),
+    attrs=@html.Attrs::build().aria_label("Player").on_dragover(e=>{e.prevent_default();@rabbita.none}).on_drop(e=>queue_drop(dispatch,e)),
     [
       @html.node("style",@html.Attrs::build(),watch_styles)
       ,@html.div(class="player-toolbar", [
@@ -72,10 +72,16 @@ fn standalone_player_view(
           @html.input(
             id="standalone-player-file",
             input_type=@html.File,
-            accept="video/*,audio/*",
+            multiple=true,
+            accept="video/*,audio/*,.mkv,.flv,.avi,.m2ts,.ts,.wmv",
             on_change=dispatch.map(_ => OpenPlayerFile),
           ),
         ]),
+        @html.label(class="player-open-file",[
+          @html.span("Open folder"),
+          @html.input(id="watch-folder",multiple=true,input_type=@html.File,attrs=@html.Attrs::build().attribute("webkitdirectory",""),on_change=dispatch.map(_=>Watch(Queue(ImportFiles("watch-folder")))))
+        ]),
+        watch_tab(dispatch,model,"Queue"),
         if model.previous_source is Some(p) {
           @html.button(
             on_click=dispatch(Cut(ReturnToSource)),

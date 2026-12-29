@@ -552,6 +552,7 @@ fn update_cut(
         @rabbita.none,
         {
           ..model,
+          watch: queue_identified(model.watch,key,model),
           room: {
             ..room,
             key,
