@@ -46,8 +46,9 @@ verified Player controls. A generated draft is not a release decision.
 2. **Tracks.** Inspect the original or make a local compatible MP4. Select a
    different audio stream for playback or import embedded text into the
    editable transcript. Importing replaces the current transcript; Undo
-   restores it. Audio selection is for monitoring; renders use the first
-   original audio stream. The web engine chooses hardware decoding. There
+   restores it. The selected track follows playback, transcription, new
+   moments and cut exports via a compatible MP4. Existing moments keep their
+   original sources. The web engine chooses hardware decoding. There
    is no forced GPU mode, optical-disc menu support or bitmap subtitle OCR.
 3. **Queue.** Files append in numeric filename order. Use Earlier, Later
    or Remove. The continuous slider traverses individual clips without

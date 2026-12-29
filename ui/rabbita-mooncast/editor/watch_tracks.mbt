@@ -77,7 +77,9 @@ fn watch_tracks(send : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
         @html.nothing
       },
     ]),
-    @html.p("Uses a local copy. Audio selection changes playback only."),
+    @html.p(
+      "Selected audio applies to playback, transcription, new moments and cut exports.",
+    ),
     if m.room.job.action != "" {
       @html.div(class="cut-tools", [
         @html.span(m.room.job.progress),
