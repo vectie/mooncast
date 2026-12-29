@@ -15,6 +15,7 @@ struct Film {
 ///|
 #derive(FromJson)
 struct FilmItem {
+  index : FilmIndex
   film : Film
   position : Int32
   tags : String
@@ -242,7 +243,9 @@ fn library_view(send : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
     if !l.items.is_empty() {
       @html.div(
         [
+          index_controls(send, m),
           field("Find", l.query, go.map(v => Query(v))),
+          evidence_view(send, m),
           @html.div(
             class="cut-tools",
             [
@@ -301,6 +304,25 @@ fn library_view(send : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
                     go.map(v => Tag(f.id, v)),
                   ),
                   button(Fetch(f.id), "Save tags"),
+                  @html.button(
+                    on_click=send(Watch(Researching(Run("both", f.id)))),
+                    disabled=!m.watch.research.queue.is_empty(),
+                    "Index video",
+                  ),
+                  if i.index.audio > 0 || i.index.visual > 0 {
+                    @html.p(
+                      "Speech " +
+                      film_time(i.index.audio) +
+                      " · " +
+                      i.index.engine +
+                      " → " +
+                      i.index.target +
+                      " · Scenes " +
+                      film_time(i.index.visual),
+                    )
+                  } else {
+                    @html.nothing
+                  },
                   ..l.items
                   .filter(x => related(f, x.film))
                   .map(x => button(Open(x.film, 0), "Similar · " + x.film.path)),

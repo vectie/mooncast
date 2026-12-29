@@ -534,6 +534,15 @@ fn update_cut(
       } else {
         (room.draft, room.shape)
       }
+      let draft = if draft.cues.is_empty() &&
+        model.watch.library.items
+        .iter()
+        .find_first(i => film_url_prefix + i.film.id == url)
+        is Some(entry) {
+        { ..draft, cues: as_cues(entry.index.lines), }
+      } else {
+        draft
+      }
       bind_position(url, key, playback_rate(model))
       if !draft.cues.is_empty() {
         display_lines(draft.cues, model.watch.reading)

@@ -297,7 +297,12 @@ async fn StudioService::library(self : StudioService, body : Bytes) -> Json {
     let key = "film-" + f.id
     let position = files.get_json(key + "-resume.json").unwrap_or(Json(0))
     let tags = files.get_json(key + "-tags.json").unwrap_or(Json(""))
-    items.push({ "film": Json(f), "position": position, "tags": tags })
+    items.push({
+      "film": Json(f),
+      "position": position,
+      "tags": tags,
+      "index": Json(self.film_index(f.id)),
+    })
   }
   {
     "items": Json(items),
