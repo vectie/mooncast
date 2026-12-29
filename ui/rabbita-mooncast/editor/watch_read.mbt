@@ -234,6 +234,7 @@ fn reading_controls(send : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
   }
   @html.div([
     ahead_controls(send, m),
+    proof_controls(send,m),
     if !m.watch.live.is_empty() {
       @html.div([
         @html.p(

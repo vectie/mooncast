@@ -1,5 +1,6 @@
 ///|
 struct Watch {
+  proof : Proof
   ahead : Ahead
   panel : String
   back : Int32?
@@ -21,6 +22,7 @@ struct Watch {
 ///|
 fn Watch::new() -> Watch {
   {
+    proof:Proof::new(),
     ahead: Ahead::new(),
     panel: "",
     back: None,
@@ -44,6 +46,7 @@ fn Watch::new() -> Watch {
 fn Watch::source_changed(self : Watch) -> Watch {
   {
     ..self,
+    proof:Proof::new(),
     ahead: Ahead::new(),
     panel: "",
     back: None,
@@ -62,6 +65,7 @@ fn Watch::source_changed(self : Watch) -> Watch {
 
 ///|
 enum WatchAction {
+  CheckLine(ProofAction)
   Listen(AheadAction)
   Panel(String)
   Shortcut(String, Bool)
@@ -336,6 +340,7 @@ fn update_watch(
   let v = video_el()
   match a {
     Listen(event) => return listen_update(send, m, event)
+    CheckLine(event) => return proof_update(send,m,event)
     Direct => return apply_proxy(m, "", "")
     Queue(event) => return queue_update(send, m, event)
     DropPin(t) => return save_pin(m, t, false)

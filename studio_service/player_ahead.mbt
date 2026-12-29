@@ -164,7 +164,7 @@ async fn StudioService::listen_ahead(
   }
   let path = self.player_path(w.source)
   let key = "heard-" +
-    sha256_text("v1:\{w.source}:\{w.start}:\{w.end}:\{w.engine}") +
+    sha256_text("v2:\{w.source}:\{w.start}:\{w.end}:\{w.engine}") +
     ".json"
   let files = self.editor_render_files
   let saved = if w.refresh == Some(true) { None } else { files.get_json(key) }
@@ -185,7 +185,7 @@ async fn StudioService::listen_ahead(
           end: w.start + b,
           text,
           translation: "",
-          pitch: 0,
+          pitch: pitch_hint(pcm,a,b),
         })
       }
     }
@@ -203,4 +203,33 @@ async fn StudioService::listen_ahead(
     "lines": Json(lines),
     "cached": saved is Some(_),
   }
+}
+
+///|
+// Normalized autocorrelation on voiced frames. Pitch bands are suggestions,
+// never persistent speaker identities.
+fn pitch_hint(pcm : Bytes, a : Int,b : Int) -> Int {
+  let pitches : Array[Int]=[]
+  for pos=a*16;pos+720<=b*16;pos=pos+3200 {
+    let mut score=0.64
+    let mut period=0
+    for lag=50;lag<=212;lag=lag+2 {
+      let mut xy=0.0
+      let mut power=0.0
+      for i=pos;i<pos+480;i=i+4 {
+        let x=voice_sample(pcm,i).to_double()
+        let y=voice_sample(pcm,i+lag).to_double()
+        xy+=x*y
+        power+=x*x+y*y
+      }
+      if power>5000000.0 && 2.0*xy/power>score+0.015 {
+        score=2.0*xy/power
+        period=lag
+      }
+    }
+    if period>0 {pitches.push(16000/period)}
+  }
+  if pitches.is_empty(){return 0}
+  pitches.sort()
+  pitches[pitches.length()/2]
 }

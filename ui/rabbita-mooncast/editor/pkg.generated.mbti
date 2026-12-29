@@ -126,6 +126,10 @@ type PreviousSource
 #derive(Eq)
 type ProgramSurface
 
+type Proof
+
+type ProofAction
+
 type QueueAction
 
 type QueueItem

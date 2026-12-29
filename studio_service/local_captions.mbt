@@ -96,6 +96,7 @@ async fn StudioService::recognize_window(
   start_ms : Int32,
   duration_ms : Int32,
   translate : Bool,
+  words? : Bool = false,
 ) -> (String, String) {
   let model_path = local_caption_model()
   let key = "local-caption-" +
@@ -145,6 +146,9 @@ async fn StudioService::recognize_window(
     "-m", model_path, "-f", wav, "-l", "auto", "-osrt", "-otxt", "-of", output, "-np",
     "-t", "4",
   ]
+  if words {
+    arguments.append(["-ml","1","-sow"])
+  }
   if translate {
     arguments.push("-tr")
   }

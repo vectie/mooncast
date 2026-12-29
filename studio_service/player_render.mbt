@@ -263,6 +263,7 @@ async fn StudioService::player_operation(
       ["api", "player", "story"] => self.render_story(body)
       ["api", "player", "window"] => self.player_window(body)
       ["api", "player", "ahead"] => self.listen_ahead(body)
+      ["api", "player", "phrase"] => self.review_phrase(body)
       ["api", "player", "translate"] => player_translate_line(body)
       _ => return @host_http.not_found()
     }

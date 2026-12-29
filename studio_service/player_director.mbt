@@ -1,9 +1,12 @@
 ///|
-// A loopback-only text service. The model can choose numbered excerpts;
+// The model can choose numbered excerpts;
 // only the Player owns file identities, ranges and render decisions.
 async fn player_local_text(instruction : String, material : String) -> Json {
   guard @utf8.encode(material).length() < 96000 else {
     fail("Narrow the selection before asking the local model.")
+  }
+  if inference_name() == "LunaFlux" || @fs.exists("/Volumes/Vectie/MoonSuite/models/Qwen3-VL-2B-Instruct-Q8_0.gguf") {
+    return inference(instruction,material)
   }
   let request : Json = {
     "model": "qwen3:4b-instruct",
