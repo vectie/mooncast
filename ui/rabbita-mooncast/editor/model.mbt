@@ -930,6 +930,7 @@ struct Model {
   player_file_url : String
   player_file_name : String
   room : CutRoom
+  watch : Watch
   previous_source : PreviousSource?
   story : Story
   player_captions : PlayerCaptions
@@ -1117,6 +1118,7 @@ fn initial_model() -> Model {
     player_file_url: "",
     player_file_name: "",
     room: CutRoom::new(),
+    watch: Watch::new(),
     previous_source: None,
     story: Story::new(),
     player_captions: PlayerCaptions::new(),

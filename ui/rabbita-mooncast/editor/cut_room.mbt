@@ -442,6 +442,7 @@ fn open_source(
       workspace_lens: PlayerLens,
       player_file_url: url,
       player_file_name: name,
+      watch: model.watch.source_changed(),
       previous_source,
       room: {
         ..CutRoom::new(),
@@ -558,9 +559,7 @@ fn update_cut(
             shape,
             versions,
             methods,
-            expanded: !draft.parts.is_empty() ||
-            !draft.cues.is_empty() ||
-            !versions.is_empty(),
+            expanded: room.expanded,
           },
         },
       )

@@ -2759,6 +2759,7 @@ fn update_project(
       player_fullscreen()
       (@rabbita.none, model)
     }
+    Watch(action) => update_watch(raw_dispatch, action, model)
     Cut(_)
     | Compose(_)
     | OpenPlayerFile
@@ -5086,6 +5087,7 @@ fn update_project(
       }
     ClearError => (@rabbita.none, { ..model, error: "", conflict: "", })
     KeyPressed(keyboard) => {
+      if model.workspace_lens == PlayerLens { return (@rabbita.none, model) }
       let key = lower(keyboard.key())
       let command = keyboard.meta_key() || keyboard.ctrl_key()
       if model.workspace_lens == GraphLens && command && key == "s" {

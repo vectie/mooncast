@@ -16,16 +16,6 @@ fn cut_toolbar(dispatch : @rabbita.Emit[Msg], room : CutRoom) -> @rabbita.Html {
         } else {
           @html.button(on_click=send(Whole), "Use full length")
         },
-        @html.button(
-          on_click=send(Expand),
-          if room.expanded {
-            "Hide draft"
-          } else {
-            "Transcript & rough cut (" +
-            room.draft.parts.length().to_string() +
-            ")"
-          },
-        ),
         if !room.history.is_empty() {
           @html.button(on_click=send(UndoCut), "Undo")
         } else {
@@ -39,15 +29,6 @@ fn cut_toolbar(dispatch : @rabbita.Emit[Msg], room : CutRoom) -> @rabbita.Html {
           @html.nothing
         },
       ])
-    },
-    if room.error != "" {
-      @html.p(
-        class="error-text",
-        attrs=@html.Attrs::build().role("alert"),
-        room.error,
-      )
-    } else {
-      @html.nothing
     },
   ])
 }

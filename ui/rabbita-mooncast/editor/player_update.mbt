@@ -30,6 +30,7 @@ fn update_player(
           ..model,
           player_file_url: "",
           room: CutRoom::new(),
+          watch: model.watch.source_changed(),
           player_file_name: "",
           player_captions: model.player_captions.invalidate(),
         },

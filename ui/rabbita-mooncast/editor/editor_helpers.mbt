@@ -1027,7 +1027,11 @@ fn editor_subscriptions(
   model : Model,
 ) -> @sub.Sub {
   let subscriptions = [
-    @sub.on_key_down(key => dispatch(KeyPressed(key))),
+    if model.workspace_lens == PlayerLens {
+      watch_events(dispatch)
+    } else {
+      @sub.on_key_down(key => dispatch(KeyPressed(key)))
+    },
     @sub.on_resize(size => dispatch(Resized(size))),
     @sub.on_url_request(request => dispatch(UrlRequested(request))),
   ]

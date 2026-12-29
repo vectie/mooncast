@@ -1,0 +1,181 @@
+///|
+struct Watch {
+  panel : String
+  back : Int?
+}
+
+///|
+fn Watch::new() -> Watch {
+  { panel: "", back: None }
+}
+
+///|
+fn Watch::source_changed(self : Watch) -> Watch {
+  { panel: "", back: None }
+}
+
+///|
+enum WatchAction {
+  Panel(String)
+  Shortcut(String, Bool)
+  Jump(Int)
+}
+
+///|
+fn watch_el(id : String) -> @bridge.V {
+  @bridge.method_if(@bridge.global("document"),"getElementById",[@bridge.value(id)])
+}
+
+///|
+fn video_el() -> @bridge.V { watch_el("standalone-video") }
+
+///|
+fn watch_url(m : Model) -> String {
+  if m.player_file_url != "" { m.player_file_url } else { standalone_player_render_url(m) }
+}
+
+///|
+fn watch_seek(ms : Int) -> Unit {
+  let v = video_el()
+  if @bridge.truth(v) {
+    @bridge.put(v,"currentTime",@bridge.value(ms.max(0).min(media_ms(true)).to_double()/1000.0)) |> ignore
+  }
+}
+
+///|
+fn watch_stop_reverse(v : @bridge.V) -> Unit {
+  @bridge.call(@bridge.global("window"),"clearInterval",[@bridge.get(v,"_reverse")]) |> ignore
+}
+
+///|
+fn watch_reverse(v : @bridge.V) -> Unit {
+  @bridge.call(v,"pause",[]) |> ignore
+  let step = @bridge.value(fn() {
+    if !@bridge.equal(v,video_el()) || !@bridge.truth(@bridge.get(v,"paused")) || media_ms(false) <= 0 {
+      watch_stop_reverse(v)
+    } else {
+      watch_seek(media_ms(false)-100)
+    }
+  })
+  @bridge.put(v,"_reverse",@bridge.call(@bridge.global("window"),"setInterval",[step,@bridge.value(100)])) |> ignore
+}
+
+///|
+fn watch_window(v : @bridge.V, pip : Bool) -> Unit {
+  let doc = @bridge.global("document")
+  let frame = watch_el("watch-frame")
+  if pip {
+    if @bridge.truth(@bridge.get(doc,"pictureInPictureElement")) {
+      @bridge.method_if(doc,"exitPictureInPicture",[]) |> ignore
+    } else if @bridge.truth(@bridge.get(v,"requestPictureInPicture")) {
+      @bridge.call(v,"requestPictureInPicture",[]) |> ignore
+    } else {
+      let mode = if @bridge.text(@bridge.get(v,"webkitPresentationMode"))=="picture-in-picture" { "inline" } else { "picture-in-picture" }
+      @bridge.method_if(v,"webkitSetPresentationMode",[@bridge.value(mode)]) |> ignore
+    }
+  } else if @bridge.truth(@bridge.get(doc,"fullscreenElement")) {
+    @bridge.call(doc,"exitFullscreen",[]) |> ignore
+  } else if @bridge.truth(@bridge.get(doc,"webkitFullscreenElement")) {
+    @bridge.call(doc,"webkitExitFullscreen",[]) |> ignore
+  } else if @bridge.truth(@bridge.get(frame,"requestFullscreen")) {
+    @bridge.call(frame,"requestFullscreen",[]) |> ignore
+  } else if @bridge.truth(@bridge.get(frame,"webkitRequestFullscreen")) {
+    @bridge.call(frame,"webkitRequestFullscreen",[]) |> ignore
+  } else {
+    @bridge.method_if(v,"webkitEnterFullscreen",[]) |> ignore
+  }
+}
+
+///|
+priv suberror WatchSubscription {
+  WatchEvents(@rabbita.Emit[Msg])
+}
+
+///|
+fn watch_events(dispatch : @rabbita.Emit[Msg]) -> @sub.Sub {
+  @sub.custom_sub("player", Local, WatchEvents(dispatch), fn(_, scheduler) {
+    let mut send = dispatch
+    let doc = @bridge.global("document")
+    let keydown = @bridge.value(fn(e : @bridge.V) {
+      let target = @bridge.get(e,"target")
+      let key = lower(@bridge.text(@bridge.get(e,"key")))
+      let shift = @bridge.truth(@bridge.get(e,"shiftKey"))
+      if !@bridge.truth(video_el()) ||
+        ["ctrlKey","metaKey","altKey","isComposing"].any(k=>@bridge.truth(@bridge.get(e,k))) ||
+        @bridge.truth(@bridge.method_if(target,"closest",[@bridge.value("input,textarea,select,[contenteditable]")])) ||
+        (key==" " && @bridge.truth(@bridge.method_if(target,"closest",[@bridge.value("button,summary,a")]))) ||
+        !watch_shortcut(key,shift) { return }
+      @bridge.call(e,"preventDefault",[]) |> ignore
+      @bridge.call(e,"stopPropagation",[]) |> ignore
+      if !@bridge.truth(@bridge.get(e,"repeat")) || ["arrowleft","arrowright",",","."].contains(key) {
+        scheduler.add(send(Watch(Shortcut(key,shift))))
+      }
+    })
+    let args : FixedArray[@bridge.V] = [@bridge.value("keydown"),keydown,@bridge.value(true)]
+    @bridge.call(doc,"addEventListener",args) |> ignore
+    Some({
+      unload: _ => { @bridge.call(doc,"removeEventListener",args) |> ignore },
+      update_tagger: payload => {
+        if payload is WatchSubscription::WatchEvents(next) { send = next }
+      }
+    })
+  })
+}
+
+///|
+fn watch_shortcut(key : String, shift : Bool) -> Bool {
+  [" ","arrowleft","arrowright","j","k","l","[","]","i","o","f"].contains(key) || (shift && key=="backspace")
+}
+
+///|
+let watch_rates : Array[String] = ["0.5","0.75","1","1.25","1.5","2","4"]
+
+///|
+fn watch_set(m : Model,w : Watch) -> (@rabbita.Cmd,Model) {
+  (@rabbita.none,{..m,watch:w})
+}
+
+///|
+fn update_watch(send : @rabbita.Emit[Msg], a : WatchAction, m : Model) -> (@rabbita.Cmd, Model) {
+  let w = m.watch
+  let v = video_el()
+  match a {
+    Panel(p) => {
+      let next = if w.panel==p { "" } else { p }
+      return watch_set({..m,room:{..m.room,expanded:false}}, {..w,panel:next})
+    }
+    Jump(t) => {
+      let back = Some(media_ms(false))
+      watch_stop_reverse(v)
+      watch_seek(t)
+      return watch_set(m,{..w,back})
+    }
+    Shortcut(key,shift) => {
+      guard @bridge.truth(v) else { return (@rabbita.none,m) }
+      watch_stop_reverse(v)
+      match key {
+        "f" | "pip" => watch_window(v,key=="pip")
+        "j" => watch_reverse(v)
+        "k" => standalone_player_pause()
+        " " | "l" => {
+          if key=="l" || @bridge.truth(@bridge.get(v,"paused")) {
+            @bridge.call(v,"play",[]) |> ignore
+          } else { standalone_player_pause() }
+        }
+        "i" | "o" if m.room.key!="" => return update_cut(send,if key=="i" {Mark} else {Take},m)
+        "[" | "]" => {
+          let index = watch_rates.search(m.playback_speed).unwrap_or(2)
+          let next = if key=="[" { (index-1).max(0) } else { (index+1).min(watch_rates.length()-1) }
+          return update(send,SetPlaybackSpeed(watch_rates[next]),m)
+        }
+        "backspace" if w.back is Some(t) => return update_watch(send,Jump(t),m)
+        "arrowleft" | "arrowright" => {
+          let step = if shift { 1000 } else { 5000 }
+          return update_watch(send, Jump(media_ms(false) + (if key=="arrowleft" { -step } else { step })),m)
+        }
+        _ => ()
+      }
+    }
+  }
+  (@rabbita.none,m)
+}

@@ -1,0 +1,78 @@
+///|
+let watch_styles : String =
+  #|.mooncast-editor .standalone-player{max-width:none;padding:14px 20px;font-size:13px;--screen:calc(100dvh - 232px)}
+  #|.standalone-player .player-toolbar{gap:8px;margin-bottom:12px}
+  #|.player-toolbar h1{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;flex:1 1 160px}
+  #|.standalone-player .player-setting,.watch-bar,.watch-rail-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #|.standalone-player :is(button,select,.player-open-file){min-height:32px;padding:6px 10px;font-size:13px;line-height:18px}
+  #|.watch-body{display:flex;gap:16px;align-items:flex-start}
+  #|.watch-main{min-width:0;flex:1}
+  #|.watch-main #standalone-video,.watch-main .standalone-player-empty{height:max(260px,var(--screen));max-height:none;min-height:0}
+  #|#watch-frame:fullscreen #standalone-video{height:100vh}
+  #|.watch-bar{margin-top:10px;gap:6px}
+  #|.watch-bar button[aria-pressed=true],.watch-rail button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+  #|.watch-rail{width:clamp(350px,32vw,510px);max-width:100%;max-height:calc(var(--screen) + 60px);overflow:auto;padding:0 8px 12px 16px;border-left:1px solid var(--line);scrollbar-color:var(--line-strong) transparent;overflow-wrap:anywhere}
+  #|.watch-rail-head{justify-content:space-between;margin-bottom:12px}
+  #|.watch-rail-head h2,.standalone-player-empty h2{margin:0;font-size:17px;font-weight:500}
+  #|.watch-rail details{padding:8px 0;max-width:100%}
+  #|.watch-rail summary{cursor:pointer;line-height:24px}
+  #|.watch-rail :is(input,textarea,select){max-width:100%;min-width:0;caret-color:var(--accent)}
+  #|.watch-rail .player-caption-controls details{margin:0}
+  #|.watch-rail p{line-height:1.6}
+  #|.standalone-player :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #|.standalone-player ::selection{background:var(--accent);color:#0b1318}
+  #|@media(max-width:940px){.watch-body{flex-direction:column}.watch-main,.watch-rail{width:100%}.watch-rail{max-height:none;padding:12px 0;border:0;border-top:1px solid var(--line)}.mooncast-editor .standalone-player{--screen:min(54vh,56vw);padding:12px}.watch-main #standalone-video{height:var(--screen);min-height:180px}.standalone-player :is(button,select){min-height:40px}}
+
+///|
+fn watch_tab(send : @rabbita.Emit[Msg],m : Model,name : String) -> @rabbita.Html {
+  @html.button(attrs=@html.Attrs::build().aria_pressed((m.watch.panel==name && !m.room.expanded).to_string()),on_click=send(Watch(Panel(name))),name)
+}
+
+///|
+fn watch_transport(send : @rabbita.Emit[Msg],m : Model,url : String) -> @rabbita.Html {
+  @html.div(class="watch-bar",[
+    watch_tab(send,m,"Captions"),
+    if url!="" { @html.button(on_click=send(Watch(Shortcut("f",false))),"Full screen") } else {@html.nothing},
+    if url!="" && (@bridge.truth(@bridge.get(@bridge.global("document"),"pictureInPictureEnabled")) || @bridge.truth(@bridge.get(video_el(),"webkitSetPresentationMode"))) {
+      @html.button(on_click=send(Watch(Shortcut("pip",false))),"Picture in picture")
+    } else {@html.nothing},
+    if m.player_file_url!="" {
+      @html.button(on_click=send(Cut(Expand)),attrs=@html.Attrs::build().aria_pressed(m.room.expanded.to_string()),"Transcript & cut")
+    } else if url!="" {
+      @html.button(on_click=send(Cut(OpenResult(url,"Project render"))),"Edit this render")
+    } else {@html.nothing},
+    if url!="" { watch_tab(send,m,"Shortcuts") } else {@html.nothing},
+  ])
+}
+
+///|
+fn watch_rail(send : @rabbita.Emit[Msg],m : Model,url : String) -> @rabbita.Html {
+  let panel = if m.room.expanded {"Transcript & cut"} else {m.watch.panel}
+  @html.div(class=if panel=="" {"watch-closed"} else {"watch-rail"},attrs=@html.Attrs::build().style("display",if panel=="" {"none"} else {"block"}),[
+    @html.div(class="watch-rail-head",[
+      @html.h2(panel),
+      @html.button(on_click=send(Watch(Panel(""))),"Close")
+    ]),
+    @html.div(attrs=@html.Attrs::build().style("display",if panel=="Captions" {"block"} else {"none"}),[
+      player_caption_controls(send,m,url!=""),
+    ]),
+    match panel {
+      "Transcript & cut" => @html.div([
+        cut_toolbar(send,m.room),
+        cut_panel(send,m.room,m.player_captions.target),
+        story_view(send,m.story),
+      ])
+      "Shortcuts" => @html.div([
+        @html.p("Space · Play or pause"),
+        @html.p("J / K / L · Shuttle backward, pause, play"),
+        @html.p("Left / Right · Skip 5 s, or 1 s with Shift"),
+        @html.p("Swipe horizontally over the picture to scrub."),
+        @html.p("Shift + Backspace · Undo seek"),
+        @html.p("[ / ] · Slower or faster"),
+        @html.p("I / O · Mark in and add to draft"),
+        @html.p("F · Full screen"),
+      ])
+      _ => @html.nothing
+    },
+  ])
+}

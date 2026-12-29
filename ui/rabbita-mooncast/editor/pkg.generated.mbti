@@ -135,6 +135,10 @@ type UtilityConcatJobInput
 
 type UtilityConcatState
 
+type Watch
+
+type WatchAction
+
 #derive(@json.FromJson)
 type WorkspaceAgentAssistPayload
 

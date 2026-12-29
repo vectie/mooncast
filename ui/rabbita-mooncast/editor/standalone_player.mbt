@@ -53,16 +53,13 @@ fn standalone_player_view(
   model : Model,
 ) -> @rabbita.Html {
   let render_url = standalone_player_render_url(model)
-  let url = if model.player_file_url != "" {
-    model.player_file_url
-  } else {
-    render_url
-  }
+  let url = watch_url(model)
   @html.section(
     class="standalone-player",
     attrs=@html.Attrs::build().aria_label("Player"),
     [
-      @html.div(class="player-toolbar", [
+      @html.node("style",@html.Attrs::build(),watch_styles)
+      ,@html.div(class="player-toolbar", [
         @html.h1(
           if model.player_file_name != "" {
             model.player_file_name
@@ -102,7 +99,7 @@ fn standalone_player_view(
           @html.span("Playback speed"),
           @html.select(
             on_change=dispatch.map(value => SetPlaybackSpeed(value)),
-            ["0.5", "0.75", "1", "1.25", "1.5", "2", "4"].map(value => {
+            watch_rates.map(value => {
               @html.option(
                 value~,
                 selected=value == model.playback_speed,
@@ -116,78 +113,39 @@ fn standalone_player_view(
           "Back to editing",
         ),
       ]),
-      player_caption_controls(dispatch, model, url != ""),
-      story_view(dispatch, model.story),
-      if model.player_file_url != "" {
-        cut_toolbar(dispatch, model.room)
-      } else if render_url != "" {
-        @html.button(
-          on_click=dispatch(Cut(OpenResult(render_url, "Project render"))),
-          "Edit this render",
-        )
-      } else {
-        @html.nothing
-      },
-      if model.player_captions.error != "" {
-        @html.p(
-          class="error-text",
-          attrs=@html.Attrs::build().role("alert"),
-          model.player_captions.error,
-        )
-      } else {
-        @html.nothing
-      },
-      if url == "" {
-        @html.div(class="standalone-player-empty", [
-          @html.h2("Open something to watch"),
-          @html.p(
-            "Choose a video or audio file above, or render your edit and return here.",
-          ),
-        ])
-      } else {
-        @html.div(
-          class="standalone-player-screen",
-          Map::from_array([
-            (
-              url,
-              @html.div(class="player-video-frame", [
-                @html.video(
-                  id="standalone-video",
-                  src=url,
-                  controls=true,
-                  preload="metadata",
-                  attrs=@html.Attrs::build().aria_label(
-                    if model.player_file_name == "" {
-                      "Latest project render"
-                    } else {
-                      model.player_file_name
-                    },
-                  ),
-                  "This media format could not be played.",
-                ),
-                player_caption_output(model),
-              ]),
-            ),
-          ]),
-        )
-      },
-      if model.room.expanded {
-        cut_panel(dispatch, model.room, model.player_captions.target)
-      } else {
-        @html.nothing
-      },
-      if model.player_file_name == "" {
-        @html.p(
-          class="standalone-player-name",
-          if url != "" {
-            "Latest project render"
+      @html.div(class="watch-body",[
+        @html.div(class="watch-main",[
+          if url=="" {
+            @html.div(class="standalone-player-empty",[
+              @html.h2("Open something to watch"),
+              @html.p("Drop a video or audio file here, or open a project render."),
+              story_view(dispatch,model.story),
+            ])
           } else {
-            "Local files stay on this computer."
+            @html.div(class="standalone-player-screen",Map::from_array([(url,
+              @html.div(id="watch-frame",class="player-video-frame",[
+                @html.video(id="standalone-video",src=url,controls=true,preload="metadata",
+                  attrs=@html.Attrs::build().aria_label(if model.player_file_name=="" {"Latest project render"} else {model.player_file_name}).attribute("playsinline","").on_wheel(e=>{
+                    if e.get_delta_x().abs()>e.get_delta_y().abs() {
+                      e.prevent_default()
+                      dispatch(Watch(Jump(media_ms(false)+(e.get_delta_x()*20.0).to_int())))
+                    } else { @rabbita.none }
+                  }),
+                  "This media format could not be played."),
+                player_caption_output(model),
+              ])
+            )]))
           },
-        )
-      } else {
-        @html.nothing
-      },
+          watch_transport(dispatch,model,url),
+          if model.player_captions.error!="" {
+            @html.p(class="error-text",attrs=@html.Attrs::build().role("alert"),model.player_captions.error)
+          } else {@html.nothing},
+          if model.room.error!="" {
+            @html.p(class="error-text",attrs=@html.Attrs::build().role("alert"),model.room.error)
+          } else {@html.nothing},
+        ]),
+        watch_rail(dispatch,model,url),
+      ]),
     ],
   )
 }
