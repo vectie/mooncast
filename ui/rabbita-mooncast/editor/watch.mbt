@@ -11,16 +11,17 @@ struct Watch {
   nav : TimeMap
   reading : Reading
   live : Array[LineCue]
+  shelf : Shelf
 }
 
 ///|
 fn Watch::new() -> Watch {
-  { panel: "", back: None,info:Json::null(),proxy:"",audio:"",pending:None,failed:false,queue:[],nav:TimeMap::new(),reading:Reading::new(),live:[] }
+  { panel: "", back: None,info:Json::null(),proxy:"",audio:"",pending:None,failed:false,queue:[],nav:TimeMap::new(),reading:Reading::new(),live:[],shelf:Shelf::load() }
 }
 
 ///|
 fn Watch::source_changed(self : Watch) -> Watch {
-  {..Watch::new(),queue:self.queue,reading:{..self.reading,delay:0}}
+  {..Watch::new(),queue:self.queue,reading:{..self.reading,delay:0},shelf:{..self.shelf,saved:""}}
 }
 
 ///|
@@ -32,6 +33,7 @@ enum WatchAction {
   MediaEvent(String)
   Queue(QueueAction)
   DropPin(Int)
+  Collect(CollectAction)
   Read(Reading)
   Sentence(String)
   Sidecar(String,Result[Array[LineCue],Error])
@@ -156,7 +158,7 @@ fn watch_events(dispatch : @rabbita.Emit[Msg]) -> @sub.Sub {
 
 ///|
 fn watch_shortcut(key : String, shift : Bool) -> Bool {
-  [" ","arrowleft","arrowright","j","k","l","[","]","i","o","f",",",".","s","a","m"].contains(key) || (shift && key=="backspace")
+  [" ","arrowleft","arrowright","b","j","k","l","[","]","i","o","f",",",".","s","a","m"].contains(key) || (shift && key=="backspace")
 }
 
 ///|
@@ -175,6 +177,7 @@ fn update_watch(send : @rabbita.Emit[Msg], a : WatchAction, m : Model) -> (@rabb
     Direct => return apply_proxy(m,"","")
     Queue(event) => return queue_update(send,m,event)
     DropPin(t) => return save_pin(m,t,false)
+    Collect(event) => return collect_update(send,m,event)
     Read(reading) => {
       display_lines(m.room.draft.cues,reading)
       return watch_set(m,{..w,reading})
@@ -221,6 +224,7 @@ fn update_watch(send : @rabbita.Emit[Msg], a : WatchAction, m : Model) -> (@rabb
         "f" | "pip" => watch_window(v,key=="pip")
         "j" => watch_reverse(v)
         "m" => return save_pin(m,media_ms(false),true)
+        "b" => return collect_update(send,m,Capture("last"))
         "s" => {
           let data=watch_frame(0)
           if data=="" {return processing_error(m,"No picture available. Wait for a video frame.")}

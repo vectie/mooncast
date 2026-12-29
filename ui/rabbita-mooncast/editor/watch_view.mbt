@@ -38,6 +38,11 @@ fn watch_tab(send : @rabbita.Emit[Msg],m : Model,name : String) -> @rabbita.Html
 fn watch_transport(send : @rabbita.Emit[Msg],m : Model,url : String) -> @rabbita.Html {
   @html.div(class="watch-bar",[
     watch_tab(send,m,"Captions"),
+    if m.room.key!="" {
+      @html.button(on_click=send(Watch(Collect(Capture("last")))),attrs=@html.Attrs::build().title("Save the last seconds · B"),"Save last "+m.watch.shelf.seconds.to_string()+" s")
+    } else {@html.nothing},
+    watch_tab(send,m,"Moments"),
+    if m.watch.shelf.saved!="" {@html.small(attrs=@html.Attrs::build().role("status"),m.watch.shelf.saved)} else {@html.nothing},
     if m.player_file_url!="" {watch_tab(send,m,"Tracks")} else {@html.nothing},
     if url!="" {watch_tab(send,m,"Navigate")} else {@html.nothing},
     if url!="" { @html.button(on_click=send(Watch(Shortcut("f",false))),"Full screen") } else {@html.nothing},
@@ -72,6 +77,7 @@ fn watch_rail(send : @rabbita.Emit[Msg],m : Model,url : String) -> @rabbita.Html
         story_view(send,m.story),
       ])
       "Tracks" => watch_tracks(send,m)
+      "Moments" => watch_moments(send,m)
       "Navigate" => watch_navigate(send,m)
       "Queue" => watch_queue(send,m)
       "Shortcuts" => @html.div([
@@ -83,6 +89,7 @@ fn watch_rail(send : @rabbita.Emit[Msg],m : Model,url : String) -> @rabbita.Html
         @html.p("[ / ] · Slower or faster"),
         @html.p("I / O · Mark in and add to draft"),
         @html.p("F · Full screen"),
+        @html.p("B · Save the last seconds"),
         @html.p("Comma / period · Step a frame"),
         @html.p("M · Bookmark · S · Save frame"),
         @html.p("A · Set start, loop, stop"),

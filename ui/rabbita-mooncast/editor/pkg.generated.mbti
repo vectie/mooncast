@@ -22,6 +22,8 @@ type Board
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type BoardScene
 
+type CollectAction
+
 type CutAction
 
 type CutJob
@@ -67,6 +69,9 @@ type LocalMediaSelection
 type MasterPromotionResponse
 
 type Model
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type Moment
 
 #derive(Eq)
 type MonitorMode
@@ -118,6 +123,8 @@ type RecentFile
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type SeriesMethod
+
+type Shelf
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type SpeechPass

@@ -44,3 +44,25 @@ test "sidecars match full basename and sparse live windows preserve corrections"
   assert_eq(merged[1].id, 6)
   assert_eq(merged[1].translation, "三")
 }
+
+///|
+test "portable notes keep the source, translation, note and original clock" {
+  let p : Moment = {
+    key: "file:abc",
+    name: "clip.mp4",
+    start: 1250,
+    end: 3456,
+    duration: 6000,
+    note: "Intro",
+    still: "",
+    lines: [
+      { id: 1, start: 1200, end: 3300, text: "Hello", translation: "你好", },
+    ],
+  }
+  assert_true(p.matches("你好"))
+  assert_true(p.matches("INTRO"))
+  assert_true(moments_text([p], false).contains("file:abc"))
+  let srt = moments_text([p], true)
+  assert_true(srt.contains("00:00:01,250 --> 00:00:03,456"))
+  assert_true(srt.contains("你好"))
+}
