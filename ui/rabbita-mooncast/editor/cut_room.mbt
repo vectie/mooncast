@@ -423,17 +423,7 @@ fn open_source(
   standalone_player_location(true)
   let identify = @rabbita.attempt(r => dispatch(Cut(Identified(url, r))), async fn() {
     guard file is Some(blob) else { return "url:" + url }
-    guard blob.get_size() > 0 && blob.get_size() <= 2000000000 else {
-      fail("Choose a file up to 2 GB.")
-    }
-    let chunks : Array[String] = []
-    for offset = 0; offset < blob.get_size(); offset = offset + 4194304 {
-      let hash = digest_slice(blob, offset).wait()
-      guard hash != "" else { fail("Cannot read media") }
-      chunks.push(hash)
-    }
-    "file:" +
-    @crypto.bytes_to_hex_string(@crypto.sha256(@utf8.encode(chunks.join(""))))
+    player_file_key(blob)
   })
   (
     identify,
@@ -546,13 +536,17 @@ fn update_cut(
       }
       bind_position(url, key, playback_rate(model))
       if !draft.cues.is_empty() {
-        display_lines(draft.cues,model.watch.reading)
+        display_lines(draft.cues, model.watch.reading)
       }
       (
-        sidecar_command(dispatch,model,key,draft),
+        sidecar_command(dispatch, model, key, draft),
         {
           ..model,
-          watch: queue_identified({..model.watch,nav:load_pins(key)},key,model),
+          watch: queue_identified(
+            { ..model.watch, nav: load_pins(key), },
+            key,
+            model,
+          ),
           room: {
             ..room,
             key,
@@ -572,11 +566,26 @@ fn update_cut(
       } else {
         audition("[]")
         if next.draft.cues != room.draft.cues {
-          display_lines(next.draft.cues,model.watch.reading)
+          display_lines(next.draft.cues, model.watch.reading)
         }
         save_room({ ..next, job: CutJob::idle(next.job.token), output: "", })
       }
       (@rabbita.none, { ..model, room: saved, })
     }
   }
+}
+
+///|
+async fn player_file_key(blob : @dom.Blob) -> String {
+  guard blob.get_size() > 0 && blob.get_size() <= 2000000000 else {
+    fail("Choose a file up to 2 GB.")
+  }
+  let chunks : Array[String] = []
+  for offset = 0; offset < blob.get_size(); offset = offset + 4194304 {
+    let hash = digest_slice(blob, offset).wait()
+    guard hash != "" else { fail("Cannot read media") }
+    chunks.push(hash)
+  }
+  "file:" +
+  @crypto.bytes_to_hex_string(@crypto.sha256(@utf8.encode(chunks.join(""))))
 }

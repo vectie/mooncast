@@ -16,6 +16,8 @@ struct RecentFile {
 
 ///|
 enum QueueAction {
+  Prepare(Bool)
+  Prepared(Bool, Result[Array[QueueItem], Error])
   ImportFiles(String)
   Dropped(Array[@bridge.V], Array[@dom.Blob])
   OpenFiles(Result[Array[@dom.Blob], Error])
@@ -191,6 +193,61 @@ fn queue_update(
   let w = m.watch
   let queue = w.queue.copy()
   match a {
+    Prepare(append) => {
+      if w.preparing {
+        return (@rabbita.none, m)
+      }
+      let cmd = @rabbita.attempt(r => send(Watch(Queue(Prepared(append, r)))), async fn() {
+        let ready = []
+        for q in queue {
+          let key = if q.key == "" { player_file_key(q.file) } else { q.key }
+          ready.push({ ..q, key, })
+        }
+        ready
+      })
+      return (cmd, { ..m, watch: { ..w, preparing: true, }, })
+    }
+    Prepared(append, result) => {
+      let next = { ..m, watch: { ..w, preparing: false, }, }
+      guard result is Ok(ready) else {
+        return processing_error(
+          next, "Cannot read the queue. Use files up to 2 GB each.",
+        )
+      }
+      guard queue.length() == ready.length() else {
+        return processing_error(next, "Queue changed. Try again.")
+      }
+      let parts = []
+      for i, item in ready {
+        if !@bridge.equal(
+            @bridge.value(item.file),
+            @bridge.value(queue[i].file),
+          ) {
+          return processing_error(next, "Queue order changed. Try again.")
+        }
+        let lines = try {
+          let (draft, _) = decode_draft(room_read(item.key))
+          draft.cues
+        } catch {
+          _ => []
+        }
+        parts.push(Moment::{
+          key: item.key,
+          name: item.name,
+          start: 0,
+          end: item.duration,
+          duration: item.duration,
+          lines,
+          note: "",
+          still: "",
+        })
+      }
+      let linked = { ..next, watch: { ..next.watch, queue: ready, }, }
+      if append {
+        return save_sequence(linked, [..w.reel.parts, ..parts])
+      }
+      return watch_set(linked, { ..linked.watch, panel: "Reel", })
+    }
     ImportFiles(id) => {
       let files = selected_video_blobs(id).iter().collect()
       @bridge.put(watch_el(id), "value", @bridge.value("")) |> ignore
@@ -371,6 +428,30 @@ fn watch_queue(dispatch : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
             Tape(@string.parse_int(value) catch { _ => 0 })
           }),
         ),
+      ])
+    } else {
+      @html.nothing
+    },
+    if !q.is_empty() && q.all(item => item.duration > 0) {
+      @html.div(class="cut-tools", [
+        @html.button(
+          disabled=m.watch.preparing,
+          on_click=send(Prepare(true)),
+          if m.watch.preparing {
+            "Checking files…"
+          } else {
+            "Append queue to reel"
+          },
+        ),
+        if !m.watch.reel.parts.is_empty() && q.any(item => item.key == "") {
+          @html.button(
+            disabled=m.watch.preparing,
+            on_click=send(Prepare(false)),
+            "Reconnect saved reel",
+          )
+        } else {
+          @html.nothing
+        },
       ])
     } else {
       @html.nothing

@@ -8,6 +8,7 @@ struct Watch {
   pending : (Int32, Bool)?
   failed : Bool
   queue : Array[QueueItem]
+  preparing : Bool
   nav : TimeMap
   reading : Reading
   live : Array[LineCue]
@@ -27,6 +28,7 @@ fn Watch::new() -> Watch {
     pending: None,
     failed: false,
     queue: [],
+    preparing: false,
     nav: TimeMap::new(),
     reading: Reading::new(),
     live: [],
@@ -321,6 +323,8 @@ fn update_watch(
         )
       }
     MediaEvent("ended") if queue_index(m) >= 0 &&
+      w.nav.end is None &&
+      m.room.job.action == "" &&
       !@bridge.truth(@bridge.get(v, "_cut")) =>
       return queue_update(
         send,
@@ -344,7 +348,12 @@ fn update_watch(
           @bridge.call(v, "play", []) |> ignore
         }
       }
-      return watch_set(m, { ..w, pending: None, failed: false, })
+      let queue = w.queue.copy()
+      let index = queue_index(m)
+      if index >= 0 && queue[index].duration <= 0 && media_ms(true) > 0 {
+        queue[index] = { ..queue[index], duration: media_ms(true), }
+      }
+      return watch_set(m, { ..w, queue, pending: None, failed: false, })
     }
     MediaEvent(_) => ()
     Panel(p) => {
