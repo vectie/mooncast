@@ -42,3 +42,12 @@ test "ignore empty whisper onset tokens without shifting the next word" {
   assert_eq(words[0].start, 10)
   assert_eq(words[0].text, "There")
 }
+
+///|
+test "an in-range citation is insufficient for a factual answer" {
+  let words = "The moon is bright tonight. 今晚月亮很亮。"
+  assert_true(supports_quote(words, "The Moon."))
+  assert_true(supports_quote(words, "月亮"))
+  assert_false(supports_quote(words, "Italy"))
+  assert_false(supports_quote(words, ""))
+}

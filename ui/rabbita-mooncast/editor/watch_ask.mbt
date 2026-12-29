@@ -86,8 +86,32 @@ fn ask_update(
     citations: [],
   }
   match event {
-    Task(task) => set({ ..a, task, })
-    Question(question) => if a.busy { set(a) } else { set({ ..a, question, }) }
+    Task(task) =>
+      set({
+        ..a,
+        task,
+        citations: [],
+        answer: if task == "Edit refinement" {
+          a.answer
+        } else {
+          ""
+        },
+      })
+    Question(question) =>
+      if a.busy {
+        set(a)
+      } else {
+        set({
+          ..a,
+          question,
+          citations: [],
+          answer: if a.task == "Edit refinement" {
+            a.answer
+          } else {
+            ""
+          },
+        })
+      }
     Submit => {
       let items = inquiry_sources(m, a)
       if items.is_empty() {
@@ -101,7 +125,11 @@ fn ask_update(
         "text": e.words,
       })
       let body : Json = {
-        "task": a.task,
+        "task": if a.task == "Ask" {
+          "Answer by copying only a short, exact, contiguous quote from the evidence. No extra words. If the question is unrelated return empty ids and empty answer."
+        } else {
+          a.task
+        },
         "question": a.question,
         "previous": if a.task.has_prefix("Edit") {
           a.answer
@@ -133,7 +161,9 @@ fn ask_update(
       let citations = []
       for id in ids {
         if id is Number(n, ..) && items.get(n.to_int()) is Some(e) {
-          citations.push(e)
+          if a.task != "Ask" || supports_quote(e.words, answer) {
+            citations.push(e)
+          }
         }
       }
       if citations.is_empty() {
@@ -212,7 +242,7 @@ fn ask_view(send : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
     ),
     @html.button(
       on_click=go(Submit),
-      disabled=a.busy,
+      disabled=a.busy || (a.task == "Ask" && a.question.is_blank()),
       if a.busy {
         "Reading…"
       } else {
@@ -261,4 +291,10 @@ fn proposal(items : Array[Evidence], seconds : Int32) -> Array[Moment] {
       !["um", "uh", "erm", "嗯", "呃", "那个", "um.", "uh."].contains(text)
     })
   director_limit(picks.map(p => (p, p.note)), seconds * 1000).map(item => item.0)
+}
+
+///|
+fn supports_quote(source : String, answer : String) -> Bool {
+  let quote = answer.to_lower().trim(chars=" \"“”\n。.！!").to_owned()
+  !quote.is_empty() && source.to_lower().contains(quote)
 }
