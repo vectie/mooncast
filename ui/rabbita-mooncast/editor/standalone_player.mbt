@@ -142,6 +142,7 @@ fn standalone_player_view(
               ])
             )]))
           },
+          if url!="" {watch_time(dispatch,model)} else {@html.nothing},
           watch_transport(dispatch,model,url),
           if model.watch.failed {
             @html.div(class="cut-tools",[

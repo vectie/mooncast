@@ -4,11 +4,21 @@ fn apply_proxy(
   url : String,
   audio : String,
 ) -> (@rabbita.Cmd, Model) {
-  if url==m.watch.proxy { return (@rabbita.none,m) }
-  let pending = Some((media_ms(false),!@bridge.truth(@bridge.get(video_el(),"paused"))))
+  if url == m.watch.proxy {
+    return (@rabbita.none, m)
+  }
+  let pending = Some(
+    (media_ms(false), !@bridge.truth(@bridge.get(video_el(), "paused"))),
+  )
   standalone_player_pause()
   player_audio_stop()
-  watch_set({..m,player_captions:m.player_captions.invalidate()},{..m.watch,proxy:url,audio,pending,failed:false})
+  watch_set({ ..m, player_captions: m.player_captions.invalidate(), }, {
+    ..m.watch,
+    proxy: url,
+    audio,
+    pending,
+    failed: false,
+  })
 }
 
 ///|
@@ -23,6 +33,8 @@ fn track_reply(
     room: { ..model.room, job: CutJob::idle(model.room.job.token), },
   }
   match reply {
+    { "wave": String(wave), "info": info, .. } =>
+      watch_set(m, { ..m.watch, info, nav: { ..m.watch.nav, wave, }, })
     { "proxy": String(url), .. } => apply_proxy(m, url, task)
     { "srt": String(text), .. } => {
       let cues = Ok(parse_lines(text, media_ms(true))) catch { e => Err(e) }

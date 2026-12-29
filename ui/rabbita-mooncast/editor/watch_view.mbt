@@ -7,6 +7,12 @@ let watch_styles : String =
   #|.standalone-player :is(button,select,.player-open-file){min-height:32px;padding:6px 10px;font-size:13px;line-height:18px}
   #|.watch-body{display:flex;gap:16px;align-items:flex-start}
   #|.watch-main{min-width:0;flex:1}
+  #|#watch-map{position:relative;margin-top:4px;background:var(--line);height:16px;cursor:crosshair}
+  #|#watch-map:has(img){height:36px}#watch-map img{width:100%;height:100%}
+  #|#watch-position{position:absolute;bottom:0;left:0;height:3px;background:var(--accent)}
+  #|#watch-thumbnail{display:none;position:absolute;bottom:100%;width:160px;pointer-events:none;background:#101722;color:#f0f6ff;text-align:center;z-index:4;font-variant-numeric:tabular-nums}
+  #|#watch-map:hover #watch-thumbnail{display:block}#watch-thumbnail #watch-peek{width:160px;height:90px;object-fit:contain;min-height:0}
+  #|.watch-pin{position:absolute;top:0;width:2px;height:100%;background:#ffca79}
   #|.watch-main #standalone-video,.watch-main .standalone-player-empty{height:max(260px,var(--screen));max-height:none;min-height:0}
   #|#watch-frame:fullscreen #standalone-video{height:100vh}
   #|.watch-bar{margin-top:10px;gap:6px}
@@ -33,6 +39,7 @@ fn watch_transport(send : @rabbita.Emit[Msg],m : Model,url : String) -> @rabbita
   @html.div(class="watch-bar",[
     watch_tab(send,m,"Captions"),
     if m.player_file_url!="" {watch_tab(send,m,"Tracks")} else {@html.nothing},
+    if url!="" {watch_tab(send,m,"Navigate")} else {@html.nothing},
     if url!="" { @html.button(on_click=send(Watch(Shortcut("f",false))),"Full screen") } else {@html.nothing},
     if url!="" && (@bridge.truth(@bridge.get(@bridge.global("document"),"pictureInPictureEnabled")) || @bridge.truth(@bridge.get(video_el(),"webkitSetPresentationMode"))) {
       @html.button(on_click=send(Watch(Shortcut("pip",false))),"Picture in picture")
@@ -64,6 +71,7 @@ fn watch_rail(send : @rabbita.Emit[Msg],m : Model,url : String) -> @rabbita.Html
         story_view(send,m.story),
       ])
       "Tracks" => watch_tracks(send,m)
+      "Navigate" => watch_navigate(send,m)
       "Queue" => watch_queue(send,m)
       "Shortcuts" => @html.div([
         @html.p("Space · Play or pause"),
@@ -74,6 +82,9 @@ fn watch_rail(send : @rabbita.Emit[Msg],m : Model,url : String) -> @rabbita.Html
         @html.p("[ / ] · Slower or faster"),
         @html.p("I / O · Mark in and add to draft"),
         @html.p("F · Full screen"),
+        @html.p("Comma / period · Step a frame"),
+        @html.p("M · Bookmark · S · Save frame"),
+        @html.p("A · Set start, loop, stop"),
       ])
       _ => @html.nothing
     },

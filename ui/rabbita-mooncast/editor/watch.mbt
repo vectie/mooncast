@@ -8,11 +8,12 @@ struct Watch {
   pending : (Int,Bool)?
   failed : Bool
   queue : Array[QueueItem]
+  nav : TimeMap
 }
 
 ///|
 fn Watch::new() -> Watch {
-  { panel: "", back: None,info:Json::null(),proxy:"",audio:"",pending:None,failed:false,queue:[] }
+  { panel: "", back: None,info:Json::null(),proxy:"",audio:"",pending:None,failed:false,queue:[],nav:TimeMap::new() }
 }
 
 ///|
@@ -28,6 +29,7 @@ enum WatchAction {
   Direct
   MediaEvent(String)
   Queue(QueueAction)
+  DropPin(Int)
 }
 
 ///|
@@ -124,10 +126,11 @@ fn watch_events(dispatch : @rabbita.Emit[Msg]) -> @sub.Sub {
     let args : FixedArray[@bridge.V] = [@bridge.value("keydown"),keydown,@bridge.value(true)]
     let listener = @bridge.value(fn(e : @bridge.V) {
       if @bridge.equal(@bridge.get(e,"target"),video_el()) {
-        scheduler.add(send(Watch(MediaEvent(@bridge.text(@bridge.get(e,"type"))))))
+        let kind=@bridge.text(@bridge.get(e,"type"))
+        if kind=="timeupdate" { watch_tick() } else { scheduler.add(send(Watch(MediaEvent(kind)))) }
       }
     })
-    let events = ["loadedmetadata","error","ended"]
+    let events = ["loadedmetadata","error","ended","timeupdate"]
     for name in events {
       @bridge.call(doc,"addEventListener",[@bridge.value(name),listener,@bridge.value(true)]) |> ignore
     }
@@ -148,7 +151,7 @@ fn watch_events(dispatch : @rabbita.Emit[Msg]) -> @sub.Sub {
 
 ///|
 fn watch_shortcut(key : String, shift : Bool) -> Bool {
-  [" ","arrowleft","arrowright","j","k","l","[","]","i","o","f"].contains(key) || (shift && key=="backspace")
+  [" ","arrowleft","arrowright","j","k","l","[","]","i","o","f",",",".","s","a","m"].contains(key) || (shift && key=="backspace")
 }
 
 ///|
@@ -166,6 +169,7 @@ fn update_watch(send : @rabbita.Emit[Msg], a : WatchAction, m : Model) -> (@rabb
   match a {
     Direct => return apply_proxy(m,"","")
     Queue(event) => return queue_update(send,m,event)
+    DropPin(t) => return save_pin(m,t,false)
     MediaEvent("ended") if queue_index(m)>=0 && !@bridge.truth(@bridge.get(v,"_cut")) =>
       return queue_update(send,m,SelectItem(queue_index(m)+1,Some(0),true))
     MediaEvent("error") => return watch_set(m,{..w,failed:true})
@@ -200,6 +204,13 @@ fn update_watch(send : @rabbita.Emit[Msg], a : WatchAction, m : Model) -> (@rabb
       match key {
         "f" | "pip" => watch_window(v,key=="pip")
         "j" => watch_reverse(v)
+        "m" => return save_pin(m,media_ms(false),true)
+        "s" => save_frame(m.player_file_name)
+        "a" => return set_repeat(m)
+        "," | "." => {
+          standalone_player_pause()
+          return update_watch(send,Jump(frame_target(m.watch.info,media_ms(false),key==".")),m)
+        }
         "k" => standalone_player_pause()
         " " | "l" => {
           if key=="l" || @bridge.truth(@bridge.get(v,"paused")) {

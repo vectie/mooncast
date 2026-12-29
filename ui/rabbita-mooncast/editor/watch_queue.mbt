@@ -329,6 +329,12 @@ fn watch_queue(dispatch : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
   let send = dispatch.map(a => Watch(Queue(a)))
   let q = m.watch.queue
   let active = queue_index(m)
+  let mut offset = 0
+  for i, item in q {
+    if i < active {
+      offset += item.duration.max(0)
+    }
+  }
   let total = q.fold(init=0, fn(sum, item) { sum + item.duration.max(0) })
   let recent = watch_history().filter(h => !q.any(item => item.key == h.key))
   @html.div([
@@ -351,8 +357,10 @@ fn watch_queue(dispatch : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
           min=0,
           max=total,
           step=1,
-          value="0",
-          attrs=@html.Attrs::build().style("width", "100%"),
+          value=(offset + media_ms(false)).to_string(),
+          attrs=@html.Attrs::build()
+            .style("width", "100%")
+            .attribute("data-offset", offset.to_string()),
           on_change=send.map(value => {
             Tape(@string.parse_int(value) catch { _ => 0 })
           }),

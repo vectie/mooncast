@@ -34,6 +34,22 @@ async fn StudioService::player_tracks(
     fail("No media tracks found.")
   }
   let args = ["-protocol_whitelist", "file", "-i", path]
+  if task == "wave" {
+    let out = @process.run_capture({
+      executable: bundled_ffmpeg,
+      arguments: [
+        "-nostdin", "-v", "error", ..args, "-filter_complex", "[0:a:0]aformat=channel_layouts=mono,aresample=8000,showwavespic=s=1200x80:colors=0x89d9c2:scale=sqrt[wave]",
+        "-map", "[wave]", "-frames:v", "1", "-c:v", "png", "-f", "image2pipe", "-",
+      ],
+      timeout_ms: 120000,
+      working_directory: None,
+      max_output_bytes: 524288,
+    })
+    guard out.exit_code == Some(0) else {
+      fail("No audio waveform available for this file.")
+    }
+    return { "wave": @base64.encode(out.stdout), "info": info }
+  }
   let track = task.split(":").last().unwrap_or("").to_owned()
   let index = @string.parse_int(track) catch { _ => -1 }
   let matches = fn(kind) {

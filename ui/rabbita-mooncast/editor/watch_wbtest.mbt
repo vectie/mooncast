@@ -7,3 +7,19 @@ test "continuous timeline uses half open intervals and source time" {
   assert_false(watch_shortcut("backspace", false))
   assert_true(watch_shortcut("backspace", true))
 }
+
+///|
+test "frame navigation respects probed fractional and integer rates" {
+  let meta : Json = {
+    "streams": [{ "codec_type": "video", "avg_frame_rate": "25/1" }],
+  }
+  assert_eq(frame_target(meta, 2000, true), 2040)
+  assert_eq(frame_target(meta, 2040, false), 2000)
+  assert_eq(frame_target(meta, 0, false), 0)
+  assert_eq(
+    source_fps({
+      "streams": [{ "codec_type": "video", "avg_frame_rate": "0/0" }],
+    }),
+    None,
+  )
+}
