@@ -271,6 +271,7 @@ fn watch_reel(dispatch : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
     ])
   }
   @html.div([
+    director_view(dispatch, m),
     if n > 0 && r.versions.get(r.left) is Some(v) {
       @html.div([
         @html.div(class="cut-tools", [

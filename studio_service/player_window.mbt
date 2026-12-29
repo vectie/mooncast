@@ -27,7 +27,7 @@ async fn StudioService::player_window(
   defer local_caption_slots.release()
   let path = self.player_path(w.source)
   let (text, translation) = match w.engine {
-    "whisper" => {
+    "whisper" | "whisper-local" => {
       guard @fs.exists(local_caption_model()) else {
         fail("Install a Whisper model or import a transcript.")
       }
@@ -38,7 +38,14 @@ async fn StudioService::player_window(
         w.end - w.start,
         false,
       )
-      (text, translate_player_text(text, language))
+      (
+        text,
+        if w.engine == "whisper-local" {
+          local_player_translation(text, language)
+        } else {
+          translate_player_text(text, language)
+        },
+      )
     }
     "qwen" => {
       let key = "speech-" + @async.now().to_string() + ".wav"

@@ -215,7 +215,12 @@ fn reading_controls(send : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
         @html.p(
           "Partial · " +
           m.watch.live.length().to_string() +
-          " captured lines. Skipped or silent intervals stay blank. Existing lines win overlaps.",
+          (if m.watch.live.length() == 1 {
+            " captured line."
+          } else {
+            " captured lines."
+          }) +
+          " Skipped or silent intervals stay blank. Existing lines win overlaps.",
         ),
         sentence("keep", "Keep partial draft"),
       ])

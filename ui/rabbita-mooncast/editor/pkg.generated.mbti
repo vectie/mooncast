@@ -22,6 +22,9 @@ type Board
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type BoardScene
 
+#derive(@json.FromJson, @json.ToJson)
+type Brief
+
 type CollectAction
 
 type CutAction
@@ -35,6 +38,10 @@ type CutRoom
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type CutVersion
+
+type DirectAction
+
+type Director
 
 #derive(@json.FromJson)
 type EditorJobPayload

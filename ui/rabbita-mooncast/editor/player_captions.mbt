@@ -1,5 +1,6 @@
 ///|
 priv struct PlayerCaptions {
+  engine : String
   enabled : Bool
   target : String
   generation : Int32
@@ -12,6 +13,7 @@ priv struct PlayerCaptions {
 ///|
 fn PlayerCaptions::new() -> PlayerCaptions {
   {
+    engine: "qwen",
     enabled: false,
     target: "off",
     generation: 0,
@@ -317,7 +319,7 @@ fn player_caption_controls(
     @html.details([
       @html.summary("Local model details"),
       @html.p(
-        "Qwen ASR · Index Translate. Audio stays on this computer. Four-second previews run behind playback. Keep a draft to save captured lines.",
+        "Audio stays on this computer. Four-second previews run behind playback. Keep a draft to save captured lines.",
       ),
     ]),
   ])
@@ -327,13 +329,18 @@ fn player_caption_controls(
 fn player_caption_output(model : Model) -> @rabbita.Html {
   let state = model.player_captions
   @html.div(class="player-caption-output", [
-    if state.enabled && state.text != "" && model.watch.reading.mode!="Off" {
+    if state.enabled && state.text != "" && model.watch.reading.mode != "Off" {
       @html.div(
         class="player-caption-text",
         attrs=@html.Attrs::build().aria_live("polite"),
         [
-          if model.watch.reading.mode!="Translation" || state.translation=="" {@html.p(state.text)} else {@html.nothing},
-          if state.translation != "" && model.watch.reading.mode!="Original" {
+          if model.watch.reading.mode != "Translation" ||
+            state.translation == "" {
+            @html.p(state.text)
+          } else {
+            @html.nothing
+          },
+          if state.translation != "" && model.watch.reading.mode != "Original" {
             @html.p(class="player-caption-translation", state.translation)
           } else {
             @html.nothing
@@ -364,7 +371,11 @@ fn player_caption_reply(
       {
         ..next,
         enabled: false,
-        error: "Local captions unavailable. Check Qwen ASR (18731) and Index Translate (18732), then retry.",
+        error: if state.engine == "whisper-local" {
+          "Check local Whisper and Ollama qwen3:4b-instruct, then retry."
+        } else {
+          "Local captions unavailable. Check Qwen ASR (18731) and Index Translate (18732), then retry."
+        },
       }
   }
 }

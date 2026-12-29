@@ -88,3 +88,38 @@ test "reel conforms trimmed lines on each occurrence including repeats" {
   assert_eq(cues[1].end, 2600)
   assert_eq(cues[1].translation, "你好")
 }
+
+///|
+test "director only uses real excerpts, deduplicates overlap and fits the requested budget" {
+  let p : Moment = {
+    key: "file:a",
+    name: "night.mp4",
+    start: 0,
+    end: 2500,
+    duration: 6000,
+    note: "Moon walk",
+    still: "",
+    lines: [
+      { id: 1, start: 0, end: 2000, text: "Hello", translation: "你好", },
+    ],
+  }
+  let q = { ..p, start: 2400, end: 4500, lines: [], }
+  let next = { ..q, start: 2500, end: 4500, }
+  let clips = [p, q, next, { ..p, key: "file:b", }]
+  let ranked = director_choices(
+    {
+      "choices": [
+        { "id": 99, "reason": "invented" },
+        { "id": 0, "reason": "opening" },
+        { "id": 1, "reason": "overlap" },
+        { "id": 3, "reason": "duplicate" },
+        { "id": 2, "reason": "second" },
+      ],
+    },
+    clips,
+  )
+  assert_eq(ranked.length(), 4)
+  assert_eq(director_limit(ranked, 4499).length(), 1)
+  assert_eq(director_limit(ranked, 4500).length(), 2)
+  assert_eq(ranked_candidates(clips, "你好")[0].1, "你好")
+}

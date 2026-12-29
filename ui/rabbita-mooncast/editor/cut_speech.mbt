@@ -70,7 +70,7 @@ fn speech_panel(
   @html.details([
     @html.summary("Generate transcript"),
     @html.p(
-      "Process a cached local copy in 8-second windows. Timing is approximate. Translation uses the Player language and local Index model.",
+      "Process a cached local copy in 8-second windows. Timing is approximate. Translation uses the selected Player language.",
     ),
     @html.div(class="cut-tools", [
       @html.select(
@@ -83,6 +83,11 @@ fn speech_panel(
             "Whisper",
           ),
           @html.option(value="qwen", selected=room.engine == "qwen", "Qwen ASR"),
+          @html.option(
+            value="whisper-local",
+            selected=room.engine == "whisper-local",
+            "Whisper + Ollama",
+          ),
         ],
       ),
       @html.span("Translation: " + target),

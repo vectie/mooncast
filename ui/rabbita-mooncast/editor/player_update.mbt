@@ -77,7 +77,11 @@ fn update_player(
           "" =>
           (
             @http.post("/api/player/captions")
-            .with_json({ "audio": audio, "target_language": state.target })
+            .with_json({
+              "audio": audio,
+              "target_language": state.target,
+              "engine": state.engine,
+            })
             .expect_json(result => {
               dispatch(PlayerCaptionsLoaded(state.generation, key, result))
             }),

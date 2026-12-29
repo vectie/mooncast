@@ -1,6 +1,7 @@
 ///|
 #derive(FromJson)
 priv struct PlayerCaptionRequest {
+  engine : String?
   audio : String
   target_language : String
 }
@@ -62,24 +63,31 @@ fn validate_player_wav(audio : String) -> Bytes raise {
 }
 
 ///|
-async fn player_model_call(arguments : Array[String], label : String) -> Json {
+async fn player_model_call(
+  arguments : Array[String],
+  label : String,
+  seconds~ : Int32 = 30,
+) -> Json {
   let result = @process.run_capture({
     executable: "/usr/bin/curl",
     arguments: [
-      "--silent", "--show-error", "--fail", "--connect-timeout", "3", "--max-time",
-      "30", ..arguments,
+      "--silent",
+      "--show-error",
+      "--fail",
+      "--connect-timeout",
+      "3",
+      "--max-time",
+      seconds.to_string(),
+      ..arguments,
     ],
     working_directory: None,
-    timeout_ms: 35000,
+    timeout_ms: (seconds + 5) * 1000,
     max_output_bytes: 65536,
   })
   guard result.exit_code == Some(0) &&
     !result.timed_out &&
     !result.output_truncated else {
-    fail(
-      label +
-      " is unavailable. Start the local model service and retry captions.",
-    )
+    fail(label + " is unavailable. Start the local model service and retry.")
   }
   @json.parse(@utf8.decode(result.stdout))
 }
@@ -110,7 +118,13 @@ async fn StudioService::player_caption_response(
       ignore(self.editor_render_files.remove(key))
     })
     ignore(self.editor_render_files.put_blob(key, wav))
-    let (text, translation) = recognize_player_wav(path, language)
+    let (text, translation) = if input.engine == Some("whisper-local") {
+      let (spoken, _) = self.recognize_window(path, key, 0, 4000, false)
+      let text = spoken.trim().to_owned()
+      (text, local_player_translation(text, language))
+    } else {
+      recognize_player_wav(path, language)
+    }
     let response : Json = { "text": text, "translation": translation }
     @host_http.json_response(200, "OK", response.stringify())
   } catch {
