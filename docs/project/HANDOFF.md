@@ -533,3 +533,22 @@ Regression fixtures worth keeping:
   directory. Compare the bundled service and hashed editor JS to the actual
   build, not just the bundle signature. A transparent file input looks inert to
   a viewport checker; exercise the real chooser before concluding it is broken.
+
+## LunaFlux standalone listener · 2026-12-29
+
+Installed Mooncast 5272a15 and LunaFlux 5f694c81f on the cluster M4. The
+app's LSEnvironment selects MOONSUITE_LUNAFLUX_PORT=18730. A per-user
+dev.vectie.lunaflux.local-inference LaunchAgent runs the loopback listener.
+The GGUF workers and Vectie model locations did not change. Do not set
+an audio route by reusing a possibly remote legacy vision URL. Check the
+actual counters after LaunchServices opens the installation; launching a
+test executable with explicit environment variables cannot verify the plist.
+
+Installed Player via browser forwarding: English to Chinese first visible
+source/translation at 1.97/2.38 s; Mandarin to English at 1.10/1.36 s.
+Single synthetic warm runs at 1×, not direct observation of the remote
+WKWebView. The 字幕/字母 error remains. For visual acceptance use the
+installed binary with an isolated catalog to avoid changing watch folders.
+The 12 s fixture read 00:00:06.000, and Ask identified the moon (source 0).
+Rollback on the target Mac: mooncast-flux.bnn1s9mP/previous.bundle under
+the signed-in user's home. Both app bundles passed strict verification.
