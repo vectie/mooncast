@@ -179,7 +179,7 @@ let a : @bridge.V = @bridge.call(@bridge.global("document"),"createElement",[@br
 }
 
 ///|
-fn show_track(raw : String) -> Unit {
+fn show_track(raw : String, top : Bool) -> Unit {
 let raw = @bridge.value(raw)
 ({fn perform() -> @bridge.V {
 if @bridge.truth(@bridge.value(!@bridge.truth(@bridge.get(@bridge.global("globalThis"),"document")))) {
@@ -201,6 +201,7 @@ for item_539 in @bridge.entries(@bridge.call(@bridge.global("JSON"),"parse",[raw
 let c : @bridge.V = item_539
 let cue : @bridge.V = @bridge.construct(@bridge.global("VTTCue"),[@bridge.value(@bridge.number(@bridge.get(c,"start")) / @bridge.number(@bridge.value(1000))),@bridge.value(@bridge.number(@bridge.get(c,"end")) / @bridge.number(@bridge.value(1000))),@bridge.call(@bridge.add(@bridge.get(c,"text"),(if @bridge.truth(@bridge.get(c,"translation")) { @bridge.add(@bridge.value("\n"),@bridge.get(c,"translation")) } else { @bridge.value("") })),"replaceAll",[@bridge.value("<"),@bridge.value("&lt;")])])
 @bridge.call(@bridge.get(v,"_cueById"),"set",[@bridge.invoke(@bridge.global("String"),[@bridge.get(c,"id")]),cue]) |> ignore
+if top {@bridge.put(cue,"line",@bridge.value(1)) |> ignore}
 @bridge.call(track,"addCue",[cue]) |> ignore
 }
 @bridge.put(track,"mode",@bridge.value("showing")) |> ignore

@@ -9,7 +9,8 @@ fn update_player(
   match msg {
     Cut(action) => update_cut(dispatch, action, model)
     Compose(action) => update_story(dispatch, action, model)
-    OpenPlayerFile => queue_update(dispatch,model,ImportFiles("standalone-player-file"))
+    OpenPlayerFile =>
+      queue_update(dispatch, model, ImportFiles("standalone-player-file"))
     ClosePlayerFile => {
       standalone_player_release(model.player_file_url)
       player_audio_stop()
@@ -85,19 +86,25 @@ fn update_player(
         _ => (@rabbita.none, model)
       }
     }
-    PlayerCaptionsLoaded(generation, key, result) =>
+    PlayerCaptionsLoaded(generation, key, result) => {
+      let state = player_caption_reply(
+        model.player_captions,
+        generation,
+        key,
+        result,
+      )
+      let live = if state.enabled &&
+        model.player_captions.pending == key &&
+        generation == state.generation {
+        live_window(model.watch.live, key, state.text, state.translation)
+      } else {
+        model.watch.live
+      }
       (
         @rabbita.none,
-        {
-          ..model,
-          player_captions: player_caption_reply(
-            model.player_captions,
-            generation,
-            key,
-            result,
-          ),
-        },
+        { ..model, player_captions: state, watch: { ..model.watch, live, }, },
       )
+    }
     _ => (@rabbita.none, model)
   }
 }

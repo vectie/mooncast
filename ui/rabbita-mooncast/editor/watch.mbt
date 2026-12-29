@@ -9,16 +9,18 @@ struct Watch {
   failed : Bool
   queue : Array[QueueItem]
   nav : TimeMap
+  reading : Reading
+  live : Array[LineCue]
 }
 
 ///|
 fn Watch::new() -> Watch {
-  { panel: "", back: None,info:Json::null(),proxy:"",audio:"",pending:None,failed:false,queue:[],nav:TimeMap::new() }
+  { panel: "", back: None,info:Json::null(),proxy:"",audio:"",pending:None,failed:false,queue:[],nav:TimeMap::new(),reading:Reading::new(),live:[] }
 }
 
 ///|
 fn Watch::source_changed(self : Watch) -> Watch {
-  {..Watch::new(),queue:self.queue}
+  {..Watch::new(),queue:self.queue,reading:{..self.reading,delay:0}}
 }
 
 ///|
@@ -30,6 +32,9 @@ enum WatchAction {
   MediaEvent(String)
   Queue(QueueAction)
   DropPin(Int)
+  Read(Reading)
+  Sentence(String)
+  Sidecar(String,Result[Array[LineCue],Error])
 }
 
 ///|
@@ -170,13 +175,24 @@ fn update_watch(send : @rabbita.Emit[Msg], a : WatchAction, m : Model) -> (@rabb
     Direct => return apply_proxy(m,"","")
     Queue(event) => return queue_update(send,m,event)
     DropPin(t) => return save_pin(m,t,false)
+    Read(reading) => {
+      display_lines(m.room.draft.cues,reading)
+      return watch_set(m,{..w,reading})
+    }
+    Sentence(command) => return read_sentence(send,m,command)
+    Sidecar(key,result) => {
+      if m.room.key==key && m.room.draft.cues.is_empty() {
+        let (cmd,next)=update_cut(send,LinesLoaded(key,result),m)
+        return (cmd,{..next,room:{..next.room,expanded:m.room.expanded}})
+      }
+    }
     MediaEvent("ended") if queue_index(m)>=0 && !@bridge.truth(@bridge.get(v,"_cut")) =>
       return queue_update(send,m,SelectItem(queue_index(m)+1,Some(0),true))
     MediaEvent("error") => return watch_set(m,{..w,failed:true})
     MediaEvent("loadedmetadata") => {
       if m.room.key!="" {
         bind_position(watch_url(m),m.room.key,playback_rate(m))
-        if !m.room.draft.cues.is_empty() {show_track(Json(m.room.draft.cues).stringify())}
+        if !m.room.draft.cues.is_empty() {display_lines(m.room.draft.cues,w.reading)}
       }
       if w.pending is Some((t,play)) {
         if t>=0 {
@@ -205,7 +221,12 @@ fn update_watch(send : @rabbita.Emit[Msg], a : WatchAction, m : Model) -> (@rabb
         "f" | "pip" => watch_window(v,key=="pip")
         "j" => watch_reverse(v)
         "m" => return save_pin(m,media_ms(false),true)
-        "s" => save_frame(m.player_file_name)
+        "s" => {
+          let data=watch_frame(0)
+          if data=="" {return processing_error(m,"No picture available. Wait for a video frame.")}
+          save_frame(m.player_file_name,data)
+          return watch_set(m,{..w,nav:{..w.nav,still:Some((data,media_ms(false)))}})
+        }
         "a" => return set_repeat(m)
         "," | "." => {
           standalone_player_pause()

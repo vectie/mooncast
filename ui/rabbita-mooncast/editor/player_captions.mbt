@@ -317,7 +317,7 @@ fn player_caption_controls(
     @html.details([
       @html.summary("Local model details"),
       @html.p(
-        "Qwen ASR · Index Translate. Audio stays on this computer. Captions follow playback in four-second chunks with processing delay; they are not saved or exported.",
+        "Qwen ASR · Index Translate. Audio stays on this computer. Four-second previews run behind playback. Keep a draft to save captured lines.",
       ),
     ]),
   ])
@@ -327,13 +327,13 @@ fn player_caption_controls(
 fn player_caption_output(model : Model) -> @rabbita.Html {
   let state = model.player_captions
   @html.div(class="player-caption-output", [
-    if state.enabled && state.text != "" {
+    if state.enabled && state.text != "" && model.watch.reading.mode!="Off" {
       @html.div(
         class="player-caption-text",
         attrs=@html.Attrs::build().aria_live("polite"),
         [
-          @html.p(state.text),
-          if state.translation != "" {
+          if model.watch.reading.mode!="Translation" || state.translation=="" {@html.p(state.text)} else {@html.nothing},
+          if state.translation != "" && model.watch.reading.mode!="Original" {
             @html.p(class="player-caption-translation", state.translation)
           } else {
             @html.nothing

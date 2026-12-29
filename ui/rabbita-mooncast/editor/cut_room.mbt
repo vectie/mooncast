@@ -546,10 +546,10 @@ fn update_cut(
       }
       bind_position(url, key, playback_rate(model))
       if !draft.cues.is_empty() {
-        show_track(Json(draft.cues).stringify())
+        display_lines(draft.cues,model.watch.reading)
       }
       (
-        @rabbita.none,
+        sidecar_command(dispatch,model,key,draft),
         {
           ..model,
           watch: queue_identified({..model.watch,nav:load_pins(key)},key,model),
@@ -572,7 +572,7 @@ fn update_cut(
       } else {
         audition("[]")
         if next.draft.cues != room.draft.cues {
-          show_track(Json(next.draft.cues).stringify())
+          display_lines(next.draft.cues,model.watch.reading)
         }
         save_room({ ..next, job: CutJob::idle(next.job.token), output: "", })
       }

@@ -2,13 +2,14 @@
 struct TimeMap {
   pins : Array[Int32]
   wave : String
+  still : (String, Int32)?
   start : Int32?
   end : Int32?
 }
 
 ///|
 fn TimeMap::new() -> TimeMap {
-  { pins: [], wave: "", start: None, end: None, }
+  { pins: [], wave: "", start: None, end: None, still: None, }
 }
 
 ///|
@@ -84,8 +85,7 @@ fn watch_frame(width : Int32) -> String {
 }
 
 ///|
-fn save_frame(name : String) -> Unit {
-  let data = watch_frame(0)
+fn save_frame(name : String, data : String) -> Unit {
   if data == "" {
     return
   }
@@ -267,6 +267,20 @@ fn watch_navigate(send : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
       ),
       key("m", "Bookmark"),
     ]),
+    if w.nav.still is Some((src, t)) {
+      @html.div(class="cut-tools", [
+        @html.img(src~, width=112, alt="Captured frame"),
+        @html.node(
+          "a",
+          @html.Attrs::build()
+          .href(src)
+          .download(m.player_file_name + "-" + t.to_string() + ".png"),
+          "Download PNG · " + film_time(t),
+        ),
+      ])
+    } else {
+      @html.nothing
+    },
     if m.room.key != "" {
       @html.div(class="cut-tools", [
         if source_fps(w.info) is Some(fps) {

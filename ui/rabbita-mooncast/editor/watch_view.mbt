@@ -63,6 +63,7 @@ fn watch_rail(send : @rabbita.Emit[Msg],m : Model,url : String) -> @rabbita.Html
     ]),
     @html.div(attrs=@html.Attrs::build().style("display",if panel=="Captions" {"block"} else {"none"}),[
       player_caption_controls(send,m,url!=""),
+      if panel=="Captions" && url!="" {reading_controls(send,m)} else {@html.nothing},
     ]),
     match panel {
       "Transcript & cut" => @html.div([

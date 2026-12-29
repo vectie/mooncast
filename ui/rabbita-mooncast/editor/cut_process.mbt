@@ -92,7 +92,7 @@ fn process_cut(
       let saved = save_room({ ..room, draft, })
       let updated = { ..model, room: saved, }
       if saved.error != "" || pass.cursor == pass.end {
-        show_track(Json(draft.cues).stringify())
+        display_lines(draft.cues,model.watch.reading)
         return processing_error(updated, saved.error)
       }
       return request_window(dispatch, updated, job, pass)

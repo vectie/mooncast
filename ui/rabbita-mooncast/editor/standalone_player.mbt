@@ -59,7 +59,8 @@ fn standalone_player_view(
     attrs=@html.Attrs::build().aria_label("Player").on_dragover(e=>{e.prevent_default();@rabbita.none}).on_drop(e=>queue_drop(dispatch,e)),
     [
       @html.node("style",@html.Attrs::build(),watch_styles)
-      ,@html.div(class="player-toolbar", [
+      ,@html.node("style",@html.Attrs::build(),reading_style(model.watch.reading)),
+      @html.div(class="player-toolbar", [
         @html.h1(
           if model.player_file_name != "" {
             model.player_file_name
@@ -73,7 +74,7 @@ fn standalone_player_view(
             id="standalone-player-file",
             input_type=@html.File,
             multiple=true,
-            accept="video/*,audio/*,.mkv,.flv,.avi,.m2ts,.ts,.wmv",
+            accept="video/*,audio/*,.mkv,.flv,.avi,.m2ts,.ts,.wmv,.srt,.vtt",
             on_change=dispatch.map(_ => OpenPlayerFile),
           ),
         ]),

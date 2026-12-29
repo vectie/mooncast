@@ -448,12 +448,12 @@ fn update_project(
         standalone_player_pause()
       } else if model.room.key != "" {
         bind_position(
-          model.player_file_url,
+          watch_url(model),
           model.room.key,
           playback_rate(model),
         )
         if !model.room.draft.cues.is_empty() {
-          show_track(Json(model.room.draft.cues).stringify())
+          display_lines(model.room.draft.cues,model.watch.reading)
         }
       }
       (

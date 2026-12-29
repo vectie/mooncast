@@ -1,5 +1,6 @@
 ///|
 struct QueueItem {
+  sidecar : @dom.Blob?
   file : @dom.Blob
   name : String
   duration : Int32
@@ -236,6 +237,11 @@ fn queue_update(
       let start = queue.length()
       for f in media {
         queue.push({
+          sidecar: files
+          .iter()
+          .find_first(s => {
+            subtitle_pair(selected_blob_name(f), selected_blob_name(s))
+          }),
           file: f,
           name: selected_blob_name(f),
           duration: -1,

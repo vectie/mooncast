@@ -23,3 +23,24 @@ test "frame navigation respects probed fractional and integer rates" {
     None,
   )
 }
+
+///|
+test "sidecars match full basename and sparse live windows preserve corrections" {
+  assert_true(subtitle_pair("night.part.2.MP4", "night.part.2.srt"))
+  assert_false(subtitle_pair("night.mp4", "night-alt.srt"))
+  let live = live_window(
+    live_window([], "1:0:4", "First", "一"),
+    "1:8:12",
+    "Third",
+    "三",
+  )
+  let merged = merge_live(
+    [{ id: 5, start: 100, end: 2000, text: "Corrected", translation: "", }],
+    live,
+  )
+  assert_eq(merged.length(), 2)
+  assert_eq(merged[0].text, "Corrected")
+  assert_eq(merged[1].start, 8000)
+  assert_eq(merged[1].id, 6)
+  assert_eq(merged[1].translation, "三")
+}
