@@ -130,7 +130,11 @@ fn ask_update(
         } else {
           a.task
         },
-        "question": a.question,
+        "question": if !a.question.is_blank() {
+          a.question
+        } else {
+          default_brief(a.task)
+        },
         "previous": if a.task.has_prefix("Edit") {
           a.answer
         } else {
@@ -164,6 +168,17 @@ fn ask_update(
           if a.task != "Ask" || supports_quote(e.words, answer) {
             citations.push(e)
           }
+        }
+      }
+      if a.task == "Title, description and chapters" {
+        let chapters = chapter_points(items)
+        if !chapters.is_empty() {
+          let summary = if citations.is_empty() {
+            chapters[0].words
+          } else {
+            answer
+          }
+          return set({ ..a, answer: summary, busy: false, citations: chapters, })
         }
       }
       if citations.is_empty() {
@@ -258,6 +273,11 @@ fn ask_view(send : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
       @html.div(
         [
           @html.button(on_click=go(Notes), "Export cited notes"),
+          if a.task == "Title, description and chapters" {
+            @html.h3("Chapters")
+          } else {
+            @html.nothing
+          },
           @html.button(
             on_click=send(Watch(Automate(Brief))),
             "Export article JSON",
@@ -297,4 +317,39 @@ fn proposal(items : Array[Evidence], seconds : Int32) -> Array[Moment] {
 fn supports_quote(source : String, answer : String) -> Bool {
   let quote = answer.to_lower().trim(chars=" \"“”\n。.！!").to_owned()
   !quote.is_empty() && source.to_lower().contains(quote)
+}
+
+///|
+fn default_brief(task : String) -> String {
+  match task {
+    "Title, description and chapters" =>
+      "Suggest a title and a one-sentence synopsis of this footage. Cite the supporting IDs. Chapter timings are added separately."
+    "Last 30 seconds" => "Recap what was said in the supplied lines."
+    "Edit highlights" =>
+      "Choose the clearest and most interesting quotes, in a useful story order."
+    _ => task + ". Use the excerpts below and cite their IDs."
+  }
+}
+
+///|
+// Keep navigable chapter markers independent from generated prose.
+fn chapter_points(items : Array[Evidence]) -> Array[Evidence] {
+  let sorted = items.copy()
+  sorted.sort_by((x, y) => {
+    if x.film.id == y.film.id {
+      x.start.compare(y.start)
+    } else {
+      x.film.path.compare(y.film.path)
+    }
+  })
+  let result : Array[Evidence] = []
+  for e in sorted {
+    if result.last() is Some(prev) &&
+      prev.film.id == e.film.id &&
+      e.start - prev.start < (e.film.duration / 8).max(1200).min(120000) {
+      continue
+    }
+    result.push(e)
+  }
+  result
 }
