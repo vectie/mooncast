@@ -27,6 +27,7 @@ fn update_player(
       )
     }
     TogglePlayerCaptions => {
+      let model = close_ahead(model)
       player_audio_resume()
       let state = model.player_captions.invalidate()
       if state.enabled {
@@ -46,6 +47,12 @@ fn update_player(
         return (@rabbita.none, model)
       }
       // Changing only the output language must not discard audio in progress.
+      if model.watch.ahead.active {
+        return start_ahead(dispatch, {
+          ..model,
+          player_captions: { ..state, target, },
+        })
+      }
       translate_displayed_line(dispatch, {
         ..model,
         player_captions: {

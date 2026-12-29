@@ -66,9 +66,13 @@ fn Moment::range(self : Moment) -> String {
 
 ///|
 fn make_moment(m : Model, start : Int32, end : Int32, still : String) -> Moment {
-  let cues = merge_live(m.room.draft.cues, m.watch.live)
+  let cues = merge_live(watch_lines(m), m.watch.live)
   {
-    key: m.room.key,
+    key: if selected_audio(m) {
+      "url:" + m.watch.proxy
+    } else {
+      m.room.key
+    },
     name: m.player_file_name,
     duration: media_ms(true),
     start,

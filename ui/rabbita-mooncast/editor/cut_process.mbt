@@ -200,6 +200,12 @@ fn process_cut(
       "%",
     )
   }
+  if job.action == "ahead" {
+    return next_window(dispatch, {
+      ..model,
+      room: { ..room, job: CutJob::idle(job.token), error: "", },
+    })
+  }
   if job.action == "speech" && room.draft.speech is Some(pass) {
     return request_window(dispatch, model, job, pass)
   }
@@ -216,7 +222,7 @@ fn process_cut(
     )
   }
   let body : Json = {
-    "source": job.source,
+    "source": audio_source(model, job.source),
     "parts": Json(room.draft.parts),
     "srt": subtitles(room.draft.conform(), false),
     "shape": room.shape,
@@ -237,7 +243,7 @@ fn request_window(
   p : SpeechPass,
 ) -> (@rabbita.Cmd, Model) {
   let body : Json = {
-    "source": job.source,
+    "source": audio_source(model, job.source),
     "start": p.cursor,
     "end": (p.cursor + 8000).min(p.end),
     "engine": p.engine,

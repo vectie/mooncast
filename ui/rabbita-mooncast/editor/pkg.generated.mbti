@@ -11,6 +11,10 @@ import {
 // Errors
 
 // Types and methods
+type Ahead
+
+type AheadAction
+
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type Assembly
 
@@ -113,6 +117,9 @@ type NativeWaveform
 type Passage
 
 type PendingAction
+
+#derive(@json.FromJson, @json.ToJson)
+type Phrase
 
 type PreviousSource
 

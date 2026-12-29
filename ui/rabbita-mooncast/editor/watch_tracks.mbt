@@ -15,6 +15,7 @@ fn apply_proxy(
   watch_set({ ..m, player_captions: m.player_captions.invalidate(), }, {
     ..m.watch,
     proxy: url,
+    ahead: Ahead::new(),
     audio,
     pending,
     failed: false,

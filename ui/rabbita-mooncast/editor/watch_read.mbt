@@ -175,7 +175,7 @@ fn read_sentence(
   m : Model,
   command : String,
 ) -> (@rabbita.Cmd, Model) {
-  let cues = m.room.draft.cues
+  let cues = watch_lines(m)
   let delay = m.watch.reading.delay
   let t = media_ms(false) - delay
   if command == "keep" {
@@ -233,6 +233,7 @@ fn reading_controls(send : @rabbita.Emit[Msg], m : Model) -> @rabbita.Html {
     ])
   }
   @html.div([
+    ahead_controls(send, m),
     if !m.watch.live.is_empty() {
       @html.div([
         @html.p(

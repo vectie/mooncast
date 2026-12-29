@@ -1,5 +1,6 @@
 ///|
 struct Watch {
+  ahead : Ahead
   panel : String
   back : Int32?
   info : Json
@@ -20,6 +21,7 @@ struct Watch {
 ///|
 fn Watch::new() -> Watch {
   {
+    ahead: Ahead::new(),
     panel: "",
     back: None,
     info: Json::null(),
@@ -42,6 +44,7 @@ fn Watch::new() -> Watch {
 fn Watch::source_changed(self : Watch) -> Watch {
   {
     ..self,
+    ahead: Ahead::new(),
     panel: "",
     back: None,
     info: Json::null(),
@@ -59,6 +62,7 @@ fn Watch::source_changed(self : Watch) -> Watch {
 
 ///|
 enum WatchAction {
+  Listen(AheadAction)
   Panel(String)
   Shortcut(String, Bool)
   Jump(Int32)
@@ -331,6 +335,7 @@ fn update_watch(
   let w = m.watch
   let v = video_el()
   match a {
+    Listen(event) => return listen_update(send, m, event)
     Direct => return apply_proxy(m, "", "")
     Queue(event) => return queue_update(send, m, event)
     DropPin(t) => return save_pin(m, t, false)
@@ -338,15 +343,20 @@ fn update_watch(
     Sequence(event) => return reel_update(send, m, event)
     Directing(event) => return direct_update(send, m, event)
     Read(reading) => {
-      display_lines(m.room.draft.cues, reading)
+      display_lines(watch_lines(m), reading)
       return watch_set(m, { ..w, reading, })
     }
     LiveEngine(engine) => {
       let captions = { ..m.player_captions.invalidate(), engine, }
-      return watch_set(
-        { ..m, player_captions: captions, room: { ..m.room, engine, }, },
-        w,
-      )
+      let next = {
+        ..m,
+        player_captions: captions,
+        room: { ..m.room, engine, },
+      }
+      if w.ahead.active {
+        return start_ahead(send, next)
+      }
+      return watch_set(next, w)
     }
     Sentence(command) => return read_sentence(send, m, command)
     Sidecar(key, result) =>
