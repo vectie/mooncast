@@ -94,6 +94,8 @@ async fn StudioService::player_path(
       )
     ["api", "editor", "media", digest] =>
       self.materialize_media(digest, ".media")
+    ["api", "player", "cuts", id] if id.has_prefix("lib-") =>
+      self.film_path(id[4:].to_owned())
     ["api", "player", "cuts", id] if player_digest(id) =>
       files.owned_path("cut-" + id + ".mp4")
     _ => fail("Download this asset and open the local file to process it.")
@@ -106,6 +108,10 @@ pub async fn StudioService::open_player_export(
   self : StudioService,
   id : String,
 ) -> @fs.File? {
+  if id.has_prefix("lib-") {
+    let path = self.film_path(id[4:].to_owned()) catch { _ => return None }
+    return Some(@fs.open(path, mode=ReadOnly))
+  }
   guard player_digest(id) else { return None }
   let path = self.editor_render_files.owned_path("cut-" + id + ".mp4")
   guard @fs.exists(path) else { return None }

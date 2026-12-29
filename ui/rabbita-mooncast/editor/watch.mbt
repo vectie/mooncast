@@ -1,5 +1,6 @@
 ///|
 struct Watch {
+  library : FilmShelf
   monitor : Monitor
   proof : Proof
   ahead : Ahead
@@ -23,8 +24,9 @@ struct Watch {
 ///|
 fn Watch::new() -> Watch {
   {
-    monitor:Monitor::new(),
-    proof:Proof::new(),
+    library: FilmShelf::new(),
+    monitor: Monitor::new(),
+    proof: Proof::new(),
     ahead: Ahead::new(),
     panel: "",
     back: None,
@@ -48,7 +50,7 @@ fn Watch::new() -> Watch {
 fn Watch::source_changed(self : Watch) -> Watch {
   {
     ..self,
-    proof:Proof::new(),
+    proof: Proof::new(),
     ahead: Ahead::new(),
     panel: "",
     back: None,
@@ -67,6 +69,7 @@ fn Watch::source_changed(self : Watch) -> Watch {
 
 ///|
 enum WatchAction {
+  Browse(BrowseAction)
   Tune(TuneAction)
   CheckLine(ProofAction)
   Listen(AheadAction)
@@ -343,8 +346,9 @@ fn update_watch(
   let v = video_el()
   match a {
     Listen(event) => return listen_update(send, m, event)
-    Tune(event) => return tune_update(send,m,event)
-    CheckLine(event) => return proof_update(send,m,event)
+    Browse(event) => return browse_update(send, m, event)
+    Tune(event) => return tune_update(send, m, event)
+    CheckLine(event) => return proof_update(send, m, event)
     Direct => return apply_proxy(m, "", "")
     Queue(event) => return queue_update(send, m, event)
     DropPin(t) => return save_pin(m, t, false)
@@ -412,6 +416,17 @@ fn update_watch(
     MediaEvent(_) => ()
     Panel(p) => {
       let next = if w.panel == p && !m.room.expanded { "" } else { p }
+      if next == "Library" {
+        return browse_update(
+          send,
+          {
+            ..m,
+            room: { ..m.room, expanded: false, },
+            watch: { ..w, panel: next, },
+          },
+          Fetch("list"),
+        )
+      }
       return watch_set({ ..m, room: { ..m.room, expanded: false, }, }, {
         ..w,
         panel: next,

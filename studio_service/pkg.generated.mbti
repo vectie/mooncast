@@ -900,6 +900,7 @@ pub async fn StudioService::studio_project_projection(Self, ProjectRecord) -> @j
 pub async fn StudioService::tag_workspace_asset(Self, String, Int32, WorkspaceAssetTagsRequest) -> @workspace.WorkspaceAssetEntry
 pub async fn StudioService::upload_utility_concat_input(Self, String, Int32, Bytes) -> UtilityConcatJob
 pub fn StudioService::validate_workspace_graph(Self, @workspace.WorkspaceGraph) -> @workspace.GraphValidation
+pub async fn StudioService::watch_library(Self) -> Unit
 pub async fn StudioService::workspace_capsules(Self, String) -> WorkspaceCapsuleProjection
 pub fn StudioService::workspace_catalog(Self) -> WorkspaceCatalogProjection
 pub async fn StudioService::workspace_features(Self, String) -> WorkspaceFeatureProjection

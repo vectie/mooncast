@@ -29,6 +29,8 @@ type BoardScene
 #derive(@json.FromJson, @json.ToJson)
 type Brief
 
+type BrowseAction
+
 type CollectAction
 
 type CutAction
@@ -60,6 +62,14 @@ type EditorJobResultView
 type ExportReceiptView
 
 type ExportState
+
+#derive(@json.FromJson)
+type Film
+
+#derive(@json.FromJson)
+type FilmItem
+
+type FilmShelf
 
 #derive(@json.FromJson)
 type ImmutablePutView

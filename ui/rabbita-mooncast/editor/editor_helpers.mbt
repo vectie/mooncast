@@ -1039,6 +1039,13 @@ fn editor_subscriptions(
     subscriptions.push(@sub.every(100, dispatch(PollPlayerCaptions)))
   }
   if model.workspace_lens == PlayerLens &&
+    (
+      model.player_file_url.has_prefix(film_url_prefix) ||
+      (model.watch.panel == "Library" && model.watch.library.watching)
+    ) {
+    subscriptions.push(@sub.every(12000, dispatch(Watch(Browse(Pulse)))))
+  }
+  if model.workspace_lens == PlayerLens &&
     model.watch.monitor.pace != "Normal" &&
     model.room.key != "" {
     subscriptions.push(@sub.every(100, dispatch(Watch(Tune(Clock)))))

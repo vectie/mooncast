@@ -361,19 +361,22 @@ fn main {
       ":" +
       port.to_string(),
     )
-    server.run_forever((request, body, conn) => {
-      handle_request(request, body, conn, router, service, web_roots) catch {
-        error => {
-          // Transport failures are consumed by send_response, so reaching this
-          // branch means application handling failed before a response began.
-          let response = @host_http.json_response(
-            500, "Internal Server Error", "{\"error\":\"native_host_failure\"}",
-          )
-          send_response(conn, response, false)
-          let _ = error
-          println("native host request failed")
+    @async.with_task_group(group => {
+      group.spawn_bg(() => service.watch_library())
+      server.run_forever((request, body, conn) => {
+        handle_request(request, body, conn, router, service, web_roots) catch {
+          error => {
+            // Transport failures are consumed by send_response, so reaching this
+            // branch means application handling failed before a response began.
+            let response = @host_http.json_response(
+              500, "Internal Server Error", "{\"error\":\"native_host_failure\"}",
+            )
+            send_response(conn, response, false)
+            let _ = error
+            println("native host request failed")
+          }
         }
-      }
+      })
     })
   })
 }
