@@ -46,6 +46,9 @@ async fn local_player_translation(text : String, language : String) -> String {
   if language == "" || text.is_blank() {
     return ""
   }
+  if suite_url() is Some(_) {
+    return translate_player_text(text, language)
+  }
   let reply = player_local_text(
     "Translate the user's spoken fragment to " +
     language +

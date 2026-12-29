@@ -1,7 +1,23 @@
 ///|
 // Deployment policy belongs to the host, not to a media file or browser request.
+fn suite_endpoint(port : String?) -> String? raise {
+  guard port is Some(raw) else { return None }
+  let n = @string.parse_int(raw) catch { _ => 0 }
+  guard n >= 1 && n <= 65535 && n.to_string() == raw else {
+    fail("Set MOONSUITE_LUNAFLUX_PORT to a local port number.")
+  }
+  Some("http://127.0.0.1:" + raw)
+}
+
+///|
+fn suite_url() -> String? raise {
+  suite_endpoint(@env.get_env_var("MOONSUITE_LUNAFLUX_PORT"))
+}
+
+///|
 fn inference_name() -> String {
-  if @env.get_env_var("MOONCAST_LUNAFLUX_URL") is Some(_) {
+  if @env.get_env_var("MOONSUITE_LUNAFLUX_PORT") is Some(_) ||
+    @env.get_env_var("MOONCAST_LUNAFLUX_URL") is Some(_) {
     "LunaFlux"
   } else {
     "Local Qwen3-VL"
@@ -54,8 +70,10 @@ async fn inference(
   jpeg~ : String = "",
 ) -> Json {
   let args = ["-H", "Content-Type: application/json"]
-  let (url, model) = match @env.get_env_var("MOONCAST_LUNAFLUX_URL") {
-    Some(base) => {
+  let (url, model) = match
+    (suite_url(), @env.get_env_var("MOONCAST_LUNAFLUX_URL")) {
+    (Some(base), _) => (base, if jpeg == "" { "chat" } else { "vision" })
+    (None, Some(base)) => {
       guard @env.get_env_var("MOONCAST_LUNAFLUX_MODEL") is Some(id) &&
         !id.is_blank() else {
         fail("Set MOONCAST_LUNAFLUX_MODEL.")
@@ -71,7 +89,7 @@ async fn inference(
       }
       (base, id)
     }
-    None => ("http://127.0.0.1:18733", "mooncast-vision")
+    (None, None) => ("http://127.0.0.1:18733", "mooncast-vision")
   }
   let body = chat_request(model, instruction, text, jpeg).stringify()
   guard @utf8.encode(body).length() < 115000 else {

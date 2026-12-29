@@ -68,9 +68,15 @@ async fn player_model_call(
   label : String,
   seconds~ : Int32 = 30,
 ) -> Json {
+  let auth = match
+    (suite_url(), @env.get_env_var("MOONSUITE_LUNAFLUX_HEADERS")) {
+    (Some(_), Some(file)) => ["-H", "@" + file]
+    _ => []
+  }
   let result = @process.run_capture({
     executable: "/usr/bin/curl",
     arguments: [
+      "--disable",
       "--silent",
       "--show-error",
       "--fail",
@@ -80,6 +86,7 @@ async fn player_model_call(
       "3",
       "--max-time",
       seconds.to_string(),
+      ..auth,
       ..arguments,
     ],
     working_directory: None,
@@ -186,17 +193,26 @@ async fn recognize_player_wav(
   path : String,
   language : String,
 ) -> (String, String) {
+  let suite = suite_url()
   let asr = player_model_call(
     [
-      "http://127.0.0.1:18731/v1/audio/transcriptions",
+      suite.unwrap_or("http://127.0.0.1:18731") + "/v1/audio/transcriptions",
       "-F",
       "file=@" + path + ";type=audio/wav",
       "-F",
-      "model=qwen3-asr-1.7b",
+      if suite is Some(_) {
+        "model=transcription"
+      } else {
+        "model=qwen3-asr-1.7b"
+      },
       "-F",
       "response_format=json",
     ],
-    "Qwen ASR on port 18731",
+    if suite is Some(_) {
+      "LunaFlux transcription"
+    } else {
+      "Qwen ASR on port 18731"
+    },
   )
   guard asr is { "text": String(raw), .. } else {
     fail("Local ASR returned an invalid response.")
@@ -210,8 +226,13 @@ async fn translate_player_text(text : String, language : String) -> String {
   if language == "" || text.is_blank() {
     ""
   } else {
+    let suite = suite_url()
     let body : Json = {
-      "model": "index-translate-2b",
+      "model": if suite is Some(_) {
+        "translation"
+      } else {
+        "index-translate-2b"
+      },
       "messages": [
         {
           "role": "user",
@@ -228,13 +249,17 @@ async fn translate_player_text(text : String, language : String) -> String {
     }
     let result = player_model_call(
       [
-        "http://127.0.0.1:18732/v1/chat/completions",
+        suite.unwrap_or("http://127.0.0.1:18732") + "/v1/chat/completions",
         "-H",
         "Content-Type: application/json",
         "--data-binary",
         body.stringify(),
       ],
-      "Index translation on port 18732",
+      if suite is Some(_) {
+        "LunaFlux translation"
+      } else {
+        "Index translation on port 18732"
+      },
     )
     match result {
       {
