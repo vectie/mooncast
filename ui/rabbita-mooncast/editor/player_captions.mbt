@@ -154,7 +154,7 @@ let source : @bridge.V = @bridge.call(@bridge.get(s,"ctx"),"createMediaElementSo
 let processor : @bridge.V = @bridge.call(@bridge.get(s,"ctx"),"createScriptProcessor",[@bridge.value(2048),@bridge.value(1),@bridge.value(1)])
 let mute : @bridge.V = @bridge.call(@bridge.get(s,"ctx"),"createGain",[])
 @bridge.put(@bridge.get(mute,"gain"),"value",@bridge.value(0)) |> ignore
-@bridge.call(source,"connect",[@bridge.get(@bridge.get(s,"ctx"),"destination")]) |> ignore
+monitor_chain(v,@bridge.get(s,"ctx"),source)
 @bridge.call(source,"connect",[processor]) |> ignore
 @bridge.call(processor,"connect",[mute]) |> ignore
 @bridge.call(mute,"connect",[@bridge.get(@bridge.get(s,"ctx"),"destination")]) |> ignore

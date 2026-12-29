@@ -1038,6 +1038,11 @@ fn editor_subscriptions(
   if model.workspace_lens == PlayerLens && model.player_captions.enabled {
     subscriptions.push(@sub.every(100, dispatch(PollPlayerCaptions)))
   }
+  if model.workspace_lens == PlayerLens &&
+    model.watch.monitor.pace != "Normal" &&
+    model.room.key != "" {
+    subscriptions.push(@sub.every(100, dispatch(Watch(Tune(Clock)))))
+  }
   if model.playing {
     subscriptions.push(
       @sub.on_animation_frame(now => dispatch(AnimationFrame(now))),

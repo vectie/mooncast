@@ -126,6 +126,7 @@ fn standalone_player_view(
       .on_drop(e => queue_drop(dispatch, e)),
     [
       @html.node("style", @html.Attrs::build(), watch_styles),
+      @html.node("style",@html.Attrs::build(),monitor_style(model.watch.monitor)),
       @html.node(
         "style",
         @html.Attrs::build(),

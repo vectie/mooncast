@@ -94,6 +94,7 @@ fn watch_transport(
     },
     watch_tab(send, m, "Moments"),
     watch_tab(send, m, "Reel"),
+    watch_tab(send,m,"Playback"),
     if m.watch.shelf.saved != "" {
       @html.small(
         attrs=@html.Attrs::build().role("status"),
@@ -220,6 +221,7 @@ fn watch_rail(
             story_view(send, m.story),
           ])
         "Tracks" => watch_tracks(send, m)
+        "Playback" => monitor_controls(send,m)
         "Moments" => watch_moments(send, m)
         "Reel" => watch_reel(send, m)
         "Navigate" => watch_navigate(send, m)

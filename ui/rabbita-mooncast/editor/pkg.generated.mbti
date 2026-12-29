@@ -84,6 +84,9 @@ type Model
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type Moment
 
+#derive(@json.FromJson, @json.ToJson)
+type Monitor
+
 #derive(Eq)
 type MonitorMode
 
@@ -167,6 +170,8 @@ type TimelineDrag
 
 #derive(Eq)
 type TimelineDragMode
+
+type TuneAction
 
 type UtilityConcatInput
 
