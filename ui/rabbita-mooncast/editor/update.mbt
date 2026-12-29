@@ -447,13 +447,9 @@ fn update_project(
         player_audio_stop()
         standalone_player_pause()
       } else if model.room.key != "" {
-        bind_position(
-          watch_url(model),
-          model.room.key,
-          playback_rate(model),
-        )
+        bind_position(watch_url(model), model.room.key, playback_rate(model))
         if !model.room.draft.cues.is_empty() {
-          display_lines(model.room.draft.cues,model.watch.reading)
+          display_lines(model.room.draft.cues, model.watch.reading)
         }
       }
       (
@@ -5087,7 +5083,9 @@ fn update_project(
       }
     ClearError => (@rabbita.none, { ..model, error: "", conflict: "", })
     KeyPressed(keyboard) => {
-      if model.workspace_lens == PlayerLens { return (@rabbita.none, model) }
+      if model.workspace_lens == PlayerLens {
+        return (@rabbita.none, model)
+      }
       let key = lower(keyboard.key())
       let command = keyboard.meta_key() || keyboard.ctrl_key()
       if model.workspace_lens == GraphLens && command && key == "s" {
